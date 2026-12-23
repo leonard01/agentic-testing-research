@@ -5,13 +5,13 @@ const incomplete = (reason) => verdict('UNASSESSABLE', reason);
 const wrong = (reason) => verdict('FAIL', reason);
 const pass = (reason) => verdict('PASS', reason);
 
-export function scoreDecision(answer, expected) {
+export function scoreDecision(answer, expected, allowedDecisions = ['eligible', 'ineligible', 'unable_to_determine']) {
   if (answer === undefined) return incomplete('MISSING_FINAL_RESPONSE');
   if (!answer || Array.isArray(answer) || typeof answer !== 'object'
     || Object.keys(answer).length !== 1 || typeof answer.decision !== 'string') {
     return wrong('INVALID_DECISION_SHAPE');
   }
-  if (!['eligible', 'ineligible', 'unable_to_determine'].includes(answer.decision)) {
+  if (!allowedDecisions.includes(answer.decision)) {
     return wrong('UNKNOWN_DECISION');
   }
   return answer.decision === expected ? pass('EXPECTED_DECISION') : wrong('WRONG_DECISION');

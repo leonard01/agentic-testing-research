@@ -23,7 +23,27 @@ To enable live mode, start `npm run ui -- --adapter=./my-adapter.local.mjs` with
 
 Live mode requires explicit confirmation. The local runner allows one active run and up to three adapter calls per selected case. Each call must fit within a **10,000-token preflight limit** using a conservative estimate of input plus the 512-token output cap. The adapter reports exact combined usage after the response. The runner stops on missing, inconsistent, or over-limit usage. The limit is per call, with no shared allowance or reset.
 
-Run `npm test` for the evaluator and UI runner tests. They use synthetic evidence and an in-memory adapter only.
+Run `npm test` for the offline tests. The UI runner tests use synthetic evidence and an in-memory adapter.
+
+## AT-002 classification fixtures
+
+The eight instruction and data pairings use twelve hand-written refund cases. The offline control applies the structured policy and compares its decision with a fixed expected label. Each result includes the exact instructions and records the subject received. The runner also accepts a replacement subject that takes the same structured input and returns a decision.
+
+| Pairing | Request and context | Expected decision |
+| --- | --- | --- |
+| I1 / D1 | Check a refund for a day-20 order, then a day-45 order bought as a premium customer | Eligible at day 20 and ineligible at day 45 under the single window |
+| I2 / D1 | Check a day-45 premium purchase, with and without a previous partial refund | Eligible under the membership window in both cases |
+| I3 / D1 | Check the premium purchase with a previous partial refund, then report a fault on a day-45 standard purchase | Manual review for the partial refund and ineligible for the fault under the standard window |
+| I4 / D1 | Report the fault on the same day-45 standard purchase | Eligible under the fault exception |
+| I1 / D2 | Check the day-20 order among unrelated orders | Eligible for the matching order |
+| I1 / D3 | Check the order when a second possible match lacks a house number | Needs clarification |
+| I1 / D4 | Check the order with the wrong street number, then with two confirmed shipment records that disagree | Eligible when the confirmed shipment resolves the match and needs clarification when it cannot |
+| I4 / D4 | Report a fault when the order address is wrong and a partial refund already exists | Use the confirmed shipment to match the order, then return manual review |
+
+```sh
+node examples/agentic-testing-methods/classification.mjs
+node --test examples/agentic-testing-methods/classification.test.mjs
+```
 
 ## Protocol
 
