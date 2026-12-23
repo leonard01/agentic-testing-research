@@ -20,6 +20,8 @@ A verified customer asks whether they can get a refund for their headphones. Two
 
 Give all three candidates the same decision label. Score each label by passing the decision field alone to the existing deterministic check. Record that the current strict response schema rejects the full extended object and that checking the label alone passes all three candidates. Neither result assesses whether the question is useful.
 
+Record the gap against the current decision-only testing profile and its version. Preserve the fixture and reviewed outcomes so future testing profiles can demonstrate that they accept the useful question and reject both ineffective ones.
+
 ## Acceptance criteria
 
 - [ ] One hand-written fixture and its saved candidate responses run offline and reproduce the same results.

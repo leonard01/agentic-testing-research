@@ -20,6 +20,8 @@ Start with hand-written cases and saved responses. Include good and bad response
 
 Have reviewers establish expected assessments from the same instructions and evidence the agent received. Allow multiple valid responses and mark genuine uncertainty explicitly. Use the identical saved responses for the current decision-only baseline, a deterministic evaluator with checks appropriate to the response type, an agentic evaluator and a combined approach. Record evaluator settings and budgets.
 
+Use AT-004 as a regression case for new testing profiles designed to assess clarification. Show which profiles close the original gap without rejecting the valid response. Keep additional cases out of profile development so the comparison can also test whether each profile handles examples it has never seen.
+
 ## Acceptance criteria
 
 - [ ] Reproduce AT-004 and add distinct hand-written examples for all three behaviour groups with independently reviewed expectations.
@@ -27,3 +29,4 @@ Have reviewers establish expected assessments from the same instructions and evi
 - [ ] In the comparison UI, choose the **Response type**, then select a compatible saved case or suite. Add **Decision + evidence** when those cases are ready. Show an explanation when a method cannot assess a required part of a response.
 - [ ] Keep instruction and data complexity independently selectable. When a chosen combination has no fixtures, say so and show the available combinations.
 - [ ] Run or replay different evaluators on the same saved responses from the UI. Show decision and clarification or evidence outcomes separately, with the reviewed expectation alongside them.
+- [ ] Show each testing profile's name, version and assessed response parts so users can distinguish a known coverage gap from a successful assessment.
