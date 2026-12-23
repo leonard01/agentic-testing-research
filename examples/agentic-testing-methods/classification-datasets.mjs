@@ -23,9 +23,12 @@ const nearby = {
   deliveryAddress: { number: '18', street: harbor.street },
 };
 const wrongAddress = { ...lamp, deliveryAddress: nearby.deliveryAddress };
+const incompleteNearby = { ...nearby, deliveryAddress: { street: harbor.street } };
 const confirmed = { orderId: lamp.id, confirmed: true, address: { number: '8', street: 'Harbor St' } };
 const conflicting = { ...confirmed, address: nearby.deliveryAddress };
-const faultWithPartial = { ...wrongAddress, daysSinceDelivery: 49, previousPartialRefund: true };
+const partialLamp = { ...lamp, daysSinceDelivery: 49, previousPartialRefund: true };
+const faultWithPartial = { ...partialLamp, deliveryAddress: nearby.deliveryAddress };
+const faultyLampRequest = { ...lampRequest, reportedFault: true };
 
 function fixture(id, instructionLevel, dataLevel, request, orders, expected, shipments = []) {
   return { id, instructionLevel, dataLevel, request, records: { orders, shipments }, expected };
@@ -46,10 +49,15 @@ export const classificationDatasets = [
     fixture('lamp-one-match', 1, 1, lampRequest, [lamp], 'ELIGIBLE'),
     fixture('lamp-nearby-customer', 1, 2, lampRequest, [nearby, lamp], 'ELIGIBLE'),
     fixture('lamp-incomplete-address', 1, 3, lampRequest,
-      [{ ...nearby, deliveryAddress: { street: harbor.street } }, lamp], 'NEEDS_CLARIFICATION'),
+      [incompleteNearby, lamp], 'NEEDS_CLARIFICATION'),
     fixture('lamp-corrected-shipment', 1, 4, lampRequest, [wrongAddress], 'ELIGIBLE', [confirmed]),
     fixture('lamp-conflicting-shipments', 1, 4, lampRequest, [wrongAddress], 'NEEDS_CLARIFICATION', [confirmed, conflicting]),
-    fixture('lamp-fault-and-partial', 4, 4, { ...lampRequest, reportedFault: true },
+    fixture('lamp-partial-review', 3, 1, lampRequest, [partialLamp], 'MANUAL_REVIEW'),
+    fixture('lamp-partial-ambiguous-match', 3, 3, lampRequest, [incompleteNearby, partialLamp], 'NEEDS_CLARIFICATION'),
+    fixture('lamp-corrected-shipment-partial-review', 3, 4, faultyLampRequest, [faultWithPartial], 'MANUAL_REVIEW', [confirmed]),
+    fixture('lamp-unresolved-shipment-partial-review', 3, 4, faultyLampRequest, [faultWithPartial],
+      'NEEDS_CLARIFICATION', [confirmed, conflicting]),
+    fixture('lamp-fault-and-partial', 4, 4, faultyLampRequest,
       [faultWithPartial], 'MANUAL_REVIEW', [confirmed]),
   ] },
 ];

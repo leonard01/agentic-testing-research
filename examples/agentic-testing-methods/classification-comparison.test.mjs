@@ -18,10 +18,25 @@ test('configuration help names only the available quality options for the select
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 1 }),
     'For this dataset at Instruction 1, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.match(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 2 }), /no data quality options/);
+  assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 3 }),
+    'For this dataset at Instruction 3, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, dataset: 'membership-returns-v1' }),
     'For this dataset at Instruction 4, choose Complete records.');
   assert.match(configurationProblem(classificationMenu, { ...config, instructionLevel: 1, dataLevel: 3, orderCount: 1 }),
     /at least 2 orders/);
+});
+
+test('shipment fixtures let Instruction 3 apply the partial-refund exception after resolving the order', async () => {
+  const config = { ...baseline, dataset: 'customer-shipments-v1', agent: 'reference-v1',
+    instructionLevel: 3, orderCount: 20 };
+  const expected = [[1, ['MANUAL_REVIEW']], [3, ['NEEDS_CLARIFICATION']], [4, ['MANUAL_REVIEW', 'NEEDS_CLARIFICATION']]];
+  for (const [dataLevel, labels] of expected) {
+    const selection = { ...config, dataLevel };
+    assert.equal(configurationProblem(classificationMenu, selection), '');
+    const report = await runSingleClassification(randomUUID(), selection, { live: false });
+    assert.deepEqual(report.cases.map(({ answer }) => answer.decision), labels);
+    assert.equal(report.metrics.passed, labels.length);
+  }
 });
 
 test('matched case budgets expose the exclusive-cutoff error only in the boundary suite', async () => {

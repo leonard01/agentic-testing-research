@@ -141,6 +141,7 @@ const matchedIds = {
   'mug-partial-before-review-rule': 'mug-prior-partial', 'mug-partial-review': 'mug-prior-partial',
   'lamp-one-match': 'lamp-delivery-match', 'lamp-nearby-customer': 'lamp-delivery-match',
   'lamp-incomplete-address': 'lamp-delivery-match', 'lamp-corrected-shipment': 'lamp-delivery-match',
+  'lamp-corrected-shipment-partial-review': 'lamp-fault-and-partial',
 };
 
 function comparisonRows(baseline, comparison) {
