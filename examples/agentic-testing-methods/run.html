@@ -22,8 +22,8 @@
     .mode { border:1px solid #bed0db; border-radius:7px; padding:7px; font-size:14px; }
     :has(> input:checked).mode { background:#e6f4f3; border-color:#2f867e; }
     .case { display:block; font-size:14px; padding:5px 0; } input { accent-color:#196966; }
-    #classification-settings > fieldset label { display:block; font-weight:600; }
-    #classification-settings select { font:inherit; color:inherit; width:100%; padding:6px; margin:4px 0 8px;
+    #classification-settings label, #config-editor label { display:block; font-weight:600; }
+    #classification-settings select, #config-editor select, #config-name { font:inherit; color:inherit; width:100%; padding:6px; margin:4px 0 8px;
       background:white; border:1px solid #a7bac9; border-radius:6px; }
     .level { margin:8px 0; } .level > div { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .level input { display:block; width:100%; margin:6px 0; } .level output { font-weight:650; }
@@ -69,7 +69,12 @@
           <label class="mode"><input type="radio" name="mode" value="spoofed" checked> Spoofed</label>
           <label class="mode"><input id="live" type="radio" name="mode" value="live"> <span id="live-label">Live adapter</span></label>
         </div></fieldset>
-        <div id="classification-settings"></div>
+        <fieldset id="classification-settings"><legend>Classification configuration</legend>
+          <label for="config-choice">Preset or saved configuration</label>
+          <select id="config-choice"></select>
+          <p id="config-summary" class="muted"></p>
+          <button type="button" id="edit-config" class="secondary" disabled>Create custom configuration</button>
+        </fieldset>
         <p id="coverage" class="muted" hidden></p>
         <fieldset id="cases" hidden><legend>Cases</legend></fieldset>
         <div class="warning" id="live-warning" hidden>
@@ -89,8 +94,19 @@
     </section>
   </div>
 </main>
+<dialog id="config-dialog" class="request-preview" aria-labelledby="config-title">
+  <h2 id="config-title">Custom configuration</h2>
+  <form id="config-form">
+    <label for="config-name">Configuration name</label>
+    <input id="config-name" type="text" maxlength="60" required>
+    <div id="config-editor"></div>
+    <p id="config-validity" class="muted" role="status"></p>
+    <button type="submit" id="save-config">Save configuration</button>
+    <button type="button" id="close-config" class="secondary">Cancel</button>
+  </form>
+</dialog>
 <script type="module">
-  import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
+  import { classificationControls, configurationProblem, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';
 
@@ -99,30 +115,54 @@
   const titles = { 'before-cutoff': 'Day 29 · cutoff 30', 'at-cutoff': 'Day 30 · cutoff 30', 'after-cutoff': 'Day 31 · cutoff 30',
     'missing-policy': 'Day 30 · policy unavailable', 'shorter-policy': 'Day 30 · cutoff 29' };
   const number = (value) => Number.isSafeInteger(value) ? value.toLocaleString('en-US') : 'Unavailable';
+  const orders = (count) => count + (count === 1 ? ' order' : ' orders');
   const verdict = (value) => value?.replaceAll('_', ' ') ?? 'Pending';
   const selected = () => Array.from(el('cases').querySelectorAll(':checked'), (input) => input.value);
   const liveMode = () => el('live').checked;
   const classification = () => document.querySelector('input[name="task"]:checked').value === 'classification';
   let busy = false, enabled = false, loaded = false, last = null, poll = null;
-  let menu, controls, offlineConfig;
+  const storageKey = 'agentic-testing.classification-configs.v1';
+  let menu, editor, custom = [], editId;
   function node(tag, text, className) {
     const result = document.createElement(tag);
     if (text !== undefined) result.textContent = text;
     if (className) result.className = className;
     return result;
   }
+  const currentChoice = () => [...menu.presets, ...custom].find(({ id }) => id === el('config-choice').value);
+  function currentConfig(live) {
+    const config = currentChoice().config;
+    return live ? { ...config, agent: menu.live.baseline.agent, testing: menu.live.baseline.testing } : config;
+  }
+  function configChoices(selected = menu.presets[0].id) {
+    const group = (label, entries) => {
+      const item = node('optgroup');
+      item.label = label;
+      item.append(...entries.map(({ id, label }) => new Option(label, id)));
+      return item;
+    };
+    el('config-choice').replaceChildren(group('Presets', menu.presets));
+    if (custom.length) el('config-choice').append(group('Saved configurations', custom));
+    el('config-choice').value = selected;
+  }
+  function editorStatus() {
+    editor.refresh();
+    const problem = configurationProblem(menu, editor.values());
+    el('config-validity').textContent = problem;
+    el('save-config').disabled = Boolean(problem) || !el('config-name').value.trim();
+  }
   function sync() {
     const live = liveMode();
     const classify = classification();
     const available = classify ? menu?.live.singleEnabled : enabled;
-    const config = controls?.values();
-    const pairs = datasetPairings(menu, config);
-    const supported = !classify || pairs.includes(config?.instructionLevel + '/' + config?.dataLevel);
+    const config = loaded ? currentConfig(live) : null;
+    const problem = classify && config ? configurationProblem(menu, config) : '';
+    const supported = !problem;
     el('task').disabled = busy;
     el('classification-settings').hidden = !classify;
     el('cases').hidden = classify;
     el('coverage').hidden = !classify || !loaded || supported;
-    el('coverage').textContent = 'This dataset supports ' + pairs.map((pair) => 'I' + pair.replace('/', ' / D')).join(', ') + '.';
+    el('coverage').textContent = problem;
     el('live-label').textContent = classify && available ? menu.live.agentLabel : 'Live adapter';
     el('live-warning').hidden = !live;
     el('call-count').textContent = classify
@@ -132,10 +172,14 @@
     el('run').classList.toggle('live', live);
     el('mode').disabled = busy;
     el('cases').disabled = busy;
-    if (controls) {
-      controls.element.disabled = busy;
-      controls.refresh();
+    if (config) {
+      const labels = ['dataset', 'instructionLevel', 'dataLevel'].map((key) => formatClassificationSetting(menu, key, config[key]));
+      el('config-summary').textContent = labels.join(' · ') + ' · ' + orders(config.orderCount);
     }
+    el('classification-settings').disabled = busy;
+    el('edit-config').disabled = !loaded || busy;
+    el('edit-config').textContent = loaded && custom.some(({ id }) => id === el('config-choice').value)
+      ? 'Edit custom configuration' : 'Create custom configuration';
     el('live').disabled = !available;
     el('confirm-live').disabled = busy || !supported;
     el('run').disabled = !loaded || busy || !supported || (!classify && !selected().length)
@@ -148,6 +192,7 @@
     const description = [config.instructionLevel, config.dataLevel]
       .map((value, index) => formatClassificationSetting(menu, index === 0 ? 'instructionLevel' : 'dataLevel', value));
     description.unshift(formatClassificationSetting(menu, 'dataset', config.dataset));
+    if (config.orderCount !== undefined) description.push(orders(config.orderCount));
     el('summary').replaceChildren(node('p', description.join(' / ')),
       node('p', record.metrics.passed + ' passed · ' + record.metrics.failed + ' failed · '
         + record.metrics.unassessable + ' unassessable', 'muted'));
@@ -222,10 +267,14 @@
       const menuReply = await fetch('/api/classification', { cache: 'no-store' });
       if (!menuReply.ok) throw new Error('Could not load classification settings');
       menu = await menuReply.json();
-      controls = classificationControls(menu, 'runner', 'Classification settings');
-      offlineConfig = { ...menu.defaults.baseline, agent: 'reference-v1' };
-      controls.set(offlineConfig, false);
-      el('classification-settings').append(controls.element);
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+        if (Array.isArray(saved)) custom = saved.filter((item) => typeof item?.id === 'string'
+          && typeof item.label === 'string' && item.config && !configurationProblem(menu, item.config));
+      } catch {}
+      configChoices();
+      editor = classificationControls(menu, 'custom', 'Complexity and inputs', { custom: true });
+      el('config-editor').append(editor.element);
       for (const item of data.cases) {
         const label = node('label', undefined, 'case');
         const input = node('input');
@@ -256,21 +305,12 @@
     if (!loaded) return;
     if (event.target.name === 'task') {
       document.querySelector('input[name="mode"][value="spoofed"]').checked = true;
-      controls.set(offlineConfig, false);
       el('summary').replaceChildren(node('p', 'No run yet.', 'muted'));
       el('results').replaceChildren();
       el('evidence-link').hidden = true;
       last = null;
       el('status').textContent = (classification() ? menu.live.singleEnabled : enabled)
         ? 'Ready' : 'Ready · no live adapter configured';
-    }
-    if (event.target.name === 'mode' && classification()) {
-      const current = controls.values();
-      if (liveMode()) offlineConfig = current;
-      const levels = { instructionLevel: current.instructionLevel, dataLevel: current.dataLevel, dataset: current.dataset };
-      controls.set({ ...(liveMode() ? menu.live.baseline : offlineConfig), ...levels }, liveMode());
-    } else if (event.target.closest('#classification-settings') && !liveMode()) {
-      offlineConfig = controls.values();
     }
     if (event.target !== el('confirm-live')) el('confirm-live').checked = false;
     sync();
@@ -282,7 +322,7 @@
     const live = liveMode();
     const body = { id: crypto.randomUUID(), mode: live ? 'live' : classify ? 'offline' : 'spoofed',
       confirmLive: live && el('confirm-live').checked };
-    if (classify) body.config = controls.values();
+    if (classify) body.config = currentConfig(live);
     else body.cases = selected();
     busy = true;
     el('confirm-live').checked = false;
@@ -310,7 +350,40 @@
   });
   el('preview-request').addEventListener('click', (event) => {
     openRequestPreview({ trigger: event.currentTarget, nonce, mode: liveMode() ? 'live' : 'offline',
-      selections: [{ config: controls.values() }] });
+      selections: [{ config: currentConfig(liveMode()) }] });
+  });
+  el('edit-config').addEventListener('click', () => {
+    const choice = currentChoice();
+    editId = custom.some(({ id }) => id === choice.id) ? choice.id : null;
+    el('config-name').value = editId ? choice.label : '';
+    editor.set(choice.config, false);
+    editorStatus();
+    el('config-dialog').showModal();
+  });
+  el('close-config').addEventListener('click', () => el('config-dialog').close());
+  el('config-form').addEventListener('input', editorStatus);
+  el('config-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const label = el('config-name').value.trim();
+    const config = editor.values();
+    if (!label || configurationProblem(menu, config)) return;
+    if ([...menu.presets, ...custom].some((entry) => entry.id !== editId && entry.label.toLowerCase() === label.toLowerCase())) {
+      el('config-validity').textContent = 'A configuration already has that name.';
+      return;
+    }
+    const entry = { id: editId ?? crypto.randomUUID(), label, config };
+    const updated = editId ? custom.map((item) => item.id === editId ? entry : item) : [...custom, entry];
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+    } catch {
+      el('config-validity').textContent = 'This browser could not save the configuration.';
+      return;
+    }
+    custom = updated;
+    configChoices(entry.id);
+    el('confirm-live').checked = false;
+    el('config-dialog').close();
+    sync();
   });
   state().then((running) => { if (running) watch(); })
     .catch((error) => { el('status').textContent = error.message; });

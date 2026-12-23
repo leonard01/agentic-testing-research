@@ -5,6 +5,21 @@ export function datasetPairings(menu, config) {
   return menu?.datasets.find(({ id }) => id === config?.dataset)?.pairings ?? [];
 }
 
+export function configurationProblem(menu, config) {
+  const dataset = menu.datasets.find(({ id }) => id === config.dataset);
+  const pair = config.instructionLevel + '/' + config.dataLevel;
+  const minimum = dataset?.minimumOrders[pair];
+  if (!minimum) {
+    const pairs = datasetPairings(menu, config).map((entry) => 'I' + entry.replace('/', ' / D'));
+    return 'This dataset supports ' + pairs.join(', ') + '.';
+  }
+  if (!Number.isInteger(config.orderCount) || config.orderCount > menu.orderCountRange.max) {
+    return 'Choose a whole number of orders up to ' + menu.orderCountRange.max + '.';
+  }
+  if (config.orderCount < minimum) return 'This scenario needs at least ' + minimum + ' orders.';
+  return '';
+}
+
 export function formatClassificationSetting(menu, key, value) {
   if (key === 'dataset') return menu.datasets.find(({ id }) => id === value)?.label ?? value;
   if (value === 'live-classifier-v1') return menu.live.agentLabel;
@@ -15,7 +30,7 @@ export function formatClassificationSetting(menu, key, value) {
   return value + ' · ' + levelList(menu, key)[value - 1].name;
 }
 
-export function classificationControls(menu, prefix, title, { fixedLiveDataset = false } = {}) {
+export function classificationControls(menu, prefix, title, { fixedLiveDataset = false, custom = false } = {}) {
   const element = document.createElement('fieldset');
   const legend = document.createElement('legend');
   legend.textContent = title;
@@ -32,6 +47,19 @@ export function classificationControls(menu, prefix, title, { fixedLiveDataset =
   }
   const previews = {};
   for (const [key, label] of Object.entries(labels)) {
+    if (custom && key === 'dataLevel') {
+      const wrapper = document.createElement('label');
+      wrapper.textContent = 'Data quality';
+      const select = document.createElement('select');
+      select.id = prefix + '-' + key;
+      select.add(new Option('Complete records', '1'));
+      select.add(new Option('Incomplete or ambiguous records', '3'));
+      select.add(new Option('Conflicting records', '4'));
+      fields[key] = select;
+      wrapper.append(select);
+      element.append(wrapper);
+      continue;
+    }
     const group = document.createElement('div');
     group.className = 'level';
     group.innerHTML = '<div><label></label><button type="button" class="info secondary" aria-expanded="false">Read more</button></div>'
@@ -60,6 +88,23 @@ export function classificationControls(menu, prefix, title, { fixedLiveDataset =
     }
     element.append(group);
   }
+  const countOutput = document.createElement('output');
+  if (custom) {
+    const group = document.createElement('div');
+    group.className = 'level';
+    const label = document.createElement('label');
+    label.textContent = 'Order count';
+    const input = document.createElement('input');
+    input.id = prefix + '-orderCount';
+    label.htmlFor = input.id;
+    input.type = 'range';
+    input.min = menu.orderCountRange.min;
+    input.max = menu.orderCountRange.max;
+    countOutput.htmlFor = input.id;
+    fields.orderCount = input;
+    group.append(label, input, countOutput);
+    element.append(group);
+  }
 
   function refresh() {
     for (const [key, { group, input }] of Object.entries(previews)) {
@@ -69,12 +114,17 @@ export function classificationControls(menu, prefix, title, { fixedLiveDataset =
       group.querySelector('output').textContent = label;
       group.querySelector('p').textContent = item.description;
     }
+    if (custom) {
+      const value = fields.orderCount.value;
+      countOutput.textContent = value + (value === '1' ? ' order' : ' orders');
+      fields.orderCount.setAttribute('aria-valuetext', countOutput.textContent);
+    }
   }
 
   return {
     element, refresh,
     values: () => Object.fromEntries(Object.entries(fields)
-      .map(([key, input]) => [key, input.type === 'range' ? Number(input.value) : input.value])),
+      .map(([key, input]) => [key, input.type === 'range' || key === 'dataLevel' ? Number(input.value) : input.value])),
     set(config, live) {
       for (const key of ['agent', 'testing']) {
         const list = live ? [{ id: config[key], label: formatClassificationSetting(menu, key, config[key]) }]
@@ -83,7 +133,7 @@ export function classificationControls(menu, prefix, title, { fixedLiveDataset =
       }
       fields.dataset.replaceChildren(...menu.datasets.map(({ label, id }) => new Option(label, id)));
       fields.dataset.disabled = live && fixedLiveDataset;
-      for (const [key, input] of Object.entries(fields)) input.value = config[key];
+      for (const [key, input] of Object.entries(fields)) input.value = config[key] ?? menu.orderCountRange.min;
       refresh();
     },
   };

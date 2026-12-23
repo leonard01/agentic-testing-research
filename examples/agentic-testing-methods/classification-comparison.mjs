@@ -1,5 +1,6 @@
 import { instructionProfiles } from './classification-fixtures.mjs';
 import { baselineDatasetId, classificationDatasets } from './classification-datasets.mjs';
+import { orderCountRange, recordCounts, withOrderCount } from './classification-records.mjs';
 import { classificationInput, exclusiveCutoffClassification, runClassificationCase, scriptedClassification } from './classification.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
@@ -52,16 +53,35 @@ export const liveClassificationPlan = {
 };
 const liveScenarios = ['older-premium-one-window', 'older-premium-membership-window']
   .map((id) => baselineDataset.cases.find((scenario) => scenario.id === id));
+const referenceConfig = { ...defaults, agent: 'reference-v1', orderCount: 1 };
+const presets = [
+  { id: 'clean-refund', label: 'Clean refund', config: referenceConfig },
+  { id: 'matching-order', label: 'Find the matching order',
+    config: { ...referenceConfig, dataset: 'customer-shipments-v1', orderCount: 6 } },
+  { id: 'conflicting-shipments', label: 'Resolve conflicting shipments',
+    config: { ...referenceConfig, dataset: 'customer-shipments-v1', dataLevel: 4, orderCount: 4 } },
+];
 
 export const classificationMenu = {
   instructionLevels: levels(instructionLevels), dataLevels: levels(dataLevels), pairings: baselineDataset.pairings,
-  datasets: [...datasets.values()].map(({ id, label, pairings }) => ({ id, label, pairings })),
+  datasets: [...datasets.values()].map(({ id, label, pairings, cases }) => ({ id, label, pairings,
+    minimumOrders: Object.fromEntries(pairings.map((pair) => [
+      pair, Math.max(...cases.filter((item) => pairId(item) === pair).map(({ records }) => records.orders.length)),
+    ])) })),
   agents: profileList(agents), testing: profileList(testing),
+  orderCountRange, presets,
   evaluator: { id: 'fixed-label-v1', label: 'Exact decision label' },
   defaults: { baseline: defaults, comparison: { ...defaults, testing: 'boundary-v1' } },
 };
 
 const settingNames = ['agent', 'testing', 'instructionLevel', 'dataLevel', 'dataset'];
+const configKeys = [...settingNames, 'orderCount'];
+
+function configShape(config) {
+  return config && typeof config === 'object' && !Array.isArray(config)
+    && settingNames.every((key) => Object.hasOwn(config, key))
+    && Object.keys(config).every((key) => configKeys.includes(key));
+}
 
 function withDataset(config) {
   if (config && typeof config === 'object' && !Array.isArray(config) && !Object.hasOwn(config, 'dataset')) {
@@ -71,9 +91,7 @@ function withDataset(config) {
 }
 
 function validateConfig(config) {
-  if (!config || typeof config !== 'object' || Array.isArray(config)
-    || Object.keys(config).length !== settingNames.length
-    || !Object.keys(config).every((key) => settingNames.includes(key))
+  if (!configShape(config)
     || typeof config.agent !== 'string' || !Object.hasOwn(agents, config.agent)
     || typeof config.testing !== 'string' || !Object.hasOwn(testing, config.testing)
     || !datasets.has(config.dataset)
@@ -88,9 +106,10 @@ function validateConfig(config) {
 function selectedCases(config) {
   const dataset = datasets.get(config.dataset);
   const core = dataset.cases.filter((scenario) => pairId(scenario) === pairId(config));
-  return pairId(config) === '1/1'
+  const selected = pairId(config) === '1/1'
     ? [...core, ...dataset.samples.filter(({ id }) => testing[config.testing].cases.includes(id))]
     : core;
+  return selected.map((scenario) => withOrderCount(scenario, config.orderCount));
 }
 
 async function runConfig(config, selected = selectedCases(config)) {
@@ -145,7 +164,7 @@ export async function compareClassification(id, baselineConfig, comparisonConfig
   comparisonConfig = withDataset(comparisonConfig);
   validateConfig(baselineConfig);
   validateConfig(comparisonConfig);
-  const changed = settingNames.filter((key) => baselineConfig[key] !== comparisonConfig[key]);
+  const changed = configKeys.filter((key) => baselineConfig[key] !== comparisonConfig[key]);
   if (changed.length > 1) throw new Error('Change one setting at a time to isolate its effect');
   const [baseline, comparison] = await Promise.all([runConfig(baselineConfig), runConfig(comparisonConfig)]);
   return {
@@ -238,11 +257,11 @@ function singleClassificationCases(config, live) {
   const dataset = datasets.get(config?.dataset);
   const pilot = dataset === baselineDataset ? liveScenarios.find((item) => pairId(item) === pairing) : null;
   const scenario = pilot ?? dataset?.cases.find((item) => pairId(item) === pairing);
-  if (!scenario || Object.keys(config).length !== settingNames.length
+  if (!scenario || !configShape(config)
     || config.agent !== liveConfig.agent || config.testing !== liveConfig.testing) {
     throw new Error('Choose a supported instruction and data pairing for the live case');
   }
-  return [scenario];
+  return [withOrderCount(scenario, config.orderCount)];
 }
 
 export async function previewClassification(config, { live, adapter }) {
@@ -251,7 +270,7 @@ export async function previewClassification(config, { live, adapter }) {
   const providerBody = live && typeof adapter?.preview === 'function';
   const cases = await Promise.all(scenarios.map(async (scenario) => {
     const input = classificationInput(scenario);
-    return { id: scenario.id, request: providerBody ? await adapter.preview(input) : input };
+    return { id: scenario.id, counts: recordCounts(input.records), request: providerBody ? await adapter.preview(input) : input };
   }));
   return { kind: providerBody ? 'provider-request' : 'classifier-input', mode: live ? 'live' : 'offline',
     dataset: config.dataset, datasetLabel: datasets.get(config.dataset).label,

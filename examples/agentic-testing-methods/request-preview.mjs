@@ -49,6 +49,8 @@ export async function openRequestPreview({ trigger, nonce, mode, selections }) {
         const details = node('details');
         details.open = index === 0;
         details.append(node('summary', item.id.replaceAll('-', ' ')));
+        details.append(node('p', item.counts.orders + (item.counts.orders === 1 ? ' order' : ' orders')
+          + ' · ' + item.counts.shipments + (item.counts.shipments === 1 ? ' shipment record' : ' shipment records')));
         const providerRequest = preview.kind === 'provider-request';
         const decoded = providerRequest && decodedMessage(item.request);
         if (decoded) {

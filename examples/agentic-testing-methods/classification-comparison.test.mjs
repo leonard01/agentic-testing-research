@@ -244,3 +244,34 @@ test('predefined datasets keep their own records, allowed levels, and independen
   assert.deepEqual(livePreview.cases[0].request, liveRun.cases[0].input);
   assert.equal(liveRun.metrics.passed, 1);
 });
+
+test('the presets and custom order counts preserve quality evidence and show actual counts', async () => {
+  const presets = classificationMenu.presets;
+  assert.deepEqual(presets.map(({ label }) => label),
+    ['Clean refund', 'Find the matching order', 'Resolve conflicting shipments']);
+  for (const { config } of presets) {
+    const preview = await previewClassification(config, { live: false });
+    const report = await runSingleClassification(randomUUID(), config, { live: false });
+    assert(report.caseBudget > 0 && report.metrics.passed === report.caseBudget);
+    assert(preview.cases.every(({ counts }) => counts.orders === config.orderCount));
+    assert.deepEqual(preview.cases.map(({ request }) => request), report.cases.map(({ input }) => input));
+  }
+  const shipmentConfig = presets[2].config;
+  const [original, padded] = await Promise.all([1, 12].map((orderCount) => runSingleClassification(randomUUID(),
+    { ...shipmentConfig, orderCount }, { live: false })));
+  for (const [index, actual] of padded.cases.entries()) {
+    const control = original.cases[index];
+    assert.equal(actual.input.records.orders.length, 12);
+    assert.deepEqual(actual.input.records.orders.filter(({ id }) => !id.startsWith('synthetic-decoy-')),
+      control.input.records.orders);
+    assert.deepEqual(actual.input.records.shipments, control.input.records.shipments);
+    assert.deepEqual(actual.input.policy, control.input.policy);
+    assert.equal(actual.expected, control.expected);
+    assert.equal(actual.verdict.status, 'PASS');
+  }
+  const preview = await previewClassification({ ...shipmentConfig, orderCount: 12 }, { live: false });
+  assert.deepEqual(preview.cases.map(({ counts }) => counts), [{ orders: 12, shipments: 1 }, { orders: 12, shipments: 2 }]);
+  await assert.rejects(previewClassification({ ...shipmentConfig, dataLevel: 3, orderCount: 1 }, { live: false }),
+    /at least 2 orders/);
+  await assert.rejects(previewClassification({ ...shipmentConfig, orderCount: 21 }, { live: false }), /whole number/);
+});
