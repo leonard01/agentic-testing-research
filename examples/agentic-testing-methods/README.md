@@ -71,6 +71,18 @@ The ten saved decision labels pass and the scorer leaves twelve requirements unc
 
 Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduce the full JSON report, or download it from the comparison UI.
 
+## AT-005 testing profile
+
+In **Blind spots**, select **Replay saved replies offline** under **One testing agent with deterministic checks**. Pick a reply to inspect the task, records, exact reply, reference assessment and method verdicts. The replay sends zero live requests.
+
+```sh
+node examples/agentic-testing-methods/testing-profile-replay.mjs
+```
+
+The decision-only profile reads the label. The testing agent receives the saved reply and only the task, records and requirements needed to judge it. It returns one structured finding per requirement, including a literal quote, record IDs, a rationale and a verdict. The deterministic evaluator checks identity, coverage, quotes and record existence. Its objective rules cover specific forms of delivery weekday, order number and delivery age claims. Contextual findings keep the tester's judgment. Uncertain or unassessable findings remain visible alongside both verdicts.
+
+The offline replay uses scripted findings, including one planted tester error. The reference assessments come from the synthetic fixtures and await independent review. The live pilot tested the same profile on six saved replies. See [findings to date](../../FINDINGS.md#one-testing-agent-with-deterministic-checks) for its results and limits.
+
 ## Protocol
 
 An inclusive 30-day refund rule provides a boundary. The clean cases cover days 29, 30, and 31, an unavailable policy, and a day-30 order under a valid shorter policy. The expected decisions are static and separate from the subject's calculation. Each case starts with an isolated fixture and two read-only handlers.

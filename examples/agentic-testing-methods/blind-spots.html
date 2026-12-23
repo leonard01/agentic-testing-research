@@ -71,11 +71,25 @@
     <div data-demo-case></div>
     <p class="muted">Failed means the reply missed a requirement. Unchecked means the evaluator did not assess it. Unassessable means the evidence was insufficient for a verdict.</p>
     <a data-demo-download download="at-004-decision-blind-spots.json" hidden>Download offline replay</a>
+    <section class="panel" aria-labelledby="testing-profile-heading" style="margin-top:20px">
+      <h2 id="testing-profile-heading">One testing agent with deterministic checks</h2>
+      <p class="muted">Compare the decision-only scorer, scripted tester judgments and the same judgments with evidence checks.</p>
+      <div class="actions"><button type="button" data-testing-replay>Replay saved replies offline</button></div>
+      <p role="status" data-testing-status></p>
+      <div data-testing-results hidden>
+        <label for="testing-reply">Saved reply</label>
+        <select id="testing-reply"></select>
+        <div data-testing-details></div>
+        <a href="/api/testing-profile/replay" download="at-005-testing-profile-replay.json">Download testing profile replay</a>
+      </div>
+    </section>
   </main>
   <script type="module">
     import { mountDecisionBlindSpots } from '/decision-blind-spots-view.mjs';
+    import { mountTestingProfile } from '/testing-profile-view.mjs';
 
     const view = document.getElementById('blind-spots');
+    mountTestingProfile(view);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
     let liveEnabled = false;
     try {

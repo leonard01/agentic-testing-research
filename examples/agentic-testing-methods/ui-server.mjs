@@ -10,6 +10,7 @@ import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from 
 import { launchUi, UiLaunchError } from './ui-launcher.mjs';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
+import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
@@ -17,7 +18,7 @@ const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const blindSpotsPage = readFileSync(new URL('./blind-spots.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
-  'decision-blind-spots-view.mjs'].map((name) =>
+  'decision-blind-spots-view.mjs', 'testing-profile-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -120,6 +121,10 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
     }
     if (request.method === 'GET' && path === '/api/classification/decision-blind-spots') {
       json(response, 200, replayDecisionBlindSpots());
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/testing-profile/replay') {
+      json(response, 200, replayTestingProfile());
       return;
     }
     if (request.method === 'POST' && path === '/api/classification/preview') {

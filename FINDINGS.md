@@ -1,6 +1,6 @@
 # Agentic testing research · Findings to date
 
-**Stage:** Initial proof of concept complete, with an offline extension for multi-turn customer journeys.
+**Stage:** Initial proof of concept complete. Extensions cover multi-turn journeys, decision-only blind spots, and a pilot of one testing agent with deterministic checks.
 
 ## What we learned
 
@@ -25,6 +25,14 @@ The [AT-004 offline replay](examples/agentic-testing-methods/README.md#at-004-de
 The same Tuesday question was ineffective when both orders arrived Tuesday and useful when the other order arrived Wednesday. In the compound case, the same helpful order-number question could accompany an unsupported refund promise. Judging each requirement separately exposed the difference.
 
 Across the original and expanded live pilots, all five replies passed the label check and the qualitative requirements assessment. The selected saved replies demonstrate a coverage gap. The live runs provide five observations of agent behavior.
+
+## One testing agent with deterministic checks
+
+The [AT-005 saved-reply comparison](examples/agentic-testing-methods/README.md#at-005-testing-profile) reuses the same reply and evidence across methods. The decision-only scorer passed all 12 scripted replay labels and left all 18 response requirements unchecked. A planted tester judgment incorrectly accepted a Tuesday question when both orders arrived Tuesday. The deterministic check corrected that error and preserved the pass when only one order arrived Tuesday. The scripted tester matched 17 of 18 fixture assessments before that check and 18 of 18 after it.
+
+In a six-completion live pilot on saved replies, the testing agent and the combined profile both matched all 10 fixture assessments. This included three failures, one of them an implied refund guarantee in a reply with a useful question and correct delivery evidence. Deterministic checks confirmed five of the 10 verdicts. The wording of the guarantee remained a contextual judgment. All six calls reported usage, totaling 7,672 tokens.
+
+The scripted replay shows how a check can correct a specific tester error. The live pilot observed no tester error for the checks to correct. The assessments are hand-written and await independent review. Reliability across reviewers, domains and repeated runs remains unmeasured.
 
 ## How far to test a conversation
 
