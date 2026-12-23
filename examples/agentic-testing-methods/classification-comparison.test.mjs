@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
-import { classificationMenu, compareClassification, liveClassificationPlan } from './classification-comparison.mjs';
+import { classificationMenu, compareClassification, liveClassificationPlan, previewClassification,
+  runSingleClassification } from './classification-comparison.mjs';
 import { runDirectory } from './ui-runner.mjs';
 import { createUiServer } from './ui-server.mjs';
 
@@ -205,4 +206,41 @@ test('the main runner can classify at selected levels with one configuration and
     await new Promise((resolve) => server.close(resolve));
     for (const id of [offlineId, liveId]) rmSync(new URL(`${id}.json`, runDirectory), { force: true });
   }
+});
+
+test('predefined datasets keep their own records, allowed levels, and independently scored expectations', async () => {
+  const reference = { ...baseline, agent: 'reference-v1' };
+  for (const dataset of classificationMenu.datasets) {
+    for (const pairing of dataset.pairings) {
+      const [instructionLevel, dataLevel] = pairing.split('/').map(Number);
+      const config = { ...reference, dataset: dataset.id, instructionLevel, dataLevel };
+      const preview = await previewClassification(config, { live: false });
+      const report = await runSingleClassification(randomUUID(), config, { live: false });
+      assert.equal(report.config.dataset, dataset.id);
+      assert.equal(report.metrics.passed, report.caseBudget);
+      assert.deepEqual(preview.cases.map(({ request }) => request), report.cases.map(({ input }) => input));
+      assert(preview.cases.every(({ request }) => !Object.hasOwn(request, 'expected')));
+    }
+  }
+  const matching = { ...reference, dataset: 'customer-shipments-v1', dataLevel: 4 };
+  const shipmentCases = await runSingleClassification(randomUUID(), matching, { live: false });
+  assert.deepEqual(shipmentCases.cases.map(({ answer }) => answer.decision), ['ELIGIBLE', 'NEEDS_CLARIFICATION']);
+  await assert.rejects(previewClassification({ ...matching, instructionLevel: 2 }, { live: false }), /no predefined fixtures/);
+
+  const liveConfig = { ...liveClassificationPlan.baseline, dataset: 'membership-returns-v1', instructionLevel: 3 };
+  const adapter = {
+    preview: (input) => input,
+    run: async ({ input }, options) => {
+      assert.equal(options.maxCompletions, 1);
+      assert.equal(input.records.orders[0].customerId, 'sample-customer-101');
+      assert.equal(input.records.orders[0].previousPartialRefund, true);
+      return { dispatched: 1, entries: [{
+        answer: { decision: 'MANUAL_REVIEW' }, usage: { input: 100, output: 10, total: 110 },
+      }] };
+    },
+  };
+  const livePreview = await previewClassification(liveConfig, { live: true, adapter });
+  const liveRun = await runSingleClassification(randomUUID(), liveConfig, { live: true, adapter });
+  assert.deepEqual(livePreview.cases[0].request, liveRun.cases[0].input);
+  assert.equal(liveRun.metrics.passed, 1);
 });

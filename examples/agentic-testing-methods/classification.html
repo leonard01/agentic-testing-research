@@ -91,14 +91,14 @@
     </section>
   </main>
   <script type="module">
-    import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
+    import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
     import { appendResultDetails } from '/result-details.mjs';
     import { openRequestPreview } from '/request-preview.mjs';
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
     const sides = { baseline: 'Baseline', comparison: 'Comparison' };
-    const labels = { agent: 'Agent profile', testing: 'Testing profile',
+    const labels = { dataset: 'Dataset', agent: 'Agent profile', testing: 'Testing profile',
       instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
     const panels = {};
     let menu, saved, offlineSettings, busy = false;
@@ -113,7 +113,7 @@
     const settings = (side) => panels[side].values();
     const format = (key, value) => formatClassificationSetting(menu, key, value);
     function fillPanel(side) {
-      const panel = classificationControls(menu, side, sides[side]);
+      const panel = classificationControls(menu, side, sides[side], { fixedLiveDataset: true });
       panel.element.classList.add('panel');
       panels[side] = panel;
       el('settings').append(panel.element);
@@ -134,11 +134,12 @@
         panel.element.disabled = busy;
         panel.refresh();
       }
-      const unsupported = [left, right].some((config) => !menu.pairings.includes(config.instructionLevel + '/' + config.dataLevel));
+      const unsupported = [left, right].some((config) =>
+        !datasetPairings(menu, config).includes(config.instructionLevel + '/' + config.dataLevel));
       const matchesLive = [left, right].every((config, index) => Object.keys(labels)
         .every((key) => config[key] === menu.live[index === 0 ? 'baseline' : 'comparison'][key]));
-      const error = live && !matchesLive ? 'The live pilot uses Instruction 1 vs 2 with Data 1 on both sides.' : unsupported
-        ? 'This pairing has no predefined fixtures. Choose Data 1, Instruction 1, or Instruction 4 with Data 4.'
+      const error = live && !matchesLive ? 'The live pilot uses the original dataset with Instruction 1 vs 2 and Data 1.' : unsupported
+        ? 'A selected dataset has no fixtures at those complexity levels.'
         : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
       el('execution-mode').disabled = busy;
       el('live-mode').disabled = !menu.live.enabled;

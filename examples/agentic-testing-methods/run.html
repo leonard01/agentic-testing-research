@@ -90,7 +90,7 @@
   </div>
 </main>
 <script type="module">
-  import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
+  import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';
 
@@ -116,12 +116,13 @@
     const classify = classification();
     const available = classify ? menu?.live.singleEnabled : enabled;
     const config = controls?.values();
-    const supported = !classify || menu?.pairings.includes(config?.instructionLevel + '/' + config?.dataLevel);
+    const pairs = datasetPairings(menu, config);
+    const supported = !classify || pairs.includes(config?.instructionLevel + '/' + config?.dataLevel);
     el('task').disabled = busy;
     el('classification-settings').hidden = !classify;
     el('cases').hidden = classify;
     el('coverage').hidden = !classify || !loaded || supported;
-    el('coverage').textContent = 'Choose Data 1, Instruction 1, or Instruction 4 with Data 4 to use the available fixtures.';
+    el('coverage').textContent = 'This dataset supports ' + pairs.map((pair) => 'I' + pair.replace('/', ' / D')).join(', ') + '.';
     el('live-label').textContent = classify && available ? menu.live.agentLabel : 'Live adapter';
     el('live-warning').hidden = !live;
     el('call-count').textContent = classify
@@ -146,6 +147,7 @@
     const { config } = record;
     const description = [config.instructionLevel, config.dataLevel]
       .map((value, index) => formatClassificationSetting(menu, index === 0 ? 'instructionLevel' : 'dataLevel', value));
+    description.unshift(formatClassificationSetting(menu, 'dataset', config.dataset));
     el('summary').replaceChildren(node('p', description.join(' / ')),
       node('p', record.metrics.passed + ' passed · ' + record.metrics.failed + ' failed · '
         + record.metrics.unassessable + ' unassessable', 'muted'));
@@ -265,7 +267,7 @@
     if (event.target.name === 'mode' && classification()) {
       const current = controls.values();
       if (liveMode()) offlineConfig = current;
-      const levels = { instructionLevel: current.instructionLevel, dataLevel: current.dataLevel };
+      const levels = { instructionLevel: current.instructionLevel, dataLevel: current.dataLevel, dataset: current.dataset };
       controls.set({ ...(liveMode() ? menu.live.baseline : offlineConfig), ...levels }, liveMode());
     } else if (event.target.closest('#classification-settings') && !liveMode()) {
       offlineConfig = controls.values();

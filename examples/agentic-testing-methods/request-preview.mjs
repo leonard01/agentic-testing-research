@@ -43,7 +43,7 @@ export async function openRequestPreview({ trigger, nonce, mode, selections }) {
     }));
     status.textContent = 'Preview only. No classifier request was sent.';
     for (const preview of previews) {
-      const levels = 'Instruction ' + preview.instructionLevel + ' · Data ' + preview.dataLevel;
+      const levels = preview.datasetLabel + ' · Instruction ' + preview.instructionLevel + ' · Data ' + preview.dataLevel;
       content.append(node('h3', preview.label ? preview.label + ' · ' + levels : levels));
       for (const [index, item] of preview.cases.entries()) {
         const details = node('details');

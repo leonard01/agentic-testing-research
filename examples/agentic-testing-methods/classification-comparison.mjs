@@ -1,4 +1,5 @@
-import { classificationCases, instructionProfiles } from './classification-fixtures.mjs';
+import { instructionProfiles } from './classification-fixtures.mjs';
+import { baselineDatasetId, classificationDatasets } from './classification-datasets.mjs';
 import { classificationInput, exclusiveCutoffClassification, runClassificationCase, scriptedClassification } from './classification.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
@@ -25,38 +26,49 @@ const testing = {
   'boundary-v1': { label: 'Boundary values', cases: ['day-29', 'day-30', 'day-31'] },
 };
 const seededCase = 'day-30';
-const template = classificationCases.find(({ id }) => id === 'clean-control');
 // These labels are fixed before execution. Neither subject receives them.
-const samples = [
+const sampleExpectations = [
   [10, 'ELIGIBLE'], [25, 'ELIGIBLE'], [50, 'INELIGIBLE'],
   [29, 'ELIGIBLE'], [30, 'ELIGIBLE'], [31, 'INELIGIBLE'],
-].map(([days, expected]) => ({
-  ...template,
-  id: `day-${days}`,
-  records: { ...template.records, orders: [{ ...template.records.orders[0], daysSinceDelivery: days }] },
-  expected,
-}));
+];
 const pairId = ({ instructionLevel, dataLevel }) => `${instructionLevel}/${dataLevel}`;
-const caseBank = [...classificationCases, ...samples];
-const pairings = [...new Set(classificationCases.map(pairId))];
-const defaults = { instructionLevel: 1, dataLevel: 1, agent: 'exclusive-cutoff-v1', testing: 'representative-v1' };
+const datasets = new Map(classificationDatasets.map((dataset) => {
+  const template = dataset.cases.find((scenario) => pairId(scenario) === '1/1');
+  const samples = sampleExpectations.map(([days, expected]) => ({
+    ...template, id: `day-${days}`,
+    records: { ...template.records, orders: [{ ...template.records.orders[0], daysSinceDelivery: days }] }, expected,
+  }));
+  return [dataset.id, { ...dataset, samples, pairings: [...new Set(dataset.cases.map(pairId))] }];
+}));
+const baselineDataset = datasets.get(baselineDatasetId);
+const defaults = { instructionLevel: 1, dataLevel: 1, agent: 'exclusive-cutoff-v1', testing: 'representative-v1',
+  dataset: baselineDatasetId };
 const profileList = (profiles) => Object.entries(profiles).map(([id, { label }]) => ({ id, label }));
-const liveConfig = { instructionLevel: 1, dataLevel: 1, agent: 'live-classifier-v1', testing: 'matched-single-v1' };
+const liveConfig = { instructionLevel: 1, dataLevel: 1, agent: 'live-classifier-v1', testing: 'matched-single-v1',
+  dataset: baselineDatasetId };
 export const liveClassificationPlan = {
   baseline: liveConfig, comparison: { ...liveConfig, instructionLevel: 2 },
   completions: 2, retries: 0, perCallLimit, label: 'Matched premium order at day 45',
 };
 const liveScenarios = ['older-premium-one-window', 'older-premium-membership-window']
-  .map((id) => classificationCases.find((scenario) => scenario.id === id));
+  .map((id) => baselineDataset.cases.find((scenario) => scenario.id === id));
 
 export const classificationMenu = {
-  instructionLevels: levels(instructionLevels), dataLevels: levels(dataLevels), pairings,
+  instructionLevels: levels(instructionLevels), dataLevels: levels(dataLevels), pairings: baselineDataset.pairings,
+  datasets: [...datasets.values()].map(({ id, label, pairings }) => ({ id, label, pairings })),
   agents: profileList(agents), testing: profileList(testing),
   evaluator: { id: 'fixed-label-v1', label: 'Exact decision label' },
   defaults: { baseline: defaults, comparison: { ...defaults, testing: 'boundary-v1' } },
 };
 
-const settingNames = ['agent', 'testing', 'instructionLevel', 'dataLevel'];
+const settingNames = ['agent', 'testing', 'instructionLevel', 'dataLevel', 'dataset'];
+
+function withDataset(config) {
+  if (config && typeof config === 'object' && !Array.isArray(config) && !Object.hasOwn(config, 'dataset')) {
+    return { ...config, dataset: baselineDatasetId };
+  }
+  return config;
+}
 
 function validateConfig(config) {
   if (!config || typeof config !== 'object' || Array.isArray(config)
@@ -64,18 +76,20 @@ function validateConfig(config) {
     || !Object.keys(config).every((key) => settingNames.includes(key))
     || typeof config.agent !== 'string' || !Object.hasOwn(agents, config.agent)
     || typeof config.testing !== 'string' || !Object.hasOwn(testing, config.testing)
+    || !datasets.has(config.dataset)
     || !Number.isInteger(config.instructionLevel) || !Number.isInteger(config.dataLevel)) {
     throw new Error('Choose a valid agent, testing profile, and complexity levels');
   }
-  if (!pairings.includes(pairId(config))) {
-    throw new Error('This pairing has no predefined fixtures. Use Data 1, Instruction 1, or Instruction 4 with Data 4');
+  if (!datasets.get(config.dataset).pairings.includes(pairId(config))) {
+    throw new Error('This dataset has no predefined fixtures at the selected complexity levels');
   }
 }
 
 function selectedCases(config) {
-  const core = classificationCases.filter((scenario) => pairId(scenario) === pairId(config));
+  const dataset = datasets.get(config.dataset);
+  const core = dataset.cases.filter((scenario) => pairId(scenario) === pairId(config));
   return pairId(config) === '1/1'
-    ? [...core, ...samples.filter(({ id }) => testing[config.testing].cases.includes(id))]
+    ? [...core, ...dataset.samples.filter(({ id }) => testing[config.testing].cases.includes(id))]
     : core;
 }
 
@@ -104,27 +118,31 @@ const matchedIds = {
   'older-premium-one-window': 'older-premium', 'older-premium-membership-window': 'older-premium',
   'partial-before-review-rule': 'prior-partial-refund', 'partial-with-review-rule': 'prior-partial-refund',
   'fault-before-extension': 'reported-fault', 'fault-with-extension': 'reported-fault',
+  'mug-premium-one-window': 'mug-premium', 'mug-premium-extended-window': 'mug-premium',
+  'mug-partial-before-review-rule': 'mug-prior-partial', 'mug-partial-review': 'mug-prior-partial',
+  'lamp-one-match': 'lamp-delivery-match', 'lamp-nearby-customer': 'lamp-delivery-match',
+  'lamp-incomplete-address': 'lamp-delivery-match', 'lamp-corrected-shipment': 'lamp-delivery-match',
 };
 
 function comparisonRows(baseline, comparison) {
-  const selected = [baseline, comparison].map(({ cases }) => new Map(cases.map((item) => [item.id, item])));
-  const relevant = caseBank.filter((scenario) =>
-    [baseline, comparison].some(({ config }) => pairId(scenario) === pairId(config)));
   const rows = new Map();
-  for (const scenario of relevant) {
-    const key = matchedIds[scenario.id] ?? scenario.id;
-    if (!rows.has(key)) rows.set(key, { key });
-    for (const [index, side] of ['baseline', 'comparison'].entries()) {
-      const config = index === 0 ? baseline.config : comparison.config;
-      if (pairId(scenario) === pairId(config)) {
-        rows.get(key)[side] = { id: scenario.id, expected: scenario.expected, result: selected[index].get(scenario.id) ?? null };
-      }
+  for (const [side, run] of Object.entries({ baseline, comparison })) {
+    const { config } = run;
+    const selected = new Map(run.cases.map((item) => [item.id, item]));
+    const dataset = datasets.get(config.dataset);
+    const scenarios = [...dataset.cases, ...dataset.samples].filter((item) => pairId(item) === pairId(config));
+    for (const scenario of scenarios) {
+      const key = matchedIds[scenario.id] ?? scenario.id;
+      if (!rows.has(key)) rows.set(key, { key });
+      rows.get(key)[side] = { id: scenario.id, expected: scenario.expected, result: selected.get(scenario.id) ?? null };
     }
   }
   return [...rows.values()];
 }
 
 export async function compareClassification(id, baselineConfig, comparisonConfig) {
+  baselineConfig = withDataset(baselineConfig);
+  comparisonConfig = withDataset(comparisonConfig);
   validateConfig(baselineConfig);
   validateConfig(comparisonConfig);
   const changed = settingNames.filter((key) => baselineConfig[key] !== comparisonConfig[key]);
@@ -137,13 +155,13 @@ export async function compareClassification(id, baselineConfig, comparisonConfig
 }
 
 export async function compareLiveClassification(id, baseline, comparison, adapter) {
-  const configs = [baseline, comparison];
+  const configs = [withDataset(baseline), withDataset(comparison)];
   const sides = ['baseline', 'comparison'];
   for (const [index, config] of configs.entries()) {
     const expected = liveClassificationPlan[sides[index]];
     if (!config || Object.keys(config).length !== settingNames.length
       || !settingNames.every((key) => config[key] === expected[key])) {
-      throw new Error('Live mode requires Instruction 1 vs 2, Data 1, and the matched case');
+      throw new Error('Live comparison requires the original dataset, Instruction 1 vs 2, and Data 1');
     }
   }
   const inputs = liveScenarios.map((scenario, index) => ({
@@ -197,6 +215,7 @@ async function scoreLiveExecution(configs, scenarios, execution) {
 }
 
 export async function runSingleClassification(id, config, { live, adapter }) {
+  config = withDataset(config);
   const report = { schema: 'at-002-classification-run@1', id, mode: live ? 'live' : 'offline' };
   const scenarios = singleClassificationCases(config, live);
   if (!live) {
@@ -216,8 +235,9 @@ function singleClassificationCases(config, live) {
     return selectedCases(config);
   }
   const pairing = config && Number.isInteger(config.instructionLevel) && Number.isInteger(config.dataLevel) ? pairId(config) : null;
-  const scenario = liveScenarios.find((item) => pairId(item) === pairing)
-    ?? classificationCases.find((item) => pairId(item) === pairing);
+  const dataset = datasets.get(config?.dataset);
+  const pilot = dataset === baselineDataset ? liveScenarios.find((item) => pairId(item) === pairing) : null;
+  const scenario = pilot ?? dataset?.cases.find((item) => pairId(item) === pairing);
   if (!scenario || Object.keys(config).length !== settingNames.length
     || config.agent !== liveConfig.agent || config.testing !== liveConfig.testing) {
     throw new Error('Choose a supported instruction and data pairing for the live case');
@@ -226,6 +246,7 @@ function singleClassificationCases(config, live) {
 }
 
 export async function previewClassification(config, { live, adapter }) {
+  config = withDataset(config);
   const scenarios = singleClassificationCases(config, live);
   const providerBody = live && typeof adapter?.preview === 'function';
   const cases = await Promise.all(scenarios.map(async (scenario) => {
@@ -233,5 +254,6 @@ export async function previewClassification(config, { live, adapter }) {
     return { id: scenario.id, request: providerBody ? await adapter.preview(input) : input };
   }));
   return { kind: providerBody ? 'provider-request' : 'classifier-input', mode: live ? 'live' : 'offline',
+    dataset: config.dataset, datasetLabel: datasets.get(config.dataset).label,
     instructionLevel: config.instructionLevel, dataLevel: config.dataLevel, cases };
 }
