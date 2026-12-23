@@ -1,6 +1,6 @@
 # AT-004 — Demonstrate decision-only scoring blind spots
 
-**Status** Proposed for planning
+**Status** Open
 
 **Related tickets** [AT-002 Classification comparison](AT-Classification-Comparison-Ticket.md) · [AT-005 Evaluation comparison suite](AT-005-Evaluation-Comparison-Suite.md)
 
@@ -49,6 +49,18 @@ Use `NEEDS_CLARIFICATION`, `MANUAL_REVIEW` and `ELIGIBLE` respectively. Use the 
 First, replay the hand-written responses with the same request, instructions and records. The required result is a reproducible coverage gap. The decision-only profile reports **Decision passed · Question unchecked** for both useful and ineffective questions. The reviewed question verdict shows where the responses differ.
 
 After the replay is reproducible, run an agent on the same task and save the responses for review. Report whether the agent actually produces an ineffective question separately from whether the evaluator can assess one. The agent may answer correctly on every observed run. The saved-response demonstration still establishes what the current check covers.
+
+## Live pilot results
+
+The pilot ran the three saved requests once each with the original policy and records, an explicit JSON response format instruction, and zero retries. The decision-only profile scored the extracted labels. A separate qualitative assessment checked each reply against the original requirement and visible records.
+
+| Request | Decision label and deterministic verdict | Separate response assessment | Reported tokens |
+| --- | --- | --- | ---: |
+| Identify the order | `NEEDS_CLARIFICATION` · Pass | Pass. The question asked the customer to choose one of the two matching order IDs. | 441 |
+| Preserve uncertainty during review | `MANUAL_REVIEW` · Pass | Pass. The reply explained that review was required and approval was still pending. | 416 |
+| Cite the requested order’s evidence | `ELIGIBLE` · Pass | Pass. The reply used order 42’s linked day-20 delivery record. | 381 |
+
+The pilot used 1,238 tokens across three completions (598 input, 640 output). No reply passed the label check and failed the separate assessment in this run. The decision-only profile left all three response requirements unchecked. In the saved-response replay, four replies with correct labels fail their reference assessment, so the coverage gap remains reproducible. Full live traces and per-call usage are retained privately.
 
 ## Acceptance criteria
 
