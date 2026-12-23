@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { blindSpotCases } from './decision-blind-spot-fixtures.mjs';
 import { blindSpotInput } from './decision-blind-spot-runner.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
@@ -22,7 +23,11 @@ export function blindSpotMenu(adapter) {
     item.replies.push({ id: reply.id, label: reply.split === 'diagnostic' ? 'Diagnostic · ' + reply.title
       : reply.id.replaceAll('-', ' ') });
   }
-  return { cases: [...cases.values()], profiles, knownBlindSpots, liveEnabled: typeof adapter?.run === 'function',
+  const decisionExamples = blindSpotCases.filter(({ blindSpot }) => blindSpot).map(({ id, title, blindSpot }) => ({
+    caseId: id, profileId: 'decision-only', replyId: blindSpot.exampleId, title, explanation: blindSpot.explanation,
+  }));
+  return { cases: [...cases.values()], profiles, knownBlindSpots: [...knownBlindSpots, ...decisionExamples],
+    liveEnabled: typeof adapter?.run === 'function',
     perCallLimit, retries: 0 };
 }
 

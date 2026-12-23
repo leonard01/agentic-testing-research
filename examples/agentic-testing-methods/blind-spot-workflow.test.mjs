@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { createUiServer } from './ui-server.mjs';
+import { explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
 import { profileId } from './testing-profile.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
@@ -68,6 +69,19 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(labelOnly.baseline.decision.status, 'PASS');
     assert.equal(labelOnly.stages.length, 1);
     assert.equal(labelOnly.baseline.requirements[2].check.status, 'UNCHECKED');
+    const explanation = explainBlindSpotVerdict(labelOnly);
+    assert.equal(explanation.title, 'Decision label passed · 3 requirements unchecked');
+    assert(explanation.rows.every(({ error }) => error === null));
+    const linkedPage = await fetch(origin + '/blind-spots?run=' + labelOnly.id);
+    assert.equal(linkedPage.status, 200);
+    const coverage = await submit({ mode: 'saved', profileId: 'decision-only', replyId: 'assurance-with-evidence' });
+    assert.equal(explainBlindSpotVerdict(coverage).title, 'Coverage gap demonstrated · 1 failed requirement unchecked');
+    const diagnostic = await submit({ caseId: 'clarification', mode: 'saved', replyId: 'unrelated-order-number' });
+    assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, 'False pass');
+    const falseFail = structuredClone(diagnostic);
+    falseFail.checks[0].reference.status = 'PASS';
+    falseFail.checks[0].methods.withChecks.status = 'FAIL';
+    assert.equal(explainBlindSpotVerdict(falseFail).rows[0].error, 'False fail');
     const enhanced = await submit({ mode: 'live', confirmLive: true });
     assert.equal(calls.length, 3);
     assert.deepEqual(enhanced.stages.map(({ role }) => role), ['subject', 'tester']);

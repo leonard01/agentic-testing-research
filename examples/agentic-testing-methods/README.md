@@ -77,6 +77,8 @@ In **Blind spots**, choose a **Case**, then a **Testing profile**. Select **Save
 
 With a live adapter configured, select **Fresh reply · live** and confirm the displayed call count. **Decision only** uses one completion for the agent under test. **One testing agent with deterministic checks** sends the fresh reply to the tester in a second completion. If the first reply is unavailable or its usage fails validation, the tester is skipped. Each call has a 10,000-token limit and zero retries. The downloadable result shows both roles, their requests and responses, checklist verdicts, and reported usage. Fresh replies have no hand-written reference judgment.
 
+The result leads with what the selected profile assessed. An unchecked requirement with a failed saved reference demonstrates a coverage gap. A false pass or false fail requires a profile verdict that disagrees with the reference for the same reply. **Link to this run** reopens the saved result on the same machine without rerunning it.
+
 ```sh
 node examples/agentic-testing-methods/testing-profile-replay.mjs
 ```

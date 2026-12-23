@@ -1,3 +1,5 @@
+import { explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+
 function element(tag, content, className) {
   const node = document.createElement(tag);
   if (content !== undefined) node.textContent = content;
@@ -16,39 +18,56 @@ function verdictLine(label, verdict) {
   return element('p', label + ' · ' + verdict.status + ' · ' + verdict.reason + citations);
 }
 
-function renderRun(container, run) {
+function renderRun(container, run, examples, openExample) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
+  const explanation = explainBlindSpotVerdict(run);
+  const summary = element('section', undefined, 'verdict-summary');
+  summary.append(element('h3', explanation.title), element('p', explanation.explanation));
+  const caseExample = examples.find(({ caseId, profileId }) => caseId === run.caseId && profileId === run.profile.id);
+  if (!saved && caseExample && run.baseline) {
+    const link = element('a', 'Show a saved reply that exposes this gap');
+    link.href = '#testing-saved-example';
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      openExample(caseExample.replyId, caseExample.caseId, caseExample.profileId);
+    });
+    summary.append(link);
+  }
+  card.append(summary);
   if (run.baseline) {
     card.append(element('p', 'Decision label · ' + run.baseline.decision.status + ' · Expected '
       + run.baseline.expectedDecision + ' · Received ' + (run.baseline.decisionInput?.decision ?? 'none')));
   }
-  if (run.knownBlindSpot) {
+  const known = run.knownBlindSpot ?? (saved && caseExample?.replyId === run.replyId ? caseExample : null);
+  if (known) {
     const notice = element('div', undefined, 'blind-spot-notice');
-    notice.append(element('strong', run.knownBlindSpot.title), element('p', run.knownBlindSpot.explanation));
+    notice.append(element('strong', known.title), element('p', known.explanation));
     card.append(notice);
   }
-  const inputs = element('div', undefined, 'inspection-columns');
-  inputs.append(jsonPanel(saved ? 'Case input' : 'Request to agent under test', run.input),
-    jsonPanel(saved ? 'Saved output' : 'Agent output', run.stages[0]?.outputText ?? run.answer ?? 'No reply received.'));
-  card.append(inputs);
-
-  for (const check of run.checks ?? run.baseline?.requirements ?? []) {
+  for (const check of explanation.rows) {
     const panel = element('section', undefined, 'inspection-panel');
-    panel.append(element('h3', check.label), element('p', check.description));
-    const verdict = enhanced ? check.methods?.withChecks : check.methods?.decisionOnly ?? check.check;
+    const { verdict, error } = check;
+    panel.append(element('h3', check.label + ' · ' + (error ?? verdict?.status ?? 'Unresolved')),
+      element('p', check.description));
     if (check.reference) panel.append(verdictLine('Saved reference', check.reference));
     const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
     if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
     if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
-    if (enhanced && check.methods?.agentOnly && verdict.source !== 'testing-agent') {
+    if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
       panel.append(verdictLine('Original tester judgment', check.methods.agentOnly));
     }
     card.append(panel);
   }
+  const inputs = element('div', undefined, 'inspection-columns');
+  inputs.append(jsonPanel(saved ? 'Case input' : 'Request to agent under test', run.input),
+    jsonPanel(saved ? 'Saved output' : 'Agent output', run.stages[0]?.outputText ?? run.answer ?? 'No reply received.'));
+  const raw = element('details');
+  raw.append(element('summary', 'Full request and agent output'), inputs);
+  card.append(raw);
   if (run.stages.length) {
     const details = element('details');
     details.append(element('summary', 'Live completions and token usage'));
@@ -74,7 +93,11 @@ function renderRun(container, run) {
   const download = element('a', 'Download run evidence');
   download.href = '/runs/' + run.id + '.json';
   download.download = run.id + '.json';
-  card.append(download);
+  const permalink = element('a', 'Link to this run');
+  permalink.href = '/blind-spots?run=' + run.id;
+  const links = element('div', undefined, 'actions');
+  links.append(download, permalink);
+  card.append(links);
   container.replaceChildren(card);
 }
 
@@ -136,6 +159,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     reply.replaceChildren(...(chosenCase()?.replies ?? []).map(({ label, id }) => new Option(label, id)));
   }
 
+  function showRun(run) {
+    renderRun(result, run, menu.knownBlindSpots, openExample);
+  }
+
   async function execute() {
     if (run.disabled) return;
     const mode = source.value;
@@ -150,7 +177,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
         headers: { 'Content-Type': 'application/json', 'X-UI-Session': nonce }, body: JSON.stringify(body) });
       const run = await response.json();
       if (!response.ok) throw new Error(run.error);
-      renderRun(result, run);
+      showRun(run);
       status.textContent = run.status === 'complete' ? 'Run saved.' : 'Run stopped. Available evidence was saved.';
     } catch (error) {
       status.textContent = error.message;
@@ -160,12 +187,12 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     }
   }
 
-  function openExample(replyId, caseId) {
+  function openExample(replyId, caseId, selectedProfile) {
     if (busy) return;
     const item = menu.cases.find((item) => (!caseId || item.id === caseId) && item.replies.some(({ id }) => id === replyId));
     if (!item) return;
     choose.value = item.id;
-    profile.value = menu.profiles[1].id;
+    profile.value = selectedProfile ?? menu.profiles[1].id;
     source.value = 'saved';
     loadReplies();
     reply.value = replyId;
@@ -173,12 +200,16 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     void execute();
   }
 
-  by('[data-blind-example-list]').append(...menu.knownBlindSpots.map(({ replyId, title, explanation }) => {
+  const distinctExamples = new Map();
+  for (const example of menu.knownBlindSpots) {
+    if (!distinctExamples.has(example.replyId)) distinctExamples.set(example.replyId, example);
+  }
+  by('[data-blind-example-list]').append(...[...distinctExamples.values()].map(({ caseId, profileId, replyId, title, explanation }) => {
     const card = element('article', undefined, 'blind-spot-notice');
     const link = element('a', 'Show saved example');
     link.href = '#testing-saved-example';
     link.setAttribute('aria-label', 'Show saved example for ' + title);
-    link.addEventListener('click', () => openExample(replyId));
+    link.addEventListener('click', () => openExample(replyId, caseId, profileId));
     card.append(element('strong', title), element('p', explanation), link);
     return card;
   }));
@@ -195,5 +226,22 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     if (params.has('reply')) openExample(params.get('reply'), params.get('case'));
   }
   window.addEventListener('hashchange', openLinkedReply);
-  openLinkedReply();
+  const savedRunId = new URLSearchParams(location.search).get('run');
+  if (!savedRunId) {
+    openLinkedReply();
+    return;
+  }
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(savedRunId)) throw new Error('Invalid run link.');
+  const savedResponse = await fetch('/runs/' + savedRunId + '.json', { cache: 'no-store' });
+  if (!savedResponse.ok) throw new Error('This run is unavailable on this machine.');
+  const savedRun = await savedResponse.json();
+  if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a Blind spots run.');
+  choose.value = savedRun.caseId;
+  profile.value = savedRun.profile.id;
+  source.value = savedRun.mode;
+  loadReplies();
+  if (savedRun.replyId) reply.value = savedRun.replyId;
+  sync();
+  showRun(savedRun);
+  status.textContent = 'Saved run loaded.';
 }

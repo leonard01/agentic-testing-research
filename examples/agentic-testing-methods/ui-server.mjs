@@ -19,7 +19,7 @@ const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const blindSpotsPage = readFileSync(new URL('./blind-spots.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
-  'testing-profile-view.mjs'].map((name) =>
+  'testing-profile-view.mjs', 'blind-spot-verdict.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -94,7 +94,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
-    if (request.method === 'GET' && path === '/blind-spots') {
+    if (request.method === 'GET' && (path === '/blind-spots' || path.startsWith('/blind-spots?'))) {
       send(response, 200, 'text/html; charset=utf-8', blindSpotsPage.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
       return;
