@@ -85,27 +85,9 @@
       <a id="download">Download saved comparison</a>
     </section>
   </main>
-  <template id="settings-template">
-    <fieldset class="panel">
-      <legend></legend>
-      <label>Agent profile<select data-setting="agent"></select></label>
-      <label>Testing profile<select data-setting="testing"></select></label>
-      <div class="level" data-level="instructionLevel">
-        <div><label>Instruction complexity</label><button type="button" class="info secondary"
-          aria-label="Read more about instruction complexity" aria-expanded="false">Read more</button></div>
-        <input type="range" min="1" max="4" step="1" data-setting="instructionLevel">
-        <output></output><p class="muted"></p><dl class="examples" hidden></dl>
-      </div>
-      <div class="level" data-level="dataLevel">
-        <div><label>Data complexity</label><button type="button" class="info secondary"
-          aria-label="Read more about data complexity" aria-expanded="false">Read more</button></div>
-        <input type="range" min="1" max="4" step="1" data-setting="dataLevel">
-        <output></output><p class="muted"></p><dl class="examples" hidden></dl>
-      </div>
-    </fieldset>
-  </template>
-  <script>
-    'use strict';
+  <script type="module">
+    import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
+
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
     const sides = { baseline: 'Baseline', comparison: 'Comparison' };
@@ -121,48 +103,19 @@
       if (className) element.className = className;
       return element;
     }
-    const levelList = (key) => key === 'instructionLevel' ? menu.instructionLevels : menu.dataLevels;
-    const format = (key, value) => {
-      if (value === 'live-classifier-v1') return menu.live.agentLabel;
-      if (value === 'matched-single-v1') return 'One matched case';
-      if (key === 'agent' || key === 'testing') return menu[key === 'agent' ? 'agents' : key].find(({ id }) => id === value).label;
-      return value + ' · ' + levelList(key)[value - 1].name;
-    };
-    const settings = (side) => Object.fromEntries(Array.from(panels[side].querySelectorAll('[data-setting]'),
-      (input) => [input.dataset.setting, input.type === 'range' ? Number(input.value) : input.value]));
+    const settings = (side) => panels[side].values();
+    const format = (key, value) => formatClassificationSetting(menu, key, value);
     function fillPanel(side) {
-      const panel = el('settings-template').content.firstElementChild.cloneNode(true);
-      panel.querySelector('legend').textContent = sides[side];
-      for (const group of panel.querySelectorAll('[data-level]')) {
-        const key = group.dataset.level;
-        const input = group.querySelector('input');
-        const more = group.querySelector('button');
-        const examples = group.querySelector('dl');
-        input.id = side + '-' + key;
-        input.value = menu.defaults[side][key];
-        group.querySelector('label').htmlFor = input.id;
-        examples.id = input.id + '-examples';
-        more.setAttribute('aria-controls', examples.id);
-        more.addEventListener('click', () => {
-          examples.hidden = !examples.hidden;
-          more.setAttribute('aria-expanded', String(!examples.hidden));
-        });
-        for (const item of levelList(key)) examples.append(node('dt', item.level + ' · ' + item.name), node('dd', item.example));
-      }
+      const panel = classificationControls(menu, side, sides[side]);
+      panel.element.classList.add('panel');
       panels[side] = panel;
-      el('settings').append(panel);
+      el('settings').append(panel.element);
     }
     function setMode() {
       const live = liveMode();
       if (live) offlineSettings = Object.fromEntries(Object.keys(sides).map((side) => [side, settings(side)]));
       for (const side of Object.keys(sides)) {
-        const config = live ? menu.live[side] : offlineSettings?.[side] ?? menu.defaults[side];
-        for (const key of ['agent', 'testing']) {
-          const field = panels[side].querySelector('[data-setting="' + key + '"]');
-          const list = live ? [{ id: config[key], label: format(key, config[key]) }] : menu[key === 'agent' ? 'agents' : key];
-          field.replaceChildren(...list.map(({ label, id }) => new Option(label, id)));
-        }
-        for (const input of panels[side].querySelectorAll('[data-setting]')) input.value = config[input.dataset.setting];
+        panels[side].set(live ? menu.live[side] : offlineSettings?.[side] ?? menu.defaults[side], live);
       }
     }
     function sync() {
@@ -171,14 +124,8 @@
       const right = settings('comparison');
       const changed = Object.keys(left).filter((key) => left[key] !== right[key]);
       for (const panel of Object.values(panels)) {
-        panel.disabled = busy;
-        for (const input of panel.querySelectorAll('input[type=range]')) {
-          const item = levelList(input.dataset.setting)[Number(input.value) - 1];
-          const value = item.level + ' · ' + item.name;
-          input.setAttribute('aria-valuetext', value);
-          input.parentElement.querySelector('output').textContent = value;
-          input.parentElement.querySelector('p').textContent = item.description;
-        }
+        panel.element.disabled = busy;
+        panel.refresh();
       }
       const unsupported = [left, right].some((config) => !menu.pairings.includes(config.instructionLevel + '/' + config.dataLevel));
       const matchesLive = [left, right].every((config, index) => Object.keys(labels)
@@ -261,8 +208,7 @@
       sync();
     });
     el('copy').addEventListener('click', () => {
-      const source = settings('baseline');
-      for (const input of panels.comparison.querySelectorAll('[data-setting]')) input.value = source[input.dataset.setting];
+      panels.comparison.set(settings('baseline'), false);
       sync();
     });
     el('configuration').addEventListener('submit', async (event) => {

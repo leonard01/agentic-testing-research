@@ -7,15 +7,17 @@ import { pathToFileURL } from 'node:url';
 import { collect, rescore } from './demo.mjs';
 import { renderReport } from './viewer.mjs';
 import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from './ui-runner.mjs';
-import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan } from './classification-comparison.mjs';
+import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
+  runSingleClassification } from './classification-comparison.mjs';
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
+const classificationControls = readFileSync(new URL('./classification-controls.mjs', import.meta.url), 'utf8');
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
 const resultPath = new RegExp(`^/runs/(${uuid})\\.json$`);
 const jsonType = 'application/json; charset=utf-8';
-const contentPolicy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const contentPolicy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 function send(response, status, type, body, headers = {}) {
   response.writeHead(status, {
@@ -65,6 +67,10 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
+    if (request.method === 'GET' && path === '/classification-controls.mjs') {
+      send(response, 200, 'text/javascript; charset=utf-8', classificationControls);
+      return;
+    }
     if (request.method === 'GET' && path === '/example') {
       send(response, 200, 'text/html; charset=utf-8', renderReport(rescore(collect())),
         { 'Content-Security-Policy': contentPolicy });
@@ -77,20 +83,23 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
     if (request.method === 'GET' && path === '/api/classification') {
       json(response, 200, { ...classificationMenu, live: {
         ...liveClassificationPlan, enabled: allowLiveClassification,
+        singleEnabled: typeof classificationAdapter?.run === 'function',
         agentLabel: classificationAdapter?.label ?? 'Live classification adapter',
       } });
       return;
     }
-    if (request.method === 'POST' && path === '/api/classification') {
+    if (request.method === 'POST' && ['/api/classification', '/api/classification/run'].includes(path)) {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Run requests must come from the local UI' });
         return;
       }
+      const single = path.endsWith('/run');
+      const configKeys = single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
         if (!body || typeof body !== 'object' || Array.isArray(body)
-          || Object.keys(body).some((key) => !['id', 'baseline', 'comparison', 'mode', 'confirmLive'].includes(key))
+          || Object.keys(body).some((key) => !['id', ...configKeys, 'mode', 'confirmLive'].includes(key))
           || (body.mode !== undefined && !['offline', 'live'].includes(body.mode))
           || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
       } catch (error) {
@@ -98,7 +107,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         return;
       }
       const live = body.mode === 'live';
-      if (live && (!allowLiveClassification || body.confirmLive !== true)) {
+      const hasAdapter = single ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
+      if (live && (!hasAdapter || body.confirmLive !== true)) {
         json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
         return;
       }
@@ -112,7 +122,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       try {
         let result;
         try {
-          result = live
+          result = single ? await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter }) : live
             ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)
             : await compareClassification(body.id, body.baseline, body.comparison);
         } catch (error) {
@@ -183,9 +193,13 @@ if (import.meta.main) {
     const flags = process.argv.slice(2);
     const paths = flags.filter((flag) => flag.startsWith('--adapter='));
     const classificationPaths = flags.filter((flag) => flag.startsWith('--classification-adapter='));
-    if (paths.length > 1 || classificationPaths.length > 1
-      || flags.some((flag) => flag !== '--no-open' && !paths.includes(flag) && !classificationPaths.includes(flag))) {
-      throw new Error('Use --no-open, --adapter=<trusted local module>, or --classification-adapter=<trusted local module>');
+    const ports = flags.filter((flag) => /^--port=\d+$/.test(flag));
+    const port = ports.length ? Number(ports[0].slice('--port='.length)) : 4188;
+    if (paths.length > 1 || classificationPaths.length > 1 || ports.length > 1
+      || !Number.isSafeInteger(port) || port < 1024 || port > 65535
+      || flags.some((flag) => flag !== '--no-open' && !paths.includes(flag)
+        && !classificationPaths.includes(flag) && !ports.includes(flag))) {
+      throw new Error('Use --no-open, --port=<1024–65535>, --adapter=<trusted local module>, or --classification-adapter=<trusted local module>');
     }
     const adapter = paths[0] ? (await import(pathToFileURL(resolve(paths[0].slice(10))).href)).default : undefined;
     const classificationAdapter = classificationPaths[0]
@@ -199,11 +213,11 @@ if (import.meta.main) {
     }
     const server = createUiServer({ adapter, classificationAdapter });
     server.on('error', (error) => {
-      console.error(error.code === 'EADDRINUSE' ? 'The UI port 4188 is already in use.' : 'Could not start the local UI.');
+      console.error(error.code === 'EADDRINUSE' ? `The UI port ${port} is already in use.` : 'Could not start the local UI.');
       process.exitCode = 1;
     });
-    server.listen(4188, '127.0.0.1', () => {
-      const url = 'http://127.0.0.1:4188/';
+    server.listen(port, '127.0.0.1', () => {
+      const url = `http://127.0.0.1:${port}/`;
       console.log(`Agentic Testing Research: ${url} — Ctrl+C to stop`);
       if (!flags.includes('--no-open') && process.platform === 'win32') {
         execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Start-Process -FilePath '${url}'`],

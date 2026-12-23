@@ -132,3 +132,58 @@ test('the confirmed live pilot sends one matched input per side and saves the in
     rmSync(file, { force: true });
   }
 });
+
+test('the main runner can classify at selected levels with one configuration and one confirmed live call', async () => {
+  let calls = 0;
+  const server = createUiServer({ classificationAdapter: {
+    async run(item, options) {
+      calls += 1;
+      assert.equal(item.side, 'run');
+      assert.equal(options.maxCompletions, 1);
+      assert.equal(options.retries, 0);
+      assert.equal(item.input.policy.reviewPartialRefund, true);
+      assert.equal(item.input.records.shipments.length, 1);
+      assert(!Object.hasOwn(item.input, 'expected'));
+      return { dispatched: 1, entries: [{
+        answer: { decision: 'MANUAL_REVIEW' }, usage: { input: 100, output: 12, total: 112 }, stop: 'final-response',
+      }] };
+    },
+  } });
+  const offlineId = randomUUID();
+  const liveId = randomUUID();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  try {
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const main = await (await fetch(origin)).text();
+    assert.match(main, /classification-settings/);
+    assert.match(main, /\/api\/classification\/run/);
+    const nonce = main.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
+    const submit = (payload) => fetch(origin + '/api/classification/run', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-UI-Session': nonce },
+      body: JSON.stringify(payload),
+    });
+    const preset = { ...baseline, agent: 'reference-v1', instructionLevel: 4, dataLevel: 4 };
+    const offline = await submit({ id: offlineId, config: preset, mode: 'offline' });
+    assert.equal(offline.status, 201);
+    assert.equal((await offline.json()).cases[0].verdict.status, 'PASS');
+    const request = { id: liveId, mode: 'live', config: {
+      ...liveClassificationPlan.baseline, instructionLevel: 4, dataLevel: 4,
+    } };
+    assert.equal((await submit(request)).status, 403);
+    assert.equal(calls, 0);
+    const live = await submit({ ...request, confirmLive: true });
+    assert.equal(live.status, 201);
+    const report = await live.json();
+    assert.equal(calls, 1);
+    assert.equal(report.dispatch.dispatched, 1);
+    assert.equal(report.cases[0].verdict.status, 'PASS');
+    assert.equal(report.cases[0].usage.total, 112);
+    assert.deepEqual(await (await fetch(origin + '/runs/' + liveId + '.json')).json(), report);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    for (const id of [offlineId, liveId]) rmSync(new URL(`${id}.json`, runDirectory), { force: true });
+  }
+});

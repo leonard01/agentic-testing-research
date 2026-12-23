@@ -156,11 +156,23 @@ export async function compareLiveClassification(id, baseline, comparison, adapte
     maxCompletions: liveClassificationPlan.completions,
     signal: AbortSignal.timeout(100_000),
   });
+  const { runs: [left, right], dispatch } = await scoreLiveExecution(configs, liveScenarios, execution);
+  return {
+    schema: 'at-002-classification-comparison@1', id, mode: 'live', completedUtc: new Date().toISOString(),
+    changed: ['instructionLevel'], baseline: left, comparison: right, dispatch,
+    rows: [{ key: 'older-premium', baseline: { id: left.cases[0].id, expected: left.cases[0].expected, result: left.cases[0] },
+      comparison: { id: right.cases[0].id, expected: right.cases[0].expected, result: right.cases[0] } }],
+  };
+}
+
+async function scoreLiveExecution(configs, scenarios, execution) {
+  const planned = scenarios.length;
   const { entries, dispatched, error } = execution;
-  if (!Array.isArray(entries) || entries.length > 2 || !Number.isInteger(dispatched) || dispatched < 0 || dispatched > 2) {
+  if (!Array.isArray(entries) || entries.length > planned
+    || !Number.isInteger(dispatched) || dispatched < 0 || dispatched > planned) {
     throw new Error('Invalid response from the classification adapter');
   }
-  const runs = await Promise.all(liveScenarios.map(async (scenario, index) => {
+  const runs = await Promise.all(scenarios.map(async (scenario, index) => {
     const capture = entries[index];
     const usage = capture?.usage ?? null;
     const validUsage = usage && Object.keys(usage).length === 3
@@ -178,13 +190,28 @@ export async function compareLiveClassification(id, baseline, comparison, adapte
       cases: [item],
     };
   }));
-  const [left, right] = runs;
   return {
-    schema: 'at-002-classification-comparison@1', id, mode: 'live', completedUtc: new Date().toISOString(),
-    changed: ['instructionLevel'], baseline: left, comparison: right,
-    dispatch: { planned: liveClassificationPlan.completions, dispatched, retries: liveClassificationPlan.retries,
-      perCallLimit, error: typeof error === 'string' ? error : null },
-    rows: [{ key: 'older-premium', baseline: { id: left.cases[0].id, expected: left.cases[0].expected, result: left.cases[0] },
-      comparison: { id: right.cases[0].id, expected: right.cases[0].expected, result: right.cases[0] } }],
+    runs, dispatch: { planned, dispatched, retries: liveClassificationPlan.retries, perCallLimit,
+      error: typeof error === 'string' ? error : null },
   };
+}
+
+export async function runSingleClassification(id, config, { live, adapter }) {
+  const report = { schema: 'at-002-classification-run@1', id, mode: live ? 'live' : 'offline' };
+  if (!live) {
+    validateConfig(config);
+    return { ...report, ...await runConfig(config), completedUtc: new Date().toISOString() };
+  }
+  const pairing = config && Number.isInteger(config.instructionLevel) && Number.isInteger(config.dataLevel) ? pairId(config) : null;
+  const scenario = liveScenarios.find((item) => pairId(item) === pairing)
+    ?? classificationCases.find((item) => pairId(item) === pairing);
+  if (!scenario || Object.keys(config).length !== settingNames.length
+    || config.agent !== liveConfig.agent || config.testing !== liveConfig.testing) {
+    throw new Error('Choose a supported instruction and data pairing for the live case');
+  }
+  const execution = await adapter.run({ side: 'run', input: classificationInput(scenario) }, {
+    id, retries: 0, maxCompletions: 1, signal: AbortSignal.timeout(50_000),
+  });
+  const { runs: [run], dispatch } = await scoreLiveExecution([config], [scenario], execution);
+  return { ...report, ...run, dispatch, completedUtc: new Date().toISOString() };
 }
