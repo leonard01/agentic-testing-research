@@ -86,10 +86,24 @@ Use at least one matched pair where a change in instructions changes the expecte
 
 The behaviour is fictional and can be chosen during implementation wherever the ticket leaves details open. Use simple rules with independently checkable outcomes. Route questions back to planning when a decision changes the research objective, comparison design or first-release scope.
 
+## UI integration
+
+Connect the classification comparison UI to the existing [AT-002 fixture runner](https://github.com/leonard01/agentic-testing-research/commit/cd0e6b4). The runner and its hand-written fixtures are the shared source for the UI and command line.
+
+1. **Choose a pairing.** Show the two complexity sliders alongside the agent and testing profile selectors. Show the matching fixture count and preview the included requests. For a pairing outside the first eight, explain that no fixture is defined and disable Run.
+2. **Run the fixtures.** Execute the selected pairing using the chosen agent and testing method. Show run status and record the selected settings, fixture IDs, and per-case verdicts. Report an execution error separately from an incorrect decision.
+3. **Inspect and compare.** Show the request, instructions and records supplied to the agent, expected and actual labels, and verdict for each case. Let the user duplicate a run, change one selection and compare results side by side. Mark cases that one run did not execute.
+
+Use the scripted reference agent as the initial offline control. The fixture generator is outside this scope.
+
+The instruction and data sliders govern the rules and records the agent receives. Use a separate **Response type** choice for changes to what the agent must return. [AT-004](AT-004-Clarification-Scoring-Blind-Spot.md) introduces a clarification response. [AT-005](AT-005-Evaluation-Comparison-Suite.md) expands the cases and adds evidence-based responses.
+
 ## Acceptance criteria
 
 - [ ] Both sliders have four keyboard-accessible stops, visible level names and a “Read more” information button with plain-language examples.
 - [ ] Changing instruction complexity preserves the selected data level. Changing data complexity preserves the selected instruction level. Both selections appear in the saved run and side-by-side comparison.
+- [ ] All eight supported pairings can be selected and run through the UI. The UI and command-line runner report the same fixture IDs, expected labels and verdicts for the scripted reference agent. A pairing with no fixtures explains why it cannot run.
+- [ ] From the UI, duplicate a run, change one slider and compare the results. Verify that the summary and case details show what changed and which cases each run exercised.
 - [ ] Demonstrate that a simple policy works with conflicting records and a policy with interacting exceptions works with clean records using predefined synthetic examples.
 - [ ] Select at least two agent profiles and two testing profiles independently. All four compatible pairings are available without editing code or configuration files.
 - [ ] Copy a baseline, change either selector and preserve unrelated settings. Explain incompatible combinations before execution.
