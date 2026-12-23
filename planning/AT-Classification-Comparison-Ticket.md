@@ -43,6 +43,19 @@ Add two independent sliders with four named stops each. Show the selected name a
 
 Use predefined synthetic examples for this first version. Where practical, use the same request across stops to make each change visible. For cases with intentionally wrong data, retain the underlying facts and separately record what the agent can reasonably conclude from the records it sees. The more configurable [AT-003 request generator](AT-Customer-Service-Request-Generator-Ticket.md) is a separate piece of work.
 
+## First refund policy
+
+Use a fictional refund eligibility check for a verified customer with one matched, delivered order. Count whole days since delivery. Each window includes its final day.
+
+| Instruction level | Rules in effect |
+| --- | --- |
+| 1 · One rule | The return window is 30 days. |
+| 2 · Conditional rules | Standard customers have 30 days. Premium customers have 60 days. Use membership at purchase. |
+| 3 · Exceptions | Apply the Level 2 windows. A delivered order with any previous partial refund requires manual review, even when it is outside the window. |
+| 4 · Interacting exceptions | Apply the Level 3 rules and extend the return window to at least 60 days for a reported fault. The partial refund rule still takes priority. |
+
+One matched example uses a standard customer with an order delivered 45 days ago. At Level 4, the order is `INELIGIBLE` with no reported fault and no partial refund. Add a reported fault and the decision becomes `ELIGIBLE`. Add a previous partial refund and the decision becomes `MANUAL_REVIEW`. Record these expected decisions independently of the agent's response.
+
 ## Acceptance criteria
 
 - [ ] Both sliders have four keyboard-accessible stops, visible level names and a “Read more” information button with plain-language examples.
