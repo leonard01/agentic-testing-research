@@ -202,14 +202,17 @@ if (import.meta.main) {
       throw new Error('Use --no-open, --port=<1024–65535>, --adapter=<trusted local module>, or --classification-adapter=<trusted local module>');
     }
     const adapter = paths[0] ? (await import(pathToFileURL(resolve(paths[0].slice(10))).href)).default : undefined;
-    const classificationAdapter = classificationPaths[0]
-      ? (await import(pathToFileURL(resolve(classificationPaths[0].slice('--classification-adapter='.length))).href)).default
-      : undefined;
+    const localClassificationPath = new URL('../../classification-adapter.local.mjs', import.meta.url);
+    const classificationPath = classificationPaths[0]
+      ? pathToFileURL(resolve(classificationPaths[0].slice('--classification-adapter='.length)))
+      : existsSync(localClassificationPath) ? localClassificationPath : null;
+    const classificationAdapter = classificationPath ? (await import(classificationPath.href)).default : undefined;
     if (paths.length && typeof adapter?.complete !== 'function') {
       throw new Error('The local adapter must export a default object with a complete method');
     }
-    if (classificationPaths.length && typeof classificationAdapter?.compare !== 'function') {
-      throw new Error('The classification adapter must export a default object with a compare method');
+    if (classificationPath && typeof classificationAdapter?.compare !== 'function'
+      && typeof classificationAdapter?.run !== 'function') {
+      throw new Error('The classification adapter must export a default object with a run or compare method');
     }
     const server = createUiServer({ adapter, classificationAdapter });
     server.on('error', (error) => {
