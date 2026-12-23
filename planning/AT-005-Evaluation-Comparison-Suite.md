@@ -22,6 +22,10 @@ Have reviewers establish expected assessments from the same instructions and evi
 
 Use AT-004 as a regression case for new testing profiles designed to assess clarification. Show which profiles close the original gap without rejecting the valid response. Keep additional cases out of profile development so the comparison can also test whether each profile handles examples it has never seen.
 
+## Explain what the comparison shows
+
+The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
+
 ## Acceptance criteria
 
 - [ ] Reproduce AT-004 and add distinct hand-written examples for all three behaviour groups with independently reviewed expectations.
@@ -30,3 +34,4 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 - [ ] Keep instruction and data complexity independently selectable. When a chosen combination has no fixtures, say so and show the available combinations.
 - [ ] Run or replay different evaluators on the same saved responses from the UI. Show decision and clarification or evidence outcomes separately, with the reviewed expectation alongside them.
 - [ ] Show each testing profile's name, version and assessed response parts so users can distinguish a known coverage gap from a successful assessment.
+- [ ] Explain disagreements in plain language at the case level. The suite summary links to examples that support its findings so readers can inspect why a method succeeded or failed.

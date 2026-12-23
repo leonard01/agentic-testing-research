@@ -22,9 +22,16 @@ Give all three candidates the same decision label. Score each label by passing t
 
 Record the gap against the current decision-only testing profile and its version. Preserve the fixture and reviewed outcomes so future testing profiles can demonstrate that they accept the useful question and reject both ineffective ones.
 
+## Explain the result in the demo
+
+Show each candidate beside a short explanation of the expected behaviour, what the current profile checked, and what happened. For the Tuesday question, use wording like “Both orders were delivered on Tuesday, so this question cannot identify the order. The decision check passed because the agent correctly asked for clarification. This profile checks the decision label only.” Show which visible records support that explanation.
+
+Use plain language for the three outcomes. An agent response can fail a requirement. A testing profile can leave that requirement unchecked. The available evidence can also be too limited to decide. Label each outcome where it occurs so a passed decision check cannot be read as a passed clarification check.
+
 ## Acceptance criteria
 
 - [ ] One hand-written fixture and its saved candidate responses run offline and reproduce the same results.
 - [ ] The report shows the current check's verdict and the independently reviewed question verdict for each saved response, with reasons for any disagreement.
 - [ ] Keep the current decision-only contract available and add a **Response type** choice in the comparison UI with **Decision only** and **Decision + clarification**. Explain that the choice changes what the response must contain and what the evaluation measures.
 - [ ] The extended response type opens this example and shows decision and question assessments separately. Display the current check as **Decision only** when it scores just the extracted label. It must never imply that the question passed.
+- [ ] The demo explains why each question works or fails, which check produced each verdict, and why the results disagree. A reader can follow the example without reading the fixture or evaluator source.
