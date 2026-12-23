@@ -5,6 +5,7 @@
   "engines": { "node": ">=24.12" },
   "scripts": {
     "ui": "node examples/agentic-testing-methods/ui-server.mjs",
+    "ui:restart": "npm run ui -- --restart",
     "test": "node --test examples/agentic-testing-methods/*.test.mjs"
   }
 }
