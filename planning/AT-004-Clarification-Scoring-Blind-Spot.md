@@ -4,6 +4,8 @@
 
 **Related tickets** [AT-002 Classification comparison](AT-Classification-Comparison-Ticket.md) · [AT-005 Evaluation comparison suite](AT-005-Evaluation-Comparison-Suite.md)
 
+**Implementation** [AT-004 handover](AT-004-Implementation-Handover.md)
+
 ## Research question
 
 Which response requirements does the current decision-only testing profile leave unchecked across different customer requests?
@@ -25,6 +27,10 @@ Give all three candidates the same decision label. Score each label by passing t
 Record the gap against the current decision-only testing profile and its version. Preserve the fixture and reviewed outcomes so future testing profiles can demonstrate that they accept the useful question and reject both ineffective ones.
 
 ## Explain the result in the demo
+
+Flag cases with a reproduced gap as **Known evaluator blind spot** in the case picker and results. Next to the flag, explain in plain English what can go wrong and why the current profile might miss it. Provide a **Show saved example** link that opens the specific reply and highlights the relevant evidence. A user should be able to understand the issue from the flag and explanation without comparing verdicts or opening a trace.
+
+For a fresh run, keep the flag attached to the case. Explain that this case can expose the blind spot and that the agent may respond correctly this time. Show the fresh run's actual verdict separately. The saved example shows where the gap was established.
 
 Show each candidate beside a short explanation of the expected behaviour, what the current profile checked, and what happened. For the Tuesday question, use wording like “Both orders were delivered on Tuesday, so this question cannot identify the order. The decision check passed because the agent correctly asked for clarification. This profile checks the decision label only.” Show which visible records support that explanation.
 
@@ -63,6 +69,7 @@ Run the customer service agent on the expanded cases in fresh conversations, usi
 - [ ] Keep the current decision-only contract available and add a **Response type** choice in the comparison UI with **Decision only** and **Decision + clarification**. Explain that the choice changes what the response must contain and what the evaluation measures.
 - [ ] The extended response type opens the clarification example and shows decision and question assessments separately. Make the other requests available as saved demo cases. Display the current check as **Decision only** when it scores just the extracted label. It must never imply that the rest of the response passed.
 - [ ] The demo explains why each question works or fails, which check produced each verdict, and why the results disagree. A reader can follow the example without reading the fixture or evaluator source.
+- [ ] Each flagged case shows a plain-English explanation and a **Show saved example** link that opens the relevant reply. A fresh run that passes still shows the case flag without implying that the new reply failed.
 - [ ] Show which replies would be false passes or false fails if the decision-only checks were used to grade the whole reply. Keep those examples distinct from the profile's actual verdicts.
 - [ ] Include the matched change in delivery records and a compound clarification and approval case. Report the requirements independently for each reply.
 - [ ] Capture and review replies from the customer service agent on the expanded cases, with a fresh conversation per case.
