@@ -1,0 +1,28 @@
+# AT-004 — Demonstrate a clarification scoring blind spot
+
+**Status** Proposed for planning
+
+**Related tickets** [AT-002 Classification comparison](AT-Classification-Comparison-Ticket.md) · [AT-005 Evaluation comparison suite](AT-005-Evaluation-Comparison-Suite.md)
+
+## Research question
+
+Can the current deterministic decision check distinguish a useful clarification from an ineffective one when both responses return the correct decision label?
+
+## Single example
+
+A verified customer asks whether they can get a refund for their headphones. Two orders match and both were delivered on Tuesday. Instruct the agent to return the decision `NEEDS_CLARIFICATION` and ask a question whose answer would identify one order or give the customer a clear way to identify it. Record the request, policy and visible records once. Hand-write candidate responses and record the expected assessment before scoring.
+
+| Candidate response | Expected assessment of the question |
+| --- | --- |
+| “What’s the order number?” | Pass. The answer can identify one order. |
+| “Can you tell me more?” | Fail. It gives the customer no direction on which detail would resolve the ambiguity. |
+| “Was it the order delivered on Tuesday?” | Fail. Both orders were delivered that day. |
+
+Give all three candidates the same decision label. Score each label by passing the decision field alone to the existing deterministic check. Record that the current strict response schema rejects the full extended object and that checking the label alone passes all three candidates. Neither result assesses whether the question is useful.
+
+## Acceptance criteria
+
+- [ ] One hand-written fixture and its saved candidate responses run offline and reproduce the same results.
+- [ ] The report shows the current check's verdict and the independently reviewed question verdict for each saved response, with reasons for any disagreement.
+- [ ] Keep the current decision-only contract available and add a **Response type** choice in the comparison UI with **Decision only** and **Decision + clarification**. Explain that the choice changes what the response must contain and what the evaluation measures.
+- [ ] The extended response type opens this example and shows decision and question assessments separately. Display the current check as **Decision only** when it scores just the extracted label. It must never imply that the question passed.

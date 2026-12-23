@@ -96,6 +96,8 @@ Connect the classification comparison UI to the existing [AT-002 fixture runner]
 
 Use the scripted reference agent as the initial offline control. The fixture generator is outside this scope.
 
+The instruction and data sliders govern the rules and records the agent receives. Use a separate **Response type** choice for changes to what the agent must return. [AT-004](AT-004-Clarification-Scoring-Blind-Spot.md) introduces a clarification response. [AT-005](AT-005-Evaluation-Comparison-Suite.md) expands the cases and adds evidence-based responses.
+
 ## Acceptance criteria
 
 - [ ] Both sliders have four keyboard-accessible stops, visible level names and a “Read more” information button with plain-language examples.
