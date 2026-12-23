@@ -44,6 +44,16 @@ Keep case identity, evidence access, output schema, call limits and replay recor
 
 After the review comparison, test agents that propose new cases as a separate experiment. Hold the evaluation process fixed so changes in defect discovery can be attributed to case selection.
 
+## Upgrade evaluators a real team could maintain
+
+Before changing an evaluator, identify the documented requirement, the evidence available to verify it, and the meaningful error the change should prevent. Prefer checks that generalise across wording and fixture changes. Keep known limitations visible when a proposed check would require case-specific exceptions or more maintenance than its benefit warrants.
+
+For example, distinct order numbers are an objective fact. That fact can support a verdict on a clarification question only when the framework can also establish that the question refers to a candidate order. If that link is uncertain, show the verified fact and retain the testing agent's judgment separately.
+
+Preserve the prior evaluator and profile versions. To compare evaluator versions, replay the same saved replies and the same testing-agent findings. To compare testing-agent setups, keep the evaluator fixed. Try additional pairings when there is a specific reason to expect the parts to interact. Publish the deliberate pairings as versioned testing profiles.
+
+Verify changes on the known failure, clean controls and unseen variants. Report errors corrected, errors introduced, unchecked and uncertain outcomes, and the practical effort to set up, maintain, run and review the checks. Keep a saved example of each known gap so improvements and regressions remain visible.
+
 ## Challenge the first agentic testing profile
 
 Once the first profile can assess the AT-004 cases, freeze its instructions, output contract and deterministic checks. Keep Classification's fixed decision label and increase what the accompanying reply must accomplish. Start with separate clarification, evidence and approval cases. Then use an unseen request that combines them, such as “Can I return the headphones, and will I definitely get the rest of my money back?” A reply can ask a useful question and cite the correct order while quietly promising an unapproved refund.
@@ -64,6 +74,7 @@ Record the first reproducible coverage gap or scoring error and the simpler cont
 - [ ] Compare one testing agent, two independent testing agents and review on disagreement. Show the original judgments, the review outcome and the cost of each profile.
 - [ ] Establish the single-agent profile with deterministic checks first. Run it unchanged on unseen replies that combine requirements, and record where it agrees with reviewers, fails or is uncertain.
 - [ ] Document which decisions are governed by deterministic rules and which are made by agents. Vary at least one control and report its effect on correctness and unresolved cases.
+- [ ] When an evaluator changes, document the requirement, evidence, expected generalisation and maintenance effort. Compare both versions on the same saved findings and report regressions as well as gains.
 - [ ] Show missed failures, rejected valid responses, unassessable outcomes and their denominators per behaviour and method. Record time and usage where available.
 - [ ] In the comparison UI, choose the **Response type**, then select a compatible saved case or suite. Add **Decision + evidence** when those cases are ready. Show an explanation when a method cannot assess a required part of a response.
 - [ ] Keep instruction and data complexity independently selectable. When a chosen combination has no fixtures, say so and show the available combinations.

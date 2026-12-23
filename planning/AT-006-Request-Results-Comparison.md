@@ -20,6 +20,8 @@ Show the request, assigned agent profile and selected reply once. List the testi
 
 List every available testing profile. Reuse a saved result when it matches the request snapshot, selected reply and testing profile version. Let the user run or replay missing results for compatible profiles. Explain unsupported, unrun, unchecked, uncertain and execution-error states separately. Show the actual result if a fresh reply passes on a case with a known blind spot.
 
+Treat each published pairing of testing-agent setup and deterministic evaluator as a versioned testing profile. Show both component versions so the user can tell what changed. Keep earlier results available after a profile upgrade. When a comparison changes only the evaluator, reuse the same saved testing-agent finding and highlight what the evaluator changed.
+
 ## Acceptance criteria
 
 - [ ] Every request has an assigned agent profile, and the result identifies the profile version, instructions, data and response type used for that reply.
@@ -27,3 +29,4 @@ List every available testing profile. Reuse a saved result when it matches the r
 - [ ] Use the Tuesday example to show the decision-only profile leaving clarification unchecked and the testing-agent profile assessing it. Explain the difference and link to the saved reply.
 - [ ] Switch between two replies to the same request. Show each reply's own results and preserve the original reply and results when adding a fresh run.
 - [ ] Show meaningful differences at requirement level, with the testing profile's explanation and any available reviewed outcome. Users can understand a known gap without inspecting raw traces.
+- [ ] Compare two published versions of a profile when available. Show the testing-agent setup and evaluator version for each, and retain the original verdicts and known limitations alongside the newer results.
