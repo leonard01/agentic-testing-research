@@ -91,7 +91,7 @@ export function evaluateSavedReply(fixture, response, execution = {}) {
     const { field } = requirement;
     const matching = validEnvelope ? response.findings.filter((finding) => finding.field === field) : [];
     const finding = matching.length === 1 ? matching[0] : null;
-    const replyText = typeof answer[field] === 'string' ? answer[field] : '';
+    const replyText = typeof answer?.[field] === 'string' ? answer[field] : '';
     const original = baseline.requirements.find((item) => item.field === field).check;
     const methods = { decisionOnly: original };
     if (!validEnvelope || !validFinding(finding, replyText, input.records)) {
@@ -102,7 +102,7 @@ export function evaluateSavedReply(fixture, response, execution = {}) {
       methods.agentOnly = result(finding.verdict, 'testing-agent', finding.rationale, finding.recordIds);
       methods.withChecks = objectiveCheck(requirement, finding, replyText, input.records) ?? methods.agentOnly;
     }
-    return { ...requirement, reference: reference[field], finding, methods };
+    return { ...requirement, reference: reference?.[field] ?? null, finding, methods };
   });
   return { id, caseId, title, split, request, response, execution, baseline, checks };
 }

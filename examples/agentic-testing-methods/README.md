@@ -65,7 +65,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-Open **Blind spots** from the runner menu. Cases with a reproduced gap show **Known evaluator blind spot** and a **Show saved example** link. The link compares the case input and complete reply side by side, highlights the relevant evidence, and shows the exact label the evaluator scored. For replies with multiple requirements, switch the highlighted requirement to see its reply text and reference assessment. Use **Saved case** to see the matched Tuesday control and the compound clarification and approval case.
+Open **Blind spots** from the runner menu. Choose a **Case**, then the **Decision only** profile and **Saved reply · offline**. The result compares the case input and complete reply side by side, with the scored label and each unchecked requirement. The **Known blind spots and saved examples** section links directly to example replies.
 
 The ten saved decision labels pass and the scorer leaves twelve requirements unchecked. Saved examples explain illustrative false passes and false fails separately from the actual scores. **Run fresh offline** produces a new local reply without the saved responses. With a configured adapter, **Run fresh live** sends one confirmed completion and saves the observed decision and unchecked requirements alongside the case flag.
 
@@ -73,7 +73,9 @@ Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduc
 
 ## AT-005 testing profile
 
-In **Blind spots**, select **Replay saved replies offline** under **One testing agent with deterministic checks**. Pick a reply to inspect the task, records, exact reply, reference assessment and method verdicts. The replay sends zero live requests.
+In **Blind spots**, choose a **Case**, then a **Testing profile**. Select **Saved reply · offline** to compare a saved reply with its fixture reference. The replay sends zero live requests.
+
+With a live adapter configured, select **Fresh reply · live** and confirm the displayed call count. **Decision only** uses one completion for the agent under test. **One testing agent with deterministic checks** sends the fresh reply to the tester in a second completion. If the first reply is unavailable or its usage fails validation, the tester is skipped. Each call has a 10,000-token limit and zero retries. The downloadable result shows both roles, their requests and responses, checklist verdicts, and reported usage. Fresh replies have no hand-written reference judgment.
 
 ```sh
 node examples/agentic-testing-methods/testing-profile-replay.mjs

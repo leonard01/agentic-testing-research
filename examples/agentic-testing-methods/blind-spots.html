@@ -15,34 +15,31 @@
     h1 { font-size:clamp(28px,4vw,42px); margin:12px 0 0; letter-spacing:-.04em; }
     main.shell { padding-top:24px; padding-bottom:32px; }
     h2 { font-size:20px; margin:0 0 10px; } h3 { font-size:16px; margin:0 0 6px; }
-    h4 { font-size:14px; margin:10px 0 4px; }
     p { margin:0 0 7px; line-height:1.45; } .muted { color:#496176; font-size:14px; }
     .panel { min-width:0; background:white; border:1px solid #d5e0e9; border-radius:11px; padding:16px; }
-    .response-control { max-width:420px; } label { font-weight:600; display:block; }
+    .run-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
+    label { font-weight:600; display:block; }
     select { font:inherit; color:inherit; width:100%; padding:7px; margin:5px 0 11px; background:white;
       border:1px solid #a7bac9; border-radius:6px; }
     button { font:inherit; font-weight:650; color:white; background:#195568; border:0; padding:8px 12px; border-radius:7px; cursor:pointer; }
-    button:disabled { opacity:.55; cursor:default; } button.secondary { color:#195568; background:#e7f1f4; }
-    button[aria-pressed="true"] { color:white; background:#195568; }
+    button:disabled { opacity:.55; cursor:default; }
     :focus-visible { outline:3px solid #167e9f; outline-offset:3px; }
     .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
-    .demo-candidates { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:12px; margin:14px 0; }
     blockquote { margin:6px 0; padding:7px 10px; border-left:3px solid #4ab6aa; background:#edf6f6; overflow-wrap:anywhere; }
-    .demo-records { margin:4px 0 10px; padding-left:20px; }
     .blind-spot-notice { margin:10px 0; padding:10px 12px; background:#fff4df; border:1px solid #e5c786; border-radius:7px; }
     .blind-spot-notice strong { display:block; margin-bottom:3px; }
-    .demo-dialog { width:min(1000px,calc(100% - 28px)); max-height:85vh; border:1px solid #b4cad8; border-radius:10px; color:inherit; }
-    .demo-dialog::backdrop { background:#122a3e88; }
-    mark { color:inherit; background:#fff0b3; }
     .inspection-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:10px 0; }
     .inspection-panel { min-width:0; border:1px solid #d5e0e9; border-radius:8px; padding:12px; }
-    .inspection-checks { background:#f4f8fa; border-radius:8px; }
-    .inspection-json { margin-top:8px; }
+    article > .inspection-panel { margin-bottom:10px; }
     details summary { cursor:pointer; }
     pre { max-height:220px; overflow:auto; padding:8px; background:#edf4f7; border-radius:6px; font:12px/1.45 Consolas,monospace; }
-    .pass { color:#215a45; } .fail { color:#873424; } [hidden] { display:none !important; }
-    [data-fresh-result]>article { margin:12px 0; }
-    @media(max-width:660px) { .shell { padding-inline:12px; } .inspection-columns { grid-template-columns:minmax(0,1fr); } }
+    .fail { color:#873424; } [hidden] { display:none !important; }
+    [data-blind-result]>article, [data-blind-examples] { margin-top:14px; }
+    article > details { margin:10px 0; }
+    @media(max-width:660px) {
+      .shell { padding-inline:12px; }
+      .run-fields, .inspection-columns { grid-template-columns:minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
@@ -52,57 +49,53 @@
     <h1>Evaluator blind spots</h1>
   </div></header>
   <main class="shell" id="blind-spots">
-    <p data-demo-summary role="status">Loading saved responses…</p>
-    <p data-demo-profile class="muted"></p>
-    <div class="response-control">
-      <label for="blind-spot-case">Saved case</label>
-      <select id="blind-spot-case" disabled></select>
-    </div>
-    <div data-demo-notice></div>
-    <div class="actions">
-      <button type="button" data-fresh-offline disabled>Run fresh offline</button>
-      <div data-fresh-live-options hidden>
-        <label><input type="checkbox" data-fresh-confirm> Confirm one live completion · 10,000-token limit · zero retries</label>
-        <button type="button" data-fresh-live disabled>Run fresh live</button>
+    <section class="panel" aria-labelledby="run-heading">
+      <h2 id="run-heading">Configure run</h2>
+      <div class="run-fields">
+        <div>
+          <label for="blind-spot-case">Case</label>
+          <select id="blind-spot-case" disabled><option value="">Select a case</option></select>
+          <p class="muted" data-case-request hidden></p>
+        </div>
+        <div>
+          <label for="blind-spot-profile">Testing profile</label>
+          <select id="blind-spot-profile" disabled><option value="">Select a testing profile</option></select>
+          <p class="muted" data-profile-description hidden></p>
+        </div>
+        <div>
+          <label for="blind-spot-source">Reply source</label>
+          <select id="blind-spot-source" disabled>
+            <option value="saved">Saved reply · offline</option>
+            <option value="live">Fresh reply · live</option>
+          </select>
+          <p class="muted" data-live-unavailable hidden>Live requests are unavailable. The local adapter is required.</p>
+        </div>
+        <div data-saved-choice hidden>
+          <label for="blind-spot-reply">Saved reply</label>
+          <select id="blind-spot-reply"></select>
+        </div>
       </div>
-    </div>
-    <p data-fresh-status class="muted" role="status"></p>
-    <div data-fresh-result></div>
-    <div data-demo-case></div>
-    <p class="muted">Failed means the reply missed a requirement. Unchecked means the evaluator did not assess it. Unassessable means the evidence was insufficient for a verdict.</p>
-    <a data-demo-download download="at-004-decision-blind-spots.json" hidden>Download offline replay</a>
-    <section class="panel" aria-labelledby="testing-profile-heading" style="margin-top:20px">
-      <h2 id="testing-profile-heading">One testing agent with deterministic checks</h2>
-      <p class="muted">Compare the decision-only scorer, scripted tester judgments and the same judgments with evidence checks.</p>
-      <div class="actions"><button type="button" data-testing-replay>Replay saved replies offline</button></div>
-      <p role="status" data-testing-status></p>
-      <div data-testing-results hidden>
-        <h3>Known testing profile blind spots</h3>
-        <p class="muted">These saved examples explain where a profile can miss a problem. A fresh reply may still pass.</p>
-        <div data-testing-blind-spots></div>
-        <label for="testing-reply">Saved reply</label>
-        <select id="testing-reply"></select>
-        <div id="testing-saved-example" data-testing-details tabindex="-1"></div>
-        <a href="/api/testing-profile/replay" download="at-005-testing-profile-replay.json">Download testing profile replay</a>
-      </div>
+      <label class="blind-spot-notice" data-blind-live-plan hidden>
+        <input type="checkbox" data-blind-confirm> <span data-blind-budget></span>
+      </label>
+      <div class="actions"><button type="button" data-blind-run disabled>Run selected case</button></div>
+      <p role="status" data-blind-status>Loading cases…</p>
     </section>
+    <div data-blind-result id="testing-saved-example"></div>
+    <details class="panel" data-blind-examples hidden>
+      <summary>Known blind spots and saved examples</summary>
+      <div data-blind-example-list></div>
+      <a href="/api/testing-profile/replay" download="at-005-testing-profile-replay.json">Download offline replay suite</a>
+    </details>
   </main>
   <script type="module">
-    import { mountDecisionBlindSpots } from '/decision-blind-spots-view.mjs';
-    import { mountTestingProfile } from '/testing-profile-view.mjs';
-
+    import { mountBlindSpotWorkflow } from '/testing-profile-view.mjs';
     const view = document.getElementById('blind-spots');
-    mountTestingProfile(view);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
-    let liveEnabled = false;
     try {
-      const response = await fetch('/api/classification', { cache: 'no-store' });
-      if (response.ok) liveEnabled = (await response.json()).live.singleEnabled;
-    } catch {}
-    try {
-      await mountDecisionBlindSpots(view, { nonce, liveEnabled });
+      await mountBlindSpotWorkflow(view, nonce);
     } catch (error) {
-      view.querySelector('[data-demo-summary]').textContent = error.message;
+      view.querySelector('[data-blind-status]').textContent = error.message;
     }
   </script>
 </body>

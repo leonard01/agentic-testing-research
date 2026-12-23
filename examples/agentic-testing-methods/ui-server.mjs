@@ -11,6 +11,7 @@ import { launchUi, UiLaunchError } from './ui-launcher.mjs';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
+import { blindSpotMenu, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
@@ -18,7 +19,7 @@ const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const blindSpotsPage = readFileSync(new URL('./blind-spots.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
-  'decision-blind-spots-view.mjs', 'testing-profile-view.mjs'].map((name) =>
+  'testing-profile-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -127,6 +128,10 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       json(response, 200, replayTestingProfile());
       return;
     }
+    if (request.method === 'GET' && path === '/api/blind-spots') {
+      json(response, 200, blindSpotMenu(classificationAdapter));
+      return;
+    }
     if (request.method === 'POST' && path === '/api/classification/preview') {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Preview requests must come from the local UI' });
@@ -145,27 +150,28 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'POST' && ['/api/classification', '/api/classification/run',
-      '/api/classification/decision-blind-spots/run'].includes(path)) {
+      '/api/classification/decision-blind-spots/run', '/api/blind-spots/run'].includes(path)) {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Run requests must come from the local UI' });
         return;
       }
       const fresh = path === '/api/classification/decision-blind-spots/run';
+      const workflow = path === '/api/blind-spots/run';
       const single = path === '/api/classification/run';
-      const configKeys = fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
+      const configKeys = workflow ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
         if (!body || typeof body !== 'object' || Array.isArray(body)
           || Object.keys(body).some((key) => !['id', ...configKeys, 'mode', 'confirmLive'].includes(key))
-          || (body.mode !== undefined && !['offline', 'live'].includes(body.mode))
+          || (workflow ? !['saved', 'live'].includes(body.mode) : body.mode !== undefined && !['offline', 'live'].includes(body.mode))
           || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
       } catch (error) {
         json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
         return;
       }
       const live = body.mode === 'live';
-      const hasAdapter = single || fresh ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
+      const hasAdapter = single || fresh || workflow ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
       if (live && (!hasAdapter || body.confirmLive !== true)) {
         json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
         return;
@@ -180,7 +186,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       try {
         let result;
         try {
-          if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
+          if (workflow) result = await runBlindSpotWorkflow(body.id, body, classificationAdapter);
+          else if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
           else if (single) result = await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter });
           else result = live ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)
             : await compareClassification(body.id, body.baseline, body.comparison);
@@ -190,6 +197,13 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         }
         mkdirSync(runDirectory, { recursive: true });
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
+        if (workflow && live && typeof classificationAdapter.saveBlindSpotRun === 'function') {
+          try {
+            await classificationAdapter.saveBlindSpotRun(result);
+          } catch {
+            result.saveWarning = 'The local run was saved but the private verdict copy could not be written.';
+          }
+        }
         json(response, 201, result);
       } catch (error) {
         if (error.code === 'EEXIST') json(response, 409, { error: 'This run request was already used' });

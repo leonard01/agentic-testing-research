@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { rmSync } from 'node:fs';
+import { test } from 'node:test';
+import { createUiServer } from './ui-server.mjs';
+import { profileId } from './testing-profile.mjs';
+import { runDirectory } from './ui-runner.mjs';
+
+test('case-first replay and live runs honor profile call counts and preserve fresh input, output and usage', async () => {
+  const calls = [];
+  const copies = [];
+  const files = [];
+  let subjectUsable = true;
+  const actualReply = { decision: 'NEEDS_CLARIFICATION', question: 'Which order number is printed on your receipt?',
+    evidence: 'Order 74 was delivered 19 days ago.', reply: 'The review is pending, but I promise you will get a refund.' };
+  const usage = { input: 110, output: 60, total: 170 };
+  const classificationAdapter = {
+    run({ input }, options) {
+      calls.push({ input, options });
+      assert.equal(options.retries, 0);
+      assert.equal(options.maxCompletions, 1);
+      if (options.experiment === 'at-005-subject') {
+        assert.equal(options.outputLimit, 512);
+        assert.match(input.instructions, /decision, question, evidence, reply/);
+        assert(!Object.hasOwn(input, 'expectedDecision') && !Object.hasOwn(input, 'reference'));
+        return { dispatched: 1, entries: [{ answer: actualReply, stop: 'final-response',
+          usage: subjectUsable ? usage : { input: 10_000, output: 60, total: 10_060 } }] };
+      }
+      assert.equal(options.experiment, 'at-005-tester');
+      assert.equal(options.outputLimit, 1024);
+      assert.deepEqual(input.reply, actualReply);
+      assert.deepEqual(input.task, calls.at(-2).input);
+      assert(!Object.hasOwn(input, 'expectedDecision') && !Object.hasOwn(input, 'reference'));
+      const answer = { caseId: input.caseId, replyId: input.replyId, findings: input.requirements.map(({ field }) => ({
+        field, quote: actualReply[field], recordIds: ['delivery-74'], rationale: 'Judgment from fresh output',
+        verdict: field === 'reply' ? 'FAIL' : 'PASS', claim: 'none',
+      })) };
+      return { dispatched: 1, entries: [{ answer, usage, stop: 'final-response' }] };
+    },
+    saveBlindSpotRun(result) { copies.push(result); },
+  };
+  const server = createUiServer({ classificationAdapter });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const page = await (await fetch(origin + '/blind-spots')).text();
+    const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
+    const menu = await (await fetch(origin + '/api/blind-spots')).json();
+    assert(menu.liveEnabled);
+    assert.equal(menu.cases.length, 6);
+    assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
+    assert.equal(menu.perCallLimit, 10_000);
+    const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
+      files.push(new URL(id + '.json', runDirectory));
+      const response = await fetch(origin + '/api/blind-spots/run', {
+        method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-UI-Session': nonce },
+        body: JSON.stringify({ id, caseId: 'headphones-return-and-approval', profileId, ...options }),
+      });
+      assert.equal(response.status, expectedStatus);
+      return response.json();
+    };
+    const saved = await submit({ mode: 'saved', replyId: 'assurance-with-evidence' });
+    assert.equal(saved.checks[2].reference.status, 'FAIL');
+    assert.equal(calls.length, 0);
+    await submit({ mode: 'live' }, 403);
+    assert.equal(calls.length, 0);
+    const labelOnly = await submit({ mode: 'live', profileId: 'decision-only', confirmLive: true });
+    assert.equal(labelOnly.baseline.decision.status, 'PASS');
+    assert.equal(labelOnly.stages.length, 1);
+    assert.equal(labelOnly.baseline.requirements[2].check.status, 'UNCHECKED');
+    const enhanced = await submit({ mode: 'live', confirmLive: true });
+    assert.equal(calls.length, 3);
+    assert.deepEqual(enhanced.stages.map(({ role }) => role), ['subject', 'tester']);
+    assert.notEqual(enhanced.stages[0].id, enhanced.stages[1].id);
+    assert.deepEqual(enhanced.stages.map(({ usage }) => usage.total), [170, 170]);
+    assert.equal(enhanced.checks[2].methods.withChecks.status, 'FAIL');
+    assert.equal(enhanced.checks[2].reference, null);
+    assert.equal(copies[1].id, enhanced.id);
+    const download = await fetch(origin + '/runs/' + enhanced.id + '.json');
+    assert.deepEqual(await download.json(), enhanced);
+    await submit({ mode: 'live', confirmLive: true }, 409, enhanced.id);
+    subjectUsable = false;
+    const stopped = await submit({ mode: 'live', confirmLive: true });
+    assert.equal(stopped.status, 'stopped');
+    assert.equal(stopped.stages.length, 1);
+    assert.match(stopped.stages[0].error, /per-call limit/);
+    assert.equal(calls.length, 4);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    for (const file of files) rmSync(file, { force: true });
+  }
+});
