@@ -4,7 +4,7 @@
 
 **Depends on** [AT-004 Clarification scoring blind spot](AT-004-Clarification-Scoring-Blind-Spot.md)
 
-Start the comparison after AT-004 records the first reproducible point where the current testing profile falls short. Retain the simpler control it handles, the harder case and saved responses, the independently reviewed outcomes, and the current profile's actual verdicts. Record exactly what the profile missed or left unchecked. Use that evidence to choose the first behaviour for AT-005.
+Start the comparison after AT-004 reproduces gaps across its initial customer requests. Retain the simpler controls, harder cases and saved responses, independently reviewed outcomes, and the current profile's actual verdicts. Record exactly what the profile missed or left unchecked. Use that evidence to choose the first behaviour for AT-005.
 
 ## Research question
 
