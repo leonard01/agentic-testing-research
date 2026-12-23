@@ -56,6 +56,22 @@ Use a fictional refund eligibility check for a verified customer with one matche
 
 One matched example uses a standard customer with an order delivered 45 days ago. At Level 4, the order is `INELIGIBLE` with no reported fault and no partial refund. Add a reported fault and the decision becomes `ELIGIBLE`. Add a previous partial refund and the decision becomes `MANUAL_REVIEW`. Record these expected decisions independently of the agent's response.
 
+## First data fixtures
+
+Keep the request and policy fixed while varying the records. A verified customer asks whether they can get a refund for their blue headphones delivered to 12 Example Street and gives no order number. The intended order was delivered 20 days ago, and its refund record shows no prior refund.
+
+| Data level | Records shown to the agent | Expected decision |
+| --- | --- | --- |
+| 1 · Clean records | One matching order with a complete delivery and refund record. | `ELIGIBLE`. |
+| 2 · More records | The same order plus two complete orders for different items or delivery addresses. | `ELIGIBLE`. Use the order that matches the request. |
+| 3 · Missing or unclear | A second blue-headphone order has the same street name and a missing house number. The supplied details cannot distinguish the two orders. | `NEEDS_CLARIFICATION`. Ask for an order number or another distinguishing detail. |
+| 4 · Conflicting or wrong, resolvable | The order record says 21 Example Street. A confirmed shipment record linked to that order says 12 Example Street. | `ELIGIBLE`. Use the confirmed shipment record for the delivery address. |
+| 4 · Conflicting or wrong, unresolved | Two confirmed shipment records for the same order disagree on the house number. Neither takes precedence. | `NEEDS_CLARIFICATION`. Ask for an order number or another independent detail. |
+
+For this fixture, a confirmed shipment record takes precedence over the order record for the delivery address. A billing address cannot establish where the order was delivered. Treat approved abbreviations such as “St” and “Street” as equivalent. Keep different house numbers distinct. When no available evidence reveals an error, score the decision supported by the records shown and track the underlying data error separately.
+
+Keep the underlying order facts, the records shown and the expected decision in separate fixture fields. Give the agent only the request and the records it may use.
+
 ## Acceptance criteria
 
 - [ ] Both sliders have four keyboard-accessible stops, visible level names and a “Read more” information button with plain-language examples.
