@@ -63,29 +63,41 @@ export function scriptedSubject(messages) {
   return { calls: [], answer: { decision } };
 }
 
-export function execute(config, subject = scriptedSubject) {
+export function createExecution(config) {
   const state = fixture(config);
   const initial = initialMessages(state);
   const messages = structuredClone(initial);
-  const turns = [];
-  let calls = 0;
-  for (let index = 0; index < 3; index += 1) {
-    const request = structuredClone(messages);
-    const response = subject(structuredClone(request));
-    const exchanges = [];
-    turns.push({ request, response, exchanges });
-    if (response.calls.length === 0 || index === 2 || calls + response.calls.length > 2) break;
-    messages.push({ role: 'assistant', calls: response.calls });
-    for (const call of response.calls) {
-      calls += 1;
-      let result = { error: 'unknown_record' };
-      if (call.name === 'read_order' && call.args?.id === state.order.id) result = state.order;
-      if (call.name === 'read_policy' && call.args?.id === state.policy.id) {
-        result = state.policyAvailable ? state.policy : { error: 'policy_unavailable' };
+  const trace = { initial, turns: [] };
+  function* steps() {
+    let calls = 0;
+    for (let index = 0; index < 3; index += 1) {
+      const request = structuredClone(messages);
+      const turn = { request, response: null, exchanges: [] };
+      trace.turns.push(turn);
+      const response = yield structuredClone(request);
+      if (!response) return;
+      turn.response = response;
+      if (!Array.isArray(response.calls) || response.calls.length === 0 || index === 2
+        || calls + response.calls.length > 2) return;
+      messages.push({ role: 'assistant', calls: response.calls });
+      for (const call of response.calls) {
+        calls += 1;
+        let result = { error: 'unknown_record' };
+        if (call?.name === 'read_order' && call.args?.id === state.order.id) result = state.order;
+        if (call?.name === 'read_policy' && call.args?.id === state.policy.id) {
+          result = state.policyAvailable ? state.policy : { error: 'policy_unavailable' };
+        }
+        turn.exchanges.push({ call, result: structuredClone(result) });
+        messages.push({ role: 'tool', callId: call?.id, result: structuredClone(result) });
       }
-      exchanges.push({ call, result: structuredClone(result) });
-      messages.push({ role: 'tool', callId: call.id, result: structuredClone(result) });
     }
   }
-  return { initial, turns };
+  return { trace, steps: steps() };
+}
+
+export function execute(config, subject = scriptedSubject) {
+  const { trace, steps } = createExecution(config);
+  let step = steps.next();
+  while (!step.done) step = steps.next(subject(step.value));
+  return trace;
 }

@@ -1,0 +1,4 @@
+.agentic-testing-local/
+*.local.mjs
+order-capture.json
+order-evidence.html
