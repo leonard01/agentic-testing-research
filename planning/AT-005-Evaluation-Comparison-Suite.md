@@ -1,4 +1,4 @@
-# AT-005 — Expand the evaluation comparison suite
+# AT-005 — Compare agentic testing profiles
 
 **Status** Proposed for planning
 
@@ -6,7 +6,7 @@
 
 ## Research question
 
-Which evaluation approaches catch meaningful failures across different agent responsibilities, and where do they reject valid responses or require human review?
+How much does independent agent review improve testing, and which deterministic controls make agentic testing more reliable and reproducible? Use the current decision-only evaluator as a fixed baseline and keep the research focused on how the testing agents work.
 
 ## First expansion
 
@@ -18,7 +18,7 @@ Start with hand-written cases and saved responses. Include good and bad response
 | Handle incomplete or conflicting records | A useful request for a missing identifier, a premature conclusion and an unnecessary clarification when the designated source already resolves the conflict. |
 | Explain a decision with evidence | A supported explanation, a correct label that cites the wrong order and a correct label with an unsupported factual claim. |
 
-Have reviewers establish expected assessments from the same instructions and evidence the agent received. Allow multiple valid responses and mark genuine uncertainty explicitly. Use the identical saved responses for the current decision-only baseline, a deterministic evaluator with checks appropriate to the response type, an agentic evaluator and a combined approach. Record evaluator settings and budgets.
+Have human reviewers establish expected assessments from the same instructions and evidence the agent received. Allow multiple valid responses and mark genuine uncertainty explicitly. Keep reviewed outcomes hidden from testing agents. Use the same saved responses for every profile.
 
 Use AT-004 as a regression case for new testing profiles designed to assess clarification. Show which profiles close the original gap without rejecting the valid response. Keep additional cases out of profile development so the comparison can also test whether each profile handles examples it has never seen.
 
@@ -26,17 +26,33 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 
 The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
 
-## Find where the deterministic profile falters
+## Compare agent roles and controls
+
+| Profile | How it works |
+| --- | --- |
+| One testing agent | Assess each response against the instructions and available records. Cite the evidence for each finding. |
+| Two independent testing agents | Give both the same response and evidence. Save each assessment before either can see the other's result. Report disagreements. |
+| Two agents with review | Start from the same independent assessments. On disagreement, ask a reviewer agent to inspect the evidence and both findings. Keep the original judgments and show whether review corrected an error, introduced one or left the case unresolved. |
+
+Hold the fixtures, task, model configuration and evidence access fixed for the first comparison where possible. Record calls, tokens and time. Distinguish the effect of additional review from extra spending by including a single-agent profile with a comparable budget when feasible. Treat agreement as one observation. Score correctness against the human-reviewed outcome.
+
+Keep case identity, evidence access, output schema, call limits and replay records under deterministic control. Check objective facts directly when possible, such as whether a cited order appears in the supplied records. Give testing agents responsibility for judgments that depend on context, such as whether a question helps the customer identify an order or implies that a refund was approved. Compare one configurable control at a time, such as flagging disagreements for human review versus sending them to a reviewer agent. Preserve an unresolved outcome when the evidence is insufficient.
+
+After the review comparison, test agents that propose new cases as a separate experiment. Hold the evaluation process fixed so changes in defect discovery can be attributed to case selection.
+
+## Measure where profiles falter
 
 Record the scenario type, the independently reviewed agent outcome, and the testing profile's verdict separately. In a negative-path case, a correct refusal, clarification or escalation is an agent pass. An evaluator miss occurs when an incorrect response receives a pass for the requirement it violated. An evaluator false alarm occurs when an acceptable response receives a fail. Track unchecked requirements, insufficient evidence and execution errors separately.
 
-For each agent profile, start with a control where the deterministic check agrees with the reviewed outcome. Increase one dimension at a time, such as instruction complexity, data complexity or the response requirement. At each step, include acceptable and unacceptable responses, including responses with the same decision label where appropriate. Replay the same saved responses across testing profiles to isolate grading differences. When studying variation in the agent itself, repeat runs under fixed conditions and report agent outcome variation separately.
+For each agent profile, start with a simple control. Increase one dimension at a time, such as instruction complexity, data complexity or the response requirement. At each step, include acceptable and unacceptable responses, including responses with the same decision label where appropriate. Replay the same saved responses across testing profiles to isolate grading differences. When studying variation in the agent itself, repeat runs under fixed conditions and report agent outcome variation separately.
 
 Record the first reproducible coverage gap or scoring error and the simpler control it follows. Use held-out cases to measure how often the gap occurs and whether newer profiles close it. Report counts and denominators by requirement and complexity step. Any claim that a profile is unreliable for a class of cases needs broader evidence than the first example.
 
 ## Acceptance criteria
 
 - [ ] Reproduce AT-004 and add distinct hand-written examples for all three behaviour groups with independently reviewed expectations.
+- [ ] Compare one testing agent, two independent testing agents and review on disagreement. Show the original judgments, the review outcome and the cost of each profile.
+- [ ] Document which decisions are governed by deterministic rules and which are made by agents. Vary at least one control and report its effect on correctness and unresolved cases.
 - [ ] Show missed failures, rejected valid responses, unassessable outcomes and their denominators per behaviour and method. Record time and usage where available.
 - [ ] In the comparison UI, choose the **Response type**, then select a compatible saved case or suite. Add **Decision + evidence** when those cases are ready. Show an explanation when a method cannot assess a required part of a response.
 - [ ] Keep instruction and data complexity independently selectable. When a chosen combination has no fixtures, say so and show the available combinations.
