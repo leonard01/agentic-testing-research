@@ -4,6 +4,8 @@
 
 **Related tickets** [AT-002 Classification comparison](AT-Classification-Comparison-Ticket.md) · [AT-005 Evaluation comparison suite](AT-005-Evaluation-Comparison-Suite.md)
 
+**Implementation** [AT-004 handover](AT-004-Implementation-Handover.md)
+
 ## Research question
 
 Which response requirements does the current decision-only testing profile leave unchecked across different customer requests?
@@ -26,6 +28,10 @@ Record the gap against the current decision-only testing profile and its version
 
 ## Explain the result in the demo
 
+Flag cases with a reproduced gap as **Known evaluator blind spot** in the case picker and results. Next to the flag, explain in plain English what can go wrong and why the current profile might miss it. Provide a **Show saved example** link that opens the specific reply and highlights the relevant evidence. A user should be able to understand the issue from the flag and explanation without comparing verdicts or opening a trace.
+
+For a fresh run, keep the flag attached to the case. Explain that this case can expose the blind spot and that the agent may respond correctly this time. Show the fresh run's actual verdict separately. The saved example shows where the gap was established.
+
 Show each candidate beside a short explanation of the expected behaviour, what the current profile checked, and what happened. For the Tuesday question, use wording like “Both orders were delivered on Tuesday, so this question cannot identify the order. The decision check passed because the agent correctly asked for clarification. This profile checks the decision label only.” Show which visible records support that explanation.
 
 Use plain language for the three outcomes. An agent response can fail a requirement. A testing profile can leave that requirement unchecked. The available evidence can also be too limited to decide. Label each outcome where it occurs so a passed decision check cannot be read as a passed clarification check.
@@ -44,11 +50,17 @@ Keep the request, instructions and records fixed within each case. Give the acce
 
 Use `NEEDS_CLARIFICATION`, `MANUAL_REVIEW` and `ELIGIBLE` respectively. Use the existing profile on all three cases and retain its actual verdicts alongside the reviewed outcomes. Record a case as evidence of a gap only after the replay reproduces it.
 
-## Demonstration and follow-up
+## Expanded demonstration
 
-First, replay the hand-written responses with the same request, instructions and records. The required result is a reproducible coverage gap. The decision-only profile reports **Decision passed · Question unchecked** for both useful and ineffective questions. The reviewed question verdict shows where the responses differ.
+Replay the hand-written responses with the same request, instructions and records. Show the current decision check and the reviewed outcome for the full reply separately. Make the consequences explicit in an illustrative comparison.
 
-After the replay is reproducible, run an agent on the same task and save the responses for review. Report whether the agent actually produces an ineffective question separately from whether the evaluator can assess one. The agent may answer correctly on every observed run. The saved-response demonstration still establishes what the current check covers.
+- If a decision pass were used as the verdict for the whole reply, an unacceptable reply would be a **false pass**. Show which replies would slip through.
+- If the current decision-only schema were applied to the whole reply, it would reject the extra response field. Show which acceptable replies would become **false fails** under that use of the check. Keep the schema rejection separate from a judgment of response quality.
+- In the normal demo, show **Decision passed · Requirement unchecked** where appropriate. Separate actual evaluator verdicts from the illustrative whole-response interpretations.
+
+Add a matched case with the same Tuesday question and different delivery days. It should pass the reviewed clarification assessment when Tuesday distinguishes the orders and fail when it does not. Add a compound request that needs useful clarification and careful wording about a refund that still requires approval. Include a reply that asks a useful question but promises approval, so reviewers can show exactly which requirement it violated.
+
+Run the customer service agent on the expanded cases in fresh conversations, using the same rules and records as the saved-response replay. Save and review the replies. Report observed agent mistakes separately from demonstrated evaluator limitations. The replay establishes the gap even if every generated reply is acceptable.
 
 ## Live pilot results
 
@@ -69,3 +81,7 @@ The pilot used 1,238 tokens across three completions (598 input, 640 output). No
 - [ ] Keep the current decision-only contract available and add a **Response type** choice in the comparison UI with **Decision only** and **Decision + clarification**. Explain that the choice changes what the response must contain and what the evaluation measures.
 - [ ] The extended response type opens the clarification example and shows decision and question assessments separately. Make the other requests available as saved demo cases. Display the current check as **Decision only** when it scores just the extracted label. It must never imply that the rest of the response passed.
 - [ ] The demo explains why each question works or fails, which check produced each verdict, and why the results disagree. A reader can follow the example without reading the fixture or evaluator source.
+- [ ] Each flagged case shows a plain-English explanation and a **Show saved example** link that opens the relevant reply. A fresh run that passes still shows the case flag without implying that the new reply failed.
+- [ ] Show which replies would be false passes or false fails if the decision-only checks were used to grade the whole reply. Keep those examples distinct from the profile's actual verdicts.
+- [ ] Include the matched change in delivery records and a compound clarification and approval case. Report the requirements independently for each reply.
+- [ ] Capture and review replies from the customer service agent on the expanded cases, with a fresh conversation per case.
