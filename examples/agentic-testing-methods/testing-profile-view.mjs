@@ -1,4 +1,4 @@
-import { explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -25,6 +25,14 @@ function renderRun(container, run, examples, openExample) {
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
   const explanation = explainBlindSpotVerdict(run);
+  const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced, Boolean(run.baseline));
+  const verdicts = element('div', undefined, 'inspection-columns');
+  for (const [label, value] of [['Test verdict', headline.verdict], ['Verdict assessment', headline.assessment]]) {
+    const cell = element('div', undefined, 'verdict-summary');
+    cell.append(element('p', label, 'muted'), element('h3', value));
+    verdicts.append(cell);
+  }
+  card.append(verdicts);
   const summary = element('section', undefined, 'verdict-summary');
   summary.append(element('h3', explanation.title), element('p', explanation.explanation));
   const caseExample = examples.find(({ caseId, profileId }) => caseId === run.caseId && profileId === run.profile.id);
@@ -96,7 +104,9 @@ function renderRun(container, run, examples, openExample) {
   const permalink = element('a', 'Link to this run');
   permalink.href = '/blind-spots?run=' + run.id;
   const links = element('div', undefined, 'actions');
-  links.append(download, permalink);
+  const comparison = element('a', 'Compare testing profiles for this reply');
+  comparison.href = '/request-results?' + new URLSearchParams({ case: run.caseId, reply: run.replyId ?? run.id });
+  links.append(download, permalink, comparison);
   card.append(links);
   container.replaceChildren(card);
 }
@@ -116,7 +126,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const result = by('[data-blind-result]');
   let busy = false;
 
-  choose.append(...menu.cases.map(({ title, id }) => new Option(title, id)));
+  choose.append(...menu.cases.map(({ title, id, knownBlindSpot }) =>
+    new Option(title + (knownBlindSpot ? ' · Known evaluator blind spot' : ''), id)));
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
   source.options[1].disabled = !menu.liveEnabled;
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
@@ -129,6 +140,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const live = source.value === 'live';
     choose.disabled = busy;
     profile.disabled = busy || !item;
+    profile.options[2].disabled = item?.hasRequirements === false;
     source.disabled = busy || !method;
     reply.disabled = busy || !method || live;
     confirm.disabled = busy;
@@ -136,6 +148,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-blind-live-plan]').hidden = !method || !live;
     by('[data-case-request]').hidden = !item;
     by('[data-case-request]').textContent = item?.request ?? '';
+    by('[data-case-known-gap]').hidden = !item?.knownBlindSpot;
+    by('[data-case-known-gap]').textContent = item?.knownBlindSpot ?? '';
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
@@ -214,7 +228,11 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     return card;
   }));
   by('[data-blind-examples]').hidden = false;
-  choose.addEventListener('change', () => { loadReplies(); reset(); });
+  choose.addEventListener('change', () => {
+    if (chosenCase()?.hasRequirements === false && chosenProfile()?.completions > 1) profile.value = '';
+    loadReplies();
+    reset();
+  });
   profile.addEventListener('change', reset);
   source.addEventListener('change', reset);
   reply.addEventListener('change', reset);

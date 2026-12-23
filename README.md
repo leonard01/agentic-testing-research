@@ -13,6 +13,7 @@ A discovered failure is a research result. Keep it reproducible. Change a profil
 - [Findings to date](FINDINGS.md) records reviewed observations, their limits, and the next experiment.
 - [Order-policy example](examples/agentic-testing-methods/README.md) compares final-answer scoring with deterministic verification of tool evidence. It runs offline using fictional fixtures and a scripted subject.
 - [Local run UI](examples/agentic-testing-methods/README.md#run-in-the-browser) can execute synthetic cases and optionally use a locally configured live adapter.
+- [Request results](examples/agentic-testing-methods/README.md#at-006-request-results) compares versioned testing profiles against the same reply and evidence.
 
 The example can capture, rescore, and render evidence without a model or external service. Live observations are summarized in the findings when appropriate. The repository contains no live traces or account data.
 

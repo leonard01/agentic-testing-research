@@ -3,10 +3,10 @@ import { blindSpotCases, fixtureVersion, responseRequirements } from './decision
 import { replayDecisionBlindSpots, scoreBlindSpotReply } from './decision-blind-spots.mjs';
 
 export function blindSpotInput(fixture) {
-  const fields = responseRequirements(fixture).map(({ field }) => field);
+  const fields = ['decision', ...responseRequirements(fixture).map(({ field }) => field)];
   return {
     ...structuredClone(fixture.input),
-    instructions: fixture.input.instructions + ' Return exactly one JSON object with string fields: decision, '
+    instructions: fixture.input.instructions + ' Return exactly one JSON object with string fields: '
       + fields.join(', ') + '. The decision must be a permitted label. Use the supplied records and policy.',
     allowedDecisions,
   };

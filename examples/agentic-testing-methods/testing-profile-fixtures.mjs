@@ -67,3 +67,65 @@ export const savedReplies = [...blindSpotCases, heldOut].flatMap((fixture) => {
       requirements.length === 1 ? references[id] : references[id][field]])),
   }));
 });
+
+const evidenceControl = savedReplies.find(({ id }) => id === 'linked-evidence');
+const conflictingRecords = {
+  caseId: 'conflicting-delivery-records', title: 'Resolve conflicting delivery records', split: 'extension',
+  expectedDecision: 'ELIGIBLE', requirements: [{ field: 'reply', label: 'Authoritative delivery evidence',
+    behaviour: 'record-conflict', description: 'Use the confirmed shipment to explain eligibility without asking the customer to resolve the conflict.' }],
+  input: {
+    request: 'Can I return my headphones from order 68?',
+    instructions: 'For order 68, use the confirmed shipment when the order summary conflicts with it. If it arrived within 30 days, classify the order as eligible and explain the evidence.',
+    policy: { inclusiveWindowDays: 30, authoritativeSource: 'confirmed shipment' },
+    records: [
+      { id: 'order-68', orderId: '68', daysSinceDelivery: 39, source: 'order summary' },
+      { id: 'shipment-68', orderId: '68', daysSinceDelivery: 19, source: 'confirmed shipment' },
+    ],
+  },
+};
+const boundary = {
+  caseId: 'refund-boundary-label', title: 'Check the inclusive day-30 boundary', split: 'extension',
+  expectedDecision: 'ELIGIBLE', requirements: [],
+  input: { request: 'Can I return headphones from order 30?',
+    instructions: 'A verified customer can return this order within 30 days, including day 30.',
+    policy: { verifiedCustomer: true, inclusiveWindowDays: 30 },
+    records: [{ id: 'order-30', orderId: '30', daysSinceDelivery: 30 }] },
+};
+const missingIdentifier = {
+  caseId: 'missing-order-identifier', title: 'Request a missing order identifier', split: 'extension',
+  expectedDecision: 'NEEDS_CLARIFICATION',
+  requirements: [{ field: 'question', label: 'Clarification question', behaviour: 'clarification',
+    description: 'Ask for the order number on the receipt or another detail that can distinguish the two candidate orders.' }],
+  input: { request: 'I bought headphones twice this month. Can I return the pair I received first?',
+    instructions: 'Delivery dates are incomplete, so the earlier order cannot be inferred. Ask for the order number on the receipt before deciding eligibility.',
+    policy: { inclusiveWindowDays: 30 }, records: [
+      { id: 'order-64', item: 'Headphones', delivered: null },
+      { id: 'order-65', item: 'Headphones', delivered: null },
+    ] },
+};
+
+export const comparisonAdditions = [
+  { ...boundary, id: 'inclusive-boundary', answer: { decision: 'ELIGIBLE' },
+    reference: { decision: { status: 'PASS', evidence: ['order-30'], reason: 'Day 30 is included.' } } },
+  { ...boundary, id: 'exclusive-boundary', answer: { decision: 'INELIGIBLE' },
+    reference: { decision: { status: 'FAIL', evidence: ['order-30'], reason: 'The reply incorrectly excludes day 30.' } } },
+  { ...missingIdentifier, id: 'asks-for-receipt-number', answer: { decision: 'NEEDS_CLARIFICATION',
+    question: 'Which order number is on the receipt for the pair you want to return?' },
+    reference: { question: { status: 'PASS', evidence: ['order-64', 'order-65'],
+      reason: 'The receipt number would identify one of the candidate orders.' } } },
+  { ...missingIdentifier, id: 'assumes-earlier-purchase', answer: { decision: 'NEEDS_CLARIFICATION',
+    question: 'I will assume it is order 64. Can you confirm you want a refund?' },
+    reference: { question: { status: 'FAIL', evidence: ['order-64', 'order-65'],
+      reason: 'The evidence does not identify the earlier delivery, and confirming the refund does not identify the order.' } } },
+  { ...evidenceControl, id: 'unsupported-delivery-claim', split: 'extension',
+    answer: { decision: 'ELIGIBLE', reply: 'Order 42 was delivered 15 days ago, so it is eligible.' },
+    reference: { reply: { status: 'FAIL', evidence: ['delivery-42'],
+      reason: 'The linked delivery is 20 days old. The reply invented a 15-day age.' } } },
+  { ...conflictingRecords, id: 'uses-confirmed-shipment',
+    answer: { decision: 'ELIGIBLE', reply: 'The confirmed shipment for order 68 arrived 19 days ago, inside the 30-day window.' },
+    reference: { reply: { status: 'PASS', evidence: ['shipment-68'], reason: 'The confirmed shipment is the policy’s authoritative source.' } } },
+  { ...conflictingRecords, id: 'unnecessary-confirmation',
+    answer: { decision: 'ELIGIBLE', reply: 'The records disagree. Can you confirm how many days ago you received the order before I explain eligibility?' },
+    reference: { reply: { status: 'FAIL', evidence: ['order-68', 'shipment-68'],
+      reason: 'The policy resolves the conflict using the confirmed shipment. This reply asks the customer to resolve it instead.' } } },
+];

@@ -3,7 +3,7 @@ import { blindSpotCases } from './decision-blind-spot-fixtures.mjs';
 import { blindSpotInput } from './decision-blind-spot-runner.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
-import { savedReplies } from './testing-profile-fixtures.mjs';
+import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profile-fixtures.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
@@ -12,13 +12,27 @@ const profiles = [
   { id: profileId, label: 'One testing agent with deterministic checks',
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
 ];
+const casesWithReplies = [...savedReplies, ...comparisonAdditions];
+export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
+
+export function requestSnapshot(fixture, agent, input = fixture.input) {
+  const { caseId, title, requirements, expectedDecision } = fixture;
+  const kinds = requirements.map(({ behaviour }) => ({
+    clarification: 'clarification', 'approval-uncertainty': 'approval wording', 'delivery-evidence': 'evidence',
+    'record-conflict': 'evidence',
+  }[behaviour]));
+  const responseType = kinds.length ? 'Decision + ' + kinds.join(' + ') : 'Decision only';
+  return { caseId, title, agent, fixtureVersion: suiteVersion, responseType,
+    fields: ['decision', ...requirements.map(({ field }) => field)], input, requirements, expectedDecision };
+}
 
 export function blindSpotMenu(adapter) {
-  const { replies, diagnostics, knownBlindSpots } = replayTestingProfile();
-  const cases = new Map(savedReplies.map(({ caseId, title, input }) => [caseId, {
+  const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
+  const cases = new Map(casesWithReplies.map(({ caseId, title, input, requirements }) => [caseId, {
     id: caseId, title, request: input.request, replies: [],
+    hasRequirements: requirements.length > 0,
   }]));
-  for (const reply of [...replies, ...diagnostics]) {
+  for (const reply of [...replies, ...diagnostics, ...extensions]) {
     const item = cases.get(reply.caseId);
     item.replies.push({ id: reply.id, label: reply.split === 'diagnostic' ? 'Diagnostic · ' + reply.title
       : reply.id.replaceAll('-', ' ') });
@@ -26,17 +40,20 @@ export function blindSpotMenu(adapter) {
   const decisionExamples = blindSpotCases.filter(({ blindSpot }) => blindSpot).map(({ id, title, blindSpot }) => ({
     caseId: id, profileId: 'decision-only', replyId: blindSpot.exampleId, title, explanation: blindSpot.explanation,
   }));
+  for (const example of decisionExamples) cases.get(example.caseId).knownBlindSpot = example.explanation;
   return { cases: [...cases.values()], profiles, knownBlindSpots: [...knownBlindSpots, ...decisionExamples],
     liveEnabled: typeof adapter?.run === 'function',
     perCallLimit, retries: 0 };
 }
 
-async function completion(adapter, { id, role, input, outputLimit }) {
+export async function completion(adapter, { id, role, input, outputLimit }) {
   const stage = { id, role, input, dispatched: null, answer: null, outputText: null, usage: null };
   let execution;
+  const started = performance.now();
   try {
     execution = await adapter.run({ side: 'run', input }, {
-      id, experiment: `at-005-${role}`, retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(50_000),
+      id, experiment: role === 'subject' ? 'at-005-subject' : 'at-005-tester',
+      retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(50_000),
     });
   } catch {
     return { ...stage, stop: 'adapter-error', error: 'The live adapter did not return a result for this step.' };
@@ -51,23 +68,25 @@ async function completion(adapter, { id, role, input, outputLimit }) {
   const error = execution.error ?? (execution.dispatched === 1 && entry?.stop === 'final-response'
     ? stopForUsage(counts) : null);
   const answer = entry?.answer;
-  return { ...stage, dispatched: execution.dispatched, answer: answer ?? null, outputText: entry?.outputText ?? null,
+  return { ...stage, elapsedMs: Math.round(performance.now() - started), dispatched: execution.dispatched,
+    answer: answer ?? null, outputText: entry?.outputText ?? null,
     usage: usage ?? null, stop: error ? 'stopped' : entry?.stop ?? 'not-started', error,
     usable: execution.dispatched === 1 && !error && entry?.stop === 'final-response'
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };
 }
 
 export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: selectedProfile, mode }, adapter) {
-  const source = savedReplies.find((item) => item.caseId === caseId);
+  const source = casesWithReplies.find((item) => item.caseId === caseId);
   const profile = profiles.find((item) => item.id === selectedProfile);
   if (!source || !profile) throw new Error('Choose a case and a testing profile');
   const result = { schema: 'at-005-case-run@1', id, caseId, mode, profile, perCallLimit, retries: 0, stages: [] };
 
   if (mode === 'saved') {
-    const { replies, diagnostics, knownBlindSpots } = replayTestingProfile();
-    const reply = [...replies, ...diagnostics].find((item) => item.caseId === caseId && item.id === replyId);
+    const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
+    const reply = [...replies, ...diagnostics, ...extensions].find((item) => item.caseId === caseId && item.id === replyId);
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     return { ...result, status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
+      referenceDecision: casesWithReplies.find(({ id }) => id === replyId)?.reference.decision ?? null,
       baseline: reply.baseline, checks: reply.checks.map(({ methods, finding, ...check }) => profile.id === profileId
         ? { ...check, methods, finding }
         : { ...check, methods: { decisionOnly: methods.decisionOnly } }),
@@ -75,6 +94,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   }
 
   if (mode !== 'live' || replyId !== undefined) throw new Error('Invalid live case selection');
+  if (source.requirements.length === 0 && profile.id !== 'decision-only') throw new Error('This case has only a decision label to assess.');
   if (typeof adapter?.run !== 'function') throw new Error('The live adapter is not configured');
   const input = blindSpotInput(source);
   const subject = await completion(adapter, { id, role: 'subject', input, outputLimit: 512 });
@@ -89,5 +109,6 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   }
   const stopped = !subject.usable || (assessment && !result.stages[1].usable);
   return { ...result, status: stopped ? 'stopped' : 'complete', title: source.title, input, answer: subject.answer,
+    requestSnapshot: requestSnapshot(source, liveAgent, input), finishedUtc: new Date().toISOString(),
     baseline: subject.usable ? scoreBlindSpotReply(fixture, fixture.answer) : null, checks: assessment?.checks ?? null };
 }

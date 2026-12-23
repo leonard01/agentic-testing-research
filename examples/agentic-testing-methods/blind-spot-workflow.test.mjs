@@ -48,7 +48,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
-    assert.equal(menu.cases.length, 6);
+    assert.equal(menu.cases.length, 9);
     assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {

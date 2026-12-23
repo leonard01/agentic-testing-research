@@ -1,10 +1,10 @@
 # AT-005 — Compare agentic testing profiles
 
-**Status** First profile implemented and piloted. Independent review and additional profiles remain open.
+**Status** All three agent setups and both single-tester evaluator versions are implemented. Offline comparison is complete. Live multi-tester observations and independent fixture review remain open.
 
 **Depends on** [AT-004 Clarification scoring blind spot](AT-004-Clarification-Scoring-Blind-Spot.md)
 
-The [first profile replay](../examples/agentic-testing-methods/README.md#at-005-testing-profile) compares the fixed decision label, one tester's judgment and that same judgment with objective checks. [Initial findings](../FINDINGS.md#one-testing-agent-with-deterministic-checks) cover the offline suite and six-completion pilot. The test used hand-written fixture assessments. Independent review, the broader case matrix and the multi-agent profiles remain follow-up work.
+The [request comparison](../examples/agentic-testing-methods/README.md#at-006-request-results) places the decision-only baseline, both single-tester evaluator versions, two independent testers and review on disagreement side by side. [Initial findings](../FINDINGS.md#one-testing-agent-with-deterministic-checks) cover the first six-completion pilot. The later [comparison findings](../FINDINGS.md#comparing-profiles-on-one-reply) use scripted tester findings and hand-written references.
 
 Start the comparison after AT-004 reproduces gaps across its initial customer requests. Retain the simpler controls, harder cases and saved responses, independently reviewed outcomes, and the current profile's actual verdicts. Record exactly what the profile missed or left unchecked. Use that evidence to choose the first behaviour for AT-005.
 

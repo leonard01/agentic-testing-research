@@ -1,6 +1,6 @@
 # AT-004 — Demonstrate decision-only scoring blind spots
 
-**Status** Open
+**Status** Open for review. The saved controls, live evidence capture and request comparison are implemented.
 
 **Related tickets** [AT-002 Classification comparison](AT-Classification-Comparison-Ticket.md) · [AT-005 Evaluation comparison suite](AT-005-Evaluation-Comparison-Suite.md)
 

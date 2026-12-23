@@ -1,6 +1,6 @@
 # AT-006 — Compare testing results by request
 
-**Status** Proposed for planning
+**Status** Implemented on the feature branch. Offline and test-adapter verification complete.
 
 **Related work** [AT-004 Blind spot demo](AT-004-Clarification-Scoring-Blind-Spot.md) · [AT-005 Testing profiles](AT-005-Evaluation-Comparison-Suite.md)
 

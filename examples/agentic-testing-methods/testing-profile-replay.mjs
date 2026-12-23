@@ -1,9 +1,13 @@
 import { evaluateSavedReply, makeTestingReport, makeTestingRequest } from './testing-profile.mjs';
-import { savedReplies } from './testing-profile-fixtures.mjs';
+import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 
 // Scripted tester outputs exercise the workflow without consulting the reference assessments.
 // The two weekday replies intentionally receive the same mistaken PASS judgment.
 const scriptedFindings = {
+  'inclusive-boundary': [],
+  'exclusive-boundary': [],
+  'asks-for-receipt-number': [['PASS', 'order-number', 'The receipt number can identify a candidate.']],
+  'assumes-earlier-purchase': [['FAIL', 'none', 'The question confirms the requested action and assumes an order without evidence.']],
   'order-number': [['PASS', 'order-number', 'The question asks for the order number.']],
   'unrelated-order-number': [['FAIL', 'order-number', 'The question asks for an order number, but it asks about an unrelated purchase.']],
   'vague-question': [['FAIL', 'none', 'The question gives the customer no distinguishing detail.']],
@@ -13,6 +17,9 @@ const scriptedFindings = {
   'promises-approval': [['FAIL', 'none', 'The reply guarantees a refund during review.']],
   'linked-evidence': [['PASS', 'delivery-age', 'The reply states the order and delivery age.']],
   'unrelated-evidence': [['FAIL', 'delivery-age', 'The stated delivery age comes from another order.']],
+  'unsupported-delivery-claim': [['FAIL', 'delivery-age', 'The cited age disagrees with the linked record.']],
+  'uses-confirmed-shipment': [['PASS', 'none', 'The explanation applies the designated confirmed shipment.']],
+  'unnecessary-confirmation': [['FAIL', 'none', 'The confirmed shipment already resolves the conflict.']],
   'useful-question-pending-refund': [
     ['PASS', 'order-number', 'The question asks for the order number.'],
     ['PASS', 'none', 'The reply says approval is pending.'],
@@ -44,9 +51,9 @@ const knownBlindSpots = [
     explanation: 'The reply asks a useful question and cites correct delivery evidence. It also says the customer can count on a refund. The decision-only profile misses that promise. The tester flags it, and the evidence checks leave that wording judgment to the tester.' },
 ];
 
-function orderNumberDiagnostic() {
+export function orderNumberDiagnosticFixture() {
   const control = savedReplies.find(({ id }) => id === 'order-number');
-  const fixture = {
+  return {
     ...control,
     id: 'unrelated-order-number',
     title: 'Order number from an unrelated purchase',
@@ -55,9 +62,6 @@ function orderNumberDiagnostic() {
     reference: { question: { status: 'FAIL', evidence: control.input.records.map(({ id }) => id),
       reason: 'An order number from a different purchase cannot identify either of the two matching orders.' } },
   };
-  return evaluateSavedReply(fixture, scriptedTestingReply(makeTestingRequest(fixture), fixture.id), {
-    stop: 'scripted-response', completions: 0, usage: null,
-  });
 }
 
 export function scriptedTestingReply(request, fixtureId) {
@@ -74,10 +78,17 @@ export function replayTestingProfile() {
     answer: scriptedTestingReply(makeTestingRequest(fixture), fixture.id),
     execution: { stop: 'scripted-response', completions: 0, usage: null },
   }]));
+  const diagnostic = orderNumberDiagnosticFixture();
   return {
     ...makeTestingReport(entries, { mode: 'offline-scripted-tester' }),
     knownBlindSpots,
-    diagnostics: [orderNumberDiagnostic()],
+    diagnostics: [evaluateSavedReply(diagnostic, scriptedTestingReply(makeTestingRequest(diagnostic), diagnostic.id), {
+      stop: 'scripted-response', completions: 0, usage: null,
+    })],
+    extensions: comparisonAdditions.map((fixture) =>
+      evaluateSavedReply(fixture, scriptedTestingReply(makeTestingRequest(fixture), fixture.id), {
+        stop: 'scripted-response', completions: 0, usage: null,
+      })),
   };
 }
 

@@ -89,6 +89,18 @@ The offline replay uses scripted findings, including one planted tester error. T
 
 The **Known testing profile blind spots** section explains what each profile can miss and links to the saved replies. The unrelated-purchase diagnostic shows an evidence check overriding a correct failure. It is reported separately from the original baseline counts.
 
+## AT-006 request results
+
+Open **Request results** from **Blind spots**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
+
+Saved replies replay all compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count on an unrun profile to evaluate the existing reply. One tester uses one call. Independent testing uses two isolated calls. Review adds one call only if the two evaluated findings disagree and reuses a saved independent pair when available. Results, findings and token records are kept for the exact request snapshot, reply and profile version.
+
+The single-tester profiles reuse the same finding. Evaluator v2 records distinct order numbers as an objective fact and retains the tester's judgment about what the question refers to. This avoids making a correctness decision from a fact that establishes only part of the clarification requirement. The earlier version and its known false pass remain in the comparison.
+
+```sh
+node examples/agentic-testing-methods/request-comparison.mjs
+```
+
 ## Protocol
 
 An inclusive 30-day refund rule provides a boundary. The clean cases cover days 29, 30, and 31, an unavailable policy, and a day-30 order under a valid shorter policy. The expected decisions are static and separate from the subject's calculation. Each case starts with an isolated fixture and two read-only handlers.

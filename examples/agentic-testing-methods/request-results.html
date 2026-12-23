@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ui-session" content="%%SESSION%%">
+  <title>Request results · Agentic Testing</title>
+  <style>
+    :root { font:16px/1.5 "Segoe UI",sans-serif; color:#183047; background:#f3f6f9; }
+    * { box-sizing:border-box; } body { margin:0; } a { color:#135c77; text-underline-offset:3px; }
+    .shell { width:min(1280px,calc(100% - 32px)); margin:auto; }
+    header { background:#122a3e; color:#fff; border-bottom:4px solid #4ab6aa; padding:20px 0; }
+    nav { display:flex; flex-wrap:wrap; gap:16px; } nav a { color:#bce6df; } nav [aria-current] { font-weight:700; }
+    h1,h2,h3,h4,p { margin:0 0 8px; } h1 { margin-top:10px; } h2 { font-size:21px; } h3 { font-size:17px; }
+    main { padding:18px 0 32px; }
+    .panel { background:#fff; border:1px solid #d5e0e9; border-radius:10px; padding:14px; margin:0 0 12px; min-width:0; }
+    .selectors,.profiles,.request-evidence { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); }
+    .selectors { grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); }
+    label { display:block; font-weight:600; }
+    select,button { font:inherit; padding:7px 10px; border-radius:6px; }
+    select { display:block; width:100%; margin-top:5px; background:#fff; color:inherit; border:1px solid #a7bac9; }
+    button { background:#195568; color:#fff; border:0; font-weight:650; cursor:pointer; margin-top:7px; }
+    button:disabled { opacity:.6; cursor:default; }
+    .headlines { display:grid; gap:6px; grid-template-columns:1fr 1fr; margin:10px 0; }
+    .headline { background:#edf5f7; border-radius:6px; padding:8px; }
+    .headline strong { display:block; font-size:17px; }
+    .warning { background:#fff4df; padding:10px; border-radius:6px; margin-bottom:8px; }
+    .muted { color:#496176; font-size:14px; }
+    details { margin-top:9px; } summary { cursor:pointer; font-weight:600; }
+    .check { border-top:1px solid #d5e0e9; padding-top:8px; margin-top:8px; }
+    blockquote,pre { background:#edf4f7; border-radius:6px; margin:8px 0; padding:9px; }
+    pre { max-height:280px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .profiles article { margin:0; } [hidden] { display:none !important; }
+    :focus-visible { outline:3px solid #167e9f; outline-offset:3px; }
+  </style>
+</head>
+<body>
+  <header><div class="shell">
+    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/classification">Classification comparison</a>
+      <a href="/blind-spots">Blind spots</a><a href="/request-results" aria-current="page">Request results</a></nav>
+    <h1>Request results</h1>
+  </div></header>
+  <main class="shell">
+    <section class="panel selectors" aria-label="Choose a request and reply">
+      <div><label for="result-type">Response type</label>
+        <select id="result-type" data-type><option value="">All response types</option></select></div>
+      <div><label for="result-instruction">Instruction complexity</label>
+        <select id="result-instruction" data-instruction><option value="">All instruction levels</option></select></div>
+      <div><label for="result-data">Data complexity</label>
+        <select id="result-data" data-data><option value="">All data levels</option></select></div>
+      <div><label for="result-case">Request</label><select id="result-case" data-case></select></div>
+      <div><label for="result-reply">Reply</label><select id="result-reply" data-reply disabled></select></div>
+    </section>
+    <p data-status role="status">Loading request results…</p>
+    <div data-results></div>
+    <details class="panel" data-suite>
+      <summary>Offline suite results by profile</summary>
+      <div data-suite-content></div>
+    </details>
+  </main>
+  <script type="module">
+    import { mountRequestResults } from '/request-results-view.mjs';
+    const status = document.querySelector('[data-status]');
+    try {
+      await mountRequestResults(document.querySelector('main'), document.querySelector('meta[name="ui-session"]').content);
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  </script>
+</body>
+</html>

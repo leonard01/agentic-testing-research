@@ -1,3 +1,17 @@
+export function assessTestVerdict(baseline, checks, referenceDecision, labelOnly, usable) {
+  const required = [baseline?.decision?.status, ...(!labelOnly ? checks.map(({ verdict }) => verdict?.status) : [])];
+  const cannotComplete = !usable || required.some((status) => !['PASS', 'FAIL'].includes(status));
+  const verdict = !cannotComplete && required.every((value) => value === 'PASS') ? 'Pass' : 'Fail';
+  const referenceStatus = referenceDecision?.status ?? (checks.some(({ reference }) => reference?.status === 'FAIL') ? 'FAIL'
+    : checks.length && checks.every(({ reference }) => reference?.status === 'PASS') ? 'PASS' : null);
+  let assessment = 'Not established';
+  if (referenceStatus && !cannotComplete) {
+    assessment = verdict.toUpperCase() === referenceStatus ? 'Matches reviewed outcome'
+      : verdict === 'Pass' ? 'False pass' : 'False fail';
+  }
+  return { verdict, assessment, cannotComplete, referenceStatus };
+}
+
 export function explainBlindSpotVerdict(run) {
   const decisionStatus = run.baseline?.decision?.status;
   const decision = decisionStatus === 'PASS' ? 'Decision label passed' : 'Decision label ' + (decisionStatus ?? 'unscored');

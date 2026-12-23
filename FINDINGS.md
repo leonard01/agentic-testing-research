@@ -34,6 +34,12 @@ In a six-completion live pilot on saved replies, the testing agent and the combi
 
 The scripted replay shows how a check can correct a specific tester error. The live pilot observed no tester error for the checks to correct. The assessments are hand-written and await independent review. Reliability across reviewers, domains and repeated runs remains unmeasured.
 
+## Comparing profiles on one reply
+
+The [request comparison](examples/agentic-testing-methods/README.md#at-006-request-results) replays 20 replies over nine cases. Decision-only scoring left all 24 extended requirements unchecked and produced ten whole-reply false passes against the hand-written references. The single-tester v1 profile matched 23 of 24 requirement assessments. It passed a question about an unrelated order because the two candidate numbers were distinct. Evaluator v2 reused the same findings and matched 24 of 24, with zero new errors in this set. It records the distinct numbers as evidence and preserves the tester's judgment about what the wording asks.
+
+Two scripted testers agreed with 23 reference assessments and left one disagreement unresolved. The scripted reviewer resolved that disagreement in line with the reference. The two decision-only replies are unsupported by the tester profiles because neither contains an extended requirement. The offline result demonstrates the control flow and the known evaluator regression. There were zero provider calls in this comparison. Actual reviewer reliability, additional cost and the hand-written references remain open for independent review.
+
 ## How far to test a conversation
 
 The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.
