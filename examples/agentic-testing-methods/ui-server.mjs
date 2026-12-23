@@ -15,6 +15,7 @@ import { classificationMenu, compareClassification, compareLiveClassification, l
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
+const blindSpotsPage = readFileSync(new URL('./blind-spots.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'decision-blind-spots-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -91,6 +92,11 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
+    if (request.method === 'GET' && path === '/blind-spots') {
+      send(response, 200, 'text/html; charset=utf-8', blindSpotsPage.replace('%%SESSION%%', nonce),
+        { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
     if (request.method === 'GET' && browserModules.has(path)) {
       send(response, 200, 'text/javascript; charset=utf-8', browserModules.get(path));
       return;
@@ -108,7 +114,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       json(response, 200, { ...classificationMenu, live: {
         ...liveClassificationPlan, enabled: allowLiveClassification,
         singleEnabled: typeof classificationAdapter?.run === 'function',
-        agentLabel: classificationAdapter?.label ?? 'Live classification adapter',
+        agentLabel: 'Live requests',
       } });
       return;
     }

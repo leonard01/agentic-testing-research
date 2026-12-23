@@ -56,6 +56,7 @@
 <body>
 <header><div class="shell"><div class="top"><span>Agentic Testing</span>
   <nav aria-label="Research views"><a href="/classification">Classification comparison</a> ·
+    <a href="/blind-spots">Blind spots</a> ·
     <a href="/example">Offline example report</a></nav></div><h1>Run tests</h1></div></header>
 <main class="shell">
   <div class="layout">
@@ -67,7 +68,7 @@
         </div></fieldset>
         <fieldset id="mode"><legend>Execution mode</legend><div class="modes">
           <label class="mode"><input type="radio" name="mode" value="spoofed" checked> Spoofed</label>
-          <label class="mode"><input id="live" type="radio" name="mode" value="live"> <span id="live-label">Live adapter</span></label>
+          <label class="mode"><input id="live" type="radio" name="mode" value="live"> Live requests</label>
         </div></fieldset>
         <fieldset id="classification-settings"><legend>Classification configuration</legend>
           <label for="config-choice">Preset or saved configuration</label>
@@ -165,7 +166,6 @@
     el('cases').hidden = classify;
     el('coverage').hidden = !classify || !loaded || supported;
     el('coverage').textContent = problem;
-    el('live-label').textContent = classify && available ? menu.live.agentLabel : 'Live adapter';
     el('live-warning').hidden = !live;
     el('call-count').textContent = classify
       ? 'One live completion for a predefined case at these levels, plus at most one setup lookup.'
@@ -226,7 +226,7 @@
     const dispatched = record.adapterCalls ?? 0;
     const usage = record.usage;
     const summary = el('summary');
-    summary.replaceChildren(node('p', (record.mode === 'live' ? 'Live adapter' : 'Spoofed') + ' · ' + record.status
+    summary.replaceChildren(node('p', (record.mode === 'live' ? 'Live requests' : 'Spoofed') + ' · ' + record.status
       + ' · ' + complete + ' / ' + cases.length + ' cases scored'));
     if (record.mode === 'live') {
       summary.append(node('p', dispatched + ' live completions · '

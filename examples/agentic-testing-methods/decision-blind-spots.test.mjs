@@ -21,6 +21,7 @@ test('the expanded replay separates actual checks from illustrative false passes
     for (const candidate of fixture.candidates) {
       assert.equal(candidate.answer.decision, fixture.expectedDecision);
       assert.equal(candidate.decision.status, 'PASS');
+      assert.deepEqual(candidate.decisionInput, { decision: fixture.expectedDecision });
       assert.equal(candidate.extendedResponseAgainstDecisionSchema.reason, 'INVALID_DECISION_SHAPE');
       for (const requirement of candidate.requirements) {
         assert.equal(requirement.check.status, 'UNCHECKED');
@@ -41,10 +42,11 @@ test('the expanded replay separates actual checks from illustrative false passes
   assert.deepEqual(compound.candidates[1].requirements.map(({ reference }) => reference.status), ['PASS', 'FAIL']);
 });
 
-test('comparison offers the clarification replay and serves deterministic evidence offline', async () => {
+test('the Blind spots menu serves deterministic evidence and passes fresh cases without lifting their flags', async () => {
   const id = randomUUID();
   const file = new URL(`${id}.json`, runDirectory);
   const server = createUiServer({ classificationAdapter: {
+    label: 'Provider display name',
     run() { assert.fail('The offline run dispatched a live request'); },
   } });
   await new Promise((resolve, reject) => {
@@ -53,9 +55,15 @@ test('comparison offers the clarification replay and serves deterministic eviden
   });
   try {
     const origin = `http://127.0.0.1:${server.address().port}`;
-    const page = await (await fetch(origin + '/classification')).text();
-    assert.match(page, /Response type/);
-    assert.match(page, /Decision \+ clarification/);
+    const comparison = await (await fetch(origin + '/classification')).text();
+    assert.match(comparison, /href="\/blind-spots"/);
+    assert.doesNotMatch(comparison, /id="blind-spot-case"/);
+    const page = await (await fetch(origin + '/blind-spots')).text();
+    assert.match(page, /Evaluator blind spots/);
+    assert.match(page, /id="blind-spot-case"/);
+    const menu = await (await fetch(origin + '/api/classification')).json();
+    assert.equal(menu.live.agentLabel, 'Live requests');
+    assert.doesNotMatch(JSON.stringify(menu), /Provider display name/);
     const replay = await fetch(origin + '/api/classification/decision-blind-spots');
     assert.equal(replay.status, 200);
     assert.deepEqual(await replay.json(), replayDecisionBlindSpots());
@@ -68,6 +76,7 @@ test('comparison offers the clarification replay and serves deterministic eviden
     const run = await fresh.json();
     assert.equal(run.blindSpot.exampleId, 'useful-question-guaranteed-refund');
     assert.equal(run.decision.status, 'PASS');
+    assert.deepEqual(run.decisionInput, { decision: 'NEEDS_CLARIFICATION' });
     assert.deepEqual(run.requirements.map(({ check }) => check.status), ['UNCHECKED', 'UNCHECKED']);
     assert(!Object.hasOwn(run.input, 'candidates') && !Object.hasOwn(run.input, 'expectedDecision'));
     assert.match(run.answer.reply, /pending/);

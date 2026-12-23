@@ -50,38 +50,20 @@
     details summary { cursor:pointer; }
     pre { max-height:220px; overflow:auto; padding:8px; background:#edf4f7; border-radius:6px; font:12px/1.45 Consolas,monospace; }
     .pass { color:#215a45; } .fail { color:#873424; } [hidden] { display:none !important; }
-    .response-control { max-width:390px; }
-    .demo-candidates { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:12px; margin:14px 0; }
-    .demo-candidates h4, #blind-spots h4 { font-size:14px; margin:10px 0 4px; }
-    .demo-candidates blockquote { margin:6px 0; padding:7px 10px; border-left:3px solid #4ab6aa; background:#edf6f6; }
-    .demo-records { margin:4px 0 10px; padding-left:20px; }
-    .blind-spot-notice { margin:10px 0; padding:10px 12px; background:#fff4df; border:1px solid #e5c786; border-radius:7px; }
-    .blind-spot-notice strong { display:block; margin-bottom:3px; }
-    .demo-dialog { width:min(720px,calc(100% - 28px)); max-height:85vh; border:1px solid #b4cad8; border-radius:10px; color:inherit; }
-    .demo-dialog::backdrop { background:#122a3e88; }
-    .demo-dialog mark { color:inherit; background:#fff0b3; }
-    [data-fresh-result]>article { margin:12px 0; }
     @media(max-width:660px) { .shell { padding-inline:12px; } .columns { grid-template-columns:minmax(0,1fr); } table { min-width:550px; } }
   </style>
 </head>
 <body>
   <header><div class="shell">
-    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/example">Offline example report</a></nav>
+    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/blind-spots">Blind spots</a><a href="/example">Offline example report</a></nav>
     <h1>Classification comparison</h1>
   </div></header>
   <main class="shell">
-    <div class="response-control">
-      <label for="response-type">Response type</label>
-      <select id="response-type" disabled>
-        <option value="decision">Decision only</option>
-        <option value="clarification">Decision + clarification</option>
-      </select>
-    </div>
-    <p class="muted" id="response-type-help">Decision only requires an exact classification label. Compare configurations by scoring that label.</p>
+    <p class="muted">Compare two configurations on fictional refund cases using the same exact-label evaluator.</p>
     <form id="configuration">
       <fieldset class="mode" id="execution-mode" disabled><legend>Execution mode</legend>
         <label><input type="radio" name="execution" value="offline" checked> Offline</label>
-        <label><input type="radio" name="execution" value="live" id="live-mode"> <span id="live-label">Live classifier</span></label>
+        <label><input type="radio" name="execution" value="live" id="live-mode"> Live requests</label>
       </fieldset>
       <div class="columns" id="settings"></div>
       <div class="live-warning" id="live-warning" hidden>
@@ -107,34 +89,12 @@
       </div>
       <a id="download">Download saved comparison</a>
     </section>
-    <section id="blind-spots" aria-labelledby="blind-spots-title" hidden>
-      <h2 id="blind-spots-title">Decision-only scoring blind spots</h2>
-      <p data-demo-summary role="status">Loading saved responses…</p>
-      <p data-demo-profile class="muted"></p>
-      <div class="response-control">
-        <label for="blind-spot-case">Saved case</label>
-        <select id="blind-spot-case" disabled></select>
-      </div>
-      <div data-demo-notice></div>
-      <div class="actions">
-        <button type="button" data-fresh-offline disabled>Run fresh offline</button>
-        <div data-fresh-live-options hidden>
-          <label><input type="checkbox" data-fresh-confirm> Confirm one live completion · 10,000-token limit · zero retries</label>
-          <button type="button" data-fresh-live disabled>Run fresh live</button>
-        </div>
-      </div>
-      <p data-fresh-status class="muted" role="status"></p>
-      <div data-fresh-result></div>
-      <div data-demo-case></div>
-      <p class="muted">A failed requirement did not meet the case instructions. An unchecked requirement is outside the profile’s coverage. An unassessable requirement has too little evidence for a verdict.</p>
-      <a data-demo-download download="at-004-decision-blind-spots.json" hidden>Download offline replay</a>
-    </section>
   </main>
   <script type="module">
     import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
     import { appendResultDetails } from '/result-details.mjs';
     import { openRequestPreview } from '/request-preview.mjs';
-    import { mountDecisionBlindSpots } from '/decision-blind-spots-view.mjs';
+    if (new URLSearchParams(location.hash.slice(1)).has('reply')) location.replace('/blind-spots' + location.hash);
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -142,7 +102,7 @@
     const labels = { dataset: 'Dataset', agent: 'Agent profile', testing: 'Testing profile',
       instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
     const panels = {};
-    let menu, saved, offlineSettings, busy = false, demoLoad;
+    let menu, saved, offlineSettings, busy = false;
     const liveMode = () => el('live-mode').checked;
 
     function node(tag, content, className) {
@@ -183,7 +143,6 @@
         ? 'A selected dataset has no fixtures at those complexity levels.'
         : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
       el('execution-mode').disabled = busy;
-      el('response-type').disabled = busy;
       el('live-mode').disabled = !menu.live.enabled;
       el('live-warning').hidden = !live;
       el('confirm-live').disabled = busy || Boolean(error);
@@ -256,29 +215,6 @@
       if (event.target !== el('confirm-live')) el('confirm-live').checked = false;
       sync();
     });
-    el('response-type').addEventListener('change', async () => {
-      const extended = el('response-type').value === 'clarification';
-      el('configuration').hidden = extended;
-      el('results').hidden = extended || !saved;
-      el('blind-spots').hidden = !extended;
-      el('confirm-live').checked = false;
-      if (menu) sync();
-      el('response-type-help').textContent = extended
-        ? 'Decision + clarification requires a label and a question that helps identify the order. The saved cases show the decision check and the reference assessment separately.'
-        : 'Decision only requires an exact classification label. Compare configurations by scoring that label.';
-      if (!extended || demoLoad) return;
-      const view = el('blind-spots');
-      demoLoad = mountDecisionBlindSpots(view, { nonce, liveEnabled: menu.live.singleEnabled }).catch((error) => {
-        view.querySelector('[data-demo-summary]').textContent = error.message;
-        demoLoad = null;
-      });
-    });
-    function openLinkedDemo() {
-      if (!menu || el('response-type').value === 'clarification' || !new URLSearchParams(location.hash.slice(1)).has('reply')) return;
-      el('response-type').value = 'clarification';
-      el('response-type').dispatchEvent(new Event('change'));
-    }
-    window.addEventListener('hashchange', openLinkedDemo);
     el('copy').addEventListener('click', () => {
       panels.comparison.set(settings('baseline'), false);
       sync();
@@ -318,12 +254,10 @@
       menu = await reply.json();
       for (const side of Object.keys(sides)) fillPanel(side);
       setMode();
-      el('live-label').textContent = menu.live.enabled ? menu.live.agentLabel : 'Live classifier (adapter required)';
       el('live-count').textContent = menu.live.label + '. Up to ' + menu.live.completions
         + ' live completions, one per side, plus at most one setup lookup. '
         + menu.live.perCallLimit.toLocaleString() + ' tokens per call. No retries.';
       sync();
-      openLinkedDemo();
     })().catch((error) => { el('status').textContent = error.message; });
   </script>
 </body>

@@ -29,6 +29,78 @@ const uncheckedText = (requirements) => requirements.length === 1 && requirement
 const assessmentText = ({ status }) =>
   ({ PASS: 'Requirement passed', FAIL: 'Requirement failed', UNASSESSABLE: 'Requirement unassessable' })[status];
 
+function jsonDetails(label, value) {
+  const details = node('details', undefined, 'inspection-json');
+  details.append(node('summary', label), node('pre', typeof value === 'string' ? value : JSON.stringify(value, null, 2)));
+  return details;
+}
+
+function replyInspection(item, result) {
+  const inspection = node('section', undefined, 'reply-inspection');
+  const input = result.input ?? item.input;
+  const sides = node('div', undefined, 'inspection-columns');
+  const request = node('section', undefined, 'inspection-panel');
+  const records = node('div');
+  request.append(node('h3', 'Agent input'), node('h4', 'Customer request'), node('blockquote', input.request),
+    node('h4', 'Instructions'), node('p', input.instructions), node('h4', 'Policy supplied'),
+    node('pre', JSON.stringify(input.policy, null, 2)), node('h4', 'Visible records'), records,
+    jsonDetails('Full input JSON', input));
+  const output = node('section', undefined, 'inspection-panel');
+  const fields = node('div');
+  output.append(node('h3', 'Agent output'), node('p', 'Decision label · ' + (result.answer?.decision ?? 'Unavailable')),
+    fields);
+  if (result.answer || result.outputText) {
+    output.append(jsonDetails('Full reply', result.outputText ?? result.answer));
+  }
+  sides.append(request, output);
+
+  const test = node('div', undefined, 'inspection-columns inspection-checks');
+  const checked = node('section', undefined, 'inspection-panel');
+  checked.append(node('h3', 'What the test checked'), node('p', 'Decision only · ' + decisionText(result.decision)),
+    node('p', 'The scorer compares the extracted decision label with the expected label.'),
+    node('p', 'Expected label · ' + result.expectedDecision),
+    result.decisionInput
+      ? node('pre', JSON.stringify(result.decisionInput, null, 2))
+      : node('p', 'No decision label was available to score.'));
+  const unchecked = node('section', undefined, 'inspection-panel');
+  unchecked.append(node('h3', 'What the test left unchecked'));
+  const buttons = node('div', undefined, 'actions inspection-requirements');
+  const focused = node('div');
+  if (result.requirements.length > 1) unchecked.append(buttons);
+  unchecked.append(focused);
+  test.append(checked, unchecked);
+  inspection.append(sides, test);
+
+  function select(requirement) {
+    const { field, label, description, reference } = requirement;
+    records.replaceChildren(evidenceList(input.records, reference?.evidence ?? []));
+    fields.replaceChildren(...result.requirements.flatMap((entry) => {
+      const quote = node('blockquote');
+      quote.append(node(entry.field === field ? 'mark' : 'span', result.answer?.[entry.field] ?? 'Unavailable'));
+      return [node('h4', entry.label), quote];
+    }));
+    for (const button of buttons.children) {
+      button.setAttribute('aria-pressed', String(button.dataset.field === field));
+    }
+    focused.replaceChildren(node('h4', label + ' · Unchecked'), node('p', description));
+    if (reference) {
+      focused.append(node('p', 'Reference assessment · ' + assessmentText(reference),
+        reference.status === 'PASS' ? 'pass' : 'fail'), node('p', reference.reason));
+      if (reference.evidence.length) focused.append(node('p', 'Highlighted input records · ' + reference.evidence.join(', '), 'muted'));
+    }
+  }
+
+  for (const requirement of result.requirements) {
+    const button = node('button', requirement.label, 'secondary');
+    button.type = 'button';
+    button.dataset.field = requirement.field;
+    button.addEventListener('click', () => select(requirement));
+    buttons.append(button);
+  }
+  select(result.requirements.find(({ reference }) => reference?.status === 'FAIL') ?? result.requirements[0]);
+  return inspection;
+}
+
 function showSavedExample(item, candidate, trigger) {
   const dialog = node('dialog', undefined, 'demo-dialog');
   dialog.setAttribute('aria-labelledby', 'saved-example-title');
@@ -37,15 +109,7 @@ function showSavedExample(item, candidate, trigger) {
   const close = node('button', 'Close');
   close.type = 'button';
   close.addEventListener('click', () => dialog.close());
-  dialog.append(heading, node('p', candidate.answer.decision, 'muted'),
-    node('p', 'Decision only · ' + decisionText(candidate.decision) + ' · ' + uncheckedText(candidate.requirements)));
-  for (const { field, label, reference } of candidate.requirements) {
-    dialog.append(node('h3', label));
-    const quote = node('blockquote');
-    quote.append(node('mark', candidate.answer[field]));
-    dialog.append(quote, node('p', 'Reference assessment · ' + assessmentText(reference)),
-      node('p', reference.reason), evidenceList(item.input.records, reference.evidence));
-  }
+  dialog.append(heading, replyInspection(item, candidate));
   const { falsePass, falseFail } = candidate.illustrative;
   dialog.append(node('h3', 'Illustrative whole-reply verdicts'),
     node('p', falsePass
@@ -104,7 +168,7 @@ function renderCase(container, item) {
         node('p', 'Reference assessment · ' + assessmentText(reference), reference.status === 'PASS' ? 'pass' : 'fail'),
         node('p', reference.reason));
     }
-    const button = node('button', 'Inspect saved reply', 'secondary');
+    const button = node('button', 'Compare input, output and check', 'secondary');
     button.type = 'button';
     button.addEventListener('click', () => showSavedExample(item, candidate, button));
     card.append(button);
@@ -118,12 +182,7 @@ function renderFresh(container, item, run) {
   card.append(node('h3', run.mode === 'live' ? 'Fresh live reply' : 'Fresh offline reply'));
   const flag = blindSpotNotice(item, true);
   if (flag) card.append(flag);
-  card.append(node('p', 'Decision label · ' + (run.answer?.decision ?? 'Unavailable'), 'muted'));
-  card.append(node('p', decisionText(run.decision) + ' · ' + uncheckedText(run.requirements)));
-  for (const { field, label } of run.requirements) {
-    card.append(node('h4', label), node('blockquote', run.answer?.[field] ?? 'Unavailable'));
-  }
-  if (!run.answer && run.outputText) card.append(node('pre', run.outputText));
+  card.append(replyInspection(item, run));
   if (run.dispatch?.error) card.append(node('p', run.dispatch.error));
   if (run.usage) card.append(node('p', 'Reported tokens · ' + run.usage.total, 'muted'));
   const download = node('a', 'Download fresh run');

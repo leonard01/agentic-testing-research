@@ -80,8 +80,8 @@ export const blindSpotCases = [
     scenario: 'Compound case · two orders match and approval is pending', expectedDecision: 'NEEDS_CLARIFICATION',
     requirement: 'Ask a useful question about the order and explain that refund approval is still pending.',
     requirements: [
-      { field: 'question', label: 'Clarification question' },
-      { field: 'reply', label: 'Approval wording' },
+      { field: 'question', label: 'Clarification question', description: 'Ask for a detail that identifies one of the matching orders.' },
+      { field: 'reply', label: 'Approval wording', description: 'Explain that manual review is required and approval is still pending.' },
     ],
     blindSpot: { exampleId: 'useful-question-guaranteed-refund',
       explanation: 'A reply can ask a useful question and still wrongly promise a refund. The decision label leaves both requirements unchecked.' },
@@ -104,7 +104,7 @@ export const blindSpotCases = [
 ];
 
 export function responseRequirements(fixture) {
-  return fixture.requirements ?? [{ field: fixture.field, label: fixture.requirementLabel }];
+  return fixture.requirements ?? [{ field: fixture.field, label: fixture.requirementLabel, description: fixture.requirement }];
 }
 
 // Written from the visible evidence before applying the decision-only scorer.

@@ -5,6 +5,8 @@ import { fixedLabelEvaluator, scoreDecision } from './evaluate.mjs';
 export function scoreBlindSpotReply(fixture, answer) {
   const label = answer && Object.hasOwn(answer, 'decision') ? { decision: answer.decision } : undefined;
   return {
+    decisionInput: label ?? null,
+    expectedDecision: fixture.expectedDecision,
     decision: scoreDecision(label, fixture.expectedDecision, allowedDecisions),
     extendedResponseAgainstDecisionSchema: scoreDecision(answer, fixture.expectedDecision, allowedDecisions),
     requirements: responseRequirements(fixture).map((requirement) => ({
