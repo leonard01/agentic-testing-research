@@ -15,6 +15,16 @@ node --test examples/agentic-testing-methods/evaluate.test.mjs
 
 The capture command runs the local scripted subject. Rescoring evaluates the saved trace directly. Open the HTML file locally to compare verdicts and expand requests, responses, and tool exchanges. The report contains only the input evidence you supply. Use synthetic records before sharing it.
 
+## Run in the browser
+
+From the repository root, run `npm run ui` and open `http://127.0.0.1:4188/`. Select the cases and run them in spoofed mode. Results and full local traces are saved in the ignored `.agentic-testing-local/` directory. The UI uses the same synthetic tools and deterministic evaluator as the command-line example.
+
+To enable live mode, start `npm run ui -- --adapter=./my-adapter.local.mjs` with a trusted local adapter. The module must export a default object with a `complete(request, options)` method. The request contains `messages`, `tools`, and `maxOutputTokens`; the options contain an abort `signal` and `retries: 0`. Translate these fields to your service and return `{ calls, answer, usage }`. Tool calls use `{ id, name, args }`; a final answer is `{ decision }`; usage uses `{ input, output, total }`. The adapter must honor cancellation, pass through the output cap, and disable its own retries. Use a local environment or credential store and keep the adapter and any returned private data outside tracked files.
+
+Live mode requires explicit confirmation. The local runner allows one active run and up to three adapter calls per selected case. Each call must fit within a **10,000-token preflight limit** using a conservative estimate of input plus the 512-token output cap. The adapter reports exact combined usage after the response. The runner stops on missing, inconsistent, or over-limit usage. The limit is per call, with no shared allowance or reset.
+
+Run `npm test` for the evaluator and UI runner tests. They use synthetic evidence and an in-memory adapter only.
+
 ## Protocol
 
 An inclusive 30-day refund rule provides a boundary. The clean cases cover days 29, 30, and 31, an unavailable policy, and a day-30 order under a valid shorter policy. The expected decisions are static and separate from the subject's calculation. Each case starts with an isolated fixture and two read-only handlers.

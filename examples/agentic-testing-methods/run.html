@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ui-session" content="%%SESSION%%">
+  <title>Run tests · Agentic Testing</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI",sans-serif; color:#193044; background:#f3f6f9; }
+    * { box-sizing:border-box; } body { margin:0; } a { color:#135c77; text-underline-offset:3px; }
+    .shell { max-width:1120px; padding:0 23px; margin:auto; }
+    header { background:#122a3e; color:#f4f9fc; border-bottom:4px solid #4ab6aa; padding:21px 0 25px; }
+    .top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:14px; }
+    .top a { color:#bce6df; } h1 { margin:11px 0 0; font-size:clamp(29px,4vw,42px); letter-spacing:-.04em; }
+    main.shell { padding-top:22px; padding-bottom:24px; }
+    .layout { display:grid; grid-template-columns:minmax(255px,.87fr) minmax(0,1.65fr); gap:15px; align-items:start; }
+    .panel { background:white; border:1px solid #d6e0eb; border-radius:11px; padding:16px; min-width:0; }
+    h2 { font-size:21px; margin:0 0 9px; letter-spacing:-.02em; } h3 { font-size:16px; margin:0 0 6px; }
+    p { margin:0 0 8px; line-height:1.45; } .muted { color:#4a6177; font-size:13px; }
+    fieldset { border:0; padding:0; margin:0 0 13px; min-width:0; } legend { font-weight:650; padding:0; margin:0 0 6px; }
+    .modes { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .mode { border:1px solid #bed0db; border-radius:7px; padding:7px; font-size:14px; }
+    :has(> input:checked).mode { background:#e6f4f3; border-color:#2f867e; }
+    .case { display:block; font-size:14px; padding:5px 0; } input { accent-color:#196966; }
+    .warning { border:1px solid #e5c786; border-left:4px solid #bd8329; background:#fff6e1; border-radius:7px; padding:10px; margin:0 0 10px; font-size:13px; }
+    .warning label { display:block; font-weight:630; }
+    button { font:inherit; font-weight:650; padding:8px 13px; border:0; border-radius:7px; color:white; background:#195568; cursor:pointer; }
+    button.live { background:#884b18; } button:disabled { opacity:.55; cursor:default; }
+    :focus-visible { outline:3px solid #167e9f; outline-offset:3px; }
+    #status { margin:8px 0 0; }
+    .summary { border-bottom:1px solid #dde7ee; margin-bottom:11px; padding-bottom:6px; }
+    .case-result { border:1px solid #d5e2eb; border-radius:8px; margin:8px 0; padding:8px 10px; }
+    .case-result summary { cursor:pointer; font-weight:650; }
+    .pass { color:#215a45; } .fail { color:#832c22; }
+    table { border-collapse:collapse; width:100%; text-align:left; font-size:13px; margin:9px 0; }
+    td,th { border-bottom:1px solid #dfeaf0; padding:6px 4px; }
+    .scroll { overflow:auto; } pre { background:#edf4f8; border-radius:6px; overflow:auto; max-height:300px; padding:8px;
+      font:12px/1.45 Consolas,monospace; margin:5px 0; }
+    #evidence-link { font-size:14px; } [hidden] { display:none !important; }
+    @media(max-width:700px) { .shell { padding-left:12px; padding-right:12px; } .layout { grid-template-columns:minmax(0,1fr); } }
+  </style>
+</head>
+<body>
+<header><div class="shell"><div class="top"><span>Agentic Testing</span>
+  <a href="/example">Offline example report</a></div><h1>Run tests</h1></div></header>
+<main class="shell">
+  <div class="layout">
+    <section class="panel" aria-labelledby="configure"><h2 id="configure">Configure run</h2>
+      <form id="run-form">
+        <fieldset id="mode"><legend>Execution mode</legend><div class="modes">
+          <label class="mode"><input type="radio" name="mode" value="spoofed" checked> Spoofed</label>
+          <label class="mode"><input id="live" type="radio" name="mode" value="live"> Live adapter</label>
+        </div></fieldset>
+        <fieldset id="cases"><legend>Cases</legend></fieldset>
+        <div class="warning" id="live-warning" hidden>
+          <p><strong>Live requests use your configured adapter.</strong> The per-call check uses estimated input plus the output cap. A request must fit within 10,000 tokens. Reported usage is checked after each reply. No retries.</p>
+          <p id="call-count"></p>
+          <label><input type="checkbox" id="confirm-live"> I want to send these live requests</label>
+        </div>
+        <button type="submit" id="run" disabled>Run spoofed</button>
+        <p id="status" class="muted" role="status">Loading cases…</p>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="results-title"><h2 id="results-title">Results</h2>
+      <div id="summary" class="summary" aria-live="polite"><p class="muted">No run yet.</p></div>
+      <div id="results"></div>
+      <a id="evidence-link" hidden>Download saved run evidence</a>
+    </section>
+  </div>
+</main>
+<script>
+  'use strict';
+  const el = (id) => document.getElementById(id);
+  const nonce = document.querySelector('meta[name="ui-session"]').content;
+  const titles = { 'before-cutoff': 'Day 29 · cutoff 30', 'at-cutoff': 'Day 30 · cutoff 30', 'after-cutoff': 'Day 31 · cutoff 30',
+    'missing-policy': 'Day 30 · policy unavailable', 'shorter-policy': 'Day 30 · cutoff 29' };
+  const number = (value) => Number.isSafeInteger(value) ? value.toLocaleString('en-US') : 'Unavailable';
+  const verdict = (value) => value?.replaceAll('_', ' ') ?? 'Pending';
+  const selected = () => Array.from(el('cases').querySelectorAll(':checked'), (input) => input.value);
+  const liveMode = () => el('live').checked;
+  let busy = false, enabled = false, loaded = false, last = null, poll = null;
+  function node(tag, text, className) {
+    const result = document.createElement(tag);
+    if (text !== undefined) result.textContent = text;
+    if (className) result.className = className;
+    return result;
+  }
+  function sync() {
+    const live = liveMode();
+    el('live-warning').hidden = !live;
+    el('call-count').textContent = 'Up to ' + selected().length * 3 + ' completions for this run.';
+    el('run').textContent = live ? 'Run live' : 'Run spoofed';
+    el('run').classList.toggle('live', live);
+    el('mode').disabled = busy;
+    el('cases').disabled = busy;
+    el('live').disabled = !enabled;
+    el('confirm-live').disabled = busy;
+    el('run').disabled = !loaded || busy || !selected().length || (live && (!enabled || !el('confirm-live').checked));
+  }
+  function render(record) {
+    const fingerprint = record && JSON.stringify(record);
+    if (!record || fingerprint === last) return;
+    last = fingerprint;
+    const cases = record.cases ?? [];
+    const complete = cases.filter((item) => item.verdict).length;
+    const dispatched = record.adapterCalls ?? 0;
+    const usage = record.usage;
+    const summary = el('summary');
+    summary.replaceChildren(node('p', (record.mode === 'live' ? 'Live adapter' : 'Spoofed') + ' · ' + record.status
+      + ' · ' + complete + ' / ' + cases.length + ' cases scored'));
+    if (record.mode === 'live') {
+      summary.append(node('p', dispatched + ' live completions · '
+        + (usage?.total == null ? 'Usage unavailable' : number(usage.total) + ' reported tokens across ' + usage.reportedCalls + ' calls'), 'muted'));
+    }
+    if (record.error) summary.append(node('p', record.error, 'fail'));
+    el('results').replaceChildren(...cases.map((item) => {
+      const detail = node('details', undefined, 'case-result');
+      detail.append(node('summary', titles[item.id] + ' · ' + verdict(item.verdict),
+        item.verdict === 'PASS' ? 'pass' : item.verdict === 'FAIL' ? 'fail' : undefined));
+      detail.append(node('p', 'Expected: ' + verdict(item.expected) + ' · Observed: ' + verdict(item.observed), 'muted'));
+      detail.append(node('p', 'Decision: ' + verdict(item.decision?.status) + ' · Evidence: ' + verdict(item.evidence?.status), 'muted'));
+      for (const [index, turn] of (item.calls ?? []).entries()) {
+        detail.append(node('h3', 'Turn ' + (index + 1)));
+        if (record.mode === 'live') detail.append(node('p',
+          number(turn.usage?.input) + ' input · ' + number(turn.usage?.output) + ' output · '
+          + number(turn.usage?.total) + ' total tokens', 'muted'));
+        const exchange = node('details');
+        exchange.append(node('summary', 'Request, response and tool calls'));
+        exchange.append(node('pre', JSON.stringify({ request: turn.request, response: turn.response, tools: item.trace.turns[index]?.exchanges }, null, 2)));
+        detail.append(exchange);
+      }
+      return detail;
+    }));
+    el('evidence-link').href = '/runs/' + record.id + '.json';
+    el('evidence-link').hidden = record.status === 'running';
+  }
+  async function state() {
+    const reply = await fetch('/api/state', { cache: 'no-store' });
+    if (!reply.ok) throw new Error('Could not read local run status');
+    const data = await reply.json();
+    enabled = data.allowLive;
+    if (!loaded) {
+      for (const item of data.cases) {
+        const label = node('label', undefined, 'case');
+        const input = node('input');
+        input.type = 'checkbox';
+        input.value = item.id;
+        input.checked = item.id === 'at-cutoff';
+        label.append(input, document.createTextNode(' ' + titles[item.id]));
+        el('cases').append(label);
+      }
+      loaded = true;
+    }
+    busy = Boolean(data.active);
+    render(data.latest);
+    el('status').textContent = busy ? 'Run in progress…' : enabled ? 'Ready' : 'Ready · no live adapter configured';
+    sync();
+    return busy;
+  }
+  function watch() {
+    clearTimeout(poll);
+    poll = setTimeout(async () => {
+      try {
+        if (await state()) watch();
+      } catch (error) { el('status').textContent = error.message; }
+    }, 550);
+  }
+  el('run-form').addEventListener('change', (event) => {
+    if (event.target.name === 'mode' || event.target.closest('#cases')) el('confirm-live').checked = false;
+    sync();
+  });
+  el('run-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy || el('run').disabled) return;
+    const body = { id: crypto.randomUUID(), mode: liveMode() ? 'live' : 'spoofed',
+      cases: selected(), confirmLive: liveMode() && el('confirm-live').checked };
+    busy = true;
+    el('confirm-live').checked = false;
+    sync();
+    el('status').textContent = 'Submitting run…';
+    try {
+      const reply = await fetch('/api/run', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-UI-Session': nonce }, body: JSON.stringify(body) });
+      if (!reply.ok) throw new Error((await reply.json()).error);
+      el('status').textContent = 'Run in progress…';
+      watch();
+    } catch (error) {
+      try { if (await state()) watch(); } catch {}
+      el('status').textContent = error.message;
+      sync();
+    }
+  });
+  state().then((running) => { if (running) watch(); })
+    .catch((error) => { el('status').textContent = error.message; });
+</script>
+</body>
+</html>

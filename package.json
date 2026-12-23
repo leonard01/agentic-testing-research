@@ -1,0 +1,10 @@
+{
+  "name": "agentic-testing-research",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "ui": "node examples/agentic-testing-methods/ui-server.mjs",
+    "test": "node --test examples/agentic-testing-methods/*.test.mjs"
+  }
+}
