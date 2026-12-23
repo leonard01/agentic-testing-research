@@ -4,6 +4,8 @@ Continue on `codex/at-004-scoring-blind-spots`. Check the branch against `main` 
 
 The [AT-004 ticket](AT-004-Clarification-Scoring-Blind-Spot.md) sets the scope. The demo should explain a known blind spot as soon as the user sees the case. They should be able to understand it without reviewing each reply themselves.
 
+Show two headline fields on every completed result. **Test verdict** is the profile's **Pass/Fail**. **Verdict assessment** shows whether it was a **False pass**, **False fail**, **Matches reviewed outcome**, or **Not established** for that exact reply. Follow the [AT-006 results contract](AT-006-Request-Results-Comparison.md#results-view) and use the report for the reasoning.
+
 ## Build
 
 1. **Flag known cases.** Show **Known evaluator blind spot** beside each case with a reproduced gap, both in the picker and in results. Explain the issue and why the current profile misses it. For the Tuesday example, use wording like “Both orders arrived on Tuesday, so this question can’t identify the order. The current test checks whether the agent asked for clarification. It leaves the usefulness of the question unchecked.”
@@ -13,6 +15,6 @@ The [AT-004 ticket](AT-004-Clarification-Scoring-Blind-Spot.md) sets the scope. 
 
 ## Verify and hand back
 
-Run the focused replay and UI tests plus the existing regression suite. Verify that a flagged case shows its explanation and opens the exact saved reply. Verify that a passing fresh run retains the case flag and displays its pass accurately. Report implementation test results separately from what the demo showed the decision-only profile could miss.
+Run the focused replay and UI tests plus the existing regression suite. Verify that the Tuesday saved reply leads with **Pass · False pass** against the full reply requirements. Verify that a flagged case opens the exact saved reply and that a fresh, unreviewed pass shows **Pass · Not established** while retaining its case flag. Report implementation test results separately from what the demo showed the decision-only profile could miss.
 
 Keep the request generator deferred. New testing agents and independent reviewers belong to AT-005.

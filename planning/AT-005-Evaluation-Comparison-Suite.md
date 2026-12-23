@@ -30,6 +30,8 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 
 The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
 
+Lead with the two [AT-006 headline results](AT-006-Request-Results-Comparison.md#results-view). Show **Pass/Fail** as the profile's actual verdict and **False pass**, **False fail**, **Matches reviewed outcome** or **Not established** as its assessment against the available reference. In the report, explain why they differ and show the checks, evidence and uncertainty behind the assessment. Keep required checks that could not complete separate from proven evaluator mistakes.
+
 ## Compare agent roles and controls
 
 Implement the first profile as one testing agent followed by a deterministic evaluator. The testing agent extracts a structured finding from the reply, with the relevant requirement, quoted wording, record references and rationale. The deterministic evaluator validates the finding and checks any claim it can settle from the saved records. For example, it can check whether delivery day distinguishes two candidate orders after the testing agent identifies that as the detail being requested. Preserve the agent's judgment separately when the records alone cannot settle it. Allow an uncertain outcome and compare the judgment with the independently reviewed expectation.
@@ -45,6 +47,16 @@ Hold the fixtures, task, model configuration and evidence access fixed for the f
 Keep case identity, evidence access, output schema, call limits and replay records under deterministic control. Check objective facts directly when possible, such as whether a cited order appears in the supplied records. Give testing agents responsibility for judgments that depend on context, such as whether a question helps the customer identify an order or implies that a refund was approved. Compare one configurable control at a time, such as flagging disagreements for human review versus sending them to a reviewer agent. Preserve an unresolved outcome when the evidence is insufficient.
 
 After the review comparison, test agents that propose new cases as a separate experiment. Hold the evaluation process fixed so changes in defect discovery can be attributed to case selection.
+
+## Upgrade evaluators a real team could maintain
+
+Before changing an evaluator, identify the documented requirement, the evidence available to verify it, and the meaningful error the change should prevent. Prefer checks that generalise across wording and fixture changes. Keep known limitations visible when a proposed check would require case-specific exceptions or more maintenance than its benefit warrants.
+
+For example, distinct order numbers are an objective fact. That fact can support a verdict on a clarification question only when the framework can also establish that the question refers to a candidate order. If that link is uncertain, show the verified fact and retain the testing agent's judgment separately.
+
+Preserve the prior evaluator and profile versions. To compare evaluator versions, replay the same saved replies and the same testing-agent findings. To compare testing-agent setups, keep the evaluator fixed. Try additional pairings when there is a specific reason to expect the parts to interact. Publish the deliberate pairings as versioned testing profiles.
+
+Verify changes on the known failure, clean controls and unseen variants. Report errors corrected, errors introduced, unchecked and uncertain outcomes, and the practical effort to set up, maintain, run and review the checks. Keep a saved example of each known gap so improvements and regressions remain visible.
 
 ## Challenge the first agentic testing profile
 
@@ -66,9 +78,11 @@ Record the first reproducible coverage gap or scoring error and the simpler cont
 - [ ] Compare one testing agent, two independent testing agents and review on disagreement. Show the original judgments, the review outcome and the cost of each profile.
 - [ ] Establish the single-agent profile with deterministic checks first. Run it unchanged on unseen replies that combine requirements, and record where it agrees with reviewers, fails or is uncertain.
 - [ ] Document which decisions are governed by deterministic rules and which are made by agents. Vary at least one control and report its effect on correctness and unresolved cases.
+- [ ] When an evaluator changes, document the requirement, evidence, expected generalisation and maintenance effort. Compare both versions on the same saved findings and report regressions as well as gains.
 - [ ] Show missed failures, rejected valid responses, unassessable outcomes and their denominators per behaviour and method. Record time and usage where available.
 - [ ] In the comparison UI, choose the **Response type**, then select a compatible saved case or suite. Add **Decision + evidence** when those cases are ready. Show an explanation when a method cannot assess a required part of a response.
 - [ ] Keep instruction and data complexity independently selectable. When a chosen combination has no fixtures, say so and show the available combinations.
 - [ ] Run or replay different evaluators on the same saved responses from the UI. Show decision and clarification or evidence outcomes separately, with the reviewed expectation alongside them.
 - [ ] Show each testing profile's name, version and assessed response parts so users can distinguish a known coverage gap from a successful assessment.
 - [ ] Explain disagreements in plain language at the case level. The suite summary links to examples that support its findings so readers can inspect why a method succeeded or failed.
+- [ ] Verify that the known unrelated-order false pass shows **Pass · False pass** in the headline. The report explains that the deterministic check overrode the tester's correct failure.
