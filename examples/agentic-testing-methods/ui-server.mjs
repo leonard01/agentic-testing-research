@@ -12,7 +12,8 @@ import { classificationMenu, compareClassification, compareLiveClassification, l
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
-const classificationControls = readFileSync(new URL('./classification-controls.mjs', import.meta.url), 'utf8');
+const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs'].map((name) =>
+  ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
 const resultPath = new RegExp(`^/runs/(${uuid})\\.json$`);
@@ -67,8 +68,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
-    if (request.method === 'GET' && path === '/classification-controls.mjs') {
-      send(response, 200, 'text/javascript; charset=utf-8', classificationControls);
+    if (request.method === 'GET' && browserModules.has(path)) {
+      send(response, 200, 'text/javascript; charset=utf-8', browserModules.get(path));
       return;
     }
     if (request.method === 'GET' && path === '/example') {

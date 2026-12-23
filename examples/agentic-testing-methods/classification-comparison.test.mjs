@@ -145,7 +145,8 @@ test('the main runner can classify at selected levels with one configuration and
       assert.equal(item.input.records.shipments.length, 1);
       assert(!Object.hasOwn(item.input, 'expected'));
       return { dispatched: 1, entries: [{
-        answer: { decision: 'MANUAL_REVIEW' }, usage: { input: 100, output: 12, total: 112 }, stop: 'final-response',
+        answer: { decision: 'MANUAL_REVIEW' }, outputText: '{"decision":"MANUAL_REVIEW"}',
+        usage: { input: 100, output: 12, total: 112 }, stop: 'final-response',
       }] };
     },
   } });
@@ -181,6 +182,7 @@ test('the main runner can classify at selected levels with one configuration and
     assert.equal(report.dispatch.dispatched, 1);
     assert.equal(report.cases[0].verdict.status, 'PASS');
     assert.equal(report.cases[0].usage.total, 112);
+    assert.equal(report.cases[0].outputText, '{"decision":"MANUAL_REVIEW"}');
     assert.deepEqual(await (await fetch(origin + '/runs/' + liveId + '.json')).json(), report);
   } finally {
     await new Promise((resolve) => server.close(resolve));

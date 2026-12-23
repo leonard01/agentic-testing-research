@@ -179,7 +179,8 @@ async function scoreLiveExecution(configs, scenarios, execution) {
       && ['input', 'output', 'total'].every((key) => Number.isSafeInteger(usage[key]) && usage[key] >= 0)
       && !stopForUsage(usage);
     const result = await runClassificationCase(scenario, () => validUsage ? capture.answer : undefined);
-    const item = { ...result, usage, stop: capture?.stop ?? 'not-started' };
+    const outputText = typeof capture?.outputText === 'string' && capture.outputText.trim() ? capture.outputText : undefined;
+    const item = { ...result, outputText, usage, stop: capture?.stop ?? 'not-started' };
     return {
       config: configs[index], instructionProfile: item.instructionProfile, evaluator: classificationMenu.evaluator.id,
       caseBudget: 1, metrics: {

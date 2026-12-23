@@ -85,6 +85,7 @@
 </main>
 <script type="module">
   import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
+  import { appendResultDetails } from '/result-details.mjs';
 
   const el = (id) => document.getElementById(id);
   const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -144,14 +145,15 @@
       if (record.dispatch.error) el('summary').append(node('p', record.dispatch.error, 'fail'));
     }
     el('results').replaceChildren(...record.cases.map((item) => {
-      const detail = node('details', undefined, 'case-result');
-      detail.append(node('summary', item.id.replaceAll('-', ' ') + ' · ' + verdict(item.verdict.status),
+      const detail = node('article', undefined, 'case-result');
+      detail.append(node('h3', item.id.replaceAll('-', ' ') + ' · ' + verdict(item.verdict.status),
         item.verdict.status === 'PASS' ? 'pass' : 'fail'));
       detail.append(node('p', 'Expected ' + item.expected + ' · Observed ' + (item.answer?.decision ?? 'Unavailable'), 'muted'));
       if (record.mode === 'live') detail.append(node('p',
         number(item.usage?.input) + ' input · ' + number(item.usage?.output) + ' output · '
         + number(item.usage?.total) + ' total tokens', 'muted'));
-      detail.append(node('pre', JSON.stringify({ input: item.input, answer: item.answer, verdict: item.verdict }, null, 2)));
+      appendResultDetails(detail, { output: item.outputText ?? item.answer, input: item.input });
+      detail.append(node('p', 'Scoring reason: ' + verdict(item.verdict.reason), 'muted'));
       return detail;
     }));
     el('evidence-link').href = '/runs/' + record.id + '.json';
@@ -185,8 +187,14 @@
           number(turn.usage?.input) + ' input · ' + number(turn.usage?.output) + ' output · '
           + number(turn.usage?.total) + ' total tokens', 'muted'));
         const exchange = node('details');
-        exchange.append(node('summary', 'Request, response and tool calls'));
-        exchange.append(node('pre', JSON.stringify({ request: turn.request, response: turn.response, tools: item.trace.turns[index]?.exchanges }, null, 2)));
+        exchange.append(node('summary', 'Inspect turn'));
+        appendResultDetails(exchange, { output: turn.response, input: turn.request });
+        const tools = item.trace.turns[index]?.exchanges;
+        if (tools?.length) {
+          const toolDetails = node('details');
+          toolDetails.append(node('summary', 'Tool exchanges'), node('pre', JSON.stringify(tools, null, 2)));
+          exchange.append(toolDetails);
+        }
         detail.append(exchange);
       }
       return detail;

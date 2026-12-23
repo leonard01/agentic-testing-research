@@ -87,6 +87,7 @@
   </main>
   <script type="module">
     import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
+    import { appendResultDetails } from '/result-details.mjs';
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -190,10 +191,8 @@
             if (result.mode === 'live') cell.append(node('p', run.usage
               ? (run.usage.input ?? 'Unavailable') + ' input · ' + (run.usage.output ?? 'Unavailable') + ' output · '
                 + (run.usage.total ?? 'Unavailable') + ' total tokens' : 'Token usage unavailable', 'muted'));
-            const detail = node('details');
-            detail.append(node('summary', 'Inspect input and reply'),
-              node('pre', JSON.stringify({ input: run.input, reply: run.answer, verdict: run.verdict }, null, 2)));
-            cell.append(detail);
+            appendResultDetails(cell, { output: run.outputText ?? run.answer, input: run.input });
+            cell.append(node('p', 'Scoring reason: ' + run.verdict.reason.replaceAll('_', ' '), 'muted'));
           }
           tr.append(cell);
         }

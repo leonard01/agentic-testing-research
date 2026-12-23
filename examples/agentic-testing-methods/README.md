@@ -33,7 +33,7 @@ Place a trusted module named `classification-adapter.local.mjs` in the repositor
 
 The live pilot compares Instruction 1 and Instruction 2 with the same day-45 premium order at Data 1. The UI displays the two-completion count and requires explicit confirmation. The evaluator keeps the two expected labels local.
 
-For live runs on the main runner, export a `run(item, options)` method on the same adapter. It receives one `{ side, input }` and a one-completion cap, and uses the same result envelope as `compare`. A standalone live run uses one predefined case at the selected levels.
+For live runs on the main runner, export a `run(item, options)` method on the same adapter. It receives one `{ side, input }` and a one-completion cap, and uses the same result envelope as `compare`. A standalone live run uses one predefined case at the selected levels. Either method can return the redacted, customer-visible reply text as `outputText` on each entry so the UI can display it even when a reply is not valid JSON.
 
 At Instruction 1 and Data 1, both testing profiles run two fixed cases and select three additional cases. The representative set uses days 10, 25 and 50. The boundary set uses days 29, 30 and 31. Under the planted exclusive-cutoff error the representative set misses the day-30 defect, while the boundary set detects it. The reference classifier passes both sets. At the other seven supported pairings, both profiles run the same predefined fixtures to demonstrate instruction and data behavior.
 
