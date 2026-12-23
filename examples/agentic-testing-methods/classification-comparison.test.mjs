@@ -135,9 +135,13 @@ test('the confirmed live pilot sends one matched input per side and saves the in
 
 test('the main runner can classify at selected levels with one configuration and one confirmed live call', async () => {
   let calls = 0;
+  const providerRequest = (input) => ({ messages: [{ role: 'user', content: JSON.stringify(input) }], max_tokens: 512 });
+  let submitted;
   const server = createUiServer({ classificationAdapter: {
+    preview: providerRequest,
     async run(item, options) {
       calls += 1;
+      submitted = providerRequest(item.input);
       assert.equal(item.side, 'run');
       assert.equal(options.maxCompletions, 1);
       assert.equal(options.retries, 0);
@@ -173,12 +177,25 @@ test('the main runner can classify at selected levels with one configuration and
     const request = { id: liveId, mode: 'live', config: {
       ...liveClassificationPlan.baseline, instructionLevel: 4, dataLevel: 4,
     } };
+    const preview = (config) => fetch(origin + '/api/classification/preview', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-UI-Session': nonce },
+      body: JSON.stringify({ mode: 'live', config }),
+    }).then((response) => response.json());
+    const lower = await preview(liveClassificationPlan.baseline);
+    const higher = await preview(request.config);
+    assert.equal(higher.kind, 'provider-request');
+    const shown = (item) => JSON.parse(item.cases[0].request.messages[0].content);
+    assert.equal(shown(lower).policy.reviewPartialRefund, undefined);
+    assert.equal(shown(higher).policy.reviewPartialRefund, true);
+    assert.equal(shown(higher).records.shipments.length, 1);
+    assert(!Object.hasOwn(shown(higher), 'expected'));
     assert.equal((await submit(request)).status, 403);
     assert.equal(calls, 0);
     const live = await submit({ ...request, confirmLive: true });
     assert.equal(live.status, 201);
     const report = await live.json();
     assert.equal(calls, 1);
+    assert.deepEqual(higher.cases[0].request, submitted);
     assert.equal(report.dispatch.dispatched, 1);
     assert.equal(report.cases[0].verdict.status, 'PASS');
     assert.equal(report.cases[0].usage.total, 112);

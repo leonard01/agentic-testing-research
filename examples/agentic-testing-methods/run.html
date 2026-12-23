@@ -34,6 +34,11 @@
     .warning label { display:block; font-weight:630; }
     button { font:inherit; font-weight:650; padding:8px 13px; border:0; border-radius:7px; color:white; background:#195568; cursor:pointer; }
     button.live { background:#884b18; } button:disabled { opacity:.55; cursor:default; }
+    button.secondary { color:#195568; background:#e7f1f4; }
+    .request-preview { width:min(760px,calc(100% - 28px)); max-height:85vh; border:1px solid #b4cad8; border-radius:10px; color:inherit; }
+    .request-preview::backdrop { background:#122a3e88; }
+    .request-preview > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .request-preview details { margin:6px 0; } .request-preview summary { cursor:pointer; }
     :focus-visible { outline:3px solid #167e9f; outline-offset:3px; }
     #status { margin:8px 0 0; }
     .summary { border-bottom:1px solid #dde7ee; margin-bottom:11px; padding-bottom:6px; }
@@ -72,6 +77,7 @@
           <p id="call-count"></p>
           <label><input type="checkbox" id="confirm-live"> I want to send these live requests</label>
         </div>
+        <button type="button" id="preview-request" class="secondary" disabled>Preview request</button>
         <button type="submit" id="run" disabled>Run spoofed</button>
         <p id="status" class="muted" role="status">Loading cases…</p>
       </form>
@@ -86,6 +92,7 @@
 <script type="module">
   import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
+  import { openRequestPreview } from '/request-preview.mjs';
 
   const el = (id) => document.getElementById(id);
   const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -132,6 +139,8 @@
     el('confirm-live').disabled = busy || !supported;
     el('run').disabled = !loaded || busy || !supported || (!classify && !selected().length)
       || (live && (!available || !el('confirm-live').checked));
+    el('preview-request').hidden = !classify;
+    el('preview-request').disabled = !loaded || busy || !supported || (live && !available);
   }
   function renderClassification(record) {
     const { config } = record;
@@ -296,6 +305,10 @@
       el('status').textContent = error.message;
       sync();
     }
+  });
+  el('preview-request').addEventListener('click', (event) => {
+    openRequestPreview({ trigger: event.currentTarget, nonce, mode: liveMode() ? 'live' : 'offline',
+      selections: [{ config: controls.values() }] });
   });
   state().then((running) => { if (running) watch(); })
     .catch((error) => { el('status').textContent = error.message; });

@@ -32,6 +32,10 @@
     .examples { padding:8px 11px; margin:8px 0; background:#edf4f7; border-radius:6px; font-size:13px; }
     .examples dt { font-weight:650; } .examples dd { margin:0 0 5px; }
     .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .request-preview { width:min(760px,calc(100% - 28px)); max-height:85vh; border:1px solid #b4cad8; border-radius:10px; color:inherit; }
+    .request-preview::backdrop { background:#122a3e88; }
+    .request-preview > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .request-preview details { margin:6px 0; }
     .mode { border:0; padding:0; margin:10px 0; display:flex; flex-wrap:wrap; gap:16px; }
     .mode legend { padding:0; margin-bottom:5px; }
     .live-warning { background:#fff4df; border:1px solid #e5c786; border-radius:7px; padding:10px; margin-top:12px; }
@@ -68,6 +72,7 @@
       </div>
       <div class="actions">
         <button type="button" class="secondary" id="copy" disabled>Copy baseline to comparison</button>
+        <button type="button" class="secondary" id="preview-request" disabled>Preview requests</button>
         <button type="submit" id="execute" disabled>Run comparison</button>
       </div>
       <p class="muted" id="status" role="status">Loading configurations…</p>
@@ -88,6 +93,7 @@
   <script type="module">
     import { classificationControls, formatClassificationSetting } from '/classification-controls.mjs';
     import { appendResultDetails } from '/result-details.mjs';
+    import { openRequestPreview } from '/request-preview.mjs';
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -139,6 +145,7 @@
       el('live-warning').hidden = !live;
       el('confirm-live').disabled = busy || Boolean(error);
       el('execute').disabled = busy || Boolean(error) || (live && !el('confirm-live').checked);
+      el('preview-request').disabled = busy || Boolean(error);
       el('execute').textContent = live ? 'Run live comparison' : 'Run comparison';
       el('copy').disabled = busy || live;
       const stale = saved && Object.keys(sides).some((side) =>
@@ -209,6 +216,10 @@
     el('copy').addEventListener('click', () => {
       panels.comparison.set(settings('baseline'), false);
       sync();
+    });
+    el('preview-request').addEventListener('click', (event) => {
+      openRequestPreview({ trigger: event.currentTarget, nonce, mode: liveMode() ? 'live' : 'offline',
+        selections: Object.entries(sides).map(([side, label]) => ({ label, config: settings(side) })) });
     });
     el('configuration').addEventListener('submit', async (event) => {
       event.preventDefault();

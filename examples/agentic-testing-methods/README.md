@@ -35,6 +35,8 @@ The live pilot compares Instruction 1 and Instruction 2 with the same day-45 pre
 
 For live runs on the main runner, export a `run(item, options)` method on the same adapter. It receives one `{ side, input }` and a one-completion cap, and uses the same result envelope as `compare`. A standalone live run uses one predefined case at the selected levels. Either method can return the redacted, customer-visible reply text as `outputText` on each entry so the UI can display it even when a reply is not valid JSON.
 
+**Preview request** opens a popup with the selected cases and the payload before you run them. A live adapter can export a side-effect-free `preview(input)` that returns the exact request body before encryption. Reuse the same request builder as live dispatch. Leave credentials and expected labels out of the preview. Without that method, the popup shows the classifier input.
+
 At Instruction 1 and Data 1, both testing profiles run two fixed cases and select three additional cases. The representative set uses days 10, 25 and 50. The boundary set uses days 29, 30 and 31. Under the planted exclusive-cutoff error the representative set misses the day-30 defect, while the boundary set detects it. The reference classifier passes both sets. At the other seven supported pairings, both profiles run the same predefined fixtures to demonstrate instruction and data behavior.
 
 The eight instruction and data pairings use twelve hand-written refund cases. The offline control applies the structured policy and compares its decision with a fixed expected label. Each result includes the exact instructions and records the subject received. The runner also accepts a replacement subject that takes the same structured input and returns a decision.

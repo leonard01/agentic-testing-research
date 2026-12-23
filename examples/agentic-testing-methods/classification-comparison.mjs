@@ -79,8 +79,7 @@ function selectedCases(config) {
     : core;
 }
 
-async function runConfig(config) {
-  const selected = selectedCases(config);
+async function runConfig(config, selected = selectedCases(config)) {
   const seeded = config.agent === 'exclusive-cutoff-v1' && pairId(config) === '1/1';
   const cases = await Promise.all(selected.map((scenario) => runClassificationCase(scenario, agents[config.agent].subject)));
   const detected = Number(seeded && cases.some((result) => result.id === seededCase
@@ -199,9 +198,22 @@ async function scoreLiveExecution(configs, scenarios, execution) {
 
 export async function runSingleClassification(id, config, { live, adapter }) {
   const report = { schema: 'at-002-classification-run@1', id, mode: live ? 'live' : 'offline' };
+  const scenarios = singleClassificationCases(config, live);
+  if (!live) {
+    return { ...report, ...await runConfig(config, scenarios), completedUtc: new Date().toISOString() };
+  }
+  const [scenario] = scenarios;
+  const execution = await adapter.run({ side: 'run', input: classificationInput(scenario) }, {
+    id, retries: 0, maxCompletions: 1, signal: AbortSignal.timeout(50_000),
+  });
+  const { runs: [run], dispatch } = await scoreLiveExecution([config], scenarios, execution);
+  return { ...report, ...run, dispatch, completedUtc: new Date().toISOString() };
+}
+
+function singleClassificationCases(config, live) {
   if (!live) {
     validateConfig(config);
-    return { ...report, ...await runConfig(config), completedUtc: new Date().toISOString() };
+    return selectedCases(config);
   }
   const pairing = config && Number.isInteger(config.instructionLevel) && Number.isInteger(config.dataLevel) ? pairId(config) : null;
   const scenario = liveScenarios.find((item) => pairId(item) === pairing)
@@ -210,9 +222,16 @@ export async function runSingleClassification(id, config, { live, adapter }) {
     || config.agent !== liveConfig.agent || config.testing !== liveConfig.testing) {
     throw new Error('Choose a supported instruction and data pairing for the live case');
   }
-  const execution = await adapter.run({ side: 'run', input: classificationInput(scenario) }, {
-    id, retries: 0, maxCompletions: 1, signal: AbortSignal.timeout(50_000),
-  });
-  const { runs: [run], dispatch } = await scoreLiveExecution([config], [scenario], execution);
-  return { ...report, ...run, dispatch, completedUtc: new Date().toISOString() };
+  return [scenario];
+}
+
+export async function previewClassification(config, { live, adapter }) {
+  const scenarios = singleClassificationCases(config, live);
+  const providerBody = live && typeof adapter?.preview === 'function';
+  const cases = await Promise.all(scenarios.map(async (scenario) => {
+    const input = classificationInput(scenario);
+    return { id: scenario.id, request: providerBody ? await adapter.preview(input) : input };
+  }));
+  return { kind: providerBody ? 'provider-request' : 'classifier-input', mode: live ? 'live' : 'offline',
+    instructionLevel: config.instructionLevel, dataLevel: config.dataLevel, cases };
 }
