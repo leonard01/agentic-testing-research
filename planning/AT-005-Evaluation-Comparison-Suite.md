@@ -26,6 +26,14 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 
 The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
 
+## Find where the deterministic profile falters
+
+Record the scenario type, the independently reviewed agent outcome, and the testing profile's verdict separately. In a negative-path case, a correct refusal, clarification or escalation is an agent pass. An evaluator miss occurs when an incorrect response receives a pass for the requirement it violated. An evaluator false alarm occurs when an acceptable response receives a fail. Track unchecked requirements, insufficient evidence and execution errors separately.
+
+For each agent profile, start with a control where the deterministic check agrees with the reviewed outcome. Increase one dimension at a time, such as instruction complexity, data complexity or the response requirement. At each step, include acceptable and unacceptable responses, including responses with the same decision label where appropriate. Replay the same saved responses across testing profiles to isolate grading differences. When studying variation in the agent itself, repeat runs under fixed conditions and report agent outcome variation separately.
+
+Record the first reproducible coverage gap or scoring error and the simpler control it follows. Use held-out cases to measure how often the gap occurs and whether newer profiles close it. Report counts and denominators by requirement and complexity step. Any claim that a profile is unreliable for a class of cases needs broader evidence than the first example.
+
 ## Acceptance criteria
 
 - [ ] Reproduce AT-004 and add distinct hand-written examples for all three behaviour groups with independently reviewed expectations.

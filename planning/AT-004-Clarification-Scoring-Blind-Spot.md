@@ -28,6 +28,8 @@ Show each candidate beside a short explanation of the expected behaviour, what t
 
 Use plain language for the three outcomes. An agent response can fail a requirement. A testing profile can leave that requirement unchecked. The available evidence can also be too limited to decide. Label each outcome where it occurs so a passed decision check cannot be read as a passed clarification check.
 
+Mark the ambiguous order as a negative-path scenario. Asking for the order number is a successful response to that scenario. Asking about Tuesday is an agent failure on the clarification requirement. The decision-only profile passes the decision in both responses and leaves clarification unchecked. If a report treats either decision pass as a pass for the full response, the Tuesday case demonstrates a missed failure.
+
 ## Acceptance criteria
 
 - [ ] One hand-written fixture and its saved candidate responses run offline and reproduce the same results.
