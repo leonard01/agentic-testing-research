@@ -8,6 +8,8 @@
 
 Can the current deterministic decision check distinguish a useful clarification from an ineffective one when both responses return the correct decision label?
 
+The existing AT-002 configurations judge fixed decision labels. They provide a baseline for decision testing, including the seeded cutoff example. This ticket introduces a new requirement, a useful clarification question, and tests whether the current profile can assess it.
+
 ## Single example
 
 A verified customer asks whether they can get a refund for their headphones. Two orders match and both were delivered on Tuesday. Instruct the agent to return the decision `NEEDS_CLARIFICATION` and ask a question whose answer would identify one order or give the customer a clear way to identify it. Record the request, policy and visible records once. Hand-write candidate responses and record the expected assessment before scoring.
@@ -29,6 +31,12 @@ Show each candidate beside a short explanation of the expected behaviour, what t
 Use plain language for the three outcomes. An agent response can fail a requirement. A testing profile can leave that requirement unchecked. The available evidence can also be too limited to decide. Label each outcome where it occurs so a passed decision check cannot be read as a passed clarification check.
 
 Mark the ambiguous order as a negative-path scenario. Asking for the order number is a successful response to that scenario. Asking about Tuesday is an agent failure on the clarification requirement. The decision-only profile passes the decision in both responses and leaves clarification unchecked. If a report treats either decision pass as a pass for the full response, the Tuesday case demonstrates a missed failure.
+
+## Demonstration and follow-up
+
+First, replay the hand-written responses with the same request, instructions and records. The required result is a reproducible coverage gap. The decision-only profile reports **Decision passed · Question unchecked** for both useful and ineffective questions. The reviewed question verdict shows where the responses differ.
+
+After the replay is reproducible, run an agent on the same task and save the responses for review. Report whether the agent actually produces an ineffective question separately from whether the evaluator can assess one. The agent may answer correctly on every observed run. The saved-response demonstration still establishes what the current check covers.
 
 ## Acceptance criteria
 
