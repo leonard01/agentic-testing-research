@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
 
 export class UiLaunchError extends Error {}
@@ -15,19 +16,25 @@ function readToken(path) {
 
 async function contactRunner(url, token, shutdown = false) {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
-  try {
-    return await fetch(url + '/api/ui-instance', {
+  return new Promise((resolve) => {
+    const pending = request(url + '/api/ui-instance', {
       method: shutdown ? 'POST' : 'GET', headers: { 'X-UI-Instance': token },
-      redirect: 'error', signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(2500),
+    }, (response) => {
+      response.resume();
+      response.once('error', () => resolve(null));
+      response.once('end', () => resolve({
+        status: response.statusCode, confirmed: response.headers['x-ui-instance-confirmed'],
+      }));
     });
-  } catch {
-    return null;
-  }
+    pending.once('error', () => resolve(null));
+    pending.end();
+  });
 }
 
 async function ownsRunner(url, token) {
   const response = await contactRunner(url, token);
-  return response?.status === 204 && response.headers.get('x-ui-instance-confirmed') === token;
+  return response?.status === 204 && response.confirmed === token;
 }
 
 function bind(server, port) {
