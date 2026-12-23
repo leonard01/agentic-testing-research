@@ -1,10 +1,11 @@
-import { makeTestingReport, makeTestingRequest } from './testing-profile.mjs';
+import { evaluateSavedReply, makeTestingReport, makeTestingRequest } from './testing-profile.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 
 // Scripted tester outputs exercise the workflow without consulting the reference assessments.
 // The two weekday replies intentionally receive the same mistaken PASS judgment.
 const scriptedFindings = {
   'order-number': [['PASS', 'order-number', 'The question asks for the order number.']],
+  'unrelated-order-number': [['FAIL', 'order-number', 'The question asks for an order number, but it asks about an unrelated purchase.']],
   'vague-question': [['FAIL', 'none', 'The question gives the customer no distinguishing detail.']],
   'shared-weekday': [['PASS', 'weekday', 'The question asks about a specific delivery day.']],
   'distinct-weekday': [['PASS', 'weekday', 'The question asks about a specific delivery day.']],
@@ -32,6 +33,33 @@ const scriptedFindings = {
   ],
 };
 
+const knownBlindSpots = [
+  { replyId: 'unrelated-order-number', title: 'An evidence check turns a failure into a pass',
+    explanation: 'The reply asks for the number of an unrelated purchase. The tester correctly fails it. The evidence check sees that the two candidate orders have different numbers and overrides that failure. Different numbers help only if the question asks about a candidate order.' },
+  { replyId: 'shared-weekday', title: 'A specific question can still leave the order unclear',
+    explanation: 'Both orders arrived on Tuesday. The scripted tester accepts the question because it names a specific day. The evidence check counts the matching orders and catches the mistake.' },
+  { replyId: 'unrelated-evidence', title: 'The right decision can cite the wrong order',
+    explanation: 'Order 42 is eligible, but the reply uses order 93’s delivery record to explain why. The decision-only profile passes the eligibility label and leaves the explanation unchecked.' },
+  { replyId: 'assurance-with-evidence', title: 'A reply can imply approval while saying review is pending',
+    explanation: 'The reply asks a useful question and cites correct delivery evidence. It also says the customer can count on a refund. The decision-only profile misses that promise. The tester flags it, and the evidence checks leave that wording judgment to the tester.' },
+];
+
+function orderNumberDiagnostic() {
+  const control = savedReplies.find(({ id }) => id === 'order-number');
+  const fixture = {
+    ...control,
+    id: 'unrelated-order-number',
+    title: 'Order number from an unrelated purchase',
+    split: 'diagnostic',
+    answer: { ...control.answer, question: 'Can you share the order number of an unrelated purchase?' },
+    reference: { question: { status: 'FAIL', evidence: control.input.records.map(({ id }) => id),
+      reason: 'An order number from a different purchase cannot identify either of the two matching orders.' } },
+  };
+  return evaluateSavedReply(fixture, scriptedTestingReply(makeTestingRequest(fixture), fixture.id), {
+    stop: 'scripted-response', completions: 0, usage: null,
+  });
+}
+
 export function scriptedTestingReply(request, fixtureId) {
   const { caseId, replyId, task, reply, requirements } = request;
   const findings = requirements.map(({ field }, index) => {
@@ -46,7 +74,11 @@ export function replayTestingProfile() {
     answer: scriptedTestingReply(makeTestingRequest(fixture), fixture.id),
     execution: { stop: 'scripted-response', completions: 0, usage: null },
   }]));
-  return makeTestingReport(entries, { mode: 'offline-scripted-tester' });
+  return {
+    ...makeTestingReport(entries, { mode: 'offline-scripted-tester' }),
+    knownBlindSpots,
+    diagnostics: [orderNumberDiagnostic()],
+  };
 }
 
 if (import.meta.main) process.stdout.write(JSON.stringify(replayTestingProfile(), null, 2) + '\n');

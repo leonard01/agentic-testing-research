@@ -36,22 +36,47 @@ export function mountTestingProfile(root) {
   const button = root.querySelector('[data-testing-replay]');
   const status = root.querySelector('[data-testing-status]');
   const results = root.querySelector('[data-testing-results]');
+  const blindSpots = root.querySelector('[data-testing-blind-spots]');
   const picker = root.querySelector('#testing-reply');
   const details = root.querySelector('[data-testing-details]');
-  let report;
-  picker.addEventListener('change', () => details.replaceChildren(inspect(report.replies[picker.selectedIndex])));
+  let replies = [];
+  function showReply() {
+    const reply = replies.find(({ id }) => id === picker.value);
+    if (reply) details.replaceChildren(inspect(reply));
+  }
+  picker.addEventListener('change', showReply);
   button.addEventListener('click', async () => {
     button.disabled = true;
     status.textContent = 'Replaying saved replies…';
     try {
       const response = await fetch('/api/testing-profile/replay', { cache: 'no-store' });
       if (!response.ok) throw new Error('The saved replay could not be loaded.');
-      report = await response.json();
+      const report = await response.json();
       const { withChecks, agentOnly, decisionOnly } = report.summary;
-      status.textContent = `Profile v1 · ${report.replies.length} saved replies · ${decisionOnly.unchecked} requirements unchecked by decision only. `
-        + `Tester judgment matched ${agentOnly.correct}/${agentOnly.requirements} fixture verdicts. With evidence checks, ${withChecks.correct}/${withChecks.requirements}.`;
-      picker.replaceChildren(...report.replies.map((reply) => element('option', `${reply.title} · ${reply.id.replaceAll('-', ' ')}`)));
-      details.replaceChildren(inspect(report.replies[0]));
+      status.textContent = `Profile v1 · ${report.replies.length} baseline replies · ${decisionOnly.unchecked} requirements unchecked by decision only. `
+        + `Tester judgment matched ${agentOnly.correct}/${agentOnly.requirements} fixture verdicts. With evidence checks, ${withChecks.correct}/${withChecks.requirements}. The additional diagnostic example is shown separately.`;
+      replies = [...report.replies, ...report.diagnostics];
+      picker.replaceChildren(...replies.map((reply) => {
+        const name = reply.split === 'diagnostic' ? `${reply.title} · diagnostic` : `${reply.title} · ${reply.id.replaceAll('-', ' ')}`;
+        const option = element('option', name);
+        option.value = reply.id;
+        return option;
+      }));
+      blindSpots.replaceChildren(...report.knownBlindSpots.map(({ replyId, title, explanation }) => {
+        const notice = element('article', '');
+        notice.className = 'blind-spot-notice';
+        const link = element('a', 'Show saved example');
+        link.href = '#testing-saved-example';
+        link.setAttribute('aria-label', `Show saved example for ${title}`);
+        link.addEventListener('click', () => {
+          picker.value = replyId;
+          showReply();
+          details.focus({ preventScroll: true });
+        });
+        notice.append(element('strong', title), element('p', explanation), link);
+        return notice;
+      }));
+      showReply();
       results.hidden = false;
     } catch {
       status.textContent = 'The saved replay could not be loaded.';

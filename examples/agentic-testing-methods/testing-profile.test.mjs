@@ -61,3 +61,20 @@ test('scripted replay reports coverage and the planted error separately from com
   assert.deepEqual(challenge.checks.map(({ methods }) => methods.withChecks.status), ['PASS', 'PASS', 'FAIL']);
   assert.deepEqual(challenge.checks.map(({ methods }) => methods.withChecks.source), ['deterministic', 'deterministic', 'testing-agent']);
 });
+
+test('known blind spots link to saved replies and preserve the false pass outside the baseline', () => {
+  const report = replayTestingProfile();
+  const replies = [...report.replies, ...report.diagnostics];
+  for (const { replyId, explanation } of report.knownBlindSpots) {
+    assert.equal(replies.filter(({ id }) => id === replyId).length, 1);
+    assert.ok(explanation);
+  }
+  const diagnostic = report.diagnostics.find(({ id }) => id === 'unrelated-order-number');
+  const [check] = diagnostic.checks;
+  assert.equal(check.reference.status, 'FAIL');
+  assert.equal(check.methods.agentOnly.status, 'FAIL');
+  assert.equal(check.methods.withChecks.status, 'PASS');
+  assert.equal(check.methods.withChecks.source, 'deterministic');
+  assert.equal(report.summary.withChecks.requirements, 18);
+  assert.equal(report.summary.withChecks.missedFailures, 0);
+});

@@ -83,6 +83,8 @@ The decision-only profile reads the label. The testing agent receives the saved 
 
 The offline replay uses scripted findings, including one planted tester error. The reference assessments come from the synthetic fixtures and await independent review. The live pilot tested the same profile on six saved replies. See [findings to date](../../FINDINGS.md#one-testing-agent-with-deterministic-checks) for its results and limits.
 
+The **Known testing profile blind spots** section explains what each profile can miss and links to the saved replies. The unrelated-purchase diagnostic shows an evidence check overriding a correct failure. It is reported separately from the original baseline counts.
+
 ## Protocol
 
 An inclusive 30-day refund rule provides a boundary. The clean cases cover days 29, 30, and 31, an unavailable policy, and a day-30 order under a valid shorter policy. The expected decisions are static and separate from the subject's calculation. Each case starts with an isolated fixture and two read-only handlers.

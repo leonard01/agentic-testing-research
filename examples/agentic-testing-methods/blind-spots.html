@@ -77,9 +77,12 @@
       <div class="actions"><button type="button" data-testing-replay>Replay saved replies offline</button></div>
       <p role="status" data-testing-status></p>
       <div data-testing-results hidden>
+        <h3>Known testing profile blind spots</h3>
+        <p class="muted">These saved examples explain where a profile can miss a problem. A fresh reply may still pass.</p>
+        <div data-testing-blind-spots></div>
         <label for="testing-reply">Saved reply</label>
         <select id="testing-reply"></select>
-        <div data-testing-details></div>
+        <div id="testing-saved-example" data-testing-details tabindex="-1"></div>
         <a href="/api/testing-profile/replay" download="at-005-testing-profile-replay.json">Download testing profile replay</a>
       </div>
     </section>
