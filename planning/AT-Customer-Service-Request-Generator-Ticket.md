@@ -1,8 +1,8 @@
-# Generate happy and unhappy path requests for a customer service agent
+# AT-003 — Customer service request generator
 
 **Status** Proposed for planning
 
-**Related ticket** [Classification comparison UI](AT-Classification-Comparison-Ticket.md)
+**Related ticket** [AT-002 classification comparison UI](AT-Classification-Comparison-Ticket.md)
 
 ## User story
 

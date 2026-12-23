@@ -1,4 +1,4 @@
-# Classification — Compare agent and testing profiles in the UI
+# AT-002 — Classification comparison and complexity sliders
 
 **Status** Proposed for planning
 
@@ -41,7 +41,7 @@ Add two independent sliders with four named stops each. Show the selected name a
 | 3 · Missing or unclear | Decide whether there is enough information to answer. | Two orders match a partial address. Ask which order the customer means before sharing details. |
 | 4 · Conflicting or wrong | Handle records that disagree or contain an error. | The order and shipping records disagree on the street number. Use the designated source if it resolves the question, or ask for clarification when the order cannot be confirmed. |
 
-Use predefined synthetic examples for this first version. Where practical, use the same request across stops to make each change visible. For cases with intentionally wrong data, retain the underlying facts and separately record what the agent can reasonably conclude from the records it sees. The more configurable [request generator](AT-Customer-Service-Request-Generator-Ticket.md) is a separate piece of work.
+Use predefined synthetic examples for this first version. Where practical, use the same request across stops to make each change visible. For cases with intentionally wrong data, retain the underlying facts and separately record what the agent can reasonably conclude from the records it sees. The more configurable [AT-003 request generator](AT-Customer-Service-Request-Generator-Ticket.md) is a separate piece of work.
 
 ## Acceptance criteria
 
