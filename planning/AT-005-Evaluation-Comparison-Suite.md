@@ -4,6 +4,8 @@
 
 **Depends on** [AT-004 Clarification scoring blind spot](AT-004-Clarification-Scoring-Blind-Spot.md)
 
+Start the comparison after AT-004 records the first reproducible point where the current testing profile falls short. Retain the simpler control it handles, the harder case and saved responses, the independently reviewed outcomes, and the current profile's actual verdicts. Record exactly what the profile missed or left unchecked. Use that evidence to choose the first behaviour for AT-005.
+
 ## Research question
 
 How much does independent agent review improve testing, and which deterministic controls make agentic testing more reliable and reproducible? Use the current decision-only evaluator as a fixed baseline and keep the research focused on how the testing agents work.
