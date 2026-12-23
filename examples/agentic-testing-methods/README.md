@@ -40,3 +40,16 @@ The diagnostic variants copy the day-30 control and change one relevant part of 
 - Treat this result as a demonstration of the checks on synthetic evidence. Generalization to autonomous agents, other domains, or other failure modes needs separate experiments.
 
 Research context: [methodology evaluation #28](https://github.com/leonard01/aml-agent-evaluation-lab/issues/28), [agent-agnostic adequacy #43](https://github.com/leonard01/aml-agent-evaluation-lab/issues/43), and [bounded decision profile #44](https://github.com/leonard01/aml-agent-evaluation-lab/issues/44).
+
+## Multi-turn customer journeys
+
+The offline journey experiment compares a one-message control, clarification over two customer messages, correction over three, and the same follow-up in a fresh chat. A separate set of runs introduces dropped history, stale order reuse, and history from another chat. The scorer checks the conversation supplied at each completion, the linked read-only tool evidence, and the structured reply. Customer messages, scripted completions, and tool exchanges have separate counts.
+
+From the repository root, capture and replay with Node:
+
+```sh
+node examples/agentic-testing-methods/journey-demo.mjs capture > journey-traces.json
+node examples/agentic-testing-methods/journey-demo.mjs rescore journey-traces.json > journey-results.json
+```
+
+The trace includes the synthetic fixture, instructions, ordered requests, responses and local tool calls. Offline completions have null token usage. The results report the first failed customer turn and the overall verdict for each journey.

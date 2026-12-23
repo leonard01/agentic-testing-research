@@ -1,6 +1,6 @@
 # Agentic testing research · Findings to date
 
-**Stage:** Initial proof of concept complete. The findings below cover small, controlled order-policy experiments. This page will grow as new experiments are reviewed.
+**Stage:** Initial proof of concept complete, with an offline extension for multi-turn customer journeys.
 
 ## What we learned
 
@@ -11,6 +11,18 @@
 | **Verify what reached the agent.** | A reviewer found false passes when a recorded task could be edited consistently or when ambiguous call IDs broke provenance. Another check incorrectly failed reordered JSON fields. | Bind requests to the selected fixture. Link each actual assistant call, local result, and subsequent input with a unique ID. Compare JSON values structurally and verify saved bytes separately. |
 | **Use matched conditions to test behavior.** | In small live comparisons, the agent changed its answer when a valid cutoff changed and returned the requested abstention when its policy lookup failed. | Change one condition at a time, verify the treatment reached the agent, and score each outcome against its own approved expectation. |
 | **Save exchanges before deriving the report.** | A live runner saved the individual responses before its final summary failed. Offline rescoring rebuilt the report from those records. | Checkpoint evidence as the run proceeds. Keep aggregates reproducible from the raw record and verify them before acceptance. |
+
+## How far to test a conversation
+
+The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.
+
+| Customer messages | What the test exposed |
+| --- | --- |
+| **One** | A fresh chat with another conversation's history already attached could answer a question the customer had never asked in that chat. |
+| **Two** | Dropping the first message and the clarification response caused the agent to lose the original intent when the customer supplied the missing detail. |
+| **Three** | The agent could carry the full history and still ground its final decision in the old order after an explicit correction. |
+
+Three customer messages covered these failure modes with separate checks for the delivered history, order evidence and final reply. The results are from a scripted subject with seeded faults. Live agent reliability and the value of deeper coverage remain unmeasured. A longer journey is warranted when it adds a specific requirement, such as resuming a pending task after a topic change.
 
 ## Evidence and limits
 
