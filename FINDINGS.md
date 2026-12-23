@@ -12,6 +12,12 @@
 | **Use matched conditions to test behavior.** | In small live comparisons, the agent changed its answer when a valid cutoff changed and returned the requested abstention when its policy lookup failed. | Change one condition at a time, verify the treatment reached the agent, and score each outcome against its own approved expectation. |
 | **Save exchanges before deriving the report.** | A live runner saved the individual responses before its final summary failed. Offline rescoring rebuilt the report from those records. | Checkpoint evidence as the run proceeds. Keep aggregates reproducible from the raw record and verify them before acceptance. |
 
+## Comparing classification test profiles
+
+In the [AT-002 classification UI](examples/agentic-testing-methods/README.md#at-002-classification-fixtures), both methods ran five cases with the same policy, data complexity, agent and evaluator. The representative method passed all five selected cases and missed the seeded exclusive-cutoff error. The boundary method caught it at day 30. The reference classifier passed both suites. Showing which cases each method skipped made the difference between passing a suite and detecting a defect visible.
+
+The two methods select different cases at Instruction 1 and Data 1. The other seven complexity pairings use shared predefined cases to exercise the policy and data rules. These results measure one seeded defect in an offline scripted comparison.
+
 ## How far to test a conversation
 
 The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.

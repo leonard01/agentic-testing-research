@@ -19,7 +19,7 @@ function matchAddress(address, requested) {
 }
 
 // The offline control applies the structured policy. Other subjects receive the same input.
-export function scriptedClassification({ policy, request, records }) {
+function classify({ policy, request, records }, withinWindow) {
   const matches = [];
   for (const order of records.orders) {
     if (order.product !== request.product) continue;
@@ -37,7 +37,15 @@ export function scriptedClassification({ policy, request, records }) {
     ? policy.premiumDays ?? policy.standardDays
     : policy.standardDays;
   const window = request.reportedFault ? Math.max(normalWindow, policy.faultyItemDays ?? normalWindow) : normalWindow;
-  return { decision: order.daysSinceDelivery <= window ? 'ELIGIBLE' : 'INELIGIBLE' };
+  return { decision: withinWindow(order.daysSinceDelivery, window) ? 'ELIGIBLE' : 'INELIGIBLE' };
+}
+
+export function scriptedClassification(input) {
+  return classify(input, (days, window) => days <= window);
+}
+
+export function exclusiveCutoffClassification(input) {
+  return classify(input, (days, window) => days < window);
 }
 
 export async function runClassificationCase(scenario, subject = scriptedClassification) {

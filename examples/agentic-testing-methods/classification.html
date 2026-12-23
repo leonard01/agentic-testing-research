@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ui-session" content="%%SESSION%%">
+  <title>Classification comparison · Agentic Testing</title>
+  <style>
+    :root { color-scheme:light; font-family:"Segoe UI",sans-serif; color:#193044; background:#f3f6f9; }
+    * { box-sizing:border-box; } body { margin:0; } a { color:#135c77; text-underline-offset:3px; }
+    .shell { max-width:1120px; margin:auto; padding:0 23px; }
+    header { background:#122a3e; color:#f4f9fc; border-bottom:4px solid #4ab6aa; padding:21px 0 25px; }
+    header a { color:#bce6df; } nav { display:flex; flex-wrap:wrap; gap:16px; font-size:14px; }
+    h1 { font-size:clamp(28px,4vw,42px); margin:12px 0 0; letter-spacing:-.04em; }
+    main.shell { padding-top:24px; padding-bottom:32px; }
+    h2 { font-size:20px; margin:0 0 10px; } h3 { font-size:15px; margin:0 0 4px; }
+    p { margin:0 0 7px; line-height:1.45; } .muted { color:#496176; font-size:14px; }
+    .columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .panel { min-width:0; background:white; border:1px solid #d5e0e9; border-radius:11px; padding:16px; }
+    fieldset { margin:0; } legend { padding:0 5px; font-weight:650; }
+    label { font-weight:600; display:block; }
+    select { font:inherit; color:inherit; max-width:100%; width:100%; padding:7px; margin:5px 0 11px;
+      background:white; border:1px solid #a7bac9; border-radius:6px; }
+    .level { margin:7px 0 10px; } .level > div { display:flex; gap:10px; align-items:center; }
+    input[type=range] { display:block; width:100%; accent-color:#196966; margin:8px 0; }
+    output { font-weight:650; }
+    button { font:inherit; font-weight:650; color:white; background:#195568; border:0; padding:8px 12px; border-radius:7px; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:default; }
+    button.secondary { color:#195568; background:#e7f1f4; }
+    button.info { padding:3px 7px; font-size:13px; }
+    :focus-visible { outline:3px solid #167e9f; outline-offset:3px; }
+    .examples { padding:8px 11px; margin:8px 0; background:#edf4f7; border-radius:6px; font-size:13px; }
+    .examples dt { font-weight:650; } .examples dd { margin:0 0 5px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    #status { min-height:1.45em; } #results { margin-top:16px; }
+    dl { margin:5px 0; } .metrics > div { display:grid; grid-template-columns:minmax(9em,1fr) 1fr; gap:8px; padding:4px 0; }
+    .metrics dt,.metrics dd { margin:0; } .metrics dd { overflow-wrap:anywhere; }
+    .changed { background:#e6f4f3; font-weight:650; border-radius:4px; padding-inline:4px !important; }
+    .case-table { margin:12px 0; overflow:auto; }
+    table { border-collapse:collapse; width:100%; table-layout:fixed; }
+    th,td { text-align:left; border-bottom:1px solid #dce6ee; padding:8px 6px; vertical-align:top; overflow-wrap:anywhere; }
+    th:first-child { width:23%; } tbody th { font-size:14px; }
+    details summary { cursor:pointer; }
+    pre { max-height:220px; overflow:auto; padding:8px; background:#edf4f7; border-radius:6px; font:12px/1.45 Consolas,monospace; }
+    .pass { color:#215a45; } .fail { color:#873424; } [hidden] { display:none !important; }
+    @media(max-width:660px) { .shell { padding-inline:12px; } .columns { grid-template-columns:minmax(0,1fr); } table { min-width:550px; } }
+  </style>
+</head>
+<body>
+  <header><div class="shell">
+    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/example">Offline example report</a></nav>
+    <h1>Classification comparison</h1>
+  </div></header>
+  <main class="shell">
+    <p class="muted">Compare two configurations on fictional refund cases. Each run uses the same exact-label evaluator and runs offline.</p>
+    <form id="configuration">
+      <div class="columns" id="settings"></div>
+      <div class="actions">
+        <button type="button" class="secondary" id="copy" disabled>Copy baseline to comparison</button>
+        <button type="submit" id="execute" disabled>Run comparison</button>
+      </div>
+      <p class="muted" id="status" role="status">Loading configurations…</p>
+    </form>
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Results</h2>
+      <div class="columns" id="metrics"></div>
+      <div class="case-table" tabindex="0" role="region" aria-label="Case results">
+        <table>
+          <thead><tr><th scope="col">Case</th><th scope="col">Baseline</th><th scope="col">Comparison</th></tr></thead>
+          <tbody id="case-rows"></tbody>
+        </table>
+      </div>
+      <a id="download">Download saved comparison</a>
+    </section>
+  </main>
+  <template id="settings-template">
+    <fieldset class="panel">
+      <legend></legend>
+      <label>Agent profile<select data-setting="agent"></select></label>
+      <label>Testing profile<select data-setting="testing"></select></label>
+      <div class="level" data-level="instructionLevel">
+        <div><label>Instruction complexity</label><button type="button" class="info secondary"
+          aria-label="Read more about instruction complexity" aria-expanded="false">Read more</button></div>
+        <input type="range" min="1" max="4" step="1" data-setting="instructionLevel">
+        <output></output><p class="muted"></p><dl class="examples" hidden></dl>
+      </div>
+      <div class="level" data-level="dataLevel">
+        <div><label>Data complexity</label><button type="button" class="info secondary"
+          aria-label="Read more about data complexity" aria-expanded="false">Read more</button></div>
+        <input type="range" min="1" max="4" step="1" data-setting="dataLevel">
+        <output></output><p class="muted"></p><dl class="examples" hidden></dl>
+      </div>
+    </fieldset>
+  </template>
+  <script>
+    'use strict';
+    const el = (id) => document.getElementById(id);
+    const nonce = document.querySelector('meta[name="ui-session"]').content;
+    const sides = { baseline: 'Baseline', comparison: 'Comparison' };
+    const labels = { agent: 'Agent profile', testing: 'Testing profile',
+      instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
+    const panels = {};
+    let menu, saved, busy = false;
+
+    function node(tag, content, className) {
+      const element = document.createElement(tag);
+      if (content !== undefined) element.textContent = content;
+      if (className) element.className = className;
+      return element;
+    }
+    const levelList = (key) => key === 'instructionLevel' ? menu.instructionLevels : menu.dataLevels;
+    const format = (key, value) => {
+      if (key === 'agent' || key === 'testing') return menu[key === 'agent' ? 'agents' : key].find(({ id }) => id === value).label;
+      return value + ' · ' + levelList(key)[value - 1].name;
+    };
+    const settings = (side) => Object.fromEntries(Array.from(panels[side].querySelectorAll('[data-setting]'),
+      (input) => [input.dataset.setting, input.type === 'range' ? Number(input.value) : input.value]));
+    function fillPanel(side) {
+      const panel = el('settings-template').content.firstElementChild.cloneNode(true);
+      panel.querySelector('legend').textContent = sides[side];
+      for (const [key, list] of [['agent', menu.agents], ['testing', menu.testing]]) {
+        const select = panel.querySelector('[data-setting="' + key + '"]');
+        for (const entry of list) select.add(new Option(entry.label, entry.id));
+        select.value = menu.defaults[side][key];
+      }
+      for (const group of panel.querySelectorAll('[data-level]')) {
+        const key = group.dataset.level;
+        const input = group.querySelector('input');
+        const more = group.querySelector('button');
+        const examples = group.querySelector('dl');
+        input.id = side + '-' + key;
+        input.value = menu.defaults[side][key];
+        group.querySelector('label').htmlFor = input.id;
+        examples.id = input.id + '-examples';
+        more.setAttribute('aria-controls', examples.id);
+        more.addEventListener('click', () => {
+          examples.hidden = !examples.hidden;
+          more.setAttribute('aria-expanded', String(!examples.hidden));
+        });
+        for (const item of levelList(key)) examples.append(node('dt', item.level + ' · ' + item.name), node('dd', item.example));
+      }
+      panels[side] = panel;
+      el('settings').append(panel);
+    }
+    function sync() {
+      const left = settings('baseline');
+      const right = settings('comparison');
+      const changed = Object.keys(left).filter((key) => left[key] !== right[key]);
+      for (const panel of Object.values(panels)) {
+        panel.disabled = busy;
+        for (const input of panel.querySelectorAll('input[type=range]')) {
+          const item = levelList(input.dataset.setting)[Number(input.value) - 1];
+          const value = item.level + ' · ' + item.name;
+          input.setAttribute('aria-valuetext', value);
+          input.parentElement.querySelector('output').textContent = value;
+          input.parentElement.querySelector('p').textContent = item.description;
+        }
+      }
+      const unsupported = [left, right].some((config) => !menu.pairings.includes(config.instructionLevel + '/' + config.dataLevel));
+      const error = unsupported
+        ? 'This pairing has no predefined fixtures. Choose Data 1, Instruction 1, or Instruction 4 with Data 4.'
+        : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
+      el('execute').disabled = busy || Boolean(error);
+      el('copy').disabled = busy;
+      const stale = saved && Object.keys(sides).some((side) =>
+        Object.keys(labels).some((key) => settings(side)[key] !== saved[side].config[key]));
+      el('status').textContent = busy ? 'Running comparison…' : error
+        || (stale ? 'Configuration changed. Run to update the results.' : saved ? 'Comparison saved.' : 'Ready to compare.');
+    }
+    function render(result) {
+      el('metrics').replaceChildren(...Object.keys(sides).map((side) => {
+        const run = result[side];
+        const panel = node('div', undefined, 'panel');
+        const list = node('dl', undefined, 'metrics');
+        const add = (label, value, changed) => {
+          const entry = node('div', undefined, changed ? 'changed' : undefined);
+          entry.append(node('dt', label), node('dd', value));
+          list.append(entry);
+        };
+        for (const [key, label] of Object.entries(labels)) add(label, format(key, run.config[key]), result.changed.includes(key));
+        add('Profile versions', [run.config.agent, run.config.testing, run.instructionProfile, run.evaluator].join(' · '));
+        add('Case budget', String(run.caseBudget), result.baseline.caseBudget !== result.comparison.caseBudget);
+        for (const [key, label] of Object.entries({ passed: 'Passed', failed: 'Failed', unassessable: 'Unassessable',
+          detected: 'Seeded defects detected', missed: 'Seeded defects missed', falsePositives: 'False positives' })) {
+          add(label, String(run.metrics[key]), result.baseline.metrics[key] !== result.comparison.metrics[key]);
+        }
+        panel.append(node('h3', sides[side]), list);
+        if (run.config.instructionLevel !== 1 || run.config.dataLevel !== 1) {
+          panel.append(node('p', 'Both testing profiles use the same fixed fixture cases at these complexity levels.', 'muted'));
+        }
+        return panel;
+      }));
+      el('case-rows').replaceChildren(...result.rows.map((row) => {
+        const tr = node('tr');
+        const name = node('th', row.key.replaceAll('-', ' '));
+        name.scope = 'row';
+        tr.append(name);
+        for (const side of Object.keys(sides)) {
+          const item = row[side];
+          const cell = node('td');
+          if (!item || !item.result) {
+            cell.append(node('p', item ? 'Not selected' : 'Outside this pairing', 'muted'));
+            if (item) cell.append(node('p', 'Expected ' + item.expected, 'muted'));
+          } else {
+            const run = item.result;
+            cell.append(node('p', run.verdict.status, run.verdict.status === 'PASS' ? 'pass' : 'fail'));
+            cell.append(node('p', 'Expected ' + item.expected + ' · Actual ' + (run.answer?.decision ?? 'Unavailable')));
+            const detail = node('details');
+            detail.append(node('summary', 'Inspect input and reply'),
+              node('pre', JSON.stringify({ input: run.input, reply: run.answer, verdict: run.verdict }, null, 2)));
+            cell.append(detail);
+          }
+          tr.append(cell);
+        }
+        return tr;
+      }));
+      el('download').href = '/runs/' + result.id + '.json';
+      el('results').hidden = false;
+    }
+    el('configuration').addEventListener('input', sync);
+    el('copy').addEventListener('click', () => {
+      const source = settings('baseline');
+      for (const input of panels.comparison.querySelectorAll('[data-setting]')) input.value = source[input.dataset.setting];
+      sync();
+    });
+    el('configuration').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (el('execute').disabled) return;
+      const body = { id: crypto.randomUUID(), baseline: settings('baseline'), comparison: settings('comparison') };
+      busy = true;
+      sync();
+      try {
+        const reply = await fetch('/api/classification', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-UI-Session': nonce }, body: JSON.stringify(body) });
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error);
+        saved = data;
+        render(data);
+      } catch (error) {
+        busy = false;
+        sync();
+        el('status').textContent = error.message;
+        return;
+      }
+      busy = false;
+      sync();
+    });
+    (async () => {
+      const reply = await fetch('/api/classification', { cache: 'no-store' });
+      if (!reply.ok) throw new Error('Could not load classification configurations');
+      menu = await reply.json();
+      for (const side of Object.keys(sides)) fillPanel(side);
+      sync();
+    })().catch((error) => { el('status').textContent = error.message; });
+  </script>
+</body>
+</html>

@@ -27,6 +27,10 @@ Run `npm test` for the offline tests. The UI runner tests use synthetic evidence
 
 ## AT-002 classification fixtures
 
+Start the UI with `npm run ui` and open **Classification comparison**. Copy the baseline or set both columns directly. Change one setting at a time to compare its effects. The page shows the supported instruction and data pairings and lets you inspect or download the exact inputs and deterministic results. Classification comparisons run offline even when the separate run UI has a live adapter.
+
+At Instruction 1 and Data 1, both testing profiles run two fixed cases and select three additional cases. The representative set uses days 10, 25 and 50. The boundary set uses days 29, 30 and 31. Under the planted exclusive-cutoff error the representative set misses the day-30 defect, while the boundary set detects it. The reference classifier passes both sets. At the other seven supported pairings, both profiles run the same predefined fixtures to demonstrate instruction and data behavior.
+
 The eight instruction and data pairings use twelve hand-written refund cases. The offline control applies the structured policy and compares its decision with a fixed expected label. Each result includes the exact instructions and records the subject received. The runner also accepts a replacement subject that takes the same structured input and returns a decision.
 
 | Pairing | Request and context | Expected decision |

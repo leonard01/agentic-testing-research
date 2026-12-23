@@ -1,14 +1,16 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collect, rescore } from './demo.mjs';
 import { renderReport } from './viewer.mjs';
 import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from './ui-runner.mjs';
+import { classificationMenu, compareClassification } from './classification-comparison.mjs';
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
+const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
 const resultPath = new RegExp(`^/runs/(${uuid})\\.json$`);
@@ -57,6 +59,11 @@ export function createUiServer({ adapter, execute = executeUiRun } = {}) {
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
+    if (request.method === 'GET' && path === '/classification') {
+      send(response, 200, 'text/html; charset=utf-8', classificationPage.replace('%%SESSION%%', nonce),
+        { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
     if (request.method === 'GET' && path === '/example') {
       send(response, 200, 'text/html; charset=utf-8', renderReport(rescore(collect())),
         { 'Content-Security-Policy': contentPolicy });
@@ -64,6 +71,41 @@ export function createUiServer({ adapter, execute = executeUiRun } = {}) {
     }
     if (request.method === 'GET' && path === '/api/state') {
       json(response, 200, { cases: caseMenu, perCallLimit, allowLive, active, latest });
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/classification') {
+      json(response, 200, classificationMenu);
+      return;
+    }
+    if (request.method === 'POST' && path === '/api/classification') {
+      if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
+        json(response, 403, { error: 'Run requests must come from the local UI' });
+        return;
+      }
+      let body;
+      let result;
+      try {
+        body = await parseBody(request);
+        if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 3
+          || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
+        result = await compareClassification(body.id, body.baseline, body.comparison);
+      } catch (error) {
+        json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
+        return;
+      }
+      try {
+        const file = new URL(`${body.id}.json`, runDirectory);
+        if (accepted.has(body.id)) {
+          json(response, 409, { error: 'This run request was already used' });
+          return;
+        }
+        mkdirSync(runDirectory, { recursive: true });
+        writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
+        json(response, 201, result);
+      } catch (error) {
+        if (error.code === 'EEXIST') json(response, 409, { error: 'This run request was already used' });
+        else json(response, 500, { error: 'Could not save the comparison' });
+      }
       return;
     }
     if (request.method === 'POST' && path === '/api/run') {
