@@ -1,5 +1,7 @@
 import { isDeepStrictEqual as equal } from 'node:util';
 
+export const fixedLabelEvaluator = Object.freeze({ id: 'fixed-label-v1', label: 'Exact decision label' });
+
 const verdict = (status, reason) => ({ status, reason });
 const incomplete = (reason) => verdict('UNASSESSABLE', reason);
 const wrong = (reason) => verdict('FAIL', reason);

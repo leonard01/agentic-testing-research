@@ -18,6 +18,12 @@ In the [AT-002 classification UI](examples/agentic-testing-methods/README.md#at-
 
 The two methods select different cases at Instruction 1 and Data 1. The other seven complexity pairings use shared predefined cases to exercise the policy and data rules. These results measure one seeded defect in an offline scripted comparison.
 
+## Decision-only scoring coverage
+
+The [AT-004 offline replay](examples/agentic-testing-methods/README.md#at-004-decision-only-scoring-blind-spots) used three requests and seven saved replies. The decision-only profile passed all seven extracted labels. Its strict response schema rejected every extended object because of the additional field. The hand-written reference assessments found four failures outside the profile's coverage: two ineffective questions, one unsupported refund guarantee, and one explanation that cited an unrelated order.
+
+The evidence distinguishes a correct decision from an unchecked requirement. These counts describe the intentionally selected replies. They do not estimate how often an agent produces those failures or how a newer evaluator would perform.
+
 ## How far to test a conversation
 
 The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.

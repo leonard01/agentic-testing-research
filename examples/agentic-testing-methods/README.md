@@ -63,6 +63,14 @@ node examples/agentic-testing-methods/classification.mjs
 node --test examples/agentic-testing-methods/classification.test.mjs
 ```
 
+## AT-004 decision-only scoring blind spots
+
+Open **Classification comparison** and choose **Decision + clarification** under **Response type**. The offline replay opens the order-identification example first, with pending review and delivery evidence available in **Saved case**.
+
+Each saved reply is shown alongside its decision-only verdict, the strict response-shape result, and the hand-written reference assessment with supporting records. The label check passes all seven decisions. The strict schema rejects all seven extended objects because of their extra field. Four replies fail their reference requirement, which the decision-only evaluator leaves unchecked.
+
+Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduce the full JSON report, or download it from the comparison UI.
+
 ## Protocol
 
 An inclusive 30-day refund rule provides a boundary. The clean cases cover days 29, 30, and 31, an unavailable policy, and a day-30 order under a valid shorter policy. The expected decisions are static and separate from the subject's calculation. Each case starts with an isolated fixture and two read-only handlers.

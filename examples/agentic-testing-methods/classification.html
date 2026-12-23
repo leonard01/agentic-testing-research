@@ -50,6 +50,11 @@
     details summary { cursor:pointer; }
     pre { max-height:220px; overflow:auto; padding:8px; background:#edf4f7; border-radius:6px; font:12px/1.45 Consolas,monospace; }
     .pass { color:#215a45; } .fail { color:#873424; } [hidden] { display:none !important; }
+    .response-control { max-width:390px; }
+    .demo-candidates { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)); gap:12px; margin:14px 0; }
+    .demo-candidates h4, #blind-spots h4 { font-size:14px; margin:10px 0 4px; }
+    .demo-candidates blockquote { margin:6px 0; padding:7px 10px; border-left:3px solid #4ab6aa; background:#edf6f6; }
+    .demo-records { margin:4px 0 10px; padding-left:20px; }
     @media(max-width:660px) { .shell { padding-inline:12px; } .columns { grid-template-columns:minmax(0,1fr); } table { min-width:550px; } }
   </style>
 </head>
@@ -59,7 +64,14 @@
     <h1>Classification comparison</h1>
   </div></header>
   <main class="shell">
-    <p class="muted">Compare two configurations on fictional refund cases using the same exact-label evaluator.</p>
+    <div class="response-control">
+      <label for="response-type">Response type</label>
+      <select id="response-type">
+        <option value="decision">Decision only</option>
+        <option value="clarification">Decision + clarification</option>
+      </select>
+    </div>
+    <p class="muted" id="response-type-help">Decision only requires an exact classification label. Compare configurations by scoring that label.</p>
     <form id="configuration">
       <fieldset class="mode" id="execution-mode" disabled><legend>Execution mode</legend>
         <label><input type="radio" name="execution" value="offline" checked> Offline</label>
@@ -89,11 +101,24 @@
       </div>
       <a id="download">Download saved comparison</a>
     </section>
+    <section id="blind-spots" aria-labelledby="blind-spots-title" hidden>
+      <h2 id="blind-spots-title">Decision-only scoring blind spots</h2>
+      <p data-demo-summary role="status">Loading saved responses…</p>
+      <p data-demo-profile class="muted"></p>
+      <div class="response-control">
+        <label for="blind-spot-case">Saved case</label>
+        <select id="blind-spot-case" disabled></select>
+      </div>
+      <div data-demo-case></div>
+      <p class="muted">A failed requirement did not meet the case instructions. An unchecked requirement is outside the profile’s coverage. An unassessable requirement has too little evidence for a verdict.</p>
+      <a data-demo-download download="at-004-decision-blind-spots.json" hidden>Download offline replay</a>
+    </section>
   </main>
   <script type="module">
     import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
     import { appendResultDetails } from '/result-details.mjs';
     import { openRequestPreview } from '/request-preview.mjs';
+    import { mountDecisionBlindSpots } from '/decision-blind-spots-view.mjs';
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;
@@ -101,7 +126,7 @@
     const labels = { dataset: 'Dataset', agent: 'Agent profile', testing: 'Testing profile',
       instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
     const panels = {};
-    let menu, saved, offlineSettings, busy = false;
+    let menu, saved, offlineSettings, busy = false, demoLoaded = false;
     const liveMode = () => el('live-mode').checked;
 
     function node(tag, content, className) {
@@ -142,6 +167,7 @@
         ? 'A selected dataset has no fixtures at those complexity levels.'
         : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
       el('execution-mode').disabled = busy;
+      el('response-type').disabled = busy;
       el('live-mode').disabled = !menu.live.enabled;
       el('live-warning').hidden = !live;
       el('confirm-live').disabled = busy || Boolean(error);
@@ -213,6 +239,25 @@
       if (event.target.name === 'execution') setMode();
       if (event.target !== el('confirm-live')) el('confirm-live').checked = false;
       sync();
+    });
+    el('response-type').addEventListener('change', async () => {
+      const extended = el('response-type').value === 'clarification';
+      el('configuration').hidden = extended;
+      el('results').hidden = extended || !saved;
+      el('blind-spots').hidden = !extended;
+      el('confirm-live').checked = false;
+      if (menu) sync();
+      el('response-type-help').textContent = extended
+        ? 'Decision + clarification requires a label and a question that helps identify the order. The saved cases show the decision check and the reference assessment separately.'
+        : 'Decision only requires an exact classification label. Compare configurations by scoring that label.';
+      if (!extended || demoLoaded) return;
+      const view = el('blind-spots');
+      try {
+        await mountDecisionBlindSpots(view);
+        demoLoaded = true;
+      } catch (error) {
+        view.querySelector('[data-demo-summary]').textContent = error.message;
+      }
     });
     el('copy').addEventListener('click', () => {
       panels.comparison.set(settings('baseline'), false);

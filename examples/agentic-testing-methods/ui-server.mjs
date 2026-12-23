@@ -8,12 +8,14 @@ import { collect, rescore } from './demo.mjs';
 import { renderReport } from './viewer.mjs';
 import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from './ui-runner.mjs';
 import { launchUi, UiLaunchError } from './ui-launcher.mjs';
+import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
-const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs'].map((name) =>
+const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+  'decision-blind-spots-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -107,6 +109,10 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         singleEnabled: typeof classificationAdapter?.run === 'function',
         agentLabel: classificationAdapter?.label ?? 'Live classification adapter',
       } });
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/classification/decision-blind-spots') {
+      json(response, 200, replayDecisionBlindSpots());
       return;
     }
     if (request.method === 'POST' && path === '/api/classification/preview') {

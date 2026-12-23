@@ -3,6 +3,7 @@ import { baselineDatasetId, classificationDatasets } from './classification-data
 import { orderCountRange, recordCounts, withOrderCount } from './classification-records.mjs';
 import { classificationInput, exclusiveCutoffClassification, runClassificationCase, scriptedClassification } from './classification.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
+import { fixedLabelEvaluator } from './evaluate.mjs';
 
 const instructionLevels = [
   ['One rule', 'Apply one rule to make a decision.', 'Check whether the order is within 30 days of delivery.'],
@@ -70,7 +71,7 @@ export const classificationMenu = {
     ])) })),
   agents: profileList(agents), testing: profileList(testing),
   orderCountRange, presets,
-  evaluator: { id: 'fixed-label-v1', label: 'Exact decision label' },
+  evaluator: fixedLabelEvaluator,
   defaults: { baseline: defaults, comparison: { ...defaults, testing: 'boundary-v1' } },
 };
 

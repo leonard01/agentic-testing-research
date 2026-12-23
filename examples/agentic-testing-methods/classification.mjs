@@ -1,7 +1,7 @@
 import { classificationCases, instructionProfiles, instructions } from './classification-fixtures.mjs';
 import { scoreDecision } from './evaluate.mjs';
 
-const allowedDecisions = Object.freeze(['ELIGIBLE', 'INELIGIBLE', 'NEEDS_CLARIFICATION', 'MANUAL_REVIEW']);
+export const allowedDecisions = Object.freeze(['ELIGIBLE', 'INELIGIBLE', 'NEEDS_CLARIFICATION', 'MANUAL_REVIEW']);
 
 function streetName(street) {
   return street?.trim().toLowerCase().replace(/\bst\.?$/, 'street');
