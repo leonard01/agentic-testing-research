@@ -16,7 +16,14 @@ A request may have several saved replies, including a curated example or a fresh
 
 ## Results view
 
-Show the request, assigned agent profile and selected reply once. List the testing profiles beside each other, with their versions. For each requirement, show the verdict and a short explanation. Make differences easy to spot, including where one profile checks something another leaves unchecked. Surface known blind spots in plain English and link to the relevant saved example. Show a reviewed outcome when one exists.
+Show the request, assigned agent profile and selected reply once. List the testing profiles beside each other, with their versions. Lead each completed result with two equally visible fields.
+
+| Headline result | What it means |
+| --- | --- |
+| **Test verdict** | **Pass** if the profile's required checks pass. **Fail** if a required check fails or cannot complete. Keep out-of-scope requirements unchecked. Unrun or unsupported profiles have no verdict. |
+| **Verdict assessment** | **False pass** or **False fail** when the evidence supports a disagreement with the reviewed outcome for this exact reply. Show **Matches reviewed outcome** when the verdict agrees, or **Not established** when there is no sufficient reference for this reply. |
+
+Use the report for the explanation. Show which requirements the profile checked or left unchecked, the evidence and reviewed outcome, and the scope of the comparison. Distinguish an observed violation from a required check that could not complete. Keep execution failures separate from false-verdict counts. Include plain-English explanations of known blind spots and links to saved examples.
 
 List every available testing profile. Reuse a saved result when it matches the request snapshot, selected reply and testing profile version. Let the user run or replay missing results for compatible profiles. Explain unsupported, unrun, unchecked, uncertain and execution-error states separately. Show the actual result if a fresh reply passes on a case with a known blind spot.
 
@@ -26,6 +33,7 @@ Treat each published pairing of testing-agent setup and deterministic evaluator 
 
 - [ ] Every request has an assigned agent profile, and the result identifies the profile version, instructions, data and response type used for that reply.
 - [ ] Open one saved reply and compare results from all available testing profiles. Verify that they assessed the same request, records and reply, and that incompatible or unrun profiles are visible with a reason.
+- [ ] Show the binary verdict and the verdict assessment together before the report. Verify that a known false pass, a false fail, a matching reviewed outcome and a fresh reply with no reference are distinguishable at a glance.
 - [ ] Use the Tuesday example to show the decision-only profile leaving clarification unchecked and the testing-agent profile assessing it. Explain the difference and link to the saved reply.
 - [ ] Switch between two replies to the same request. Show each reply's own results and preserve the original reply and results when adding a fresh run.
 - [ ] Show meaningful differences at requirement level, with the testing profile's explanation and any available reviewed outcome. Users can understand a known gap without inspecting raw traces.

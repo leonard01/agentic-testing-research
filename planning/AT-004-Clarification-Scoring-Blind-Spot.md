@@ -28,6 +28,8 @@ Record the gap against the current decision-only testing profile and its version
 
 ## Explain the result in the demo
 
+Lead each completed case with the [two AT-006 headline results](AT-006-Request-Results-Comparison.md#results-view). For the saved Tuesday reply, show **Pass · False pass** when the decision-only result is assessed against the full reply requirements. The report explains that the label passed and the question was unchecked. For a fresh reply without a sufficient reference, show its actual **Pass/Fail** alongside **Not established**. Keep the known blind spot flag attached to the case.
+
 Flag cases with a reproduced gap as **Known evaluator blind spot** in the case picker and results. Next to the flag, explain in plain English what can go wrong and why the current profile might miss it. Provide a **Show saved example** link that opens the specific reply and highlights the relevant evidence. A user should be able to understand the issue from the flag and explanation without comparing verdicts or opening a trace.
 
 For a fresh run, keep the flag attached to the case. Explain that this case can expose the blind spot and that the agent may respond correctly this time. Show the fresh run's actual verdict separately. The saved example shows where the gap was established.
@@ -56,7 +58,7 @@ Replay the hand-written responses with the same request, instructions and record
 
 - If a decision pass were used as the verdict for the whole reply, an unacceptable reply would be a **false pass**. Show which replies would slip through.
 - If the current decision-only schema were applied to the whole reply, it would reject the extra response field. Show which acceptable replies would become **false fails** under that use of the check. Keep the schema rejection separate from a judgment of response quality.
-- In the normal demo, show **Decision passed · Requirement unchecked** where appropriate. Separate actual evaluator verdicts from the illustrative whole-response interpretations.
+- In the report, show **Decision passed · Requirement unchecked** where appropriate. Separate the actual evaluator verdict and its reviewed assessment from hypothetical uses of a different check, such as applying the strict one-field schema to the full reply.
 
 Add a matched case with the same Tuesday question and different delivery days. It should pass the reviewed clarification assessment when Tuesday distinguishes the orders and fail when it does not. Add a compound request that needs useful clarification and careful wording about a refund that still requires approval. Include a reply that asks a useful question but promises approval, so reviewers can show exactly which requirement it violated.
 

@@ -28,6 +28,8 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 
 The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
 
+Lead with the two [AT-006 headline results](AT-006-Request-Results-Comparison.md#results-view). Show **Pass/Fail** as the profile's actual verdict and **False pass**, **False fail**, **Matches reviewed outcome** or **Not established** as its assessment against the available reference. In the report, explain why they differ and show the checks, evidence and uncertainty behind the assessment. Keep required checks that could not complete separate from proven evaluator mistakes.
+
 ## Compare agent roles and controls
 
 Implement the first profile as one testing agent followed by a deterministic evaluator. The testing agent extracts a structured finding from the reply, with the relevant requirement, quoted wording, record references and rationale. The deterministic evaluator validates the finding and checks any claim it can settle from the saved records. For example, it can check whether delivery day distinguishes two candidate orders after the testing agent identifies that as the detail being requested. Preserve the agent's judgment separately when the records alone cannot settle it. Allow an uncertain outcome and compare the judgment with the independently reviewed expectation.
@@ -81,3 +83,4 @@ Record the first reproducible coverage gap or scoring error and the simpler cont
 - [ ] Run or replay different evaluators on the same saved responses from the UI. Show decision and clarification or evidence outcomes separately, with the reviewed expectation alongside them.
 - [ ] Show each testing profile's name, version and assessed response parts so users can distinguish a known coverage gap from a successful assessment.
 - [ ] Explain disagreements in plain language at the case level. The suite summary links to examples that support its findings so readers can inspect why a method succeeded or failed.
+- [ ] Verify that the known unrelated-order false pass shows **Pass · False pass** in the headline. The report explains that the deterministic check overrode the tester's correct failure.
