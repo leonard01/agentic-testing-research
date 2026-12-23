@@ -138,7 +138,7 @@ if (import.meta.main) {
           { windowsHide: true }, (error) => { if (error) console.log(`Open ${url} in your browser.`); });
       }
     });
-  } catch { 
+  } catch {
     console.error('Could not initialize the UI. Check the command and any trusted local adapter.');
     process.exitCode = 1;
   }
