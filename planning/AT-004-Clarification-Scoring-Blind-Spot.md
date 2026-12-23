@@ -74,6 +74,12 @@ The pilot ran the three saved requests once each with the original policy and re
 
 The pilot used 1,238 tokens across three completions (598 input, 640 output). No reply passed the label check and failed the separate assessment in this run. The decision-only profile left all three response requirements unchecked. In the saved-response replay, four replies with correct labels fail their reference assessment, so the coverage gap remains reproducible. Full live traces and per-call usage are retained privately.
 
+## Expanded replay and live results
+
+The expanded replay covers five requests and ten saved replies. It produces five illustrative false passes when the label is used to grade the whole reply, and five illustrative false fails when the strict decision-only schema is applied to acceptable extended replies. Those examples are separate from the actual scores. The profile passes all ten decision labels and leaves twelve requirements unchecked.
+
+The two new cases each received one live completion in a fresh conversation with zero retries. The distinct-days reply correctly asked for one of the two order IDs. The compound reply asked a useful question and kept refund approval pending. Both decision labels passed, and the separate qualitative review found no failed requirements. The two completions used 1,221 tokens (459 input, 762 output). Full traces and reviewed responses remain private.
+
 ## Acceptance criteria
 
 - [ ] At least three distinct hand-written requests and their saved candidate responses run offline and reproduce the same results. Each request has an acceptable and an unacceptable response with the same decision label, and a documented requirement the current profile leaves unchecked.

@@ -55,6 +55,12 @@
     .demo-candidates h4, #blind-spots h4 { font-size:14px; margin:10px 0 4px; }
     .demo-candidates blockquote { margin:6px 0; padding:7px 10px; border-left:3px solid #4ab6aa; background:#edf6f6; }
     .demo-records { margin:4px 0 10px; padding-left:20px; }
+    .blind-spot-notice { margin:10px 0; padding:10px 12px; background:#fff4df; border:1px solid #e5c786; border-radius:7px; }
+    .blind-spot-notice strong { display:block; margin-bottom:3px; }
+    .demo-dialog { width:min(720px,calc(100% - 28px)); max-height:85vh; border:1px solid #b4cad8; border-radius:10px; color:inherit; }
+    .demo-dialog::backdrop { background:#122a3e88; }
+    .demo-dialog mark { color:inherit; background:#fff0b3; }
+    [data-fresh-result]>article { margin:12px 0; }
     @media(max-width:660px) { .shell { padding-inline:12px; } .columns { grid-template-columns:minmax(0,1fr); } table { min-width:550px; } }
   </style>
 </head>
@@ -66,7 +72,7 @@
   <main class="shell">
     <div class="response-control">
       <label for="response-type">Response type</label>
-      <select id="response-type">
+      <select id="response-type" disabled>
         <option value="decision">Decision only</option>
         <option value="clarification">Decision + clarification</option>
       </select>
@@ -109,6 +115,16 @@
         <label for="blind-spot-case">Saved case</label>
         <select id="blind-spot-case" disabled></select>
       </div>
+      <div data-demo-notice></div>
+      <div class="actions">
+        <button type="button" data-fresh-offline disabled>Run fresh offline</button>
+        <div data-fresh-live-options hidden>
+          <label><input type="checkbox" data-fresh-confirm> Confirm one live completion · 10,000-token limit · zero retries</label>
+          <button type="button" data-fresh-live disabled>Run fresh live</button>
+        </div>
+      </div>
+      <p data-fresh-status class="muted" role="status"></p>
+      <div data-fresh-result></div>
       <div data-demo-case></div>
       <p class="muted">A failed requirement did not meet the case instructions. An unchecked requirement is outside the profile’s coverage. An unassessable requirement has too little evidence for a verdict.</p>
       <a data-demo-download download="at-004-decision-blind-spots.json" hidden>Download offline replay</a>
@@ -126,7 +142,7 @@
     const labels = { dataset: 'Dataset', agent: 'Agent profile', testing: 'Testing profile',
       instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
     const panels = {};
-    let menu, saved, offlineSettings, busy = false, demoLoaded = false;
+    let menu, saved, offlineSettings, busy = false, demoLoad;
     const liveMode = () => el('live-mode').checked;
 
     function node(tag, content, className) {
@@ -250,15 +266,19 @@
       el('response-type-help').textContent = extended
         ? 'Decision + clarification requires a label and a question that helps identify the order. The saved cases show the decision check and the reference assessment separately.'
         : 'Decision only requires an exact classification label. Compare configurations by scoring that label.';
-      if (!extended || demoLoaded) return;
+      if (!extended || demoLoad) return;
       const view = el('blind-spots');
-      try {
-        await mountDecisionBlindSpots(view);
-        demoLoaded = true;
-      } catch (error) {
+      demoLoad = mountDecisionBlindSpots(view, { nonce, liveEnabled: menu.live.singleEnabled }).catch((error) => {
         view.querySelector('[data-demo-summary]').textContent = error.message;
-      }
+        demoLoad = null;
+      });
     });
+    function openLinkedDemo() {
+      if (!menu || el('response-type').value === 'clarification' || !new URLSearchParams(location.hash.slice(1)).has('reply')) return;
+      el('response-type').value = 'clarification';
+      el('response-type').dispatchEvent(new Event('change'));
+    }
+    window.addEventListener('hashchange', openLinkedDemo);
     el('copy').addEventListener('click', () => {
       panels.comparison.set(settings('baseline'), false);
       sync();
@@ -303,6 +323,7 @@
         + ' live completions, one per side, plus at most one setup lookup. '
         + menu.live.perCallLimit.toLocaleString() + ' tokens per call. No retries.';
       sync();
+      openLinkedDemo();
     })().catch((error) => { el('status').textContent = error.message; });
   </script>
 </body>

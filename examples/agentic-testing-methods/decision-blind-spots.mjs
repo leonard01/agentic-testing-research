@@ -1,21 +1,42 @@
 import { allowedDecisions } from './classification.mjs';
-import { blindSpotCases, fixtureVersion, referenceAssessments } from './decision-blind-spot-fixtures.mjs';
+import { blindSpotCases, fixtureVersion, referenceAssessments, responseRequirements } from './decision-blind-spot-fixtures.mjs';
 import { fixedLabelEvaluator, scoreDecision } from './evaluate.mjs';
 
-export function replayDecisionBlindSpots() {
-  const cases = blindSpotCases.map(({ candidates, ...fixture }) => ({
-    ...fixture,
-    candidates: candidates.map(({ id, answer }) => ({
-      id, answer,
-      decision: scoreDecision({ decision: answer.decision }, fixture.expectedDecision, allowedDecisions),
-      extendedResponseAgainstDecisionSchema: scoreDecision(answer, fixture.expectedDecision, allowedDecisions),
-      requirementCheck: { status: 'UNCHECKED', reason: 'The decision-only profile reads only the decision label.' },
-      reference: referenceAssessments[id],
+export function scoreBlindSpotReply(fixture, answer) {
+  const label = answer && Object.hasOwn(answer, 'decision') ? { decision: answer.decision } : undefined;
+  return {
+    decision: scoreDecision(label, fixture.expectedDecision, allowedDecisions),
+    extendedResponseAgainstDecisionSchema: scoreDecision(answer, fixture.expectedDecision, allowedDecisions),
+    requirements: responseRequirements(fixture).map((requirement) => ({
+      ...requirement, check: { status: 'UNCHECKED', reason: 'The decision-only profile reads only the decision label.' },
     })),
-  }));
+  };
+}
+
+export function replayDecisionBlindSpots() {
+  const cases = blindSpotCases.map(({ candidates, blindSpot, ...fixture }) => {
+    const replies = candidates.map(({ id, answer }) => {
+      const checks = scoreBlindSpotReply(fixture, answer);
+      const assessment = referenceAssessments[id];
+      const requirements = checks.requirements.map((item) => ({
+        ...item, reference: checks.requirements.length === 1 ? assessment : assessment[item.field],
+      }));
+      const failed = requirements.some(({ reference }) => reference.status === 'FAIL');
+      const passed = requirements.every(({ reference }) => reference.status === 'PASS');
+      return {
+        id, answer, ...checks, requirements,
+        illustrative: {
+          falsePass: checks.decision.status === 'PASS' && failed,
+          falseFail: checks.extendedResponseAgainstDecisionSchema.reason === 'INVALID_DECISION_SHAPE' && passed,
+        },
+      };
+    });
+    const reproduced = replies.some(({ id, illustrative }) => id === blindSpot?.exampleId && illustrative.falsePass);
+    return { ...fixture, blindSpot: reproduced ? blindSpot : null, candidates: replies };
+  });
   const candidates = cases.flatMap((item) => item.candidates);
   return {
-    schema: 'at-004-decision-blind-spots@1', mode: 'saved-response-replay', fixtureVersion,
+    schema: 'at-004-decision-blind-spots@2', mode: 'saved-response-replay', fixtureVersion,
     decisionProfile: { ...fixedLabelEvaluator, display: 'Decision only', assessedFields: ['decision'] },
     referenceMethod: 'Hand-written reference assessments from the supplied evidence, set before replay.',
     summary: {
@@ -23,9 +44,11 @@ export function replayDecisionBlindSpots() {
       decisionPasses: candidates.filter(({ decision }) => decision.status === 'PASS').length,
       strictRejections: candidates.filter(({ extendedResponseAgainstDecisionSchema }) =>
         extendedResponseAgainstDecisionSchema.status === 'FAIL').length,
-      uncheckedRequirements: candidates.filter(({ requirementCheck }) => requirementCheck.status === 'UNCHECKED').length,
-      referenceFailuresOutsideCoverage: candidates.filter(({ decision, reference, requirementCheck }) =>
-        decision.status === 'PASS' && reference.status === 'FAIL' && requirementCheck.status === 'UNCHECKED').length,
+      uncheckedRequirements: candidates.flatMap(({ requirements }) => requirements)
+        .filter(({ check }) => check.status === 'UNCHECKED').length,
+      referenceFailuresOutsideCoverage: candidates.filter(({ illustrative }) => illustrative.falsePass).length,
+      illustrativeFalseFails: candidates.filter(({ illustrative }) => illustrative.falseFail).length,
+      flaggedCases: cases.filter(({ blindSpot }) => blindSpot).length,
     },
     cases,
   };

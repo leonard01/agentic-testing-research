@@ -9,6 +9,7 @@ import { renderReport } from './viewer.mjs';
 import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from './ui-runner.mjs';
 import { launchUi, UiLaunchError } from './ui-launcher.mjs';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
+import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
@@ -132,13 +133,15 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       }
       return;
     }
-    if (request.method === 'POST' && ['/api/classification', '/api/classification/run'].includes(path)) {
+    if (request.method === 'POST' && ['/api/classification', '/api/classification/run',
+      '/api/classification/decision-blind-spots/run'].includes(path)) {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Run requests must come from the local UI' });
         return;
       }
-      const single = path.endsWith('/run');
-      const configKeys = single ? ['config'] : ['baseline', 'comparison'];
+      const fresh = path === '/api/classification/decision-blind-spots/run';
+      const single = path === '/api/classification/run';
+      const configKeys = fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
@@ -151,7 +154,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         return;
       }
       const live = body.mode === 'live';
-      const hasAdapter = single ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
+      const hasAdapter = single || fresh ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
       if (live && (!hasAdapter || body.confirmLive !== true)) {
         json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
         return;
@@ -166,8 +169,9 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       try {
         let result;
         try {
-          result = single ? await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter }) : live
-            ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)
+          if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
+          else if (single) result = await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter });
+          else result = live ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)
             : await compareClassification(body.id, body.baseline, body.comparison);
         } catch (error) {
           json(response, 400, { error: error.message });

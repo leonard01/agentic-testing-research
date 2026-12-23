@@ -65,9 +65,9 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-Open **Classification comparison** and choose **Decision + clarification** under **Response type**. The offline replay opens the order-identification example first, with pending review and delivery evidence available in **Saved case**.
+Open **Classification comparison** and choose **Decision + clarification** under **Response type**. Cases with a reproduced gap show **Known evaluator blind spot** and a **Show saved example** link. The link opens the exact reply and highlights the relevant evidence. Use **Saved case** to see the matched Tuesday control and the compound clarification and approval case.
 
-Each saved reply is shown alongside its decision-only verdict, the strict response-shape result, and the hand-written reference assessment with supporting records. The label check passes all seven decisions. The strict schema rejects all seven extended objects because of their extra field. Four replies fail their reference requirement, which the decision-only evaluator leaves unchecked.
+The ten saved decision labels pass and the scorer leaves twelve requirements unchecked. Saved examples explain illustrative false passes and false fails separately from the actual scores. **Run fresh offline** produces a new local reply without the saved responses. With a configured adapter, **Run fresh live** sends one confirmed completion and saves the observed decision and unchecked requirements alongside the case flag.
 
 Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduce the full JSON report, or download it from the comparison UI.
 

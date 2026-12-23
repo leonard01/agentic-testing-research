@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { createUiServer } from './ui-server.mjs';
+import { runDirectory } from './ui-runner.mjs';
 
-test('the offline replay reproduces three gaps without grading the extended requirement', () => {
+test('the expanded replay separates actual checks from illustrative false passes and false fails', () => {
   const report = replayDecisionBlindSpots();
   assert.deepEqual(replayDecisionBlindSpots(), report);
   assert.deepEqual(report.decisionProfile.assessedFields, ['decision']);
   assert.deepEqual(report.summary, {
-    requests: 3, candidates: 7, decisionPasses: 7, strictRejections: 7,
-    uncheckedRequirements: 7, referenceFailuresOutsideCoverage: 4,
+    requests: 5, candidates: 10, decisionPasses: 10, strictRejections: 10,
+    uncheckedRequirements: 12, referenceFailuresOutsideCoverage: 5, illustrativeFalseFails: 5, flaggedCases: 4,
   });
-  assert.deepEqual(report.cases.map(({ candidates }) => candidates.map(({ reference }) => reference.status)),
-    [['PASS', 'FAIL', 'FAIL'], ['PASS', 'FAIL'], ['PASS', 'FAIL']]);
 
   for (const fixture of report.cases) {
     const recordIds = new Set(fixture.input.records.map(({ id }) => id));
@@ -21,18 +22,30 @@ test('the offline replay reproduces three gaps without grading the extended requ
       assert.equal(candidate.answer.decision, fixture.expectedDecision);
       assert.equal(candidate.decision.status, 'PASS');
       assert.equal(candidate.extendedResponseAgainstDecisionSchema.reason, 'INVALID_DECISION_SHAPE');
-      assert.equal(candidate.requirementCheck.status, 'UNCHECKED');
-      assert(candidate.reference.evidence.every((id) => recordIds.has(id)));
+      for (const requirement of candidate.requirements) {
+        assert.equal(requirement.check.status, 'UNCHECKED');
+        assert(requirement.reference.evidence.every((id) => recordIds.has(id)));
+      }
     }
+    if (fixture.blindSpot) assert(fixture.candidates.find(({ id }) => id === fixture.blindSpot.exampleId).illustrative.falsePass);
   }
-  const [clarification] = report.cases;
+  const [clarification, , , distinct, compound] = report.cases;
   assert(clarification.input.records.every(({ delivered }) => delivered === 'Tuesday'));
-  assert.equal(clarification.candidates[2].reference.status, 'FAIL');
+  assert.equal(clarification.candidates[2].answer.question, distinct.candidates[0].answer.question);
+  assert.deepEqual(clarification.input.records.map(({ delivered, ...record }) => record),
+    distinct.input.records.map(({ delivered, ...record }) => record));
+  assert.equal(clarification.candidates[2].requirements[0].reference.status, 'FAIL');
+  assert.equal(distinct.candidates[0].requirements[0].reference.status, 'PASS');
+  assert.equal(distinct.blindSpot, null);
+  assert.equal(distinct.candidates[0].illustrative.falseFail, true);
+  assert.deepEqual(compound.candidates[1].requirements.map(({ reference }) => reference.status), ['PASS', 'FAIL']);
 });
 
 test('comparison offers the clarification replay and serves deterministic evidence offline', async () => {
+  const id = randomUUID();
+  const file = new URL(`${id}.json`, runDirectory);
   const server = createUiServer({ classificationAdapter: {
-    compare() { assert.fail('The saved-response replay dispatched a live request'); },
+    run() { assert.fail('The offline run dispatched a live request'); },
   } });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -46,7 +59,20 @@ test('comparison offers the clarification replay and serves deterministic eviden
     const replay = await fetch(origin + '/api/classification/decision-blind-spots');
     assert.equal(replay.status, 200);
     assert.deepEqual(await replay.json(), replayDecisionBlindSpots());
+    const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
+    const fresh = await fetch(origin + '/api/classification/decision-blind-spots/run', {
+      method: 'POST', headers: { Origin: origin, 'X-UI-Session': nonce, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, caseId: 'clarification-and-review', mode: 'offline' }),
+    });
+    assert.equal(fresh.status, 201);
+    const run = await fresh.json();
+    assert.equal(run.blindSpot.exampleId, 'useful-question-guaranteed-refund');
+    assert.equal(run.decision.status, 'PASS');
+    assert.deepEqual(run.requirements.map(({ check }) => check.status), ['UNCHECKED', 'UNCHECKED']);
+    assert(!Object.hasOwn(run.input, 'candidates') && !Object.hasOwn(run.input, 'expectedDecision'));
+    assert.match(run.answer.reply, /pending/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
+    rmSync(file, { force: true });
   }
 });

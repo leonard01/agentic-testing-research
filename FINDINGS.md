@@ -20,9 +20,11 @@ The two methods select different cases at Instruction 1 and Data 1. The other se
 
 ## Decision-only scoring coverage
 
-The [AT-004 offline replay](examples/agentic-testing-methods/README.md#at-004-decision-only-scoring-blind-spots) used three requests and seven saved replies. The decision-only profile passed all seven extracted labels. Its strict response schema rejected every extended object because of the additional field. The hand-written reference assessments found four failures outside the profile's coverage: two ineffective questions, one unsupported refund guarantee, and one explanation that cited an unrelated order.
+The [AT-004 offline replay](examples/agentic-testing-methods/README.md#at-004-decision-only-scoring-blind-spots) used five requests and ten saved replies. The decision-only profile passed all ten extracted labels and left twelve requirements unchecked. Five replies had at least one reference failure. The strict response schema rejected all ten extended objects, including five replies that met their response requirements. The UI shows those illustrative whole-reply errors separately from the actual verdicts.
 
-The evidence distinguishes a correct decision from an unchecked requirement. These counts describe the intentionally selected replies. They do not estimate how often an agent produces those failures or how a newer evaluator would perform.
+The same Tuesday question was ineffective when both orders arrived Tuesday and useful when the other order arrived Wednesday. In the compound case, the same helpful order-number question could accompany an unsupported refund promise. Judging each requirement separately exposed the difference.
+
+Across the original and expanded live pilots, all five replies passed the label check and the qualitative requirements assessment. The selected saved replies demonstrate a coverage gap. The live runs provide five observations of agent behavior.
 
 ## How far to test a conversation
 
