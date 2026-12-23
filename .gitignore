@@ -2,3 +2,5 @@
 *.local.mjs
 order-capture.json
 order-evidence.html
+journey-traces.json
+journey-results.json
