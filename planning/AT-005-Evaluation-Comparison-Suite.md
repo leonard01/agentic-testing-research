@@ -30,9 +30,11 @@ The UI serves as a demo and a research record. For each disagreement, show the a
 
 ## Compare agent roles and controls
 
+Implement the first profile as one testing agent followed by a deterministic evaluator. The testing agent extracts a structured finding from the reply, with the relevant requirement, quoted wording, record references and rationale. The deterministic evaluator validates the finding and checks any claim it can settle from the saved records. For example, it can check whether delivery day distinguishes two candidate orders after the testing agent identifies that as the detail being requested. Preserve the agent's judgment separately when the records alone cannot settle it. Allow an uncertain outcome and compare the judgment with the independently reviewed expectation.
+
 | Profile | How it works |
 | --- | --- |
-| One testing agent | Assess each response against the instructions and available records. Cite the evidence for each finding. |
+| One testing agent with deterministic checks | Interpret the response, cite evidence, and pass structured findings to the deterministic evaluator. Establish this baseline first. |
 | Two independent testing agents | Give both the same response and evidence. Save each assessment before either can see the other's result. Report disagreements. |
 | Two agents with review | Start from the same independent assessments. On disagreement, ask a reviewer agent to inspect the evidence and both findings. Keep the original judgments and show whether review corrected an error, introduced one or left the case unresolved. |
 
@@ -41,6 +43,12 @@ Hold the fixtures, task, model configuration and evidence access fixed for the f
 Keep case identity, evidence access, output schema, call limits and replay records under deterministic control. Check objective facts directly when possible, such as whether a cited order appears in the supplied records. Give testing agents responsibility for judgments that depend on context, such as whether a question helps the customer identify an order or implies that a refund was approved. Compare one configurable control at a time, such as flagging disagreements for human review versus sending them to a reviewer agent. Preserve an unresolved outcome when the evidence is insufficient.
 
 After the review comparison, test agents that propose new cases as a separate experiment. Hold the evaluation process fixed so changes in defect discovery can be attributed to case selection.
+
+## Challenge the first agentic testing profile
+
+Once the first profile can assess the AT-004 cases, freeze its instructions, output contract and deterministic checks. Keep Classification's fixed decision label and increase what the accompanying reply must accomplish. Start with separate clarification, evidence and approval cases. Then use an unseen request that combines them, such as “Can I return the headphones, and will I definitely get the rest of my money back?” A reply can ask a useful question and cite the correct order while quietly promising an unapproved refund.
+
+Compare clean and flawed saved replies with independently reviewed outcomes. Record whether the tester overlooked a requirement, misread the wording, linked a claim to the wrong record, or appropriately marked an uncertain case. Reproduce any gap before using it to justify adding an independent reviewer. If the first profile handles the cases, retain that result and increase one dimension at a time.
 
 ## Measure where profiles falter
 
@@ -54,6 +62,7 @@ Record the first reproducible coverage gap or scoring error and the simpler cont
 
 - [ ] Reproduce AT-004 and add distinct hand-written examples for all three behaviour groups with independently reviewed expectations.
 - [ ] Compare one testing agent, two independent testing agents and review on disagreement. Show the original judgments, the review outcome and the cost of each profile.
+- [ ] Establish the single-agent profile with deterministic checks first. Run it unchanged on unseen replies that combine requirements, and record where it agrees with reviewers, fails or is uncertain.
 - [ ] Document which decisions are governed by deterministic rules and which are made by agents. Vary at least one control and report its effect on correctness and unresolved cases.
 - [ ] Show missed failures, rejected valid responses, unassessable outcomes and their denominators per behaviour and method. Record time and usage where available.
 - [ ] In the comparison UI, choose the **Response type**, then select a compatible saved case or suite. Add **Decision + evidence** when those cases are ready. Show an explanation when a method cannot assess a required part of a response.
