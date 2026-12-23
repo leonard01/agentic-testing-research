@@ -72,6 +72,20 @@ For this fixture, a confirmed shipment record takes precedence over the order re
 
 Keep the underlying order facts, the records shown and the expected decision in separate fixture fields. Give the agent only the request and the records it may use.
 
+## First-release coverage
+
+Support both sliders independently. Use eight pairings for the initial acceptance suite.
+
+| Pairings | What they verify |
+| --- | --- |
+| Instruction 1–4 with Data 1 | Each policy step changes the decision where its rules apply. Use matched requests and complete records. |
+| Instruction 1 with Data 2–4 | The agent applies the same policy as records become more numerous, incomplete or contradictory. Include both resolvable and unresolved contradictions at Data 4. |
+| Instruction 4 with Data 4 | The agent resolves a wrong street number using the confirmed shipment record, then applies the partial-refund override. The expected decision is `MANUAL_REVIEW`. |
+
+Use at least one matched pair where a change in instructions changes the expected label while the request and records stay fixed. Use another where the label should stay the same after adding irrelevant records. Define expected labels before running the agent. Record the exact instructions and data shown with each result so reviewers can check which rule applied.
+
+The behaviour is fictional and can be chosen during implementation wherever the ticket leaves details open. Use simple rules with independently checkable outcomes. Route questions back to planning when a decision changes the research objective, comparison design or first-release scope.
+
 ## Acceptance criteria
 
 - [ ] Both sliders have four keyboard-accessible stops, visible level names and a “Read more” information button with plain-language examples.
