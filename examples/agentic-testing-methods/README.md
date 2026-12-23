@@ -27,7 +27,11 @@ Run `npm test` for the offline tests. The UI runner tests use synthetic evidence
 
 ## AT-002 classification fixtures
 
-Start the UI with `npm run ui` and open **Classification comparison**. Copy the baseline or set both columns directly. Change one setting at a time to compare its effects. The page shows the supported instruction and data pairings and lets you inspect or download the exact inputs and deterministic results. Classification comparisons run offline even when the separate run UI has a live adapter.
+Start the UI with `npm run ui` and open **Classification comparison**. Copy the baseline or set both columns directly. Change one setting at a time to compare its effects. The page shows the supported instruction and data pairings and lets you inspect or download the exact inputs and deterministic results. The default execution mode is offline.
+
+The live pilot is available through `npm run ui -- --classification-adapter=./my-classification-adapter.local.mjs`. The trusted local module exports a default object with an optional display `label` and a `compare(pair, options)` method. The pair contains `{ side, input }` for each side. Options contain the run ID, abort signal, the two-completion cap and zero retries. Return `{ dispatched, entries, error }` with one entry per attempted side and `{ answer, usage, stop }` per entry. Keep the adapter, credentials and raw provider exchanges local. The adapter must enforce the 10,000-token per-call limit before dispatch, stop on missing or inconsistent usage, and make no retries.
+
+The live pilot compares Instruction 1 and Instruction 2 with the same day-45 premium order at Data 1. The UI displays the two-completion count and requires explicit confirmation. The evaluator keeps the two expected labels local.
 
 At Instruction 1 and Data 1, both testing profiles run two fixed cases and select three additional cases. The representative set uses days 10, 25 and 50. The boundary set uses days 29, 30 and 31. Under the planted exclusive-cutoff error the representative set misses the day-30 defect, while the boundary set detects it. The reference classifier passes both sets. At the other seven supported pairings, both profiles run the same predefined fixtures to demonstrate instruction and data behavior.
 

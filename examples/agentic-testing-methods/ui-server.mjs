@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { collect, rescore } from './demo.mjs';
 import { renderReport } from './viewer.mjs';
 import { caseMenu, executeUiRun, perCallLimit, runDirectory, selectCases } from './ui-runner.mjs';
-import { classificationMenu, compareClassification } from './classification-comparison.mjs';
+import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan } from './classification-comparison.mjs';
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
@@ -41,8 +41,9 @@ async function parseBody(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function createUiServer({ adapter, execute = executeUiRun } = {}) {
+export function createUiServer({ adapter, classificationAdapter, execute = executeUiRun } = {}) {
   const allowLive = typeof adapter?.complete === 'function';
+  const allowLiveClassification = typeof classificationAdapter?.compare === 'function';
   const nonce = randomBytes(24).toString('hex');
   const accepted = new Set();
   let active = null;
@@ -74,7 +75,10 @@ export function createUiServer({ adapter, execute = executeUiRun } = {}) {
       return;
     }
     if (request.method === 'GET' && path === '/api/classification') {
-      json(response, 200, classificationMenu);
+      json(response, 200, { ...classificationMenu, live: {
+        ...liveClassificationPlan, enabled: allowLiveClassification,
+        agentLabel: classificationAdapter?.label ?? 'Live classification adapter',
+      } });
       return;
     }
     if (request.method === 'POST' && path === '/api/classification') {
@@ -83,20 +87,36 @@ export function createUiServer({ adapter, execute = executeUiRun } = {}) {
         return;
       }
       let body;
-      let result;
       try {
         body = await parseBody(request);
-        if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 3
+        if (!body || typeof body !== 'object' || Array.isArray(body)
+          || Object.keys(body).some((key) => !['id', 'baseline', 'comparison', 'mode', 'confirmLive'].includes(key))
+          || (body.mode !== undefined && !['offline', 'live'].includes(body.mode))
           || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
-        result = await compareClassification(body.id, body.baseline, body.comparison);
       } catch (error) {
         json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
         return;
       }
+      const live = body.mode === 'live';
+      if (live && (!allowLiveClassification || body.confirmLive !== true)) {
+        json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
+        return;
+      }
+      const file = new URL(`${body.id}.json`, runDirectory);
+      if (active || accepted.has(body.id) || existsSync(file)) {
+        json(response, 409, { error: active ? 'A run is already active' : 'This run request was already used' });
+        return;
+      }
+      active = { id: body.id, mode: body.mode ?? 'offline' };
+      if (live) accepted.add(body.id);
       try {
-        const file = new URL(`${body.id}.json`, runDirectory);
-        if (accepted.has(body.id)) {
-          json(response, 409, { error: 'This run request was already used' });
+        let result;
+        try {
+          result = live
+            ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)
+            : await compareClassification(body.id, body.baseline, body.comparison);
+        } catch (error) {
+          json(response, 400, { error: error.message });
           return;
         }
         mkdirSync(runDirectory, { recursive: true });
@@ -105,6 +125,8 @@ export function createUiServer({ adapter, execute = executeUiRun } = {}) {
       } catch (error) {
         if (error.code === 'EEXIST') json(response, 409, { error: 'This run request was already used' });
         else json(response, 500, { error: 'Could not save the comparison' });
+      } finally {
+        active = null;
       }
       return;
     }
@@ -160,14 +182,22 @@ if (import.meta.main) {
   try {
     const flags = process.argv.slice(2);
     const paths = flags.filter((flag) => flag.startsWith('--adapter='));
-    if (paths.length > 1 || flags.some((flag) => flag !== '--no-open' && !flag.startsWith('--adapter='))) {
-      throw new Error('Use --no-open or --adapter=<trusted local module>');
+    const classificationPaths = flags.filter((flag) => flag.startsWith('--classification-adapter='));
+    if (paths.length > 1 || classificationPaths.length > 1
+      || flags.some((flag) => flag !== '--no-open' && !paths.includes(flag) && !classificationPaths.includes(flag))) {
+      throw new Error('Use --no-open, --adapter=<trusted local module>, or --classification-adapter=<trusted local module>');
     }
     const adapter = paths[0] ? (await import(pathToFileURL(resolve(paths[0].slice(10))).href)).default : undefined;
+    const classificationAdapter = classificationPaths[0]
+      ? (await import(pathToFileURL(resolve(classificationPaths[0].slice('--classification-adapter='.length))).href)).default
+      : undefined;
     if (paths.length && typeof adapter?.complete !== 'function') {
       throw new Error('The local adapter must export a default object with a complete method');
     }
-    const server = createUiServer({ adapter });
+    if (classificationPaths.length && typeof classificationAdapter?.compare !== 'function') {
+      throw new Error('The classification adapter must export a default object with a compare method');
+    }
+    const server = createUiServer({ adapter, classificationAdapter });
     server.on('error', (error) => {
       console.error(error.code === 'EADDRINUSE' ? 'The UI port 4188 is already in use.' : 'Could not start the local UI.');
       process.exitCode = 1;

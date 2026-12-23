@@ -1,5 +1,6 @@
 import { classificationCases, instructionProfiles } from './classification-fixtures.mjs';
-import { exclusiveCutoffClassification, runClassificationCase, scriptedClassification } from './classification.mjs';
+import { classificationInput, exclusiveCutoffClassification, runClassificationCase, scriptedClassification } from './classification.mjs';
+import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
 const instructionLevels = [
   ['One rule', 'Apply one rule to make a decision.', 'Check whether the order is within 30 days of delivery.'],
@@ -40,6 +41,13 @@ const caseBank = [...classificationCases, ...samples];
 const pairings = [...new Set(classificationCases.map(pairId))];
 const defaults = { instructionLevel: 1, dataLevel: 1, agent: 'exclusive-cutoff-v1', testing: 'representative-v1' };
 const profileList = (profiles) => Object.entries(profiles).map(([id, { label }]) => ({ id, label }));
+const liveConfig = { instructionLevel: 1, dataLevel: 1, agent: 'live-classifier-v1', testing: 'matched-single-v1' };
+export const liveClassificationPlan = {
+  baseline: liveConfig, comparison: { ...liveConfig, instructionLevel: 2 },
+  completions: 2, retries: 0, perCallLimit, label: 'Matched premium order at day 45',
+};
+const liveScenarios = ['older-premium-one-window', 'older-premium-membership-window']
+  .map((id) => classificationCases.find((scenario) => scenario.id === id));
 
 export const classificationMenu = {
   instructionLevels: levels(instructionLevels), dataLevels: levels(dataLevels), pairings,
@@ -126,5 +134,57 @@ export async function compareClassification(id, baselineConfig, comparisonConfig
   return {
     schema: 'at-002-classification-comparison@1', id, mode: 'offline', completedUtc: new Date().toISOString(),
     changed, baseline, comparison, rows: comparisonRows(baseline, comparison),
+  };
+}
+
+export async function compareLiveClassification(id, baseline, comparison, adapter) {
+  const configs = [baseline, comparison];
+  const sides = ['baseline', 'comparison'];
+  for (const [index, config] of configs.entries()) {
+    const expected = liveClassificationPlan[sides[index]];
+    if (!config || Object.keys(config).length !== settingNames.length
+      || !settingNames.every((key) => config[key] === expected[key])) {
+      throw new Error('Live mode requires Instruction 1 vs 2, Data 1, and the matched case');
+    }
+  }
+  const inputs = liveScenarios.map((scenario, index) => ({
+    side: sides[index], input: classificationInput(scenario),
+  }));
+  const execution = await adapter.compare(inputs, {
+    id,
+    retries: liveClassificationPlan.retries,
+    maxCompletions: liveClassificationPlan.completions,
+    signal: AbortSignal.timeout(100_000),
+  });
+  const { entries, dispatched, error } = execution;
+  if (!Array.isArray(entries) || entries.length > 2 || !Number.isInteger(dispatched) || dispatched < 0 || dispatched > 2) {
+    throw new Error('Invalid response from the classification adapter');
+  }
+  const runs = await Promise.all(liveScenarios.map(async (scenario, index) => {
+    const capture = entries[index];
+    const usage = capture?.usage ?? null;
+    const validUsage = usage && Object.keys(usage).length === 3
+      && ['input', 'output', 'total'].every((key) => Number.isSafeInteger(usage[key]) && usage[key] >= 0)
+      && !stopForUsage(usage);
+    const result = await runClassificationCase(scenario, () => validUsage ? capture.answer : undefined);
+    const item = { ...result, usage, stop: capture?.stop ?? 'not-started' };
+    return {
+      config: configs[index], instructionProfile: item.instructionProfile, evaluator: classificationMenu.evaluator.id,
+      caseBudget: 1, metrics: {
+        passed: Number(item.verdict.status === 'PASS'),
+        failed: Number(item.verdict.status === 'FAIL'),
+        unassessable: Number(item.verdict.status === 'UNASSESSABLE'),
+      },
+      cases: [item],
+    };
+  }));
+  const [left, right] = runs;
+  return {
+    schema: 'at-002-classification-comparison@1', id, mode: 'live', completedUtc: new Date().toISOString(),
+    changed: ['instructionLevel'], baseline: left, comparison: right,
+    dispatch: { planned: liveClassificationPlan.completions, dispatched, retries: liveClassificationPlan.retries,
+      perCallLimit, error: typeof error === 'string' ? error : null },
+    rows: [{ key: 'older-premium', baseline: { id: left.cases[0].id, expected: left.cases[0].expected, result: left.cases[0] },
+      comparison: { id: right.cases[0].id, expected: right.cases[0].expected, result: right.cases[0] } }],
   };
 }

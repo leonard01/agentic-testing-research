@@ -48,19 +48,23 @@ export function exclusiveCutoffClassification(input) {
   return classify(input, (days, window) => days < window);
 }
 
-export async function runClassificationCase(scenario, subject = scriptedClassification) {
+export function classificationInput(scenario) {
   const profile = instructionProfiles[scenario.instructionLevel];
-  const input = structuredClone({
+  return structuredClone({
     instructions,
     allowedDecisions,
     policy: profile.policy,
     request: scenario.request,
     records: scenario.records,
   });
+}
+
+export async function runClassificationCase(scenario, subject = scriptedClassification) {
+  const input = classificationInput(scenario);
   const answer = await subject(structuredClone(input));
   return {
     id: scenario.id,
-    instructionProfile: profile.id,
+    instructionProfile: instructionProfiles[scenario.instructionLevel].id,
     instructionLevel: scenario.instructionLevel,
     dataLevel: scenario.dataLevel,
     input,

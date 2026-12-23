@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
-import { classificationMenu, compareClassification } from './classification-comparison.mjs';
+import { classificationMenu, compareClassification, liveClassificationPlan } from './classification-comparison.mjs';
 import { runDirectory } from './ui-runner.mjs';
 import { createUiServer } from './ui-server.mjs';
 
@@ -70,6 +70,63 @@ test('the classification page saves offline evidence and rejects duplicate or fo
     assert.equal(download.status, 200);
     assert.deepEqual(await download.json(), report);
     assert.equal((await request(origin)).status, 409);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    rmSync(file, { force: true });
+  }
+});
+
+test('the confirmed live pilot sends one matched input per side and saves the independently scored usage', async () => {
+  const id = randomUUID();
+  const file = new URL(`${id}.json`, runDirectory);
+  let calls = 0;
+  const classificationAdapter = {
+    label: 'Test classifier',
+    async compare(pair, options) {
+      calls += 1;
+      assert.equal(options.maxCompletions, 2);
+      assert.equal(options.retries, 0);
+      const [left, right] = pair;
+      assert.deepEqual(left.input.request, right.input.request);
+      assert.deepEqual(left.input.records, right.input.records);
+      assert.deepEqual(left.input.policy, { standardDays: 30 });
+      assert.deepEqual(right.input.policy, { standardDays: 30, premiumDays: 60 });
+      assert(!Object.hasOwn(left, 'expected') && !Object.hasOwn(left.input, 'expected'));
+      return { dispatched: 2, entries: ['INELIGIBLE', 'ELIGIBLE'].map((decision) => ({
+        answer: { decision }, usage: { input: 100, output: 10, total: 110 }, stop: 'final-response',
+      })) };
+    },
+  };
+  const server = createUiServer({ classificationAdapter });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  try {
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const page = await (await fetch(origin + '/classification')).text();
+    const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
+    const menu = await (await fetch(origin + '/api/classification')).json();
+    assert.equal(menu.live.completions, 2);
+    assert.equal(menu.live.perCallLimit, 10_000);
+    const body = { id, mode: 'live', baseline: liveClassificationPlan.baseline, comparison: liveClassificationPlan.comparison };
+    const send = (payload) => fetch(origin + '/api/classification', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-UI-Session': nonce },
+      body: JSON.stringify(payload),
+    });
+    assert.equal((await send(body)).status, 403);
+    assert.equal((await send({ ...body, id: randomUUID(), confirmLive: true,
+      comparison: { ...body.comparison, instructionLevel: 3 } })).status, 400);
+    assert.equal(calls, 0);
+    const response = await send({ ...body, confirmLive: true });
+    assert.equal(response.status, 201);
+    const report = await response.json();
+    assert.equal(report.dispatch.dispatched, 2);
+    assert.equal(report.baseline.cases[0].verdict.status, 'PASS');
+    assert.equal(report.comparison.cases[0].verdict.status, 'PASS');
+    assert.equal(report.comparison.cases[0].usage.total, 110);
+    assert.equal((await send({ ...body, confirmLive: true })).status, 409);
+    assert.equal(calls, 1);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     rmSync(file, { force: true });

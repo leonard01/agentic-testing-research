@@ -32,6 +32,9 @@
     .examples { padding:8px 11px; margin:8px 0; background:#edf4f7; border-radius:6px; font-size:13px; }
     .examples dt { font-weight:650; } .examples dd { margin:0 0 5px; }
     .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .mode { border:0; padding:0; margin:10px 0; display:flex; flex-wrap:wrap; gap:16px; }
+    .mode legend { padding:0; margin-bottom:5px; }
+    .live-warning { background:#fff4df; border:1px solid #e5c786; border-radius:7px; padding:10px; margin-top:12px; }
     #status { min-height:1.45em; } #results { margin-top:16px; }
     dl { margin:5px 0; } .metrics > div { display:grid; grid-template-columns:minmax(9em,1fr) 1fr; gap:8px; padding:4px 0; }
     .metrics dt,.metrics dd { margin:0; } .metrics dd { overflow-wrap:anywhere; }
@@ -52,9 +55,17 @@
     <h1>Classification comparison</h1>
   </div></header>
   <main class="shell">
-    <p class="muted">Compare two configurations on fictional refund cases. Each run uses the same exact-label evaluator and runs offline.</p>
+    <p class="muted">Compare two configurations on fictional refund cases using the same exact-label evaluator.</p>
     <form id="configuration">
+      <fieldset class="mode" id="execution-mode" disabled><legend>Execution mode</legend>
+        <label><input type="radio" name="execution" value="offline" checked> Offline</label>
+        <label><input type="radio" name="execution" value="live" id="live-mode"> <span id="live-label">Live classifier</span></label>
+      </fieldset>
       <div class="columns" id="settings"></div>
+      <div class="live-warning" id="live-warning" hidden>
+        <p id="live-count"></p>
+        <label><input type="checkbox" id="confirm-live"> Send this matched comparison live</label>
+      </div>
       <div class="actions">
         <button type="button" class="secondary" id="copy" disabled>Copy baseline to comparison</button>
         <button type="submit" id="execute" disabled>Run comparison</button>
@@ -63,6 +74,7 @@
     </form>
     <section id="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title">Results</h2>
+      <p id="dispatch" class="muted" hidden></p>
       <div class="columns" id="metrics"></div>
       <div class="case-table" tabindex="0" role="region" aria-label="Case results">
         <table>
@@ -100,7 +112,8 @@
     const labels = { agent: 'Agent profile', testing: 'Testing profile',
       instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
     const panels = {};
-    let menu, saved, busy = false;
+    let menu, saved, offlineSettings, busy = false;
+    const liveMode = () => el('live-mode').checked;
 
     function node(tag, content, className) {
       const element = document.createElement(tag);
@@ -110,6 +123,8 @@
     }
     const levelList = (key) => key === 'instructionLevel' ? menu.instructionLevels : menu.dataLevels;
     const format = (key, value) => {
+      if (value === 'live-classifier-v1') return menu.live.agentLabel;
+      if (value === 'matched-single-v1') return 'One matched case';
       if (key === 'agent' || key === 'testing') return menu[key === 'agent' ? 'agents' : key].find(({ id }) => id === value).label;
       return value + ' · ' + levelList(key)[value - 1].name;
     };
@@ -118,11 +133,6 @@
     function fillPanel(side) {
       const panel = el('settings-template').content.firstElementChild.cloneNode(true);
       panel.querySelector('legend').textContent = sides[side];
-      for (const [key, list] of [['agent', menu.agents], ['testing', menu.testing]]) {
-        const select = panel.querySelector('[data-setting="' + key + '"]');
-        for (const entry of list) select.add(new Option(entry.label, entry.id));
-        select.value = menu.defaults[side][key];
-      }
       for (const group of panel.querySelectorAll('[data-level]')) {
         const key = group.dataset.level;
         const input = group.querySelector('input');
@@ -142,7 +152,21 @@
       panels[side] = panel;
       el('settings').append(panel);
     }
+    function setMode() {
+      const live = liveMode();
+      if (live) offlineSettings = Object.fromEntries(Object.keys(sides).map((side) => [side, settings(side)]));
+      for (const side of Object.keys(sides)) {
+        const config = live ? menu.live[side] : offlineSettings?.[side] ?? menu.defaults[side];
+        for (const key of ['agent', 'testing']) {
+          const field = panels[side].querySelector('[data-setting="' + key + '"]');
+          const list = live ? [{ id: config[key], label: format(key, config[key]) }] : menu[key === 'agent' ? 'agents' : key];
+          field.replaceChildren(...list.map(({ label, id }) => new Option(label, id)));
+        }
+        for (const input of panels[side].querySelectorAll('[data-setting]')) input.value = config[input.dataset.setting];
+      }
+    }
     function sync() {
+      const live = liveMode();
       const left = settings('baseline');
       const right = settings('comparison');
       const changed = Object.keys(left).filter((key) => left[key] !== right[key]);
@@ -157,17 +181,28 @@
         }
       }
       const unsupported = [left, right].some((config) => !menu.pairings.includes(config.instructionLevel + '/' + config.dataLevel));
-      const error = unsupported
+      const matchesLive = [left, right].every((config, index) => Object.keys(labels)
+        .every((key) => config[key] === menu.live[index === 0 ? 'baseline' : 'comparison'][key]));
+      const error = live && !matchesLive ? 'The live pilot uses Instruction 1 vs 2 with Data 1 on both sides.' : unsupported
         ? 'This pairing has no predefined fixtures. Choose Data 1, Instruction 1, or Instruction 4 with Data 4.'
         : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
-      el('execute').disabled = busy || Boolean(error);
-      el('copy').disabled = busy;
+      el('execution-mode').disabled = busy;
+      el('live-mode').disabled = !menu.live.enabled;
+      el('live-warning').hidden = !live;
+      el('confirm-live').disabled = busy || Boolean(error);
+      el('execute').disabled = busy || Boolean(error) || (live && !el('confirm-live').checked);
+      el('execute').textContent = live ? 'Run live comparison' : 'Run comparison';
+      el('copy').disabled = busy || live;
       const stale = saved && Object.keys(sides).some((side) =>
         Object.keys(labels).some((key) => settings(side)[key] !== saved[side].config[key]));
       el('status').textContent = busy ? 'Running comparison…' : error
-        || (stale ? 'Configuration changed. Run to update the results.' : saved ? 'Comparison saved.' : 'Ready to compare.');
+        || (stale ? 'Configuration changed. Run to update the results.' : saved?.dispatch?.error
+          ? 'Evidence saved. ' + saved.dispatch.error : saved ? 'Comparison saved.' : 'Ready to compare.');
     }
     function render(result) {
+      el('dispatch').hidden = !result.dispatch;
+      if (result.dispatch) el('dispatch').textContent = result.dispatch.dispatched + ' of '
+        + result.dispatch.planned + ' live completions sent.';
       el('metrics').replaceChildren(...Object.keys(sides).map((side) => {
         const run = result[side];
         const panel = node('div', undefined, 'panel');
@@ -182,10 +217,10 @@
         add('Case budget', String(run.caseBudget), result.baseline.caseBudget !== result.comparison.caseBudget);
         for (const [key, label] of Object.entries({ passed: 'Passed', failed: 'Failed', unassessable: 'Unassessable',
           detected: 'Seeded defects detected', missed: 'Seeded defects missed', falsePositives: 'False positives' })) {
-          add(label, String(run.metrics[key]), result.baseline.metrics[key] !== result.comparison.metrics[key]);
+          if (Object.hasOwn(run.metrics, key)) add(label, String(run.metrics[key]), result.baseline.metrics[key] !== result.comparison.metrics[key]);
         }
         panel.append(node('h3', sides[side]), list);
-        if (run.config.instructionLevel !== 1 || run.config.dataLevel !== 1) {
+        if (result.mode === 'offline' && (run.config.instructionLevel !== 1 || run.config.dataLevel !== 1)) {
           panel.append(node('p', 'Both testing profiles use the same fixed fixture cases at these complexity levels.', 'muted'));
         }
         return panel;
@@ -205,6 +240,9 @@
             const run = item.result;
             cell.append(node('p', run.verdict.status, run.verdict.status === 'PASS' ? 'pass' : 'fail'));
             cell.append(node('p', 'Expected ' + item.expected + ' · Actual ' + (run.answer?.decision ?? 'Unavailable')));
+            if (result.mode === 'live') cell.append(node('p', run.usage
+              ? (run.usage.input ?? 'Unavailable') + ' input · ' + (run.usage.output ?? 'Unavailable') + ' output · '
+                + (run.usage.total ?? 'Unavailable') + ' total tokens' : 'Token usage unavailable', 'muted'));
             const detail = node('details');
             detail.append(node('summary', 'Inspect input and reply'),
               node('pre', JSON.stringify({ input: run.input, reply: run.answer, verdict: run.verdict }, null, 2)));
@@ -217,7 +255,11 @@
       el('download').href = '/runs/' + result.id + '.json';
       el('results').hidden = false;
     }
-    el('configuration').addEventListener('input', sync);
+    el('configuration').addEventListener('input', (event) => {
+      if (event.target.name === 'execution') setMode();
+      if (event.target !== el('confirm-live')) el('confirm-live').checked = false;
+      sync();
+    });
     el('copy').addEventListener('click', () => {
       const source = settings('baseline');
       for (const input of panels.comparison.querySelectorAll('[data-setting]')) input.value = source[input.dataset.setting];
@@ -226,8 +268,11 @@
     el('configuration').addEventListener('submit', async (event) => {
       event.preventDefault();
       if (el('execute').disabled) return;
-      const body = { id: crypto.randomUUID(), baseline: settings('baseline'), comparison: settings('comparison') };
+      const live = liveMode();
+      const body = { id: crypto.randomUUID(), baseline: settings('baseline'), comparison: settings('comparison'),
+        mode: live ? 'live' : 'offline', confirmLive: live && el('confirm-live').checked };
       busy = true;
+      el('confirm-live').checked = false;
       sync();
       try {
         const reply = await fetch('/api/classification', { method: 'POST',
@@ -250,6 +295,11 @@
       if (!reply.ok) throw new Error('Could not load classification configurations');
       menu = await reply.json();
       for (const side of Object.keys(sides)) fillPanel(side);
+      setMode();
+      el('live-label').textContent = menu.live.enabled ? menu.live.agentLabel : 'Live classifier (adapter required)';
+      el('live-count').textContent = menu.live.label + '. Up to ' + menu.live.completions
+        + ' live completions, one per side, plus at most one setup lookup. '
+        + menu.live.perCallLimit.toLocaleString() + ' tokens per call. No retries.';
       sync();
     })().catch((error) => { el('status').textContent = error.message; });
   </script>
