@@ -17,7 +17,8 @@ test('configuration help names only the available quality options for the select
   assert.equal(configurationProblem(classificationMenu, { ...config, dataLevel: 4 }), '');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 1 }),
     'For this dataset at Instruction 1, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
-  assert.match(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 2 }), /no data quality options/);
+  assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 2 }),
+    'For this dataset at Instruction 2, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 3 }),
     'For this dataset at Instruction 3, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, dataset: 'membership-returns-v1' }),
@@ -26,12 +27,15 @@ test('configuration help names only the available quality options for the select
     /at least 2 orders/);
 });
 
-test('shipment fixtures let Instruction 3 apply the partial-refund exception after resolving the order', async () => {
+test('shipment fixtures apply membership windows and partial-refund exceptions only after resolving the order', async () => {
   const config = { ...baseline, dataset: 'customer-shipments-v1', agent: 'reference-v1',
-    instructionLevel: 3, orderCount: 20 };
-  const expected = [[1, ['MANUAL_REVIEW']], [3, ['NEEDS_CLARIFICATION']], [4, ['MANUAL_REVIEW', 'NEEDS_CLARIFICATION']]];
-  for (const [dataLevel, labels] of expected) {
-    const selection = { ...config, dataLevel };
+    orderCount: 20 };
+  const expected = [
+    [2, 1, ['ELIGIBLE', 'INELIGIBLE']], [2, 3, ['NEEDS_CLARIFICATION']], [2, 4, ['ELIGIBLE', 'NEEDS_CLARIFICATION']],
+    [3, 1, ['MANUAL_REVIEW']], [3, 3, ['NEEDS_CLARIFICATION']], [3, 4, ['MANUAL_REVIEW', 'NEEDS_CLARIFICATION']],
+  ];
+  for (const [instructionLevel, dataLevel, labels] of expected) {
+    const selection = { ...config, instructionLevel, dataLevel };
     assert.equal(configurationProblem(classificationMenu, selection), '');
     const report = await runSingleClassification(randomUUID(), selection, { live: false });
     assert.deepEqual(report.cases.map(({ answer }) => answer.decision), labels);
@@ -255,7 +259,8 @@ test('predefined datasets keep their own records, allowed levels, and independen
   const matching = { ...reference, dataset: 'customer-shipments-v1', dataLevel: 4 };
   const shipmentCases = await runSingleClassification(randomUUID(), matching, { live: false });
   assert.deepEqual(shipmentCases.cases.map(({ answer }) => answer.decision), ['ELIGIBLE', 'NEEDS_CLARIFICATION']);
-  await assert.rejects(previewClassification({ ...matching, instructionLevel: 2 }, { live: false }), /no predefined fixtures/);
+  await assert.rejects(previewClassification({ ...matching, instructionLevel: 2, dataLevel: 2 }, { live: false }),
+    /no predefined fixtures/);
 
   const liveConfig = { ...liveClassificationPlan.baseline, dataset: 'membership-returns-v1', instructionLevel: 3 };
   const adapter = {

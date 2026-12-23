@@ -27,6 +27,8 @@ const incompleteNearby = { ...nearby, deliveryAddress: { street: harbor.street }
 const confirmed = { orderId: lamp.id, confirmed: true, address: { number: '8', street: 'Harbor St' } };
 const conflicting = { ...confirmed, address: nearby.deliveryAddress };
 const partialLamp = { ...lamp, daysSinceDelivery: 49, previousPartialRefund: true };
+const premiumLamp = { ...partialLamp, membershipAtPurchase: 'premium' };
+const premiumWrongAddress = { ...premiumLamp, deliveryAddress: nearby.deliveryAddress };
 const faultWithPartial = { ...partialLamp, deliveryAddress: nearby.deliveryAddress };
 const faultyLampRequest = { ...lampRequest, reportedFault: true };
 
@@ -52,6 +54,12 @@ export const classificationDatasets = [
       [incompleteNearby, lamp], 'NEEDS_CLARIFICATION'),
     fixture('lamp-corrected-shipment', 1, 4, lampRequest, [wrongAddress], 'ELIGIBLE', [confirmed]),
     fixture('lamp-conflicting-shipments', 1, 4, lampRequest, [wrongAddress], 'NEEDS_CLARIFICATION', [confirmed, conflicting]),
+    fixture('lamp-premium-window', 2, 1, lampRequest, [premiumLamp], 'ELIGIBLE'),
+    fixture('lamp-standard-window', 2, 1, lampRequest, [partialLamp], 'INELIGIBLE'),
+    fixture('lamp-premium-ambiguous-match', 2, 3, lampRequest, [incompleteNearby, premiumLamp], 'NEEDS_CLARIFICATION'),
+    fixture('lamp-premium-corrected-shipment', 2, 4, lampRequest, [premiumWrongAddress], 'ELIGIBLE', [confirmed]),
+    fixture('lamp-premium-conflicting-shipments', 2, 4, lampRequest, [premiumWrongAddress],
+      'NEEDS_CLARIFICATION', [confirmed, conflicting]),
     fixture('lamp-partial-review', 3, 1, lampRequest, [partialLamp], 'MANUAL_REVIEW'),
     fixture('lamp-partial-ambiguous-match', 3, 3, lampRequest, [incompleteNearby, partialLamp], 'NEEDS_CLARIFICATION'),
     fixture('lamp-corrected-shipment-partial-review', 3, 4, faultyLampRequest, [faultWithPartial], 'MANUAL_REVIEW', [confirmed]),
