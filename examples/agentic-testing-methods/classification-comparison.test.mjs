@@ -4,10 +4,25 @@ import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { classificationMenu, compareClassification, liveClassificationPlan, previewClassification,
   runSingleClassification } from './classification-comparison.mjs';
+import { configurationProblem, dataQualityHelp } from './classification-controls.mjs';
 import { runDirectory } from './ui-runner.mjs';
 import { createUiServer } from './ui-server.mjs';
 
 const { baseline, comparison } = classificationMenu.defaults;
+
+test('configuration help names only the available quality options for the selected dataset and instruction', () => {
+  const config = { ...baseline, dataset: 'customer-shipments-v1', instructionLevel: 4, orderCount: 20 };
+  assert.equal(configurationProblem(classificationMenu, config),
+    'For this dataset at Instruction 4, choose Conflicting records.');
+  assert.equal(configurationProblem(classificationMenu, { ...config, dataLevel: 4 }), '');
+  assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 1 }),
+    'For this dataset at Instruction 1, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
+  assert.match(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 2 }), /no data quality options/);
+  assert.equal(dataQualityHelp(classificationMenu, { ...config, dataset: 'membership-returns-v1' }),
+    'For this dataset at Instruction 4, choose Complete records.');
+  assert.match(configurationProblem(classificationMenu, { ...config, instructionLevel: 1, dataLevel: 3, orderCount: 1 }),
+    /at least 2 orders/);
+});
 
 test('matched case budgets expose the exclusive-cutoff error only in the boundary suite', async () => {
   const report = await compareClassification(randomUUID(), baseline, comparison);

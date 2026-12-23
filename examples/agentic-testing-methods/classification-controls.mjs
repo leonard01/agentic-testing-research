@@ -1,8 +1,24 @@
 const labels = { instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
 const levelList = (menu, key) => key === 'instructionLevel' ? menu.instructionLevels : menu.dataLevels;
+const dataQualityOptions = [
+  [1, 'Complete records'],
+  [3, 'Incomplete or ambiguous records'],
+  [4, 'Conflicting records'],
+];
+const optionList = new Intl.ListFormat('en', { style: 'long', type: 'disjunction' });
 
 export function datasetPairings(menu, config) {
   return menu?.datasets.find(({ id }) => id === config?.dataset)?.pairings ?? [];
+}
+
+export function dataQualityHelp(menu, config) {
+  const pairs = datasetPairings(menu, config);
+  const supported = dataQualityOptions.filter(([level]) => pairs.includes(config.instructionLevel + '/' + level))
+    .map(([, label]) => label);
+  if (!supported.length) {
+    return `This dataset has no data quality options at Instruction ${config.instructionLevel}. Choose another instruction level or dataset.`;
+  }
+  return `For this dataset at Instruction ${config.instructionLevel}, choose ${optionList.format(supported)}.`;
 }
 
 export function configurationProblem(menu, config) {
@@ -10,8 +26,7 @@ export function configurationProblem(menu, config) {
   const pair = config.instructionLevel + '/' + config.dataLevel;
   const minimum = dataset?.minimumOrders[pair];
   if (!minimum) {
-    const pairs = datasetPairings(menu, config).map((entry) => 'I' + entry.replace('/', ' / D'));
-    return 'This dataset supports ' + pairs.join(', ') + '.';
+    return dataQualityHelp(menu, config);
   }
   if (!Number.isInteger(config.orderCount) || config.orderCount > menu.orderCountRange.max) {
     return 'Choose a whole number of orders up to ' + menu.orderCountRange.max + '.';
@@ -52,9 +67,7 @@ export function classificationControls(menu, prefix, title, { fixedLiveDataset =
       wrapper.textContent = 'Data quality';
       const select = document.createElement('select');
       select.id = prefix + '-' + key;
-      select.add(new Option('Complete records', '1'));
-      select.add(new Option('Incomplete or ambiguous records', '3'));
-      select.add(new Option('Conflicting records', '4'));
+      for (const [value, name] of dataQualityOptions) select.add(new Option(name, value));
       fields[key] = select;
       wrapper.append(select);
       element.append(wrapper);

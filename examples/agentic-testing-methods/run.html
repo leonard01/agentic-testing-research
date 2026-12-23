@@ -106,7 +106,7 @@
   </form>
 </dialog>
 <script type="module">
-  import { classificationControls, configurationProblem, formatClassificationSetting } from '/classification-controls.mjs';
+  import { classificationControls, configurationProblem, dataQualityHelp, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';
 
@@ -147,8 +147,10 @@
   }
   function editorStatus() {
     editor.refresh();
-    const problem = configurationProblem(menu, editor.values());
-    el('config-validity').textContent = problem;
+    const config = editor.values();
+    const problem = configurationProblem(menu, config);
+    const help = dataQualityHelp(menu, config);
+    el('config-validity').textContent = problem && problem !== help ? problem + ' ' + help : help;
     el('save-config').disabled = Boolean(problem) || !el('config-name').value.trim();
   }
   function sync() {
