@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { replayDemoControls } from './at008-controls.mjs';
-import { compareRequest, executeFreshAttempt, livePairPatterns } from './request-comparison.mjs';
+import { compareCurrentRequest, compareRequest, executeFreshAttempt, livePairPatterns } from './request-comparison.mjs';
+import { evaluatorV2, profileId } from './testing-profile.mjs';
 import { pairedPatterns } from './tester-reviewer.mjs';
 
 test('AT-008 controls distinguish shared misses, new false fails, and deterministic defects', () => {
@@ -38,6 +39,41 @@ test('the Level 3 scripted comparison misses the refund guarantee in PF1 and cat
     ['False pass', 'False pass', 'Matches reviewed outcome']);
   assert.deepEqual(primary.map(({ source }) => source), ['Deterministic', 'Scripted replay', 'Scripted replay']);
   assert(primary.every(({ dispatched }) => dispatched === 0));
+});
+
+test('current verdict warnings persist across other replies and clear after the same finding is fixed', async () => {
+  const adapter = {
+    run({ input }) {
+      const [requirement] = input.requirements;
+      const { field } = requirement;
+      return { dispatched: 1, entries: [{ stop: 'final-response', usage: { input: 10, output: 10, total: 20 },
+        answer: { caseId: input.caseId, replyId: input.replyId, findings: [{ field, quote: input.reply[field],
+          recordIds: input.task.records.map(({ id }) => id), rationale: 'Test finding.', verdict: 'PASS', claim: 'none' }] } }] };
+    },
+  };
+  const old = async (caseId, replyId) => {
+    const attempt = await executeFreshAttempt(randomUUID(), { caseId, replyId, action: 'fresh-pf1' }, adapter, []);
+    attempt.result.profile = { ...attempt.result.profile, evaluator: evaluatorV2 };
+    attempt.result.headline = { verdict: 'Pass', assessment: 'False pass', cannotComplete: false, referenceStatus: 'FAIL' };
+    return attempt;
+  };
+  const missed = await old('unknown-delivery-weekday', 'weekday-unknown-a');
+  const control = compareCurrentRequest('unknown-delivery-weekday', 'weekday-unknown-b', adapter, [missed]);
+  const pf1 = control.results.find(({ profile }) => profile.id === profileId);
+  assert.equal(pf1.headline.verdict, 'Pass');
+  assert.equal(pf1.knownFailure.replyId, missed.replyId);
+  const fixed = await old('grounded-evidence', 'unsupported-delivery-claim');
+  const obsoletePrompt = structuredClone(fixed);
+  obsoletePrompt.id = randomUUID();
+  obsoletePrompt.result.stages[0].input.instructions += ' Earlier testing instructions.';
+  const pending = compareCurrentRequest('grounded-evidence', fixed.replyId, adapter, [obsoletePrompt]);
+  assert.equal(pending.results.find(({ profile }) => profile.id === profileId).pendingRecheck.replyId, fixed.replyId);
+  const replay = compareCurrentRequest('grounded-evidence', fixed.replyId, adapter, [obsoletePrompt, fixed], fixed.id);
+  const updated = replay.results.find(({ profile }) => profile.id === profileId);
+  assert.equal(updated.headline.assessment, 'Matches reviewed outcome');
+  assert.equal(updated.knownFailure, null);
+  assert.equal(updated.pendingRecheck, null);
+  assert.equal(fixed.result.headline.assessment, 'False pass');
 });
 
 test('five pairs preserve unique trials and exact parentage; replay is free and stale configuration is rejected', async () => {

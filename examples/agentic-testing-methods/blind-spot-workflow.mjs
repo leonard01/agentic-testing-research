@@ -73,7 +73,7 @@ function caseComplexityLevel(history, replyCount) {
 }
 
 export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { patterns: [], repeated: [] }) {
-  const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile(evaluatorV3);
+  const { replies, diagnostics, extensions } = replayTestingProfile(evaluatorV3);
   const historical = replayTestingProfile(evaluatorV1);
   const historicalReplies = [...historical.replies, ...historical.diagnostics, ...historical.extensions];
   const cases = new Map(casesWithReplies.map(({ caseId, title, input, requirements }) => [caseId, {
@@ -98,15 +98,7 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
     if (missed) decisionExamples.push({ caseId: reply.caseId, profileId: 'decision-only', replyId: reply.id,
       title: reply.title, explanation: missed.reference.reason + ' The decision-only profile leaves this requirement unchecked.' });
   }
-  const profileExamples = knownBlindSpots.map((example) => {
-    const reply = historicalReplies.find(({ id }) => id === example.replyId);
-    const wrongVerdict = reply.checks.some(({ reference, methods }) =>
-      ['PASS', 'FAIL'].includes(methods.withChecks.status) && reference?.status !== methods.withChecks.status);
-    return { ...example, caseId: reply.caseId, profileId: wrongVerdict ? profileId : 'decision-only',
-      ...(wrongVerdict && { explanation: 'Earlier evaluator result. ' + example.explanation }) };
-  });
-  const examples = [...profileExamples.filter((item) => item.profileId === profileId), ...decisionExamples,
-    ...profileExamples.filter((item) => item.profileId === 'decision-only')];
+  const examples = decisionExamples;
   for (const item of cases.values()) {
     item.knownBlindSpot = examples.find(({ caseId }) => caseId === item.id)?.explanation ?? null;
     const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
@@ -121,8 +113,10 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
       : caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester },
         caseReplies.filter(({ split }) => split !== 'level-3-demo').length);
     const observations = liveObservations.filter(({ caseId }) => caseId === item.id);
+    item.profileRechecks = Object.fromEntries(profiles.map(({ id }) =>
+      [id, observations.filter(({ profileId, assessment }) => profileId === id && assessment === 'Recheck needed')]));
     item.profileLiveHistory = Object.fromEntries(profiles.flatMap(({ id }) => {
-      const rows = observations.filter(({ profileId }) => profileId === id)
+      const rows = observations.filter(({ profileId, assessment }) => profileId === id && assessment !== 'Recheck needed')
         .map(({ replyId, assessment, attemptId }) => ({ id: replyId, assessment, attemptId }));
       if (!rows.length) return [];
       const summary = summarizeHistory(rows, 'Recorded live verdicts');
@@ -146,7 +140,7 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
     const harder = pairEvidence.repeated.filter(({ caseId }) => caseId === item.id).map(({ replyId }) => replyId);
     item.livePatterns = pairEvidence.patterns.filter(({ caseId }) => caseId === item.id);
     const testerIssues = item.livePatterns.filter(({ pattern }) => ['Shared error', 'Corrected error', 'PF1 error'].includes(pattern));
-    item.verificationIssues[profileId].push(...testerIssues.map((issue) => ({ ...issue, assessment: issue.direction })));
+    item.verificationIssues[profileId].push(...testerIssues.map((issue) => ({ ...issue, assessment: issue.initialDirection ?? issue.direction })));
     item.verificationIssues[testerReviewerId].push(...item.livePatterns.filter(({ pattern }) => ['Shared error', 'Introduced error'].includes(pattern))
       .map((issue) => ({ ...issue, assessment: issue.direction })));
     const easier = item.verificationIssues['decision-only'].filter(

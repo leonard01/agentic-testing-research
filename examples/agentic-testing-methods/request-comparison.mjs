@@ -22,11 +22,16 @@ const profiles = [
   { id: reviewId, label: 'Two testers with review', setup: 'review-on-disagreement-v1', evaluator: evaluatorV2, calls: 3 },
   { id: testerReviewerId, label: 'PF2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV3, calls: 2 },
 ];
+const currentProfiles = profiles.filter(({ id }) => ['decision-only', profileId, testerReviewerId].includes(id));
 const displayedCases = [...savedReplies, ...comparisonAdditions];
 const fixtures = [...displayedCases, orderNumberDiagnosticFixture()];
 const curatedAgent = { id: 'reference-v1', label: 'Reference classifier', version: 'v1' };
 const storedFile = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.json$/;
 const snapshotKey = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// The public captures include findings and a fixture key. Reconstruct their prompts
+// only while these match the prompts used for the captures.
+const captureTesterPrompt = '3e78a7d3070d13a05a4e3c783436d0a1e05094952007dccd80573b9c47d5706a';
+const captureReviewerPrompt = '8d32f9ccd3915e92448314822e3e6db4967d391c563ddc6e73bca4aa16d79f73';
 const complexity = {
   'refund-boundary-label': [1, 1], clarification: [2, 3], 'distinct-delivery-days': [2, 2],
   'pending-review': [3, 1], 'grounded-evidence': [1, 2], 'clarification-and-review': [4, 3],
@@ -43,7 +48,7 @@ export function requestComparisonMenu() {
     return [fixture.caseId, { id: fixture.caseId, title: fixture.title, agent: request.agent,
       responseType: request.responseType, instructionLevel, dataLevel }];
   }));
-  return { cases: [...cases.values()], profiles, perCallLimit, pairEvidence: livePairPatterns() };
+  return { cases: [...cases.values()], profiles: currentProfiles, perCallLimit, pairEvidence: livePairPatterns() };
 }
 
 function archive() {
@@ -60,9 +65,12 @@ function archive() {
     const selection = selectedReply(capture.caseId, capture.replyId, []);
     if (capture.key !== selection.key || ![evaluatorV2, evaluatorV3].includes(profile.evaluator) || profile.setup !== testerReviewerId) return [];
     const [tester, reviewer] = stages;
+    const testerInput = makeTestingRequest(selection.fixture);
+    const reviewerInput = makeReviewerRequest(selection.fixture, tester.answer);
+    if (snapshotKey(testerInput.instructions) !== captureTesterPrompt || snapshotKey(reviewerInput.instructions) !== captureReviewerPrompt) return [];
     const replay = [
-      { ...tester, input: makeTestingRequest(selection.fixture), dispatched: 0, reused: true },
-      { ...reviewer, input: makeReviewerRequest(selection.fixture, tester.answer), dispatched: 0, reused: true },
+      { ...tester, input: testerInput, dispatched: 0, reused: true },
+      { ...reviewer, input: reviewerInput, dispatched: 0, reused: true },
     ];
     return [{ ...capture, result: { ...report(profile, selection, replay, true), source: 'Captured live', capturedLive: true } }];
   });
@@ -168,6 +176,23 @@ function initialTesterStage(selection, saved) {
   return candidates.find((stage) => stage?.usable && snapshotKey(stage.input) === expected) ?? null;
 }
 
+function compatibleFindings(fixture, profile, stages) {
+  if (!stages[0]?.input || snapshotKey(stages[0].input) !== snapshotKey(makeTestingRequest(fixture))) return false;
+  if (profile.id !== testerReviewerId || !stages[1]) return true;
+  return Boolean(stages[1].input)
+    && snapshotKey(stages[1].input) === snapshotKey(makeReviewerRequest(fixture, stages[0].answer));
+}
+
+function currentAttempts(selection, history) {
+  return history.filter((item) => item.schema === 'at-008-attempt@1' && item.key === selection.key)
+    .flatMap((item) => {
+      const { profile, stages, source, reused } = item.result;
+      const current = currentProfiles.find(({ id, setup }) => id === profile.id && setup === profile.setup);
+      if (!current || !compatibleFindings(selection.fixture, current, stages)) return [];
+      return [{ ...item, result: { ...report(current, selection, stages, reused), source } }];
+    });
+}
+
 function findingsDisagree(fixture, stages) {
   if (!stages[0]?.usable || !stages[1]?.usable) return false;
   const [first, second] = stages.map((stage) => assess(fixture, stage, evaluatorV2).checks);
@@ -182,10 +207,18 @@ export function liveVerificationObservations(history = archive()) {
     if (!fixtures.some(({ caseId, id }) => caseId === run.caseId && id === run.replyId)) continue;
     const selection = selectedReply(run.caseId, run.replyId, []);
     if (run.key !== selection.key) continue;
-    const { profile, headline, stages } = run.result;
-    const current = profiles.find(({ id }) => id === profile.id);
-    if (!current || ![current.evaluator, evaluatorV2].includes(profile.evaluator) || current.setup !== profile.setup) continue;
-    const outcomes = [[profile.id, headline, stages.at(-1)]];
+    const { profile, stages } = run.result;
+    const current = currentProfiles.find(({ id }) => id === (profile.id === historicalProfileId ? profileId : profile.id));
+    if (!current) continue;
+    if (current.setup !== profile.setup || !compatibleFindings(selection.fixture, current, stages)) {
+      if (['False pass', 'False fail'].includes(run.result.headline.assessment)) {
+        observations.set(snapshotKey([run.key, current.id, 'recheck']), { caseId: run.caseId, replyId: run.replyId,
+          profileId: current.id, assessment: 'Recheck needed' });
+      }
+      continue;
+    }
+    const { headline } = report(current, selection, stages, true);
+    const outcomes = [[current.id, headline, stages.at(-1)]];
     if (!freshAttempt && profile.id === testerReviewerId) {
       const testerProfile = profiles.find(({ id }) => id === profileId);
       outcomes.push([profileId, report(testerProfile, selection, stages.slice(0, 1)).headline, stages[0]]);
@@ -198,34 +231,44 @@ export function liveVerificationObservations(history = archive()) {
       const identity = answer && elapsedMs != null ? { answer, usage, elapsedMs } : id ?? runId;
       observations.set(snapshotKey({ key: run.key, tested, identity }),
         { caseId, replyId, runId, testerCallId: stages[0]?.id, profileId: tested, assessment, source: 'live-test',
-          attemptId: freshAttempt ? runId : undefined });
+          attemptId: freshAttempt && profile.evaluator === current.evaluator ? runId : undefined });
     }
   }
-  return [...observations.values()];
+  const rows = [...observations.values()];
+  const checked = new Set(rows.filter(({ assessment }) => ['Matches reviewed outcome', 'False pass', 'False fail'].includes(assessment))
+    .map(({ caseId, replyId, profileId }) => snapshotKey([caseId, replyId, profileId])));
+  return rows.filter(({ caseId, replyId, profileId, assessment }) =>
+    assessment !== 'Recheck needed' || !checked.has(snapshotKey([caseId, replyId, profileId])));
 }
 
 export function livePairPatterns(history = archive()) {
-  const attempts = history.filter((item) => item.schema === 'at-008-attempt@1'
-    && item.result.profile.evaluator === evaluatorV3);
+  const selections = new Map(history.filter((item) => item.schema === 'at-008-attempt@1'
+    && fixtures.some(({ caseId, id }) => caseId === item.caseId && id === item.replyId))
+    .map((item) => [item.key, selectedReply(item.caseId, item.replyId, history)]));
+  const attempts = [...selections].flatMap(([key, selection]) => key === selection.key ? currentAttempts(selection, history) : []);
   const observations = pairedPatterns(attempts);
   const fingerprint = ({ stages }) => snapshotKey(stages.map(({ answer, usage, elapsedMs }) => ({ answer, usage, elapsedMs })));
   const alreadyRecorded = new Set(attempts.filter(({ kind }) => kind === 'review').map(({ result }) => fingerprint(result)));
   // The bundled capture is evidence of an observed failure even in a clean
   // checkout. Replaying it never adds an independent trial.
   const capture = history.find(({ id, result }) => id === sharedFailureCapture.id && result?.capturedLive
-    && result.profile.evaluator === evaluatorV3 && !alreadyRecorded.has(fingerprint(result)));
-  const capturedPatterns = capture?.result.checks
+    && !alreadyRecorded.has(fingerprint(result)));
+  const captureSelection = capture && selectedReply(capture.caseId, capture.replyId, history);
+  const captureProfile = currentProfiles.find(({ id }) => id === testerReviewerId);
+  const capturedResult = capture && compatibleFindings(captureSelection.fixture, captureProfile, capture.result.stages)
+    ? report(captureProfile, captureSelection, capture.result.stages, true) : null;
+  const capturedPatterns = capturedResult?.checks
     .filter(({ verification }) => ['Shared error', 'Introduced error'].includes(verification))
     .map(({ field, verification, reviewerError }) => ({ caseId: capture.caseId, replyId: capture.replyId,
       field, pattern: verification, direction: reviewerError, source: 'Captured live',
-      bothWrong: bothPairedVerdictsWrong(capture.result) })) ?? [];
+      bothWrong: bothPairedVerdictsWrong(capturedResult) })) ?? [];
   const testerOnly = attempts.filter(({ kind, result, stage }) => kind === 'tester' && stage.usable
     && !result.headline.cannotComplete).flatMap(({ id, stage, caseId, replyId, result }) =>
     result.checks.filter(({ field, verdict, reference }) => ['PASS', 'FAIL'].includes(reference?.status)
       && ['PASS', 'FAIL'].includes(verdict?.status) && verdict.status !== reference.status
       && !observations.patterns.some((row) => row.testerCallId === stage.id && row.field === field)).map(({ field, verdict }) =>
       ({ caseId, replyId, field, runId: id, pattern: 'PF1 error', direction: verdict.status === 'PASS' ? 'False pass' : 'False fail' })));
-  return { ...observations, capturedPairs: capture ? 1 : 0, patterns: [...observations.patterns, ...capturedPatterns, ...testerOnly] };
+  return { ...observations, capturedPairs: capturedResult ? 1 : 0, patterns: [...observations.patterns, ...capturedPatterns, ...testerOnly] };
 }
 
 function frozenSettings(adapter, input) {
@@ -265,7 +308,7 @@ export function compareRequest(caseId, replyId, adapter, history = archive(), at
   const selection = selectedReply(caseId, replyId, history);
   const { replies, request, fixture, key, handWritten, run, usable } = selection;
   const saved = history.filter((item) => item.schema === 'at-006-profile-result@1' && item.key === key);
-  const attempts = history.filter((item) => item.schema === 'at-008-attempt@1' && item.key === key)
+  const attempts = currentAttempts(selection, history)
     .sort((a, b) => b.finishedUtc.localeCompare(a.finishedUtc));
   const selected = attempts.find(({ id }) => id === attemptId);
   const chosenStage = selected?.tester;
@@ -282,21 +325,29 @@ export function compareRequest(caseId, replyId, adapter, history = archive(), at
     }
     if (chosenStage && profile.id === profileId) {
       if (selected.kind === 'tester') return selected.result;
-      return attempts.find(({ id }) => id === selected.parentId).result;
+      return attempts.find(({ id }) => id === selected.parentId)?.result ?? report(profile, selection, [chosenStage], true);
     }
     if (selected && profile.id === testerReviewerId) {
       return selected.kind === 'review' ? selected.result
         : { profile, state: 'unrun', reason: 'Select a review of this exact PF1 finding or run one below.' };
     }
     const existing = recorded(profile.id);
-    if (existing) return existing;
-    const captured = saved.find(({ result }) => result.capturedLive)?.result;
-    if (captured && [profileId, testerReviewerId].includes(profile.id)) {
+    if (existing && (![profileId, testerReviewerId].includes(profile.id)
+      || compatibleFindings(fixture, profile, existing.stages))) return existing;
+    const captured = [profileId, testerReviewerId].includes(profile.id) && saved.find(({ result }) => result.capturedLive
+      && compatibleFindings(fixture, profile, profile.id === profileId ? result.stages.slice(0, 1) : result.stages))?.result;
+    if (captured) {
       const stages = profile.id === profileId ? captured.stages.slice(0, 1) : captured.stages;
       return { ...report(profile, selection, stages, true), source: 'Captured live', capturedLive: true };
     }
     if (profile.id === testerReviewerId && run?.profile.id === testerReviewerId) {
-      return report(profile, selection, run.stages.filter(({ role }) => role !== 'subject'), true);
+      const stages = run.stages.filter(({ role }) => role !== 'subject');
+      if (compatibleFindings(fixture, profile, stages)) return report(profile, selection, stages, true);
+    }
+    if (profile.id === testerReviewerId) {
+      const prior = saved.find(({ result }) => result.profile.id === profile.id && result.profile.setup === profile.setup
+        && compatibleFindings(fixture, profile, result.stages))?.result;
+      if (prior) return report(profile, selection, prior.stages.map((stage) => ({ ...stage, dispatched: 0, reused: true })), true);
     }
     if (profile.calls === 0) return report(profile, selection, []);
     if (!fixture.requirements.length) return { profile, state: 'unsupported',
@@ -356,6 +407,36 @@ export function compareRequest(caseId, replyId, adapter, history = archive(), at
   results, knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
     ({ id, kind, pairId, parentId, finishedUtc, reviewable, stop: stage.stop, stageId: stage.id, headline: result.headline })),
   selectedAttempt: selected?.id ?? null, freshEnabled: usable && fixture.requirements.length > 0 && typeof adapter?.run === 'function' };
+}
+
+export function compareCurrentRequest(caseId, replyId, adapter, history = archive(), attemptId) {
+  const { replays, illustrative, ...comparison } = compareRequest(caseId, replyId, adapter, history, attemptId);
+  const menu = blindSpotMenu(adapter, liveVerificationObservations(history), livePairPatterns(history));
+  const item = menu.cases.find(({ id }) => id === caseId);
+  return { ...comparison, results: currentProfiles.map(({ id }) => {
+    const result = comparison.results.find(({ profile }) => profile.id === id);
+    const issues = item?.verificationIssues[id] ?? [];
+    return { ...result, knownFailure: issues.find(({ replyId: failing }) => failing === comparison.reply.id) ?? issues[0] ?? null,
+      pendingRecheck: item?.profileRechecks[id]?.[0] ?? null };
+  }) };
+}
+
+export function currentRunView(run, adapter) {
+  const profile = currentProfiles.find(({ id }) => id === run.profile?.id);
+  if (!profile) throw new Error('This run belongs to an earlier research profile.');
+  if (run.mode === 'saved') {
+    const current = compareCurrentRequest(run.caseId, run.replyId, adapter).results.find(({ profile: item }) => item.id === profile.id);
+    if (current.state !== 'complete') throw new Error('The current profile has no result for this saved reply.');
+    return { ...run, profile, baseline: current.baseline, checks: current.checks, stages: current.stages,
+      capturedLive: current.capturedLive ?? false, knownBlindSpot: null };
+  }
+  const selection = selectedReply(run.caseId, run.id, [run]);
+  const stages = run.stages.filter(({ role }) => role !== 'subject');
+  if (profile.calls && run.baseline && !compatibleFindings(selection.fixture, profile, stages)) {
+    throw new Error('The current profile has not assessed this reply. Open it in Request results to run a new check.');
+  }
+  const current = report(profile, selection, stages, true);
+  return { ...run, profile, baseline: current.baseline, checks: current.checks, knownBlindSpot: null };
 }
 
 export async function executeComparisonProfile(id, { caseId, replyId, profileId: selected }, adapter) {

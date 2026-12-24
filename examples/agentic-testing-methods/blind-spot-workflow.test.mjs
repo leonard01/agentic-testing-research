@@ -86,9 +86,8 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
     assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);
-    const diagnosticLink = menu.knownBlindSpots.find(({ replyId }) => replyId === 'unrelated-order-number');
-    assert.equal(diagnosticLink.profileId, profileId);
-    assert.equal(diagnosticLink.caseId, 'clarification');
+    assert(!menu.knownBlindSpots.some(({ replyId, profileId: tested }) =>
+      replyId === 'unrelated-order-number' && tested === profileId));
     const replies = menu.cases.find(({ id }) => id === 'clarification').replies;
     assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'order-number').referenceStatus), 'Verified valid');
     assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'shared-weekday').referenceStatus), 'Verified invalid');
@@ -130,7 +129,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const diagnostic = await submit({ caseId: 'clarification', mode: 'saved', replyId: 'unrelated-order-number' });
     assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, null);
     assert.equal(diagnostic.checks[0].methods.withChecks.status, 'FAIL');
-    assert.match(diagnostic.knownBlindSpot.explanation, /^Earlier evaluator result/);
+    assert.equal(diagnostic.knownBlindSpot, null);
     const falseFail = structuredClone(diagnostic);
     falseFail.checks[0].reference.status = 'PASS';
     falseFail.checks[0].methods.withChecks.status = 'FAIL';
@@ -138,6 +137,11 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const enhanced = await submit({ mode: 'live', confirmLive: true });
     assert.equal(calls.length, 3);
     assert.deepEqual(enhanced.stages.map(({ role }) => role), ['subject', 'tester']);
+    const reopened = await fetch(origin + '/api/blind-spots/current-run/' + enhanced.id);
+    assert.equal(reopened.status, 200);
+    assert.deepEqual((await reopened.json()).checks.map(({ methods }) => methods.withChecks.status),
+      enhanced.checks.map(({ methods }) => methods.withChecks.status));
+    assert.equal(calls.length, 3);
     assert.notEqual(enhanced.stages[0].id, enhanced.stages[1].id);
     assert.deepEqual(enhanced.stages.map(({ usage }) => usage.total), [170, 170]);
     assert.equal(enhanced.checks[2].methods.withChecks.status, 'FAIL');

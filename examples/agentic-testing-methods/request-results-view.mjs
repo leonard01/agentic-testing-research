@@ -1,8 +1,6 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
 
-const featured = ['decision-only', 'one-tester-with-deterministic-checks-v2', 'tester-and-reviewer-v1'];
-
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -31,33 +29,34 @@ function verdictText(label, verdict) {
   return el('p', label + ' · ' + (verdict?.status ?? 'Unavailable') + (verdict?.reason ? ' · ' + verdict.reason : '') + evidence);
 }
 
-function profileCard(result, comparison, menu, execute) {
+function failureBadge(result, caseId) {
+  const issue = result.knownFailure ?? result.pendingRecheck;
+  if (!issue) return null;
+  const warning = el('div', undefined, 'warning');
+  const link = el('a', result.knownFailure ? 'See recorded failure' : 'Open reply to recheck');
+  const params = new URLSearchParams({ case: caseId, reply: issue.replyId });
+  if (issue.attemptId) params.set('attempt', issue.attemptId);
+  link.href = '/request-results?' + params;
+  warning.append(el('strong', result.knownFailure ? 'Known verification failure on this case' : 'Current profile needs a recheck on this case'));
+  if (result.knownFailure) warning.append(el('p', issue.assessment ?? issue.pattern));
+  warning.append(link);
+  return warning;
+}
+
+function profileCard(result, comparison) {
   const { profile } = result;
   const card = el('article', undefined, 'panel');
-  card.append(el('h3', profile.label), el('p', 'Tester setup ' + profile.setup + ' · Evaluator ' + profile.evaluator, 'muted'));
+  card.append(el('h3', profile.label));
   if (result.state !== 'complete') card.append(el('p', (result.state === 'unsupported' ? 'Unsupported' : 'Unrun') + ' · ' + result.reason));
-  const calls = featured.includes(profile.id) ? 0 : result.liveCalls ?? (result.state === 'unrun' ? result.calls : 0);
-  if (calls) {
-    const confirm = el('input');
-    confirm.type = 'checkbox';
-    const label = el('label');
-    label.append(confirm, document.createTextNode(' Confirm up to ' + calls + ' live testing ' +
-      (calls === 1 ? 'call' : 'calls') + ' · ' + menu.perCallLimit.toLocaleString() + ' tokens per call · no retries'));
-    const button = el('button', 'Run profile on this reply');
-    button.disabled = true;
-    confirm.addEventListener('change', () => { button.disabled = !confirm.checked; });
-    button.addEventListener('click', () => {
-      if (!confirm.checked) return;
-      confirm.checked = false;
-      button.disabled = true;
-      void execute(profile.id);
-    });
-    card.append(label, button);
+  const warning = failureBadge(result, comparison.request.caseId);
+  if (result.state !== 'complete') {
+    if (warning) card.append(warning);
+    return card;
   }
-  if (result.state !== 'complete') return card;
   card.append(el('p', result.source ?? (result.capturedLive ? 'Captured live' : 'Scripted replay'), 'muted'));
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
   card.append(headlineFields(result.headline));
+  if (warning) card.append(warning);
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));
   if (result.reviewSummary) {
@@ -128,14 +127,15 @@ function runAction(label, perCallLimit, run) {
 
 function onePageReport(comparison) {
   const block = details('One-page report', el('p', comparison.request.title + ' · ' + comparison.reply.id));
-  for (const id of featured) {
-    const result = comparison.results.find(({ profile }) => profile.id === id);
+  for (const result of comparison.results) {
     block.append(el('h3', result.profile.label));
     if (!result.headline) {
       block.append(el('p', 'Unavailable · ' + result.reason));
       continue;
     }
     block.append(headlineFields(result.headline), el('p', 'Source · ' + result.source));
+    const warning = failureBadge(result, comparison.request.caseId);
+    if (warning) block.append(warning);
     for (const [status, title] of [['FAIL', 'Failed requirements'], ['UNCHECKED', 'Unchecked requirements']]) {
       const labels = result.checks.filter(({ verdict }) => verdict.status === status).map(({ label }) => label);
       if (status === 'FAIL' && result.baseline?.decision.status === 'FAIL') labels.unshift('Decision label');
@@ -263,7 +263,7 @@ export async function mountRequestResults(root, nonce) {
         evidence.append(notice);
       }
       const cards = el('div', undefined, 'profiles');
-      cards.append(...featured.map((id) => profileCard(comparison.results.find(({ profile }) => profile.id === id), comparison, menu, execute)));
+      cards.append(...comparison.results.map((result) => profileCard(result, comparison)));
       results.replaceChildren(evidence, cards);
       results.append(onePageReport(comparison));
       const trials = el('section', undefined, 'panel');
@@ -282,7 +282,7 @@ export async function mountRequestResults(root, nonce) {
         row.append(link);
         trials.append(row);
       }
-      if (comparison.freshEnabled) trials.append(runAction('Run fresh PF1', menu.perCallLimit, () => execute(null, 'fresh-pf1')));
+      if (comparison.freshEnabled) trials.append(runAction('Run fresh PF1', menu.perCallLimit, () => execute('fresh-pf1')));
       const target = el('select');
       target.setAttribute('aria-label', 'PF1 finding to review');
       const parents = comparison.attempts.filter(({ kind, reviewable }) => kind === 'tester' && reviewable);
@@ -290,7 +290,7 @@ export async function mountRequestResults(root, nonce) {
       const selectedParent = comparison.attempts.find(({ id }) => id === comparison.selectedAttempt)?.pairId;
       if (parents.some(({ id }) => id === selectedParent)) target.value = selectedParent;
       if (comparison.freshEnabled && parents.length) {
-        trials.append(target, runAction('Review this PF1 finding', menu.perCallLimit, () => execute(null, 'review-pf1', target.value)));
+        trials.append(target, runAction('Review this PF1 finding', menu.perCallLimit, () => execute('review-pf1', target.value)));
       }
       for (const attempt of comparison.attempts) {
         const link = el('a', (attempt.kind === 'tester' ? 'PF1' : 'PF2') + ' · ' + attempt.stop + ' · ' + attempt.headline.verdict
@@ -304,35 +304,13 @@ export async function mountRequestResults(root, nonce) {
         trials.append(row);
       }
       results.append(trials);
-      const earlier = details('Earlier and exploratory views',
-        ...comparison.results.filter(({ profile }) => !featured.includes(profile.id))
-          .map((result) => profileCard(result, comparison, menu, execute)));
-      if (comparison.replays) {
-        const replay = details('Replay these exact findings under each evaluator', el('p', 'Saved findings · Zero new provider calls'));
-        for (const result of comparison.replays) {
-          replay.append(el('h3', result.profile.evaluator), headlineFields(result.headline));
-          for (const check of result.checks) replay.append(verdictText(check.label, check.verdict));
-        }
-        earlier.append(replay);
-      }
-      const controlsLink = el('a', 'Inspect seeded scoring controls');
-      controlsLink.href = '/api/request-results/controls';
-      earlier.append(controlsLink);
-      results.append(earlier);
-      if (comparison.illustrative) {
-        const illustrative = el('section', undefined, 'panel');
-        illustrative.append(el('h3', 'Illustrative false fail · full-reply schema misuse'),
-          el('p', 'Deterministic simulation · zero provider calls', 'muted'),
-          headlineFields(comparison.illustrative), el('p', comparison.illustrative.explanation));
-        earlier.append(illustrative);
-      }
       status.textContent = '';
     } catch (error) {
       if (current === generation) status.textContent = error.message;
     }
   }
 
-  async function execute(profileId, action, parentId) {
+  async function execute(action, parentId) {
     if (running) return;
     running = true;
     const controls = root.querySelectorAll('select, button, input');
@@ -345,7 +323,7 @@ export async function mountRequestResults(root, nonce) {
       const result = await jsonFetch('/api/request-results/run', { method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-UI-Session': nonce },
         body: JSON.stringify({ id: crypto.randomUUID(), caseId: request.value, replyId: selectedReply,
-          ...(profileId ? { profileId } : { action, parentId }), mode: 'live', confirmLive: true }) });
+          action, parentId, mode: 'live', confirmLive: true }) });
       message = result.saveWarning ?? '';
       if (action) attempt = result.id;
     } catch (error) {
