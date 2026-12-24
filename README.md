@@ -1,6 +1,8 @@
 # Agentic Testing Research
 
-An early proof of concept for testing agentic services. We start with a fictional customer service agent that checks refund eligibility, asks clarifying questions and explains decisions using order records. The demo compares how different testing profiles assess the same reply and shows where each profile can produce a false pass or false fail.
+**Which testing methods can we trust as an agent’s work becomes more complex, and what does that confidence cost?** This early proof of concept starts with fictional customer support and works towards a general-purpose chat service. Compare how different testing profiles judge the same reply, then inspect the evidence behind each verdict.
+
+**Next priority — [build and validate the Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10).** It will examine completed tests across profiles, identify missed defects and false alarms, and recommend the next experiment. The [research roadmap](ROADMAP.md) explains how we decide between harder cases, a new testing profile and a more capable agent under test.
 
 ## Agent under test
 
@@ -14,7 +16,7 @@ An early proof of concept for testing agentic services. We start with a fictiona
 | **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
 | [**PF2 · Tester and reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A second agent reviews the PF1 tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
 
-**PF1 appears adequate for Classification across the most complex cases we’ve exercised so far.** It caught false passes from PF0 and matched the independently reviewed outcomes in the harder experiments, including multi-turn corrections and a return plan where closing the original return would release a replacement slot. Live comparisons have yet to demonstrate a repeatable PF1 error that PF2 corrects when the relevant requirement is explicit.
+The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Client-Demo-Fixes.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
 ## Cases in the demo
 
@@ -26,11 +28,21 @@ An early proof of concept for testing agentic services. We start with a fictiona
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
-## Research direction
+## How the research progresses
 
-We will increase the complexity of both the **agents under test** and the **requests they receive**. That means giving the agents more interacting rules, richer or conflicting records, and requests that combine tasks or unfold across several turns. At each step, we will look for reproducible failures and test which profile configurations catch them.
+The current **Complexity level** selector groups saved examples by verification history. The Instruction and Data controls in **Advanced setup** describe inputs chosen before a run. The research varies three things independently.
 
-A testing profile may use a deterministic evaluator, a single testing agent with deterministic checks, or several interconnected testing agents that assess a reply independently and confer when their findings differ. A deterministic evaluator can verify objective evidence, enforce the output contract and apply explicit verdict rules. We will compare those configurations on the same saved replies to see what each catches or misses and how much effort it takes to run and maintain.
+| What changes | Example |
+| --- | --- |
+| **Agent under test** | Classification makes one decision. The planned [Customer Resolution agent](planning/AT-010-Customer-Resolution-Agent.md) combines eligibility and replacement timing to advise a customer. |
+| **Case configuration within that agent** | Keep Classification fixed. Start with a clear match, introduce a second order, then make a delivery date unknown. Later agents will have their own configurable dimensions, such as authorization or conversation history. |
+| **Testing profile** | Give PF0, PF1, PF2 and any future applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
+
+**Verification difficulty is an observed result.** A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings regardless of which profile passes or fails.
+
+PF2’s reviewer participates in one profile. The planned **Test Results Review Agent** will compare completed results from all applicable profiles with independent references. It will report what remains untested, how often errors recur and where a reviewer helped or introduced mistakes. We will check its own judgments against independently assessed examples before relying on its recommendations.
+
+When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. [PF3](https://github.com/leonard01/agentic-testing-research/issues/8) is conditional. This cycle can continue beyond PF3.
 
 ## Try the demo
 
@@ -52,7 +64,8 @@ A discovered failure is a research result. Keep it reproducible. Change a profil
 
 ## Explore the project
 
-- [Findings to date](FINDINGS.md) records reviewed observations, their limits, and the next experiment.
+- The [roadmap](ROADMAP.md) links the active tickets and explains how we decide when to progress.
+- The [research findings](FINDINGS.md) describe observations and their limits.
 - [Order-policy example](examples/agentic-testing-methods/README.md) compares final-answer scoring with deterministic verification of tool evidence. It runs offline using fictional fixtures and a scripted subject.
 - [Local run UI](examples/agentic-testing-methods/README.md#run-in-the-browser) can execute synthetic cases and optionally use a locally configured live adapter.
 - [Request results](examples/agentic-testing-methods/README.md#at-006-request-results) compares versioned testing profiles against the same reply and evidence.

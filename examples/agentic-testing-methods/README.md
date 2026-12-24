@@ -65,7 +65,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-In **Run tests → Configure run**, choose a complexity level above **Case**. Level 1 has verified decision-only results, Level 2 has a known decision-only error that one tester v1 catches, and Level 3 has a known testing-profile error. These groups use saved evidence and a fresh reply can still pass. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
+In **Run tests → Configure run**, choose a complexity level above **Case**. These groups reflect saved verification results. A fresh reply can still pass. Use the separate instruction and data settings in **Advanced setup** to change the case inputs. The [roadmap](../../ROADMAP.md#three-independent-choices) describes how these settings will extend to other agents. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 
 The ten saved decision labels pass and the scorer leaves twelve requirements unchecked. Saved examples explain illustrative false passes and false fails separately from the actual scores. **Run fresh offline** produces a new local reply without the saved responses. With a configured adapter, **Run fresh live** sends one confirmed completion and saves the observed decision and unchecked requirements alongside the case flag.
 
@@ -90,6 +90,8 @@ The offline replay uses scripted findings, including one planted tester error. T
 The **Known testing profile blind spots** section explains what each profile can miss and links to the saved replies. The unrelated-purchase diagnostic shows an evidence check overriding a correct failure. It is reported separately from the original baseline counts.
 
 ## AT-006 request results
+
+The PF2 reviewer operates inside one profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) will independently assess results across profiles and configured cases. It is the next implementation priority.
 
 In **Run tests**, choose a complexity level, a testing profile, and then a case. All profiles share the same cases at each level. You can browse cases while live comparison evidence is still pending. The Case selector marks verified false passes and false fails for the selected profile. Level 3 requires two distinct live PF1 judgments that give a false verdict and two corresponding PF2 reviews that match the independent reference on the same reply. Earlier evaluator results remain available through the saved examples.
 

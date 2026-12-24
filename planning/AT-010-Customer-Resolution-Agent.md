@@ -1,6 +1,6 @@
 # AT-010 — Customer Resolution agent
 
-**Status** Planned. Start after the Classification experiments establish which testing profile is adequate for that agent.
+**Status** [Planned next agent under test](https://github.com/leonard01/agentic-testing-research/issues/13). First build and validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10). Use its [comparison by configuration](https://github.com/leonard01/agentic-testing-research/issues/12) to confirm that meaningful Classification cases have been explored and residual verification issues are acceptable for the agreed scope. Progress is possible without PF3.
 
 ## Goal
 
@@ -21,8 +21,16 @@ Reuse the Classification capability. Decide during implementation whether to cal
 - [ ] Include a saved reply with individually correct outcomes and incorrect combined advice. For example, it says the customer should proceed even though the replacement would miss Friday.
 - [ ] Compare the testing profile that proved adequate for Classification with the other available profiles. Use the same saved replies and reference outcomes. Report the checks for each individual decision and for the combined advice.
 
-## Later complexity increases
+## Increasing complexity within Customer Resolution
+
+Use a [versioned configuration](https://github.com/leonard01/agentic-testing-research/issues/11) for this agent. Begin with a confirmed delivery before the deadline and keep the return eligible. Move the delivery to the deadline, then just beyond it, then change a confirmed date to an estimate. Hold the date fixed and vary eligibility separately. Test the difference between “by Friday” and “before Friday” with the same arrival date.
+
+- [ ] Include an ineligible return with an on-time replacement. Preserve a valid alternative and flawed advice for each combination. Record the correct result for each obligation separately.
+- [ ] Later add competing replacement options, ambiguous inventory and changes to the customer’s deadline. Preserve earlier cases as controls.
+- [ ] Have the Test Results Review Agent assess all compatible profiles on each saved reply, identifying unsupported checks, missed dependencies and false alarms. Use the evidence to decide whether to deepen the cases, compare a new profile or introduce another capability.
+
+## Later capability increases
 
 Customer Resolution is the second step in a planned progression of roughly four to six agents under test, from Classification to a general-purpose chat agent. Use the results from each step to decide which capability to add in the next agent. Keep the number of agents flexible.
 
-Leave multiple orders, competing replacement options, changing instructions across turns, and tool actions that change state for later increments. [AT-009](AT-009-Action-Taking-Agent-Experiment.md) covers the separate experiment for testing actual state changes.
+Keep multiple orders, competing options and changing instructions outside the first slice. This agent remains read-only. [AT-009](AT-009-Action-Taking-Agent-Experiment.md) covers the separate experiment for testing actual state changes.

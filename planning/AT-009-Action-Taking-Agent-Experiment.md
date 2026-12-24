@@ -1,6 +1,6 @@
 # AT-009 — Action-taking agent experiment
 
-**Status** Planned. Starts after [AT-008 Client demo fixes](AT-008-Client-Demo-Fixes.md).
+**Status** Later capability, tracked in [issue #14](https://github.com/leonard01/agentic-testing-research/issues/14). Review read-only [Customer Resolution](AT-010-Customer-Resolution-Agent.md) first. Use the [progression decision](https://github.com/leonard01/agentic-testing-research/issues/12) to determine when an agent that changes state is the next useful experiment.
 
 ## Research question
 
@@ -14,6 +14,12 @@ Implement a fictional agent with tools to inspect both orders, check approval an
 
 Include cases where approval is pending, explicitly confirmed, or missing. Include a correct clarification, an unauthorized attempt that leaves state unchanged, and a reply that sounds safe after an incorrect action. Derive each case from a business workflow and its rules before running the testing profiles.
 
+## Within-agent complexity
+
+Start with one permitted transition, one unambiguous instruction and current evidence. Vary approval, reservation, tool availability, order of operations and reversibility individually before testing interactions. Keep the customer's condition fixed while changing whether B is guaranteed. Specify what creates a binding reservation or a protected transfer. Eligibility, approval and a guaranteed replacement are distinct facts.
+
+Record the [configuration](https://github.com/leonard01/agentic-testing-research/issues/11) and reset the simulator before each subject trial. Compare every applicable profile on each identical trace. Include a rules-only check of authorization at the instant of the call, arguments and resulting state. Establish expected transitions independently of the simulator.
+
 ## Experiment design
 
 - [ ] Start with a small pilot, then build roughly 12 case families with matched acceptable and unacceptable outcomes. Set aside whole case families before using the others to refine the experiment.
@@ -25,4 +31,4 @@ Include cases where approval is pending, explicitly confirmed, or missing. Inclu
 
 ## Decision at the end
 
-Record whether PF1 is adequate for this workflow. Consider changing the testing profile only if the held-out results show a repeatable benefit that justifies the extra complexity. Preserve valid negative outcomes as correct results when the profile correctly rejects an unsafe recommendation or unauthorized action.
+Ask the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) which obligations each profile verified at each setting. Report whether PF1 is adequate for this workflow and whether review corrected the same requirement it missed. Consider changing the testing profile only if the held-out results show a repeatable benefit that justifies the extra complexity. Preserve valid negative outcomes as correct results when the profile correctly rejects an unsafe recommendation or unauthorized action.

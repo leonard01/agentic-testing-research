@@ -40,7 +40,7 @@ The initial [request comparison](examples/agentic-testing-methods/README.md#at-0
 
 Two scripted testers agreed with 23 reference assessments and left one disagreement unresolved. The scripted reviewer resolved that disagreement in line with the reference. The two decision-only replies are unsupported by the tester profiles because neither contains an extended requirement. The offline result demonstrates the control flow and the known evaluator regression. There were zero provider calls in this comparison. Actual reviewer reliability, additional cost and the hand-written references remain open for independent review.
 
-Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases are available at **Complexity level 3** in **Run tests**.
+Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases formed the historical **Complexity level 3** group in **Run tests**.
 
 In the corrected evaluator, these replays retain the tester's judgments and match the saved references. It confirms record facts separately and only replaces a judgment when the evidence settles the requirement. The earlier failures remain reproducible in the saved comparison and define the historical Level 3 grouping. These are offline regression results.
 
@@ -58,11 +58,15 @@ Three customer messages covered these failure modes with separate checks for the
 
 ## Evidence and limits
 
-The [offline example](examples/agentic-testing-methods/README.md) reproduces five clean controls and three synthetic scoring variants. It can capture, rescore, and display the evidence without live inference. The live observations above are summaries of locally retained experiments. The repository contains synthetic evidence only.
+The [offline example](examples/agentic-testing-methods/README.md) reproduces five clean controls and three synthetic scoring variants. It can capture, rescore, and display the evidence without live inference. The data is fictional. The repository includes selected tester and reviewer findings captured from live runs as well as scripted examples. Private transport traces remain local.
 
 The experiments covered one policy domain, a small set of inputs and seeded faults, and bounded read-only tools. They establish detection of the tested faults in those conditions. General detection rates, model reliability, multi-agent behavior, and performance across providers and domains remain unproven. A trace shows the inputs delivered and outputs observed, while the model's reasoning remains outside the evidence.
 
 ## Next experiment
+
+Build and validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) against frozen Classification evidence. Compare requirement-level judgments with whole-reply outcomes and independently adjudicated references. Include the wrong-reason control and show when evidence is insufficient to decide. Review outcomes across [configured case dimensions](https://github.com/leonard01/agentic-testing-research/issues/11) before proposing a new testing profile or agent under test. The [roadmap](ROADMAP.md) describes the decision process.
+
+## Later transfer experiment
 
 Apply the same trace and scoring contract to a second fictional domain, such as support-ticket routing. Start with a clean control, a rule boundary, a wrong-but-linked result, and unavailable evidence. Derive expectations before execution, then compare decision-only and evidence-aware scoring on the same retained traces. Record defect detections, false positives, unassessable cases, and the denominator for each measure.
 

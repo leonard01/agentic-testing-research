@@ -1,10 +1,16 @@
 # AT-008 — Client demo fixes
 
-**Status** Planned. First priority, ahead of [AT-009 Action-taking agent experiment](AT-009-Action-Taking-Agent-Experiment.md).
+**Status** Implemented for review. Independent reference review and repeated live corrections remain open.
 
 ## Goal
 
 Give a prospective client a short, verifiable walkthrough of the Classification POC. Use the same saved reply to show where a decision-only check can accept a bad answer and where a testing agent catches the problem.
+
+## Verification
+
+The [AT-008 branch](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) records the implementation and [pilot evidence](https://github.com/leonard01/agentic-testing-research/blob/fc09a3e1f7af9347e4b7575c39518a3e760702ae/planning/AT-008-Client-Demo-Fixes.md#verification) separately from the current main demo. For T08, PF1 and PF2 both passed a question about Tuesday with an unknown second delivery day. The receipt-number control passed correctly. Three provider calls were rate-limited and left checks unresolved. The pilot supplied a discovery example. Independent reference review and fresh confirmation remain outstanding.
+
+The [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) is the next implementation priority. Use these comparisons as inputs for its first review. Keep the demo’s observed verification groups separate from [the configured case dimensions](https://github.com/leonard01/agentic-testing-research/issues/11).
 
 ## Evidence and correctness first
 

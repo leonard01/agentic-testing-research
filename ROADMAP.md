@@ -1,0 +1,110 @@
+# Research roadmap
+
+**Next implementation — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10).** Start with saved Classification evidence. The first deliverable is a reproducible assessment of which requirements the testing profiles verified, where they were wrong and whether the evidence supports a decision. Validate that assessment before using it to steer the research.
+
+The long-term target is a **general-purpose conversational agentic service**. A client should be able to see which testing method is adequate for a particular capability and set of conditions, what remains uncertain and how much additional assurance costs. [Run today’s demo](README.md#try-the-demo) or read the [findings](FINDINGS.md).
+
+## Three roles
+
+| Role | Question | Output |
+| --- | --- | --- |
+| Agent under test | What should I do for this customer? | A reply, decisions and, for later agents, actions and state changes |
+| Testing profile | Does this particular response or trajectory meet the requirements? | A verdict and evidence for each applicable check. PF2 includes a reviewer of one tester’s finding. |
+| Test Results Review Agent | How well did the profiles verify the behaviour across cases and repeated trials? | An independent review of verification errors, coverage, confidence, cost and the next experiment |
+
+The review agent sits outside every testing profile. It preserves the original results. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
+
+## First milestone
+
+1. **Replay a known comparison.** Use the unrelated-purchase example. A correct clarification label passes PF0, but the question cannot identify either order. Show the unchecked requirement, the resulting false acceptance against the full reference, and what PF1 and PF2 each found.
+2. **Check the diagnosis.** In the [wrong-reason control](https://github.com/leonard01/agentic-testing-research/issues/5), PF2 rejects a useful question and still misses an unauthorized refund promise. Its overall rejection agrees with the reference. Neither requirement judgment does. Trace both errors to the exact findings.
+3. **Handle incomplete evidence.** Contrast a real shared miss with a missing record, a disputed reference, a duplicate replay and a provider timeout. Identify which conclusions are supported and which need another observation or a human decision.
+4. **Validate the reviewer.** Freeze its version. Use separate, held-out examples adjudicated by people who have not seen the profile verdicts. Check the review agent’s own misses, false alarms, abstentions and recommendations. Record disagreements and human corrections. Independently verify the calculations and links to source evidence.
+5. **Deliver a review people can inspect.** Save the underlying results, a machine-readable review and a short client explanation of the failed requirement, consequence, remedy and proposed retest. Reopen the example offline without a provider call.
+
+Use the existing captures and the configuration fields already available. Expand the configuration model and comparison view as the first review works. Keep private traces, account details and provider reports outside the public examples.
+
+## Three independent choices
+
+**Choose the agent, configure cases within that agent, then choose the testing profiles.** Record the first two before executing the third. A test can be designed and saved before any verifier has seen it.
+
+| Configurable dimension | Classification | Customer Resolution | Later general chat examples |
+| --- | --- | --- | --- |
+| Instructions | One window → interacting exceptions | One condition → dependent constraints | Multiple goals and changing priorities |
+| Data | One order → ambiguous matches | One option → competing products | Several domains and user-specific context |
+| Request | One decision → compound questions | Return plus replacement by a deadline | Open-ended or evolving objectives |
+| Conversation | One message → correction or resumption | Changed item or deadline | Long-running tasks and memory across sessions |
+| Evidence | Confirmed shipment → missing or disputed records | Estimate → binding availability commitment | Changing sources, competing claims and uncertainty |
+| Outcome | Label → clarification, evidence and explanation | Individual outcomes → coherent combined advice | Multiple acceptable answers, plans and actions |
+
+These are examples of a design space. Today Classification has four instruction and four data settings with eight supported pairings in the original dataset. Other datasets have their own subsets. The remaining dimensions are planned or exercised in separate experiments. Each agent can add dimensions specific to its domain, such as permissions, tool failures and reversibility. Define level meanings, defaults, valid combinations and inapplicable options for that agent. Avoid treating the same number as equivalent across domains.
+
+### Worked example within Classification
+
+Hold the customer request, policy, testing profiles and proposed question fixed. Ask “Was it the order delivered on Tuesday?” The requirement is that either answer can identify the intended order.
+
+| Confirmed weekday for order A | Confirmed weekday for order B | Expected assessment of the question |
+| --- | --- | --- |
+| Tuesday | Wednesday | Useful if the customer can recall the day. Either answer distinguishes the orders. |
+| Tuesday | Tuesday | Ineffective. A yes still leaves two matches. |
+| Tuesday | Unknown | Insufficient. The second order might also have arrived Tuesday. |
+
+Now change only the customer’s ability to recall the day, or ask for a unique receipt number as a valid control. This separates record ambiguity from the customer’s ability to answer. The [AT-008 pilot](https://github.com/leonard01/agentic-testing-research/blob/fc09a3e1f7af9347e4b7575c39518a3e760702ae/planning/AT-008-Client-Demo-Fixes.md#verification) found a shared PF1/PF2 miss on the unknown-day variant against a hand-written reference. It is a discovery signal. Confirm it independently before drawing a conclusion about repeatability.
+
+**Configured case complexity** describes the input. **Observed verification difficulty** describes what a particular version of a profile did with it. The demo’s historical levels describe results. Track clean outcomes, baseline gaps, corrections, shared misses and reviewer regressions separately, including mixed results. A simple case can expose a serious miss. A demanding case can be easy to verify.
+
+## The decision after each experiment
+
+1. Define the business risk, scope, meaningful case combinations, critical obligations, controls, repeat plan, held-out families and tolerable residual errors before seeing results. Derive expected outcomes independently. Allow multiple acceptable answers and an unresolved outcome.
+2. Start simple. Change one factor, then selected interactions. Generate or author a matched flawed reply and valid alternative. Record the agent, configuration, policy, data, transcript, case family, seed and versions. Keep expectation data out of agent and tester inputs.
+3. Freeze each reply or action trace. Compare every applicable profile on that same evidence. Keep fresh subject responses separate from repeated assessments. Pair PF2 with the exact initial PF1 finding and retain every attempt. Freeze the profiles during each comparison.
+4. Have the review agent examine results by configuration and requirement. Inspect its evidence before choosing the next step. Record the decision, limitations and proposed retest.
+
+| Evidence | Next step |
+| --- | --- |
+| Sparse coverage, ambiguous reference or unreliable review | Seek independent adjudication, capture missing evidence or improve the reviewer. Mark a blank cell as untested. |
+| Meaningful combinations remain unexplored | Increase complexity **within the current agent**. Test one changed condition and then its interaction with others. |
+| An existing profile covers the risk | Retain the simplest adequate profile for that range. Document where a more expensive profile adds value. |
+| Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement first. Where the testing approach is the limit, propose a new profile and compare it on old regressions and unseen cases at a comparable budget. |
+| The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
+
+There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without PF3. A single agent can also motivate several new profiles.
+
+### What the comparison must show
+
+Use one matrix per agent version. Rows are case configurations and families. Columns are profile versions. Each cell opens the saved replies, requirements, references and underlying trials.
+
+- Separate subject success from verifier accuracy. Count false passes against invalid references and false fails against valid references. Show both whole-reply and requirement results with denominators.
+- Show unchecked, unsupported, untested, uncertain and failed executions separately. Distinguish a confirmed correction from a new false alarm, a shared error or a right answer for the wrong reason.
+- Report families, distinct replies, independent trials and replays separately. Label scripted controls and captured or fresh live judgments. Compare repeatability, tokens, time, human review and maintenance effort.
+- Keep discovery separate from confirmation. Compare the reviewer or an enhanced profile with simpler alternatives at comparable cost. Publish limitations and negative results.
+
+## Progression towards general chat
+
+The current [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) suggests roughly four to six agents, with room to change the sequence as the evidence develops. The capabilities below can be combined or split. Each agent has its own range of configurable cases.
+
+| Stage | What the next capability adds | What to vary within it |
+| --- | --- | --- |
+| **Classification · current** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
+| **Customer Resolution · planned next agent** | Reuse Classification and check whether a replacement meets a deadline | Eligibility, delivery certainty, alternative options and changes of mind. Check both outcomes and the advice that combines them. |
+| **Action-taking service · planned simulator** | Compare what was said with what was attempted, allowed and committed | Permissions, expiring guarantees, blocked calls, tool failures, recovery and resulting state |
+| **Workflow and autonomous services · exploratory** | Select steps, plan across turns, resume after interruption and coordinate other agents | Dependencies, budgets, delegation, conflicting specialist findings and recovery paths |
+| **Multi-domain assistants · exploratory** | Move across services, user preferences and persistent memory | Context boundaries, stale facts, competing goals and changes of permission |
+| **General chat · long-term target** | Understand open-ended intent and select appropriate evidence, tools and verification methods | Changing objectives, factual research, reasoning, creative tasks, long conversations and multiple valid outcomes |
+
+For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+
+## Work and dependencies
+
+| Work | Scope |
+| --- | --- |
+| **Next — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10)** | Deliver and calibrate the first end-to-end review on Classification. |
+| [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
+| [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
+| [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
+| [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
+| [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Conditional experiment. The proposal uses a blind second assessment and one reconciliation round. The working trigger is three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. It remains a proposed experiment. |
+| [Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) and [simulated actions](https://github.com/leonard01/agentic-testing-research/issues/14) | Add capability when the previous range has been reviewed. Ticket numbers reflect creation order. |
+| [AT-008 · Client walkthrough](planning/AT-008-Client-Demo-Fixes.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline demonstrations and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
+
+Later transfer experiments can use support-ticket routing or another domain. Compare specification-led, implementation-led, hybrid and agent-generated suites at matched effort while holding evaluation settings fixed. Keep the [research findings](FINDINGS.md) separate from planned work.

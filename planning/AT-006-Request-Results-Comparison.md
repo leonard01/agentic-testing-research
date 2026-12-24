@@ -1,6 +1,6 @@
 # AT-006 — Compare testing results by request
 
-**Status** Request comparison, case grouping and the consolidated Run tests screen are on `main`. Finding current PF1 failures is the next research step.
+**Status** Request comparison, case grouping and the consolidated Run tests screen are on `main`. The [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) is the next priority. This ticket records the original grouping design. See the [roadmap](../ROADMAP.md) for the current decision process.
 
 **Related work** [AT-004 Blind spot demo](AT-004-Clarification-Scoring-Blind-Spot.md) · [AT-005 Testing profiles](AT-005-Evaluation-Comparison-Suite.md)
 
@@ -18,7 +18,7 @@ A request may have several saved replies, including a curated example or a fresh
 
 In **Run tests → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Put the existing instruction and data complexity settings under **Advanced setup** and keep them independent. Redirect old Blind spots links to the matching case or run.
 
-These groups describe observed behaviour on saved replies with reference outcomes. The initial grouping used Decision only and One tester v1. For the next experiment, classify cases using the current **PF0** deterministic evaluator and **PF1** testing agent with deterministic evaluation. Show the revisions used so the user can distinguish current results from earlier observations.
+These groups describe observed behaviour on saved replies with reference outcomes. Preserve historical labels when replaying old results. The [agent’s configured dimensions](https://github.com/leonard01/agentic-testing-research/issues/11) are inputs chosen before testing. The [comparison view](https://github.com/leonard01/agentic-testing-research/issues/12) must keep these inputs separate from the verification history. The following table records the earlier grouping rules. See [issue #5](https://github.com/leonard01/agentic-testing-research/issues/5) for requirement-level scoring and repeatability.
 
 | Radio option | Grouping rule | Initial example |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Evaluate Level 3 first so a case with verified errors in both profiles appears i
 
 The initial saved replay gave two cases at Level 1, six at Level 2 and one at Level 3. Reassess membership as PF0 and PF1 improve. A historical failure can explain an earlier result, while current group membership reflects the current profiles.
 
-### Next Level 3 cases
+### Historical Level 3 cases
 
 Local probes reproduced these three errors under both evaluator versions of the single-tester profile. The probes passed correct scripted tester findings into the existing evaluator to isolate the effect of the deterministic checks. Add these as separate request cases after reviewing their fixture expectations.
 
@@ -44,9 +44,9 @@ Keep a valid clarification and a correctly cited shipment as controls. A second 
 
 ### Establish current PF1 limits before PF2
 
-The current PF1 handles the saved Level 3 replies that exposed problems in the earlier evaluator. Before [AT-007 starts](AT-007-PF2-Tester-and-Reviewer.md), freeze the current PF1 setup and expand the cases with realistic requests and replies that combine requirements. Include valid alternatives and failures such as a useful clarification paired with an implied refund guarantee. Establish the expected outcomes independently and keep them out of the testing agent's input.
+The [PF2 workflow](AT-007-PF2-Tester-and-Reviewer.md) is implemented. To measure the incremental benefit of review, freeze the current PF1 setup and expand the cases with realistic requests and replies that combine requirements. Include valid alternatives and failures such as a useful clarification paired with an implied refund guarantee. Establish the expected outcomes independently and keep them out of the testing agent's input.
 
-Run PF0 and PF1 on the same saved replies. Establish Level 2 examples where PF0 is wrong and PF1 is right. For the first PF2 comparison, find multiple distinct Level 3 cases where both current profiles give a reproducibly wrong verdict. Keep execution failures, unchecked requirements and uncertainty separate from incorrect verdicts. Begin PF2 only after the PF0 and PF1 cases are established.
+Run PF0 and PF1 on the same saved replies. Establish Level 2 examples where PF0 is wrong and PF1 is right. For a PF2 comparison, include both correct and incorrect initial judgments so that corrections and regressions can be measured. Keep execution failures, unchecked requirements and uncertainty separate from incorrect verdicts. Link each reviewer judgment to its exact PF1 finding and retain both records for [independent review](https://github.com/leonard01/agentic-testing-research/issues/10).
 
 ## Results view
 

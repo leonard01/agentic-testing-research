@@ -1,6 +1,6 @@
 # AT-003 — Customer service request generator
 
-**Status** Proposed for planning
+**Status** Planned as [issue #15](https://github.com/leonard01/agentic-testing-research/issues/15). Use the [per-agent configuration definitions](https://github.com/leonard01/agentic-testing-research/issues/11). The [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) starts first with existing evidence.
 
 **Related ticket** [AT-002 classification comparison UI](AT-Classification-Comparison-Ticket.md)
 
@@ -24,6 +24,12 @@ Start with synthetic order support cases for a classification agent. Each case c
 
 Allow happy paths only, unhappy paths only or a configurable mix. Support hand-picked combinations, all applicable combinations and a reproducible sample with a case limit. Preview counts and examples before generating. Exclude impossible combinations by default and allow deliberate invalid-input tests separately.
 
+## Reuse across agents
+
+Each agent defines the settings that change the work it must perform. Start with Classification’s supported instruction and data combinations. Add turn depth, ambiguity, evidence and response obligations where the fixtures support them. Customer Resolution will add deadline certainty and dependencies between outcomes. The action simulator will add authorization, sequencing and state transitions.
+
+Keep a baseline and change one setting at a time before combining dimensions. Pair each flawed example with an acceptable alternative. Record the selected settings before execution and retain them when a profile changes. A false pass, a correction or a shared miss belongs to the [results comparison](https://github.com/leonard01/agentic-testing-research/issues/12).
+
 ## Example cases
 
 Assume a fictional policy that permits refunds through day 30 inclusive. Unless stated otherwise, the customer is verified, the order is theirs and the required records are available.
@@ -46,5 +52,5 @@ Assume a fictional policy that permits refunds through day 30 inclusive. Unless 
 - [ ] Generate single and combined requests. For combined requests, check each requested outcome so a partial answer is visible.
 - [ ] Show the actual happy and unhappy path counts, skipped combinations and reasons. Flag when the requested mix cannot be achieved.
 - [ ] Keep expected outcomes separate from agent inputs. Derive them from independently defined scenario rules. A correct refusal, clarification or escalation counts as a pass.
-- [ ] Save the selected options, seed, fixture version and generated cases. Repeating the same configuration reproduces the same cases and IDs.
+- [ ] Save the agent and configuration revisions, case family, selected options, seed, fixture version and generated cases. Repeating the same configuration reproduces the same cases and IDs.
 - [ ] Reuse a saved suite across agent profiles and compare testing methods in the classification comparison UI. Show which combinations each method exercised or missed.
