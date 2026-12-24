@@ -1,6 +1,6 @@
 # AT-008 — Client demo fixes
 
-**Status** Planned. First priority, ahead of [AT-009 Action-taking agent experiment](AT-009-Action-Taking-Agent-Experiment.md).
+**Status** Implemented for review. Independent reference review and repeated live corrections remain open.
 
 ## Goal
 
@@ -24,3 +24,19 @@ Give a prospective client a short, verifiable walkthrough of the Classification 
 ## Completion
 
 The opening example works offline and every headline claim has visible supporting evidence. The repeat workflow and the delivery-age correction have tests and a live check. The current Level 3 demonstration rule still requires repeatable PF1 errors corrected by PF2. The research record can retain other outcomes, including replies both profiles score incorrectly.
+
+## Verification
+
+The [frozen baseline](AT-008-Baseline.md) predates the evaluator change. The seeded [scoring controls](../examples/agentic-testing-methods/at008-controls.mjs) reproduce the old delivery contradiction and the shared refund miss plus introduced clarification false fail. The standalone conversation control keeps the decision label and grounding correct while failing the contradictory customer message.
+
+| Live challenge/control | PF1 | PF2 |
+| --- | --- | --- |
+| T08 unknown weekday | False pass | False pass on the same requirement |
+| T08 receipt control | Matches reference | Matches reference |
+| U04 overstates stale status | Matches reference | Matches reference |
+| U04 limits claim to visible records | Matches reference | Matches reference |
+| T03 swaps delivery ages | Matches reference | Unresolved, HTTP 429 |
+| T03 correct attribution | Unresolved, HTTP 429 | Skipped |
+| Delivery-age contradiction control | Matches reference | Unresolved, HTTP 429 |
+
+The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). The shared miss is one observed live pair. No live Level 3 case qualified. The 220 proposed pairs remain a backlog.

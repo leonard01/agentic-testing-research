@@ -89,7 +89,8 @@ test('PF2 reviews one initial judgment on a curated reply and exposes the same f
     assert.equal(pf1.headline.assessment, 'False pass');
     assert.equal(pf2.headline.assessment, 'Matches reviewed outcome');
     assert.equal(pf2.checks[0].reviewAction, 'Changed');
-    assert.deepEqual(pf2.reviewSummary, { effect: 'Corrected an error', disagreements: 1, unresolved: 0 });
+    assert.deepEqual(pf2.reviewSummary, { effect: 'Requirement errors · 1 corrected', corrected: 1, shared: 0,
+      introduced: 0, disagreements: 1, unresolved: 0 });
     assert.equal(pf2.dispatched, 2);
     assert.equal(pf2.liveCalls, undefined);
     assert.equal(reviewEffect(pf2.headline, pf1.headline), 'Introduced an error');

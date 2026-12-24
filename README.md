@@ -14,15 +14,17 @@ An early proof of concept for testing agentic services. We start with a fictiona
 | **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
 | [**PF2 · Tester and reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A second agent reviews the PF1 tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
 
-**PF1 appears adequate for Classification across the most complex cases we’ve exercised so far.** It caught false passes from PF0 and matched the independently reviewed outcomes in the harder experiments, including multi-turn corrections and a return plan where closing the original return would release a replacement slot. Live comparisons have yet to demonstrate a repeatable PF1 error that PF2 corrects when the relevant requirement is explicit.
+The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Client-Demo-Fixes.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
 ## Cases in the demo
 
-| Level | Cases | What to look for |
-| --- | --- | --- |
-| **1** | 2 | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. The current profiles have no confirmed verification failures on these cases. |
-| **2** | 9 | Cases with known false verdicts cover identifying orders, missing identifiers, details a customer cannot provide, pending approval, evidence from the wrong order or source, conflicting records, and replies that combine several requirements. Some cases still need a live comparison across profiles. |
-| **3** | 0 | A case qualifies when PF1 makes a false verdict in two distinct live assessments of the same reply and PF2 matches the independent reference in both corresponding reviews. |
+| Level | What to look for |
+| --- | --- |
+| **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
+| **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
+| **3** | Two distinct live pairs must correct the same PF1 requirement error on the same reply, with no new reviewer error in either pair. |
+| **4** | A shared failure observed in a live pair. |
+| **5** | A reviewer regression observed in a live pair. |
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
@@ -43,6 +45,8 @@ npm run ui
 Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
 
 The demo runs offline without a model account. Saved examples show scripted findings or findings captured from live evaluations of fictional data. The [findings](FINDINGS.md) describe the experiments and their limits.
+
+For a client trial, agree the requirements and reference outcomes first. Select objective checks for facts that can be verified and use a tester for contextual judgments. Run a fixed set of requests against the release candidate, retain its original replies and evidence, and review disagreements, unclear outcomes and suspect passes before using results as a release signal.
 
 ## Design for practical testing
 

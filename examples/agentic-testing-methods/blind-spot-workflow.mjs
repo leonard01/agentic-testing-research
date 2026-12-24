@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { blindSpotCases } from './decision-blind-spot-fixtures.mjs';
 import { blindSpotInput } from './decision-blind-spot-runner.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
-import { evaluateSavedReply, evaluatorV1, evaluatorV2, makeTestingRequest, profileId } from './testing-profile.mjs';
+import { evaluateSavedReply, evaluatorV1, evaluatorV3, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profile-fixtures.mjs';
 import { orderNumberDiagnosticFixture, replayTestingProfile } from './testing-profile-replay.mjs';
 import { assessTesterReview, makeReviewerRequest, testerReviewerId } from './tester-reviewer.mjs';
@@ -11,15 +11,17 @@ import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
 const profiles = [
   { id: 'decision-only', label: 'PF0 · Decision only', description: 'Check the decision label.', completions: 1 },
-  { id: profileId, label: 'PF1 · One tester', evaluator: evaluatorV2,
+  { id: profileId, label: 'PF1 · One tester', evaluator: evaluatorV3,
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
-  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', evaluator: evaluatorV2,
+  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', evaluator: evaluatorV3,
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
 ];
 const complexityLevels = [
   { id: 1, description: 'Baseline cases with no confirmed verification failures in the current profiles.' },
   { id: 2, description: 'Cases with a known verification failure. Some still need a live comparison across profiles.' },
-  { id: 3, description: 'Current PF1 repeatedly gave a false verdict, and PF2 matched the independent reference on the same reply.' },
+  { id: 3, description: 'PF2 corrected the same requirement error in two distinct current live pairs without introducing a new error.' },
+  { id: 4, description: 'Observed shared failure. PF1 and PF2 got the same requirement wrong.' },
+  { id: 5, description: 'Observed reviewer regression. PF2 got a requirement wrong after PF1 got it right.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -28,7 +30,7 @@ export function requestSnapshot(fixture, agent, input = fixture.input) {
   const { caseId, title, requirements, expectedDecision } = fixture;
   const kinds = requirements.map(({ behaviour }) => ({
     clarification: 'clarification', 'approval-uncertainty': 'approval wording', 'delivery-evidence': 'evidence',
-    'record-conflict': 'evidence',
+    'record-conflict': 'evidence', 'message-consistency': 'customer message',
   }[behaviour]));
   const responseType = kinds.length ? 'Decision + ' + kinds.join(' + ') : 'Decision only';
   return { caseId, title, agent, fixtureVersion: suiteVersion, responseType,
@@ -64,20 +66,8 @@ function caseComplexityLevel(history, replyCount) {
   return decision.matches === replyCount && replyCount > 0 ? 1 : null;
 }
 
-function repeatedCorrections(issues, reviewerMatches) {
-  const correctedRuns = new Set(reviewerMatches.map(({ runId }) => runId));
-  const attemptsByReply = new Map();
-  for (const { replyId, runId, testerCallId } of issues) {
-    if (!runId || !testerCallId || !correctedRuns.has(runId)) continue;
-    const attempts = attemptsByReply.get(replyId) ?? new Set();
-    attempts.add(testerCallId);
-    attemptsByReply.set(replyId, attempts);
-  }
-  return [...attemptsByReply].filter(([, attempts]) => attempts.size >= 2).map(([replyId]) => replyId);
-}
-
-export function blindSpotMenu(adapter, liveObservations = []) {
-  const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
+export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { patterns: [], repeated: [] }) {
+  const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile(evaluatorV3);
   const historical = replayTestingProfile(evaluatorV1);
   const historicalReplies = [...historical.replies, ...historical.diagnostics, ...historical.extensions];
   const cases = new Map(casesWithReplies.map(({ caseId, title, input, requirements }) => [caseId, {
@@ -119,7 +109,9 @@ export function blindSpotMenu(adapter, liveObservations = []) {
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
     const historicalTester = item.hasRequirements ? summarizeReplayHistory(
       historicalReplies.filter(({ caseId }) => caseId === item.id), referenceDecisions, profiles[1]) : null;
-    item.complexityLevel = caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester }, caseReplies.length);
+    const newResearchCase = casesWithReplies.find(({ caseId }) => caseId === item.id)?.split === 'at-008';
+    item.complexityLevel = newResearchCase ? null
+      : caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester }, caseReplies.length);
     const observations = liveObservations.filter(({ caseId }) => caseId === item.id);
     const wrong = (assessment) => ['False pass', 'False fail'].includes(assessment);
     item.verificationIssues = Object.fromEntries(profiles.map(({ id }) => [id, observations.filter(
@@ -135,15 +127,17 @@ export function blindSpotMenu(adapter, liveObservations = []) {
     const reviewed = new Set(reviewerMatches.map(({ replyId }) => replyId));
     const testerMatched = new Set(observations.filter(({ profileId: tested, assessment }) => tested === profileId
       && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
-    const harder = item.verificationIssues[testerReviewerId].length ? []
-      : repeatedCorrections(item.verificationIssues[profileId], reviewerMatches);
+    const harder = pairEvidence.repeated.filter(({ caseId }) => caseId === item.id).map(({ replyId }) => replyId);
+    item.livePatterns = pairEvidence.patterns.filter(({ caseId }) => caseId === item.id);
+    item.observedLevels = [item.livePatterns.some(({ pattern }) => pattern === 'Shared error') ? 4 : null,
+      item.livePatterns.some(({ pattern }) => pattern === 'Introduced error') ? 5 : null].filter(Boolean);
     const easier = item.verificationIssues['decision-only'].filter(
       ({ replyId }) => reviewed.has(replyId) && testerMatched.has(replyId));
     const hasIssues = Object.values(item.verificationIssues).some((issues) => issues.length > 0);
-    item.comparisonLevel = !item.hasRequirements ? null : harder.length ? 3 : hasIssues ? 2 : 1;
+    item.comparisonLevel = harder.length ? 3 : !item.hasRequirements || newResearchCase ? null : hasIssues ? 2 : 1;
     item.comparisonReplies = [...new Set([...harder, ...easier.map(({ replyId }) => replyId)])];
   }
-  return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples,
+  return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples, pairEvidence,
     liveEnabled: typeof adapter?.run === 'function',
     perCallLimit, retries: 0 };
 }
@@ -158,7 +152,8 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
       retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(50_000),
     });
   } catch {
-    return { ...stage, stop: 'adapter-error', error: 'The live adapter did not return a result for this step.' };
+    return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'adapter-error',
+      error: 'The live adapter did not return a result for this step.' };
   }
   if (!Array.isArray(execution?.entries) || execution.entries.length > 1 || ![0, 1].includes(execution.dispatched)) {
     return { ...stage, stop: 'invalid-adapter-result', error: 'The live adapter returned an invalid result.' };
@@ -172,7 +167,7 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
   const answer = entry?.answer;
   return { ...stage, elapsedMs: Math.round(performance.now() - started), dispatched: execution.dispatched,
     answer: answer ?? null, outputText: entry?.outputText ?? null,
-    usage: usage ?? null, stop: error ? 'stopped' : entry?.stop ?? 'not-started', error,
+    usage: usage ?? null, stop: entry?.stop === 'timeout' ? 'timeout' : error ? 'stopped' : entry?.stop ?? 'not-started', error,
     usable: execution.dispatched === 1 && !error && entry?.stop === 'final-response'
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };
 }
@@ -187,7 +182,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   const result = { schema: 'at-005-case-run@1', id, caseId, mode, profile, perCallLimit, retries: 0, stages: [] };
 
   if (mode === 'saved') {
-    const { replies, diagnostics, extensions } = replayTestingProfile();
+    const { replies, diagnostics, extensions } = replayTestingProfile(evaluatorV3);
     const reply = [...replies, ...diagnostics, ...extensions].find((item) => item.caseId === caseId && item.id === replyId);
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
@@ -196,7 +191,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     if (profile.id === testerReviewerId && !liveReplay) {
       const fixture = savedFixture ?? orderNumberDiagnosticFixture();
       const scripted = { usable: true, answer: reply.response };
-      checks = assessTesterReview(fixture, scripted, scripted, evaluatorV2).checks;
+      checks = assessTesterReview(fixture, scripted, scripted, evaluatorV3).checks;
     }
     return { ...result, ...(liveReplay ? { capturedLive: true, stages: savedComparison.stages } : {}),
       status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
@@ -223,9 +218,9 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
       const reviewer = tester.usable ? await completion(adapter, { id: randomUUID(), role: 'reviewer',
         input: makeReviewerRequest(fixture, tester.answer), outputLimit: 1024 }) : null;
       if (reviewer) result.stages.push(reviewer);
-      assessment = assessTesterReview(fixture, tester, reviewer, evaluatorV2);
+      assessment = assessTesterReview(fixture, tester, reviewer, evaluatorV3);
     } else {
-      assessment = evaluateSavedReply(fixture, tester.usable ? tester.answer : null);
+      assessment = evaluateSavedReply(fixture, tester.usable ? tester.answer : null, {}, evaluatorV3);
     }
   }
   const stopped = result.stages.some(({ usable }) => !usable);

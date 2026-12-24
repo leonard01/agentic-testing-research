@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,7 +13,7 @@ import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { blindSpotMenu, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
-import { compareRequest, executeComparisonProfile, liveVerificationObservations, replayRequestComparisons,
+import { compareRequest, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
@@ -136,11 +137,15 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations()));
+      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()));
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
       json(response, 200, requestComparisonMenu());
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/request-results/controls') {
+      json(response, 200, replayDemoControls());
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results/summary') {
@@ -155,7 +160,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
     if (request.method === 'GET' && path.startsWith('/api/request-results?')) {
       try {
         const params = new URLSearchParams(path.slice(path.indexOf('?') + 1));
-        json(response, 200, compareRequest(params.get('case'), params.get('reply') || undefined, classificationAdapter));
+        json(response, 200, compareRequest(params.get('case'), params.get('reply') || undefined, classificationAdapter,
+          undefined, params.get('attempt') || undefined));
       } catch (error) {
         json(response, 400, { error: error.message });
       }
@@ -188,7 +194,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       const workflow = path === '/api/blind-spots/run';
       const profileRun = path === '/api/request-results/run';
       const single = path === '/api/classification/run';
-      const configKeys = workflow || profileRun ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
+      const configKeys = profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
+        : workflow ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
@@ -217,7 +224,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       try {
         let result;
         try {
-          if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
+          if (profileRun && body.action !== undefined) result = await executeFreshAttempt(body.id, body, classificationAdapter);
+          else if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
           else if (workflow) {
             const savedComparison = body.mode === 'saved' && body.profileId !== 'decision-only' && body.replyId
               ? compareRequest(body.caseId, body.replyId, classificationAdapter).results.find(

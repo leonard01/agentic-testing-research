@@ -50,12 +50,20 @@
         <select id="result-data" data-data><option value="">All data levels</option></select></div>
       <div><label for="result-case">Request</label><select id="result-case" data-case></select></div>
       <div><label for="result-reply">Reply</label><select id="result-reply" data-reply disabled></select></div>
+      <div><label for="result-pattern">Live observation</label>
+        <select id="result-pattern" data-pattern><option value="">All observations</option>
+          <option value="Shared error">Level 4 · Shared failure</option>
+          <option value="Introduced error">Level 5 · Reviewer regression</option></select></div>
     </section>
     <p data-status role="status">Loading request results…</p>
     <div data-results></div>
     <details class="panel" data-suite>
       <summary>Offline suite results by profile</summary>
       <div data-suite-content></div>
+    </details>
+    <details class="panel">
+      <summary>Apply this workflow to your agent</summary>
+      <p>Agree on the requirements and have a separate reviewer check representative reference replies. Automate checks for facts the records settle and use a tester for contextual judgments. Run the same requests on a release candidate and retain its replies and evidence. Review uncertain findings and suspect passes before making a release decision.</p>
     </details>
   </main>
   <script type="module">

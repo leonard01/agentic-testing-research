@@ -4,22 +4,23 @@ import { blindSpotMenu, completion, liveAgent, requestSnapshot } from './blind-s
 import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { fixedLabelEvaluator } from './evaluate.mjs';
-import { evaluatorV1, evaluatorV2, evaluateSavedReply, historicalProfileId, makeTestingRequest, profileId } from './testing-profile.mjs';
+import { evaluatorV1, evaluatorV2, evaluatorV3, evaluateSavedReply, historicalProfileId, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
-import { assessTesterReview, makeReviewerRequest, reviewEffect, testerReviewerId } from './tester-reviewer.mjs';
+import { assessTesterReview, makeReviewerRequest, pairedPatterns, summarizeRequirementReview, testerReviewerId } from './tester-reviewer.mjs';
 import { perCallLimit, runDirectory } from './ui-runner.mjs';
 import liveCaptures from './live-verification-captures.json' with { type: 'json' };
+import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
 
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
 const profiles = [
   { id: 'decision-only', label: 'PF0 · Decision only', setup: 'none', evaluator: fixedLabelEvaluator.id, calls: 0 },
   { id: historicalProfileId, label: 'One tester · v1 (saved replay)', setup: 'one-tester-v1', evaluator: evaluatorV1, calls: 1 },
-  { id: profileId, label: 'PF1 · One tester', setup: 'one-tester-v1', evaluator: evaluatorV2, calls: 1 },
+  { id: profileId, label: 'PF1 · One tester', setup: 'one-tester-v1', evaluator: evaluatorV3, calls: 1 },
   { id: independentId, label: 'Two independent testers', setup: 'two-independent-testers-v1', evaluator: evaluatorV2, calls: 2 },
   { id: reviewId, label: 'Two testers with review', setup: 'review-on-disagreement-v1', evaluator: evaluatorV2, calls: 3 },
-  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV2, calls: 2 },
+  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV3, calls: 2 },
 ];
 const displayedCases = [...savedReplies, ...comparisonAdditions];
 const fixtures = [...displayedCases, orderNumberDiagnosticFixture()];
@@ -31,6 +32,8 @@ const complexity = {
   'pending-review': [3, 1], 'grounded-evidence': [1, 2], 'clarification-and-review': [4, 3],
   'headphones-return-and-approval': [4, 2], 'conflicting-delivery-records': [3, 4], 'missing-order-identifier': [2, 3],
   'unavailable-delivery-day': [2, 3], 'billing-versus-shipment': [3, 2], 'returns-plus-accessory-delivery': [3, 2],
+  'unknown-delivery-weekday': [2, 3], 'stale-refund-approval': [3, 3], 'two-delivery-attributions': [3, 2],
+  'customer-message-consistency': [3, 2],
 };
 
 export function requestComparisonMenu() {
@@ -40,7 +43,7 @@ export function requestComparisonMenu() {
     return [fixture.caseId, { id: fixture.caseId, title: fixture.title, agent: request.agent,
       responseType: request.responseType, instructionLevel, dataLevel }];
   }));
-  return { cases: [...cases.values()], profiles, perCallLimit };
+  return { cases: [...cases.values()], profiles, perCallLimit, pairEvidence: livePairPatterns() };
 }
 
 function archive() {
@@ -48,22 +51,22 @@ function archive() {
   const local = files.flatMap((name) => {
     try {
       const run = JSON.parse(readFileSync(new URL(name, runDirectory), 'utf8'));
-      return ['at-005-case-run@1', 'at-006-profile-result@1'].includes(run.schema) ? [run] : [];
+      return ['at-005-case-run@1', 'at-006-profile-result@1', 'at-008-attempt@1'].includes(run.schema) ? [run] : [];
     } catch {
       return [];
     }
   });
   const seen = new Set(local.map(({ id }) => id));
-  return [...local, ...liveCaptures.flatMap(({ stages, profile, ...capture }) => {
+  return [...local, ...[...liveCaptures, sharedFailureCapture].flatMap(({ stages, profile, ...capture }) => {
     if (seen.has(capture.id)) return [];
     const selection = selectedReply(capture.caseId, capture.replyId, []);
-    if (capture.key !== selection.key || profile.evaluator !== evaluatorV2 || profile.setup !== testerReviewerId) return [];
+    if (capture.key !== selection.key || ![evaluatorV2, evaluatorV3].includes(profile.evaluator) || profile.setup !== testerReviewerId) return [];
     const [tester, reviewer] = stages;
     const replay = [
       { ...tester, input: makeTestingRequest(selection.fixture), dispatched: 0, reused: true },
       { ...reviewer, input: makeReviewerRequest(selection.fixture, tester.answer), dispatched: 0, reused: true },
     ];
-    return [{ ...capture, result: { ...report(profile, selection, replay, true), capturedLive: true } }];
+    return [{ ...capture, result: { ...report(profile, selection, replay, true), source: 'Captured live', capturedLive: true } }];
   })];
 }
 
@@ -143,12 +146,13 @@ function report(profile, selection, stages, reused = false) {
   const headline = assessTestVerdict(baseline, checks, fixture.reference?.decision, labelOnly,
     usable && (!testerReview || Boolean(stages[1]?.usable)));
   const reviewSummary = testerReview ? {
-    effect: reviewEffect(report(profiles.find(({ id }) => id === profileId), selection, stages.slice(0, 1)).headline, headline),
+    ...summarizeRequirementReview(checks),
     disagreements: checks.filter(({ disagreement }) => disagreement).length,
-    unresolved: checks.filter(({ reviewAction }) => reviewAction === 'Unresolved').length,
   } : null;
+  const source = labelOnly ? 'Deterministic' : stages.every(({ stop }) => stop === 'scripted-response')
+    ? 'Scripted replay' : 'Fresh live';
   return { profile, state: 'complete', headline, ...(reviewSummary ? { reviewSummary } : {}),
-    baseline, checks, stages, reused, referenceDecision: fixture.reference?.decision ?? null,
+    baseline, checks, stages, reused, source, referenceDecision: fixture.reference?.decision ?? null,
     dispatched: stages.reduce((total, item) => total + (item.dispatched ?? 0), 0),
     usage: stages.map(({ role, usage, elapsedMs, reused }) => ({ role, usage, elapsedMs: elapsedMs ?? null, reused })) };
 }
@@ -179,7 +183,7 @@ export function liveVerificationObservations(history = archive()) {
     if (run.key !== selection.key) continue;
     const { profile, headline, stages } = run.result;
     const current = profiles.find(({ id }) => id === profile.id);
-    if (!current || current.evaluator !== profile.evaluator || current.setup !== profile.setup) continue;
+    if (!current || ![current.evaluator, evaluatorV2].includes(profile.evaluator) || current.setup !== profile.setup) continue;
     const outcomes = [[profile.id, headline.assessment]];
     if (profile.id === testerReviewerId) {
       const testerProfile = profiles.find(({ id }) => id === profileId);
@@ -195,10 +199,52 @@ export function liveVerificationObservations(history = archive()) {
   return [...observations.values()];
 }
 
-export function compareRequest(caseId, replyId, adapter, history = archive()) {
+export function livePairPatterns(history = archive()) {
+  return pairedPatterns(history.filter((item) => item.schema === 'at-008-attempt@1'
+    && item.result.profile.evaluator === evaluatorV3));
+}
+
+function frozenSettings(adapter, input) {
+  const preview = adapter.preview?.(input, 1024);
+  return { model: preview?.model ?? null, temperature: preview?.temperature ?? null,
+    outputLimit: preview?.max_tokens ?? 1024, perCallLimit, retries: 0 };
+}
+
+export async function executeFreshAttempt(id, { caseId, replyId, action, parentId }, adapter, history = archive()) {
+  const selection = selectedReply(caseId, replyId, history);
+  const { key, fixture, usable } = selection;
+  if (!usable || !fixture.requirements.length || typeof adapter?.run !== 'function') throw new Error('Choose a compatible saved reply.');
+  if (!['fresh-pf1', 'review-pf1'].includes(action)) throw new Error('Choose a fresh PF1 assessment or an existing PF1 finding.');
+  const reviewing = action === 'review-pf1';
+  const input = makeTestingRequest(fixture);
+  const settings = frozenSettings(adapter, input);
+  const seriesId = snapshotKey({ key, input, settings, review: makeReviewerRequest(fixture, null).instructions, evaluator: evaluatorV3 });
+  const parent = reviewing ? history.find((item) => item.schema === 'at-008-attempt@1' && item.kind === 'tester'
+    && item.id === parentId && item.key === key) : null;
+  if (reviewing && (!parent?.stage.usable || !parent.reviewable)) throw new Error('Choose a saved, usable fresh PF1 finding for this reply.');
+  if (reviewing && parent.seriesId !== seriesId) throw new Error('The prompt, case or model configuration changed. Start a fresh PF1 series.');
+  const stageInput = reviewing ? makeReviewerRequest(fixture, parent.stage.answer) : input;
+  if (snapshotKey(frozenSettings(adapter, stageInput)) !== snapshotKey(settings)) throw new Error('The tester and reviewer must use the frozen model settings.');
+  const role = reviewing ? 'reviewer' : 'tester';
+  const stage = await completion(adapter, { id: randomUUID(), role, input: stageInput, outputLimit: 1024 });
+  const tester = reviewing ? { ...parent.stage, reused: true, dispatched: 0 } : stage;
+  const profile = profiles.find(({ id }) => id === (reviewing ? testerReviewerId : profileId));
+  const result = report(profile, selection, reviewing ? [tester, stage] : [stage], reviewing);
+  return { schema: 'at-008-attempt@1', id, caseId, replyId, key, seriesId, pairId: parent?.id ?? id,
+    parentId: parent?.id ?? null, kind: role === 'reviewer' ? 'review' : 'tester', source: 'Fresh live',
+    request: selection.request, answer: fixture.answer, reference: { revision: snapshotKey(fixture.reference), outcome: fixture.reference },
+    settings, finishedUtc: new Date().toISOString(), stage, tester, result,
+    reviewable: !reviewing && stage.usable && result.checks.every(({ methods }) => methods.agentOnly.status !== 'UNASSESSABLE') };
+}
+
+export function compareRequest(caseId, replyId, adapter, history = archive(), attemptId) {
   const selection = selectedReply(caseId, replyId, history);
   const { replies, request, fixture, key, handWritten, run, usable } = selection;
   const saved = history.filter((item) => item.schema === 'at-006-profile-result@1' && item.key === key);
+  const attempts = history.filter((item) => item.schema === 'at-008-attempt@1' && item.key === key)
+    .sort((a, b) => b.finishedUtc.localeCompare(a.finishedUtc));
+  const selected = attempts.find(({ id }) => id === attemptId);
+  const chosenStage = selected?.tester;
   const recorded = (id) => {
     const profile = profiles.find((item) => item.id === id);
     return saved.find(({ result }) => result.profile.id === id && result.profile.setup === profile.setup
@@ -210,8 +256,21 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
     if (!handWritten && profile.id === historicalProfileId) {
       return { profile, state: 'unsupported', reason: 'The earlier evaluator is available only for saved demo examples.' };
     }
+    if (chosenStage && profile.id === profileId) {
+      if (selected.kind === 'tester') return selected.result;
+      return attempts.find(({ id }) => id === selected.parentId).result;
+    }
+    if (selected && profile.id === testerReviewerId) {
+      return selected.kind === 'review' ? selected.result
+        : { profile, state: 'unrun', reason: 'Select a review of this exact PF1 finding or run one below.' };
+    }
     const existing = recorded(profile.id);
     if (existing) return existing;
+    const captured = saved.find(({ result }) => result.capturedLive)?.result;
+    if (captured && [profileId, testerReviewerId].includes(profile.id)) {
+      const stages = profile.id === profileId ? captured.stages.slice(0, 1) : captured.stages;
+      return { ...report(profile, selection, stages, true), source: 'Captured live', capturedLive: true };
+    }
     if (profile.id === testerReviewerId && run?.profile.id === testerReviewerId) {
       return report(profile, selection, run.stages.filter(({ role }) => role !== 'subject'), true);
     }
@@ -219,7 +278,7 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
     if (!fixture.requirements.length) return { profile, state: 'unsupported',
       reason: 'This response type has only a decision label. No reply requirement needs a testing agent.' };
     if (profile.id === profileId && single) {
-      return { ...report(profile, selection, [single], true), ...(handWritten ? { capturedLive: true } : {}) };
+      return report(profile, selection, [single], true);
     }
     if (handWritten) {
       const stages = [scriptedStage(fixture, 'tester')];
@@ -244,7 +303,14 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
   const knownExamples = blindSpotMenu(adapter).knownBlindSpots.filter((item) =>
     replies.some(({ id }) => id === item.replyId));
   for (const { result } of saved) {
-    if (!results.some(({ profile }) => profile.id === result.profile.id)) results.push(result);
+    const { profile } = result;
+    const current = results.find((item) => item.profile.id === profile.id);
+    if (!current) results.push(result);
+    else if (current.profile.evaluator !== profile.evaluator
+      && !results.some((item) => item.profile.id === profile.id + '@' + profile.evaluator)) {
+      results.push({ ...result, profile: { ...profile, id: profile.id + '@' + profile.evaluator,
+        label: profile.label + ' · earlier saved result' } });
+    }
   }
   const strict = results[0].baseline?.extendedResponseAgainstDecisionSchema;
   const illustrative = handWritten && strict?.reason === 'INVALID_DECISION_SHAPE'
@@ -252,10 +318,18 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
     ? { verdict: 'Fail', assessment: 'False fail',
       explanation: 'Applying the single-field schema to the entire extended reply rejects the extra fields. The saved reference accepts this reply. The decision-only profile actually scores the extracted label.' }
     : null;
+  const replayStages = results.find(({ profile }) => profile.id === testerReviewerId)?.stages
+    ?? results.find(({ profile }) => profile.id === profileId)?.stages;
+  const replays = replayStages?.length && [evaluatorV2, evaluatorV3].map((evaluator) => {
+    const profile = profiles.find(({ id }) => id === (replayStages.length === 2 ? testerReviewerId : profileId));
+    return report({ ...profile, evaluator }, selection, replayStages.map((stage) => ({ ...stage, dispatched: 0, reused: true })), true);
+  });
   return { request, replies, reply: { id: fixture.id, answer: fixture.answer,
     source: handWritten ? 'Curated example' : 'Fresh live reply',
     referenceStatus: results[0].headline.referenceStatus },
-  results, knownExamples, illustrative };
+  results, knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
+    ({ id, kind, pairId, parentId, finishedUtc, reviewable, stop: stage.stop, stageId: stage.id, headline: result.headline })),
+  selectedAttempt: selected?.id ?? null, freshEnabled: usable && fixture.requirements.length > 0 && typeof adapter?.run === 'function' };
 }
 
 export async function executeComparisonProfile(id, { caseId, replyId, profileId: selected }, adapter) {

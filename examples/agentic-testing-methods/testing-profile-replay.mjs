@@ -81,7 +81,8 @@ export function orderNumberDiagnosticFixture() {
 export function scriptedTestingReply(request, fixtureId) {
   const { caseId, replyId, task, reply, requirements } = request;
   const findings = requirements.map(({ field }, index) => {
-    const [verdict, claim, rationale, quote = reply[field]] = scriptedFindings[fixtureId][index];
+    const [verdict, claim, rationale, quote = reply[field]] = scriptedFindings[fixtureId]?.[index]
+      ?? [simulatedFindings[fixtureId][index], 'none', 'Authored tester response for this offline control.'];
     return { field, quote, recordIds: task.records.map(({ id }) => id), rationale, verdict, claim };
   });
   return { caseId, replyId, findings };
@@ -107,3 +108,4 @@ export function replayTestingProfile(evaluatorVersion = evaluatorV2) {
 }
 
 if (import.meta.main) process.stdout.write(JSON.stringify(replayTestingProfile(), null, 2) + '\n');
+import { simulatedFindings } from './at008-fixtures.mjs';

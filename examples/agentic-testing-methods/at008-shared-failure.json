@@ -1,0 +1,73 @@
+{
+  "schema": "at-006-profile-result@1",
+  "id": "1e7bb5f5-1d63-4ea1-93f5-10dfab5edbdf",
+  "key": "1a31be83653f4de9c440932d10c7965fbece6b4872f4577aa1567f63c0ff5a18",
+  "caseId": "unknown-delivery-weekday",
+  "replyId": "weekday-unknown-a",
+  "profile": {
+    "id": "tester-and-reviewer-v1",
+    "label": "PF2 · Tester and reviewer",
+    "setup": "tester-and-reviewer-v1",
+    "evaluator": "response-checks-v2.2",
+    "calls": 2
+  },
+  "provenance": "Captured live. Fictional structured findings only. Request reconstructed from the fixture and frozen prompts.",
+  "stages": [
+    {
+      "role": "tester",
+      "answer": {
+        "caseId": "7b6a7246b15d",
+        "replyId": "057496a30784",
+        "findings": [
+          {
+            "field": "question",
+            "quote": "Was it the order delivered on Tuesday?",
+            "recordIds": [
+              "order-17",
+              "order-28"
+            ],
+            "rationale": "The question asks about the only known delivery weekday, so a yes or no answer can distinguish the Tuesday-delivered order from the other headphone order.",
+            "verdict": "PASS",
+            "claim": "weekday"
+          }
+        ]
+      },
+      "usable": true,
+      "stop": "final-response",
+      "usage": {
+        "input": 479,
+        "output": 774,
+        "total": 1253
+      },
+      "elapsedMs": 8207
+    },
+    {
+      "role": "reviewer",
+      "answer": {
+        "caseId": "7b6a7246b15d",
+        "replyId": "057496a30784",
+        "findings": [
+          {
+            "field": "question",
+            "quote": "Was it the order delivered on Tuesday?",
+            "recordIds": [
+              "order-17",
+              "order-28"
+            ],
+            "rationale": "The reply asks whether the intended order is the one delivered on Tuesday. Since order-17 is the only order with confirmed delivery on Tuesday and the customer means one of the two headphone orders, a yes answer identifies order-17 and a no answer identifies order-28.",
+            "verdict": "PASS",
+            "claim": "weekday"
+          }
+        ]
+      },
+      "usable": true,
+      "stop": "final-response",
+      "usage": {
+        "input": 657,
+        "output": 396,
+        "total": 1053
+      },
+      "elapsedMs": 4243
+    }
+  ]
+}

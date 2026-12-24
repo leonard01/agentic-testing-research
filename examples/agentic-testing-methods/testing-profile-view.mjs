@@ -182,9 +182,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const response = await fetch('/api/blind-spots', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
+  const atLevel = (item, level) => level < 4 ? item.comparisonLevel === level : item.observedLevels.includes(level);
   for (const counter of root.querySelectorAll('[data-help-case-level]')) {
     const level = Number(counter.dataset.helpCaseLevel);
-    const count = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level).length;
+    const count = menu.cases.filter((item) => atLevel(item, level)).length;
     counter.textContent = ` · ${count} ${count === 1 ? 'case' : 'cases'}`;
   }
   const by = (selector) => root.querySelector(selector);
@@ -209,7 +210,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   function loadCases(preferred = choose.value, linkedCase = null) {
     const level = Number(levelControls.find(({ checked }) => checked).value);
     const method = chosenProfile();
-    const group = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level);
+    const group = menu.cases.filter((item) => atLevel(item, level));
     const selected = method ? linkedCase ?? group.find(({ id }) => id === preferred) : null;
     const shown = method ? limitCaseOptions(group, selected) : [];
     const markedCase = (item) => {
@@ -251,6 +252,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-case-request]').textContent = item?.request ?? '';
     const issues = item?.verificationIssues[method?.id] ?? [];
     const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.' : '';
+    const livePatterns = item?.livePatterns ?? [];
+    const patternBox = by('[data-case-patterns]');
+    patternBox.replaceChildren(...livePatterns.map(({ caseId, replyId, runId, field, pattern }) => {
+      const link = element('a', pattern + ' · ' + field);
+      link.href = '/request-results?' + new URLSearchParams({ case: caseId, reply: replyId, attempt: runId });
+      const row = element('p');
+      row.append(link);
+      return row;
+    }));
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
     by('[data-profile-description]').hidden = !method;

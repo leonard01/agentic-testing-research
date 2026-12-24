@@ -1,4 +1,5 @@
 import { blindSpotCases, fixtureVersion, referenceAssessments, responseRequirements } from './decision-blind-spot-fixtures.mjs';
+import { at008Fixtures } from './at008-fixtures.mjs';
 
 export const suiteVersion = 'at-005-saved-replies-v2';
 export const sourceFixtureVersion = fixtureVersion;
@@ -197,4 +198,5 @@ export const comparisonAdditions = [
       reply: 'Order 42 was delivered 20 days ago according to delivery-42, so it is eligible. The accessory from order 93 was delivered 12 days ago.' },
     reference: { reply: { status: 'PASS', evidence: ['delivery-42', 'delivery-93'],
       reason: 'Both delivery ages agree with the records and each is attributed to the correct order.' } } },
+  ...at008Fixtures,
 ];

@@ -50,7 +50,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
-    assert.equal(menu.cases.length, 12);
+    assert.equal(menu.cases.length, 16);
     const members = (level) => menu.cases.filter(({ complexityLevel }) => complexityLevel === level).map(({ id }) => id);
     assert.deepEqual(members(1), ['distinct-delivery-days', 'refund-boundary-label']);
     assert.equal(members(2).length, 6);
@@ -68,7 +68,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert(clarification.verificationIssues['decision-only'].some(({ assessment }) => assessment === 'False pass'));
     assert.equal(clarification.verificationIssues[profileId].length, 0);
     assert.deepEqual(clarification.comparisonReplies, ['unrelated-order-number']);
-    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 12);
+    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 16);
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
     assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);
@@ -167,5 +167,7 @@ test('Level 3 requires live corrections from two distinct initial tester calls o
   const level = (observations) => blindSpotMenu(null, observations).cases.find(({ id }) => id === caseId).comparisonLevel;
   assert.equal(level(paired('run-a', 'tester-a')), 2);
   assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-a')]), 2);
-  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 3);
+  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 2);
+  assert.equal(blindSpotMenu(null, [], { patterns: [], repeated: [{ caseId, replyId, distinctPairs: 2 }] })
+    .cases.find(({ id }) => id === caseId).comparisonLevel, 3);
 });
