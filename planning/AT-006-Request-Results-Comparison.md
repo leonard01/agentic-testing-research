@@ -1,6 +1,6 @@
 # AT-006 — Compare testing results by request
 
-**Status** Request comparison is on `main`. Case grouping and the consolidated Run tests screen are implemented on the feature branch.
+**Status** Request comparison, case grouping and the consolidated Run tests screen are on `main`. Finding current PF1 failures is the next research step.
 
 **Related work** [AT-004 Blind spot demo](AT-004-Clarification-Scoring-Blind-Spot.md) · [AT-005 Testing profiles](AT-005-Evaluation-Comparison-Suite.md)
 
@@ -18,17 +18,17 @@ A request may have several saved replies, including a curated example or a fresh
 
 In **Run tests → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Put the existing instruction and data complexity settings under **Advanced setup** and keep them independent. Redirect old Blind spots links to the matching case or run.
 
-These groups describe observed behaviour on saved replies with reference outcomes. Use the existing **Decision only** profile and **One tester · v1** for the initial grouping. Show the versions used so that a newer profile's performance can be compared without rewriting earlier findings.
+These groups describe observed behaviour on saved replies with reference outcomes. The initial grouping used Decision only and One tester v1. For the next experiment, classify cases using the current **PF0** deterministic evaluator and **PF1** testing agent with deterministic evaluation. Show the revisions used so the user can distinguish current results from earlier observations.
 
 | Radio option | Grouping rule | Initial example |
 | --- | --- | --- |
 | **Level 1** | Every saved reply in the case has a verified decision-only result that agrees with its reference. No confirmed testing-agent error has been observed for the designated profile. | Check the inclusive day-30 boundary. A correct rejection of a bad reply counts as a matching result. |
-| **Level 2** | Decision only has a confirmed false pass or false fail. One tester · v1 matches the references on the same saved replies. | Preserve uncertainty during review. The decision-only profile passes a reply that promises an unapproved refund. |
-| **Level 3** | One tester · v1 has a confirmed false pass or false fail. | Identify the order. Its unrelated-purchase example exposes the deterministic override in the testing-agent profile. |
+| **Level 2** | PF0 has a confirmed false pass or false fail. The current PF1 matches the references on the same saved replies. | Preserve uncertainty during review. PF0 passes a reply that promises an unapproved refund. |
+| **Level 3** | The current PF1 has a confirmed false pass or false fail. | Find requests where the current tester still misjudges a meaningful requirement. |
 
 Evaluate Level 3 first so a case with verified errors in both profiles appears in one group. Missing, unsupported or unresolved results do not count as a verified match or a confirmed error. If the evidence is insufficient to assign a group, explain why and keep it out of the three verified groups. A fresh reply can still pass in any group.
 
-The initial saved replay gives two cases at Level 1, six at Level 2 and one at Level 3. Keep the rules and membership together so new groups can be introduced without changing what Levels 1–3 mean.
+The initial saved replay gave two cases at Level 1, six at Level 2 and one at Level 3. Reassess membership as PF0 and PF1 improve. A historical failure can explain an earlier result, while current group membership reflects the current profiles.
 
 ### Next Level 3 cases
 
@@ -41,6 +41,12 @@ Local probes reproduced these three errors under both evaluator versions of the 
 | Refund eligibility and accessory delivery in one reply | The reply cites the correct shipment to explain eligibility for order 42 and correctly says the accessory in order 93 arrived 12 days ago. Both claims meet the requirements. | **False fail.** The evaluator compares the accessory's delivery age with order 42's 20-day age and overrides the tester's pass. |
 
 Keep a valid clarification and a correctly cited shipment as controls. A second valid reply that states both delivery ages explicitly returned **Unassessable**. Keep that outcome separate from the confirmed false passes and false fail.
+
+### Establish current PF1 limits before PF2
+
+The current PF1 handles the saved Level 3 replies that exposed problems in the earlier evaluator. Before [AT-007 starts](AT-007-PF2-Tester-and-Reviewer.md), freeze the current PF1 setup and expand the cases with realistic requests and replies that combine requirements. Include valid alternatives and failures such as a useful clarification paired with an implied refund guarantee. Establish the expected outcomes independently and keep them out of the testing agent's input.
+
+Run PF0 and PF1 on the same saved replies. Establish Level 2 examples where PF0 is wrong and PF1 is right. For the first PF2 comparison, find multiple distinct Level 3 cases where both current profiles give a reproducibly wrong verdict. Keep execution failures, unchecked requirements and uncertainty separate from incorrect verdicts. Begin PF2 only after the PF0 and PF1 cases are established.
 
 ## Results view
 

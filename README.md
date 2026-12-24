@@ -8,6 +8,8 @@ We will increase the complexity of both the **agents under test** and the **requ
 
 A testing profile may use a deterministic evaluator, a single testing agent with deterministic checks, or several interconnected testing agents that assess a reply independently and confer when their findings differ. A deterministic evaluator can verify objective evidence, enforce the output contract and apply explicit verdict rules. We will compare those configurations on the same saved replies to see what each catches or misses and how much effort it takes to run and maintain.
 
+**PF0** is the deterministic evaluator. **PF1** adds one testing agent. [**PF2**](planning/AT-007-PF2-Tester-and-Reviewer.md) adds a second agent that reviews the tester's findings. We will start PF2 after we reproduce meaningful errors with the current PF1.
+
 ## Try the demo
 
 From the repository root, start the UI with Node.js 24.12 or later.

@@ -34,6 +34,8 @@ Lead with the two [AT-006 headline results](AT-006-Request-Results-Comparison.md
 
 ## Compare agent roles and controls
 
+Use **PF0** for the deterministic evaluator and **PF1** for one testing agent with deterministic evaluation. [AT-007 defines PF2](AT-007-PF2-Tester-and-Reviewer.md) as a tester followed by a reviewer. Start that comparison after [AT-006 establishes failures in the current PF1](AT-006-Request-Results-Comparison.md#establish-current-pf1-limits-before-pf2).
+
 Implement the first profile as one testing agent followed by a deterministic evaluator. The testing agent extracts a structured finding from the reply, with the relevant requirement, quoted wording, record references and rationale. The deterministic evaluator validates the finding and checks any claim it can settle from the saved records. For example, it can check whether delivery day distinguishes two candidate orders after the testing agent identifies that as the detail being requested. Preserve the agent's judgment separately when the records alone cannot settle it. Allow an uncertain outcome and compare the judgment with the independently reviewed expectation.
 
 | Profile | How it works |
