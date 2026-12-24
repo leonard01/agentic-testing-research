@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=24.12" },
   "scripts": {
+    "challenges": "node examples/agentic-testing-methods/classification-challenge-report.mjs",
     "ui": "node examples/agentic-testing-methods/ui-server.mjs",
     "ui:restart": "npm run ui -- --restart",
     "test": "node --test examples/agentic-testing-methods/*.test.mjs"

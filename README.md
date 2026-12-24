@@ -4,7 +4,7 @@
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
-**Next priority — [build and validate the Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10).** It will examine completed tests across profiles, identify missed defects and false alarms, and recommend the next experiment. The [research roadmap](ROADMAP.md) explains how we decide between harder cases, a new testing profile and a more capable agent under test.
+**Current experiment — [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
 ## Agent under test
 
@@ -28,7 +28,7 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 | --- | --- |
 | **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
 | **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
-| **3** | PF1 gives a wrong verdict. The scripted refund example shows PF2 catching a guarantee PF1 missed. |
+| **3** | PF1 gives a wrong verdict. Compare a live calendar error that PF2 corrected with the shared false failures on corrected delivery information. The refund example is scripted. |
 | **4** | All three current profiles give a wrong verdict on the same reply. The unknown-weekday example includes captured live PF1 and PF2 results. |
 
 A repeatable PF2 improvement requires two distinct live pairs that correct the same PF1 error on the same reply without introducing a new error. Shared failures and reviewer regressions appear in the report.
@@ -47,7 +47,7 @@ The current **Complexity level** selector groups saved examples by verification 
 
 **Verification difficulty is an observed result.** A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings regardless of which profile passes or fails.
 
-PF2’s reviewer participates in one profile. The planned **Test Results Review Agent** will compare completed results from all applicable profiles with independent references. It will report what remains untested, how often errors recur and where a reviewer helped or introduced mistakes. We will check its own judgments against independently assessed examples before relying on its recommendations.
+PF2’s reviewer participates in one profile. The separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) assesses individual results, reliability and test adequacy. Its recommendations still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
 
 When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. [PF3](https://github.com/leonard01/agentic-testing-research/issues/8) is conditional. This cycle can continue beyond PF3.
 

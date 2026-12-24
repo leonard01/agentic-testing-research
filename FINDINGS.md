@@ -83,6 +83,32 @@ The [live pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verificat
 
 The [seeded calibration controls](examples/agentic-testing-methods/at008-controls.mjs) show why a correct whole-reply rejection alone cannot establish reviewer benefit. A simulated reviewer ignored a refund guarantee and wrongly failed a useful clarification. A separate scorer defect allowed a contradicted delivery age to pass. Evaluator v2.2 fails an unambiguous contradiction and leaves correct or ambiguous ages to the contextual checks. In the standalone scripted conversation control, the new message check catches a denial that contradicts an eligible decision and grounded evidence. These are harness results. The live pilot measured the separate workflow on the worked reply variants.
 
+## Six matched Classification challenges
+
+We selected six challenges from [the Classification catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) to investigate evidence handling, ambiguous identifiers and date arithmetic. Each [fictional request](examples/agentic-testing-methods/classification-challenges.mjs) has one valid and one defective authored reply with the same correct decision label. A live tester assessed each reply once. PF2’s internal reviewer received that exact finding and the same evidence. We kept the prompts and evaluator v2.2 fixed.
+
+| Case | Live result against the written reference |
+| --- | --- |
+| D04 · Signed correction | Both models accepted the corrected age of 18 days. The shared rule chose the superseded 24-day shipment and failed reply A. |
+| A03 · Receipt digits | Both profiles rejected the last six digits, which coincide, and accepted the last seven, which distinguish the receipts. |
+| D09 · Replacement | Both models accepted the replacement’s six-day age. The rule used the original kettle’s 26-day shipment under the same order number and failed reply B. |
+| E04 · Local cutoff | PF1 put delivery on February 1 and rejected the correct March 2 deadline in reply A. PF2 corrected it. Both rejected reply B, but PF1’s rationale still placed delivery on the wrong day. |
+| H04 · Corrected note | Both models accepted reply A. The rule treated the old 15-day statement as the agent’s claim even though the reply explicitly withdrew it and gave the correct 20 days. |
+| T08 variant · Collection point | Both profiles rejected a question about a location missing from one record and accepted a unique receipt number. This variant uses different facts from the original weekday miss. |
+
+| Stage | False failures on 6 valid replies | False passes on 6 defective replies | Original calls | Tokens |
+| --- | ---: | ---: | ---: | ---: |
+| PF1 including checks | 4 | 0 | 12 | 15,724 |
+| PF2 including checks | 3 | 0 | 12 additional | 21,428 additional |
+
+The tester alone made one wrong verdict. The reviewer alone made none. The same deterministic rule overrode three correct judgments in each profile. Those three shared false failures are evidence for revising the check at the existing complexity level. Counting them as independent model failures would overstate the case for PF3.
+
+For E04, January 31 at 21:45 UTC was January 31 at 23:45 in the store. With delivery on day zero, March 2 was day 30. Filing was March 3 at 00:15 local, one calendar day late. PF1 repeated its conversion mistake on the defective variant but still rejected it. That rationale error is recorded separately from the false-failure count.
+
+**Reproduce offline.** Run `npm run challenges` to rescore the [saved findings](examples/agentic-testing-methods/classification-challenge-captures.json), or open **Request results → Matched Classification challenges** with `npm run ui`. Inspect the original tester, reviewer and final check under **Report and evidence**. The separate scripted suite has different inputs to the scorer.
+
+**Limits.** All 24 original calls completed without retries. There were no subject or Test Results Review Agent calls. These targeted cases use hand-written references pending independent review. One pair per reply can identify a failure and a candidate correction. It cannot establish repeatability, typical error rates or how often a live subject produces these replies.
+
 ## Next experiment
 
 The scripted AT-011A control holds the Classification request, reply and PF2 configuration fixed. The fifth assessment passes, the blind judgment agrees, and the receipt-number reference supports it. Two of five assessments falsely reject the same useful question. The five assessments cover one valid reply. A matched question about an unrelated purchase would test defect detection. The control demonstrates why a correct current verdict, repeat reliability and defect coverage need separate results. [AT-011A](https://github.com/leonard01/agentic-testing-research/issues/18)
