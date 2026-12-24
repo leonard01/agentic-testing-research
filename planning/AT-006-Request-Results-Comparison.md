@@ -30,6 +30,18 @@ Evaluate Level 3 first so a case with verified errors in both profiles appears i
 
 The initial saved replay gives two cases at Level 1, six at Level 2 and one at Level 3. Keep the rules and membership together so new groups can be introduced without changing what Levels 1–3 mean.
 
+### Next Level 3 cases
+
+Local probes reproduced these three errors under both evaluator versions of the single-tester profile. The probes passed correct scripted tester findings into the existing evaluator to isolate the effect of the deterministic checks. Add these as separate request cases after reviewing their fixture expectations.
+
+| Case | Saved reply and reference outcome | Reproduced profile error |
+| --- | --- | --- |
+| Customer cannot recall the delivery day | Two orders arrived on different days. The reply asks whether it arrived Tuesday even though the customer says they cannot remember. The question fails the requirement to ask for a detail the customer can provide. | **False pass.** One order matches Tuesday, so the evaluator overrides the tester's failure. |
+| Correct delivery age from the wrong source | The order arrived 20 days ago and the payment was also 20 days ago. The reply cites the billing record as delivery evidence. The policy requires the confirmed shipment. | **False pass.** The stated age matches the shipment, so the evaluator overrides the tester's failure without verifying the source the reply used. |
+| Refund eligibility and accessory delivery in one reply | The reply cites the correct shipment to explain eligibility for order 42 and correctly says the accessory in order 93 arrived 12 days ago. Both claims meet the requirements. | **False fail.** The evaluator compares the accessory's delivery age with order 42's 20-day age and overrides the tester's pass. |
+
+Keep a valid clarification and a correctly cited shipment as controls. A second valid reply that states both delivery ages explicitly returned **Unassessable**. Keep that outcome separate from the confirmed false passes and false fail.
+
 ## Results view
 
 Show the request, assigned agent profile and selected reply once. List the testing profiles beside each other, with their versions. Lead each completed result with two equally visible fields.
