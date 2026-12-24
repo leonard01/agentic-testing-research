@@ -153,7 +153,7 @@ function renderRun(container, run, examples, history, openExample) {
   download.href = '/runs/' + run.id + '.json';
   download.download = run.id + '.json';
   const permalink = element('a', 'Link to this run');
-  permalink.href = '/blind-spots?run=' + run.id;
+  permalink.href = '/?' + new URLSearchParams({ run: run.id });
   const links = element('div', undefined, 'actions');
   const comparison = element('a', 'Compare testing profiles for this reply');
   comparison.href = '/request-results?' + new URLSearchParams({ case: run.caseId, reply: run.replyId ?? run.id });
@@ -335,7 +335,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const savedResponse = await fetch('/runs/' + savedRunId + '.json', { cache: 'no-store' });
   if (!savedResponse.ok) throw new Error('This run is unavailable on this machine.');
   const savedRun = await savedResponse.json();
-  if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a Blind spots run.');
+  if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
   selectGroupedCase(menu.cases.find(({ id }) => id === savedRun.caseId));
   profile.value = savedRun.profile.id;
   source.value = savedRun.mode;

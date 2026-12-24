@@ -1,6 +1,6 @@
 # AT-006 — Compare testing results by request
 
-**Status** Request comparison is on `main`. Case grouping is planned.
+**Status** Request comparison is on `main`. Case grouping and the consolidated Run tests screen are implemented on the feature branch.
 
 **Related work** [AT-004 Blind spot demo](AT-004-Clarification-Scoring-Blind-Spot.md) · [AT-005 Testing profiles](AT-005-Evaluation-Comparison-Suite.md)
 
@@ -16,7 +16,7 @@ A request may have several saved replies, including a curated example or a fresh
 
 ## Case groups in Configure run
 
-In **Blind spots → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Keep the existing instruction and data complexity settings independent.
+In **Run tests → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Put the existing instruction and data complexity settings under **Advanced setup** and keep them independent. Redirect old Blind spots links to the matching case or run.
 
 These groups describe observed behaviour on saved replies with reference outcomes. Use the existing **Decision only** profile and **One tester · v1** for the initial grouping. Show the versions used so that a newer profile's performance can be compared without rewriting earlier findings.
 

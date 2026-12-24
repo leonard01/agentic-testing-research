@@ -18,7 +18,6 @@ import { classificationMenu, compareClassification, compareLiveClassification, l
 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
-const blindSpotsPage = readFileSync(new URL('./blind-spots.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs'].map((name) =>
@@ -86,7 +85,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       }
       return;
     }
-    if (request.method === 'GET' && path === '/') {
+    if (request.method === 'GET' && (path === '/' || path.startsWith('/?'))) {
       send(response, 200, 'text/html; charset=utf-8', page.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
       return;
@@ -97,8 +96,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && (path === '/blind-spots' || path.startsWith('/blind-spots?'))) {
-      send(response, 200, 'text/html; charset=utf-8', blindSpotsPage.replace('%%SESSION%%', nonce),
-        { 'Content-Security-Policy': contentPolicy });
+      const query = new URLSearchParams(path.slice('/blind-spots'.length)).toString();
+      send(response, 302, 'text/plain; charset=utf-8', '', { Location: query ? '/?' + query : '/' });
       return;
     }
     if (request.method === 'GET' && (path === '/request-results' || path.startsWith('/request-results?'))) {

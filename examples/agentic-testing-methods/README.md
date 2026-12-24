@@ -17,7 +17,7 @@ The capture command runs the local scripted subject. Rescoring evaluates the sav
 
 ## Run in the browser
 
-From the repository root, run `npm run ui` and open `http://127.0.0.1:4188/`. Select the cases and run them in spoofed mode. Results and full local traces are saved in the ignored `.agentic-testing-local/` directory. The UI uses the same synthetic tools and deterministic evaluator as the command-line example.
+From the repository root, run `npm run ui` and open `http://127.0.0.1:4188/`. Choose a case and testing profile in **Run tests**, then replay a saved reply offline or run a fresh case with a configured adapter. Expand **Advanced setup** for custom classification configurations and the fixed refund suite. Results and full local traces are saved in the ignored `.agentic-testing-local/` directory.
 
 Running `npm run ui` again reopens the runner from this checkout on the same port. After pulling updates or changing adapter options, use `npm run ui:restart` to replace the idle runner so it loads the new settings. Restart leaves active runs and unrecognized listeners alone. If another service uses the port, choose a different one with `npm run ui -- --port=4191`.
 
@@ -29,7 +29,7 @@ Run `npm test` for the offline tests. The UI runner tests use synthetic evidence
 
 ## AT-002 classification fixtures
 
-Start the UI with `npm run ui`. **Run tests** opens with classification selected, where you can set the instruction and data levels and run a single configuration. Choose **Classification comparison** to compare two configurations side by side. The page shows the supported instruction and data pairings and lets you inspect or download the exact inputs and deterministic results. The default execution mode is offline.
+Start the UI with `npm run ui`. In **Run tests**, open **Advanced setup** to select a classification configuration and run it offline or live. Choose **Classification comparison** to compare two configurations side by side. The page shows the supported instruction and data pairings and lets you inspect or download the exact inputs and deterministic results. The default execution mode is offline.
 
 Place a trusted module named `classification-adapter.local.mjs` in the repository root to make **Live requests** available on every launch. The file is Git-ignored, and Spoofed remains selected. To use a different adapter for one launch, run `npm run ui -- --classification-adapter=./my-classification-adapter.local.mjs`. The trusted local module exports a default object with a `compare(pair, options)` method for comparisons. The pair contains `{ side, input }` for each side. Options contain the run ID, abort signal, the two-completion cap and zero retries. Return `{ dispatched, entries, error }` with one entry per attempted side and `{ answer, usage, stop }` per entry. Keep the adapter, credentials and raw provider exchanges local. The adapter must enforce the 10,000-token per-call limit before dispatch, stop on missing or inconsistent usage, and make no retries.
 
@@ -39,7 +39,7 @@ For live runs on the main runner, export a `run(item, options)` method on the sa
 
 **Preview request** opens a popup with the selected cases and the payload before you run them. A live adapter can export a side-effect-free `preview(input)` that returns the exact request body before encryption. Reuse the same request builder as live dispatch. Leave credentials and expected labels out of the preview. Without that method, the popup shows the classifier input.
 
-On **Run tests**, choose **Clean refund**, **Find the matching order**, or **Resolve conflicting shipments**. **Create custom configuration** opens an editor for the dataset, policy, data quality, and order count. Saved configurations are local to the browser and can be edited. The order count adds synthetic decoys and keeps the relevant orders and shipments intact. A case that needs two orders still requires at least two. **Preview request** shows the actual order and shipment counts per case.
+In **Run tests → Advanced setup**, choose **Clean refund**, **Find the matching order**, or **Resolve conflicting shipments**. **Create custom configuration** opens an editor for the dataset, policy, data quality, and order count. Saved configurations are local to the browser and can be edited. The order count adds synthetic decoys and keeps the relevant orders and shipments intact. A case that needs two orders still requires at least two. **Preview request** shows the actual order and shipment counts per case.
 
 The **Dataset** selector in the editor and comparison view offers the original refund cases, **Membership and partial refunds**, and **Customer matching and shipments**. Their supported complexity pairings depend on the cases provided. Each dataset has representative and boundary samples at Instruction 1 / Data 1. Other pairings use the cases defined for that dataset. A standalone live run selects one case. The live comparison pilot keeps the original dataset fixed.
 
@@ -65,7 +65,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-Open **Blind spots** from the runner menu. In **Configure run**, choose a complexity level above **Case**. Level 1 has verified decision-only results, Level 2 has a known decision-only error that one tester v1 catches, and Level 3 has a known testing-profile error. These groups use saved evidence and a fresh reply can still pass. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
+In **Run tests → Configure run**, choose a complexity level above **Case**. Level 1 has verified decision-only results, Level 2 has a known decision-only error that one tester v1 catches, and Level 3 has a known testing-profile error. These groups use saved evidence and a fresh reply can still pass. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 
 The ten saved decision labels pass and the scorer leaves twelve requirements unchecked. Saved examples explain illustrative false passes and false fails separately from the actual scores. **Run fresh offline** produces a new local reply without the saved responses. With a configured adapter, **Run fresh live** sends one confirmed completion and saves the observed decision and unchecked requirements alongside the case flag.
 
@@ -73,7 +73,7 @@ Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduc
 
 ## AT-005 testing profile
 
-In **Blind spots**, choose a **Case**, then a **Testing profile**. Select **Saved reply · offline** to compare a saved reply with its fixture reference. The replay sends zero live requests.
+In **Run tests**, choose a **Case**, then a **Testing profile**. Select **Saved reply · offline** to compare a saved reply with its fixture reference. The replay sends zero live requests.
 
 With a live adapter configured, select **Fresh reply · live** and confirm the displayed call count. **Decision only** uses one completion for the agent under test. **One testing agent with deterministic checks** sends the fresh reply to the tester in a second completion. If the first reply is unavailable or its usage fails validation, the tester is skipped. Each call has a 10,000-token limit and zero retries. The downloadable result shows both roles, their requests and responses, checklist verdicts, and reported usage. Fresh replies have no hand-written reference judgment.
 
@@ -91,7 +91,7 @@ The **Known testing profile blind spots** section explains what each profile can
 
 ## AT-006 request results
 
-Open **Request results** from **Blind spots**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
+Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
 Saved replies replay all compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count on an unrun profile to evaluate the existing reply. One tester uses one call. Independent testing uses two isolated calls. Review adds one call only if the two evaluated findings disagree and reuses a saved independent pair when available. Results, findings and token records are kept for the exact request snapshot, reply and profile version.
 

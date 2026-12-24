@@ -42,7 +42,7 @@ test('the expanded replay separates actual checks from illustrative false passes
   assert.deepEqual(compound.candidates[1].requirements.map(({ reference }) => reference.status), ['PASS', 'FAIL']);
 });
 
-test('the Blind spots menu serves deterministic evidence and passes fresh cases without lifting their flags', async () => {
+test('Run tests includes the saved cases, preserves old links, and keeps fresh-case flags', async () => {
   const id = randomUUID();
   const file = new URL(`${id}.json`, runDirectory);
   const server = createUiServer({ classificationAdapter: {
@@ -56,11 +56,17 @@ test('the Blind spots menu serves deterministic evidence and passes fresh cases 
   try {
     const origin = `http://127.0.0.1:${server.address().port}`;
     const comparison = await (await fetch(origin + '/classification')).text();
-    assert.match(comparison, /href="\/blind-spots"/);
+    assert.match(comparison, /href="\/">Run tests/);
+    assert.doesNotMatch(comparison, /href="\/blind-spots"/);
     assert.doesNotMatch(comparison, /id="blind-spot-case"/);
-    const page = await (await fetch(origin + '/blind-spots')).text();
-    assert.match(page, /Evaluator blind spots/);
+    const oldPage = await fetch(origin + '/blind-spots?run=' + id, { redirect: 'manual' });
+    assert.equal(oldPage.status, 302);
+    assert.equal(oldPage.headers.get('location'), '/?run=' + id);
+    const page = await (await fetch(origin + '/')).text();
+    assert.match(page, /<h1>Run tests<\/h1>/);
     assert.match(page, /id="blind-spot-case"/);
+    assert.match(page, /<summary>Advanced setup<\/summary>/);
+    assert.match(page, /id="run-form"/);
     const menu = await (await fetch(origin + '/api/classification')).json();
     assert.equal(menu.live.agentLabel, 'Live requests');
     assert.doesNotMatch(JSON.stringify(menu), /Provider display name/);

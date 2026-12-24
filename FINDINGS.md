@@ -40,7 +40,7 @@ The initial [request comparison](examples/agentic-testing-methods/README.md#at-0
 
 Two scripted testers agreed with 23 reference assessments and left one disagreement unresolved. The scripted reviewer resolved that disagreement in line with the reference. The two decision-only replies are unsupported by the tester profiles because neither contains an extended requirement. The offline result demonstrates the control flow and the known evaluator regression. There were zero provider calls in this comparison. Actual reviewer reliability, additional cost and the hand-written references remain open for independent review.
 
-Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases are available at **Complexity level 3** in **Blind spots**.
+Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases are available at **Complexity level 3** in **Run tests**.
 
 ## How far to test a conversation
 

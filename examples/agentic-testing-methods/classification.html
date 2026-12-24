@@ -55,7 +55,7 @@
 </head>
 <body>
   <header><div class="shell">
-    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/blind-spots">Blind spots</a><a href="/example">Offline example report</a></nav>
+    <nav aria-label="Research views"><a href="/">Run tests</a><a href="/request-results">Request results</a><a href="/example">Offline example report</a></nav>
     <h1>Classification comparison</h1>
   </div></header>
   <main class="shell">
@@ -94,7 +94,7 @@
     import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
     import { appendResultDetails } from '/result-details.mjs';
     import { openRequestPreview } from '/request-preview.mjs';
-    if (new URLSearchParams(location.hash.slice(1)).has('reply')) location.replace('/blind-spots' + location.hash);
+    if (new URLSearchParams(location.hash.slice(1)).has('reply')) location.replace('/' + location.hash);
 
     const el = (id) => document.getElementById(id);
     const nonce = document.querySelector('meta[name="ui-session"]').content;

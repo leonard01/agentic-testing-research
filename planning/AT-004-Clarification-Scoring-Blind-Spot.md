@@ -86,8 +86,8 @@ The two new cases each received one live completion in a fresh conversation with
 
 - [ ] At least three distinct hand-written requests and their saved candidate responses run offline and reproduce the same results. Each request has an acceptable and an unacceptable response with the same decision label, and a documented requirement the current profile leaves unchecked.
 - [ ] The report shows the current check's verdict and the independently reviewed question verdict for each saved response, with reasons for any disagreement.
-- [ ] Keep the current decision-only contract available in the comparison UI. Use a dedicated **Blind spots** menu for the extended replies and the limits of the decision-only assessment.
-- [ ] The Blind spots page opens the clarification example and shows the input, reply, exact label scored, and unchecked response requirements. Make the other requests available as saved demo cases. Display the current check as **Decision only** when it scores just the extracted label.
+- [ ] Keep the current decision-only contract available in the comparison UI. On **Run tests**, flag cases that demonstrate its limits and link to the saved replies.
+- [ ] The **Run tests** screen opens the clarification example and shows the input, reply, exact label scored, and unchecked response requirements. Make the other requests available as saved demo cases. Display the current check as **Decision only** when it scores just the extracted label.
 - [ ] The demo explains why each question works or fails, which check produced each verdict, and why the results disagree. A reader can follow the example without reading the fixture or evaluator source.
 - [ ] Each flagged case shows a plain-English explanation and a **Show saved example** link that opens the relevant reply. A fresh run that passes still shows the case flag without implying that the new reply failed.
 - [ ] Show which replies would be false passes or false fails if the decision-only checks were used to grade the whole reply. Keep those examples distinct from the profile's actual verdicts.

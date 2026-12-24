@@ -16,7 +16,7 @@ From the repository root, start the UI with Node.js 24.12 or later.
 npm run ui
 ```
 
-Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. One evaluator version turns a correct tester failure into a pass because the candidate orders have distinct numbers, even though the reply asks about an unrelated purchase. The next version retains the tester's finding and shows the verified fact separately. Use **Blind spots** for more examples and the evidence behind each result.
+Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. One evaluator version turns a correct tester failure into a pass because the candidate orders have distinct numbers, even though the reply asks about an unrelated purchase. The next version retains the tester's finding and shows the verified fact separately. In **Run tests**, open **Known blind spots and saved examples** to try more cases.
 
 Saved examples use fictional data and scripted tester findings. The demo runs offline without a model account. The [findings](FINDINGS.md) report the small live pilots separately and explain what remains untested.
 

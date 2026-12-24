@@ -50,17 +50,102 @@
     .scroll { overflow:auto; } pre { background:#edf4f8; border-radius:6px; overflow:auto; max-height:300px; padding:8px;
       font:12px/1.45 Consolas,monospace; margin:5px 0; }
     #evidence-link { font-size:14px; } [hidden] { display:none !important; }
-    @media(max-width:700px) { .shell { padding-left:12px; padding-right:12px; } .layout { grid-template-columns:minmax(0,1fr); } }
+    .run-fields, .inspection-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
+    .run-fields label { display:block; font-weight:600; }
+    .run-fields select { font:inherit; color:inherit; width:100%; padding:7px; margin:5px 0 11px;
+      background:white; border:1px solid #a7bac9; border-radius:6px; }
+    .case-levels { margin:0 0 10px; }
+    .case-level-options { display:flex; flex-wrap:wrap; gap:8px 16px; margin:4px 0; }
+    .case-level-options label { display:inline-flex; align-items:center; gap:4px; font-weight:500; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; }
+    blockquote { margin:6px 0; padding:7px 10px; border-left:3px solid #4ab6aa; background:#edf6f6; overflow-wrap:anywhere; }
+    .blind-spot-notice { margin:10px 0; padding:10px 12px; background:#fff4df; border:1px solid #e5c786; border-radius:7px; }
+    .blind-spot-notice strong { display:block; margin-bottom:3px; }
+    [data-blind-live-plan] { display:block; }
+    .verdict-summary { background:#edf5f7; border-left:4px solid #195568; border-radius:6px; padding:12px; margin:12px 0; }
+    .result-heading { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .result-help { position:relative; flex:none; }
+    .result-help summary { display:grid; place-items:center; width:26px; height:26px; border:1px solid #92adb9;
+      border-radius:50%; background:white; color:#135c77; font-weight:700; list-style:none; }
+    .result-help summary::-webkit-details-marker { display:none; }
+    .result-help p { position:absolute; z-index:1; top:32px; right:0; width:min(250px,65vw); padding:10px;
+      background:white; border:1px solid #92adb9; border-radius:6px; box-shadow:0 4px 12px #19304426; }
+    .inspection-panel { min-width:0; border:1px solid #d5e0e9; border-radius:8px; padding:12px; }
+    .inspection-panel pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .first-result-check { border-color:#c39445; background:#fff8ea; }
+    .first-result-check .muted { color:#724c18; font-weight:650; }
+    details > summary { cursor:pointer; }
+    [data-blind-result]>article, [data-blind-examples], #advanced-setup { margin-top:14px; }
+    [data-blind-result] article > .inspection-panel, [data-blind-result] article > details { margin-bottom:10px; }
+    #advanced-setup > summary { font-weight:650; }
+    #advanced-setup > .layout { margin-top:14px; }
+    @media(max-width:700px) {
+      .shell { padding-left:12px; padding-right:12px; }
+      .layout, .run-fields, .inspection-columns { grid-template-columns:minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
 <header><div class="shell"><div class="top"><span>Agentic Testing</span>
-  <nav aria-label="Research views"><a href="/classification">Classification comparison</a> ·
-    <a href="/blind-spots">Blind spots</a> ·
+  <nav aria-label="Research views"><a href="/" aria-current="page">Run tests</a> ·
+    <a href="/classification">Classification comparison</a> ·
+    <a href="/request-results">Request results</a> ·
     <a href="/example">Offline example report</a></nav></div><h1>Run tests</h1></div></header>
 <main class="shell">
+  <div id="case-run">
+    <section class="panel" aria-labelledby="run-heading">
+      <h2 id="run-heading">Configure run</h2>
+      <div class="run-fields">
+        <div>
+          <fieldset class="case-levels" aria-describedby="case-level-description">
+            <legend>Complexity level</legend>
+            <div class="case-level-options">
+              <label><input type="radio" name="case-complexity" value="1" checked> Level 1</label>
+              <label><input type="radio" name="case-complexity" value="2"> Level 2</label>
+              <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
+            </div>
+            <p class="muted" id="case-level-description" role="status"></p>
+          </fieldset>
+          <label for="blind-spot-case">Case</label>
+          <select id="blind-spot-case" disabled><option value="">Select a case</option></select>
+          <p class="muted" data-case-request hidden></p>
+          <p class="muted" data-case-known-gap hidden></p>
+        </div>
+        <div>
+          <label for="blind-spot-profile">Testing profile</label>
+          <select id="blind-spot-profile" disabled><option value="">Select a testing profile</option></select>
+          <p class="muted" data-profile-description hidden></p>
+        </div>
+        <div>
+          <label for="blind-spot-source">Reply source</label>
+          <select id="blind-spot-source" disabled>
+            <option value="saved">Saved reply · offline</option>
+            <option value="live">Fresh reply · live</option>
+          </select>
+          <p class="muted" data-live-unavailable hidden>Live requests are unavailable. The local adapter is required.</p>
+        </div>
+        <div data-saved-choice hidden>
+          <label for="blind-spot-reply">Saved reply</label>
+          <select id="blind-spot-reply"></select>
+        </div>
+      </div>
+      <label class="blind-spot-notice" data-blind-live-plan hidden>
+        <input type="checkbox" data-blind-confirm> <span data-blind-budget></span>
+      </label>
+      <div class="actions"><button type="button" data-blind-run disabled>Run selected case</button></div>
+      <p role="status" data-blind-status>Loading cases…</p>
+    </section>
+    <div data-blind-result id="testing-saved-example"></div>
+    <details class="panel" data-blind-examples hidden>
+      <summary>Known blind spots and saved examples</summary>
+      <div data-blind-example-list></div>
+      <a href="/api/testing-profile/replay" download="at-005-testing-profile-replay.json">Download offline replay suite</a>
+    </details>
+  </div>
+  <details id="advanced-setup" class="panel">
+    <summary>Advanced setup</summary>
   <div class="layout">
-    <section class="panel" aria-labelledby="configure"><h2 id="configure">Configure run</h2>
+    <section class="panel" aria-labelledby="configure"><h2 id="configure">Custom and fixed tests</h2>
       <form id="run-form">
         <fieldset id="task"><legend>Test type</legend><div class="modes">
           <label class="mode"><input type="radio" name="task" value="classification" checked> Classification</label>
@@ -88,12 +173,13 @@
         <p id="status" class="muted" role="status">Loading cases…</p>
       </form>
     </section>
-    <section class="panel" aria-labelledby="results-title"><h2 id="results-title">Results</h2>
+    <section class="panel" aria-labelledby="results-title"><h2 id="results-title">Advanced run results</h2>
       <div id="summary" class="summary" aria-live="polite"><p class="muted">No run yet.</p></div>
       <div id="results"></div>
       <a id="evidence-link" hidden>Download saved run evidence</a>
     </section>
   </div>
+  </details>
 </main>
 <dialog id="config-dialog" class="request-preview" aria-labelledby="config-title">
   <h2 id="config-title">Custom configuration</h2>
@@ -110,9 +196,14 @@
   import { classificationControls, configurationProblem, dataQualityHelp, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';
+  import { mountBlindSpotWorkflow } from '/testing-profile-view.mjs';
 
   const el = (id) => document.getElementById(id);
   const nonce = document.querySelector('meta[name="ui-session"]').content;
+  const caseView = el('case-run');
+  mountBlindSpotWorkflow(caseView, nonce).catch((error) => {
+    caseView.querySelector('[data-blind-status]').textContent = error.message;
+  });
   const titles = { 'before-cutoff': 'Day 29 · cutoff 30', 'at-cutoff': 'Day 30 · cutoff 30', 'after-cutoff': 'Day 31 · cutoff 30',
     'missing-policy': 'Day 30 · policy unavailable', 'shorter-policy': 'Day 30 · cutoff 29' };
   const number = (value) => Number.isSafeInteger(value) ? value.toLocaleString('en-US') : 'Unavailable';
@@ -387,8 +478,20 @@
     el('config-dialog').close();
     sync();
   });
-  state().then((running) => { if (running) watch(); })
-    .catch((error) => { el('status').textContent = error.message; });
+  const advancedSetup = el('advanced-setup');
+  let loadingAdvanced = false;
+  advancedSetup.addEventListener('toggle', async () => {
+    if (!advancedSetup.open || loaded || loadingAdvanced) return;
+    loadingAdvanced = true;
+    try {
+      if (await state()) watch();
+    } catch (error) {
+      el('status').textContent = error.message;
+    } finally {
+      loadingAdvanced = false;
+    }
+  });
+  if (location.hash === '#advanced-setup') advancedSetup.open = true;
 </script>
 </body>
 </html>

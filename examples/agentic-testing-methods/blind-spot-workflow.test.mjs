@@ -44,7 +44,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     const origin = 'http://127.0.0.1:' + server.address().port;
-    const page = await (await fetch(origin + '/blind-spots')).text();
+    const page = await (await fetch(origin + '/')).text();
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
@@ -92,7 +92,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(replyVerificationLabel(headline.referenceStatus), null);
     assert.equal(explanation.title, 'Decision label passed · 3 requirements unchecked');
     assert(explanation.rows.every(({ error }) => error === null));
-    const linkedPage = await fetch(origin + '/blind-spots?run=' + labelOnly.id);
+    const linkedPage = await fetch(origin + '/?run=' + labelOnly.id);
     assert.equal(linkedPage.status, 200);
     const coverage = await submit({ mode: 'saved', profileId: 'decision-only', replyId: 'assurance-with-evidence' });
     assert.equal(explainBlindSpotVerdict(coverage).title, 'Coverage gap demonstrated · 1 failed requirement unchecked');
