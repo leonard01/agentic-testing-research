@@ -2,7 +2,7 @@
 
 **Status** Workflow implemented. The live research comparison still needs [reproducible current PF1 failures](AT-006-Request-Results-Comparison.md#establish-current-pf1-limits-before-pf2).
 
-The Configure run comparison uses saved live evidence. Level 2 requires a false PF0 result and matching PF1 and PF2 results on the same independently reviewed reply. Level 3 requires a false result from current PF1 and a matching PF2 result. A fresh run can differ from the saved evidence.
+Configure run includes all cases that can be compared across the three profiles, including those awaiting live evidence. Level 3 requires two distinct current PF1 judgments that gave a false verdict and two corresponding PF2 judgments that matched the independent reference on the same reply. A fresh run can differ from the saved evidence.
 
 ## Research question
 

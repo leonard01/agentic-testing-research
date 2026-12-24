@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { createUiServer } from './ui-server.mjs';
+import { blindSpotMenu } from './blind-spot-workflow.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { profileId } from './testing-profile.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
@@ -55,9 +56,14 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(members(2).length, 6);
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
     const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
-    assert.deepEqual(comparisonCases.map(({ id }) => id),
-      ['clarification', 'headphones-return-and-approval', 'unavailable-delivery-day']);
-    assert(comparisonCases.every(({ comparisonLevel }) => comparisonLevel === 2));
+    assert.equal(comparisonCases.length, 11);
+    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 9);
+    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 1).length, 2);
+    assert(!comparisonCases.some(({ comparisonLevel }) => comparisonLevel === 3));
+    const pending = comparisonCases.find(({ id }) => id === 'pending-review');
+    assert.equal(pending.comparisonLevel, 2);
+    assert.equal(pending.comparisonReplies.length, 0);
+    assert.equal(pending.verificationIssues['decision-only'][0].assessment, 'False pass');
     const clarification = comparisonCases.find(({ id }) => id === 'clarification');
     assert(clarification.verificationIssues['decision-only'].some(({ assessment }) => assessment === 'False pass'));
     assert.equal(clarification.verificationIssues[profileId].length, 0);
@@ -149,4 +155,17 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     await new Promise((resolve) => server.close(resolve));
     for (const file of files) rmSync(file, { force: true });
   }
+});
+
+test('Level 3 requires live corrections from two distinct initial tester calls on the same reply', () => {
+  const caseId = 'clarification';
+  const replyId = 'unrelated-order-number';
+  const paired = (runId, testerCallId) => [
+    { caseId, replyId, runId, testerCallId, profileId, assessment: 'False pass' },
+    { caseId, replyId, runId, testerCallId, profileId: testerReviewerId, assessment: 'Matches reviewed outcome' },
+  ];
+  const level = (observations) => blindSpotMenu(null, observations).cases.find(({ id }) => id === caseId).comparisonLevel;
+  assert.equal(level(paired('run-a', 'tester-a')), 2);
+  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-a')]), 2);
+  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 3);
 });

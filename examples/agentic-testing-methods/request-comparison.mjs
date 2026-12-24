@@ -187,9 +187,9 @@ export function liveVerificationObservations(history = archive()) {
     }
     for (const [tested, assessment] of outcomes) {
       if (!['False pass', 'False fail', 'Matches reviewed outcome'].includes(assessment)) continue;
-      const { caseId, replyId } = run;
-      observations.set(JSON.stringify([caseId, replyId, tested, assessment]),
-        { caseId, replyId, profileId: tested, assessment, source: 'live-test' });
+      const { caseId, replyId, id: runId } = run;
+      observations.set(JSON.stringify([runId, tested, assessment]),
+        { caseId, replyId, runId, testerCallId: stages[0]?.id, profileId: tested, assessment, source: 'live-test' });
     }
   }
   return [...observations.values()];

@@ -209,8 +209,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const shown = method ? limitCaseOptions(group, selected) : [];
     const markedCase = (item) => {
       const failures = item.verificationIssues[method.id] ?? [];
-      const issues = [...new Set(failures.filter(({ replyId }) => item.comparisonReplies.includes(replyId))
-        .map(({ assessment }) => assessment.toLowerCase()))];
+      const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
       const marker = issues.length ? ' · Known ' + issues.join(' and ')
         : method.completions === 2 && item.historicalTesterIssue ? ' · Earlier PF1 issue' : '';
       return new Option(item.title + marker, item.id);
@@ -246,7 +245,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-blind-live-plan]').hidden = !method || !item || !live;
     by('[data-case-request]').hidden = !item;
     by('[data-case-request]').textContent = item?.request ?? '';
-    const issues = item?.verificationIssues[method?.id]?.filter(({ replyId }) => item.comparisonReplies.includes(replyId)) ?? [];
+    const issues = item?.verificationIssues[method?.id] ?? [];
     const historical = method?.completions === 2 && item?.historicalTesterIssue;
     const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.'
       : historical ? 'An earlier PF1 evaluator gave a false verdict on a saved reply. Current runs use the updated evaluator.' : '';
@@ -274,11 +273,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
 
   function loadReplies(linkedReply) {
     const item = chosenCase();
-    const replies = item?.replies.filter(({ id }) => id === linkedReply || item.comparisonReplies.includes(id)) ?? [];
+    const previous = reply.value;
+    const replies = item?.replies ?? [];
     reply.replaceChildren(...replies.map(({ label, id, referenceStatus }) => {
       const verification = replyVerificationLabel(referenceStatus);
       return new Option(verification ? label + ' · ' + verification : label, id);
     }));
+    const profileIssue = item?.verificationIssues[chosenProfile()?.id]?.[0]?.replyId;
+    const preferred = linkedReply ?? (replies.some(({ id }) => id === previous) ? previous : profileIssue ?? item?.comparisonReplies[0]);
+    if (replies.some(({ id }) => id === preferred)) reply.value = preferred;
   }
 
   function showRun(run) {

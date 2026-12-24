@@ -17,9 +17,9 @@ const profiles = [
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
 ];
 const complexityLevels = [
-  { id: 1, description: 'Baseline cases are outside the comparison suite when every profile gives the correct verdict.' },
-  { id: 2, description: 'PF0 gave a false verdict. PF1 and PF2 matched the independent reference on the same reply.' },
-  { id: 3, description: 'Current PF1 gave a false verdict. PF2 matched the independent reference on the same reply.' },
+  { id: 1, description: 'Baseline cases with no confirmed verification failures in the current profiles.' },
+  { id: 2, description: 'Cases with a known verification failure. Some still need a live comparison across profiles.' },
+  { id: 3, description: 'Current PF1 repeatedly gave a false verdict, and PF2 matched the independent reference on the same reply.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -62,6 +62,18 @@ function caseComplexityLevel(history, replyCount) {
   if (tester && (tester.falsePasses || tester.falseFails)) return 3;
   if ((decision.falsePasses || decision.falseFails) && tester?.matches === replyCount) return 2;
   return decision.matches === replyCount && replyCount > 0 ? 1 : null;
+}
+
+function repeatedCorrections(issues, reviewerMatches) {
+  const correctedRuns = new Set(reviewerMatches.map(({ runId }) => runId));
+  const attemptsByReply = new Map();
+  for (const { replyId, runId, testerCallId } of issues) {
+    if (!runId || !testerCallId || !correctedRuns.has(runId)) continue;
+    const attempts = attemptsByReply.get(replyId) ?? new Set();
+    attempts.add(testerCallId);
+    attemptsByReply.set(replyId, attempts);
+  }
+  return [...attemptsByReply].filter(([, attempts]) => attempts.size >= 2).map(([replyId]) => replyId);
 }
 
 export function blindSpotMenu(adapter, liveObservations = []) {
@@ -119,21 +131,18 @@ export function blindSpotMenu(adapter, liveObservations = []) {
         .push({ replyId: reply.id, assessment, source: 'saved-reply' });
     }
     item.historicalTesterIssue = Boolean(historicalTester?.falsePasses || historicalTester?.falseFails);
-    const reviewed = new Set(observations.filter(({ profileId: tested, assessment }) => tested === testerReviewerId
-      && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
+    const reviewerMatches = observations.filter(({ profileId: tested, assessment }) => tested === testerReviewerId
+      && assessment === 'Matches reviewed outcome');
+    const reviewed = new Set(reviewerMatches.map(({ replyId }) => replyId));
     const testerMatched = new Set(observations.filter(({ profileId: tested, assessment }) => tested === profileId
       && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
-    const matchesReview = ({ replyId }) => reviewed.has(replyId);
-    const harder = item.verificationIssues[profileId].filter(matchesReview);
+    const harder = item.verificationIssues[testerReviewerId].length ? []
+      : repeatedCorrections(item.verificationIssues[profileId], reviewerMatches);
     const easier = item.verificationIssues['decision-only'].filter(
       ({ replyId }) => reviewed.has(replyId) && testerMatched.has(replyId));
-    item.comparisonLevel = null;
-    item.comparisonReplies = [];
-    if (!item.verificationIssues[testerReviewerId].length) {
-      if (harder.length) item.comparisonLevel = 3;
-      else if (easier.length) item.comparisonLevel = 2;
-      item.comparisonReplies = [...new Set([...harder, ...easier].map(({ replyId }) => replyId))];
-    }
+    const hasIssues = Object.values(item.verificationIssues).some((issues) => issues.length > 0);
+    item.comparisonLevel = !item.hasRequirements ? null : harder.length ? 3 : hasIssues ? 2 : 1;
+    item.comparisonReplies = [...new Set([...harder, ...easier.map(({ replyId }) => replyId)])];
   }
   return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',
