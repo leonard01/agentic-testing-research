@@ -97,13 +97,19 @@ In **Run tests**, choose a level, a testing profile, and a case. All profiles sh
 
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
-The PF2 reviewer operates inside one profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) will independently assess results across profiles and configured cases. It is the next implementation priority.
+The PF2 reviewer operates inside one profile. The first [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) slice independently reverifies each new live PF0, PF1 or PF2 result in **Run tests** and **Request results**.
 
-Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count to evaluate the existing reply. PF1 uses one call. PF2 uses that same tester finding and adds one reviewer call. The reviewer receives the original evidence and the tester's finding in a separate conversation. Reference outcomes stay in the report. PF1 and PF2 use the same deterministic evidence checks. On a curated reply, you can run PF2 live and see PF1 scored from the same initial finding.
+Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. PF1 uses one tester call. PF2 uses that same tester finding and adds one reviewer call. Each new live result adds up to one independent review call. The local CLI uses the configured classification adapter for the separate review conversation.
 
 The UI shows current PF0, PF1 and PF2. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
 
 When the deterministic checks change, the current evaluator can rescore compatible saved findings. A corrected result clears the warning once the current profile agrees with the reference on the same reply. Findings from changed prompts require a new check. Earlier scores remain available in the raw evidence and in the offline research replay, `node examples/agentic-testing-methods/request-comparison.mjs`.
+
+## AT-011 independent reverification
+
+Results show the profile's **Test result**, **Current verification** against the available reference, and the **Review agent** status. The independent reviewer assesses the exact reply, instructions, policy, records and requirements without receiving the profile's conclusions or a reference verdict. The harness compares the decision and each requirement with the original profile result. **Verified** means those judgments agree. A matching overall verdict does not verify a missed requirement or an incorrect reason.
+
+The original result is saved before review. **Independent review details** shows the reason, cited evidence and reported usage. If the independent judgment agrees with the profile and conflicts with a saved reference, the report flags that conflict for human adjudication. Offline replays and earlier results without a recorded review show **Not verified** without making a provider call.
 
 ```sh
 node examples/agentic-testing-methods/request-comparison.mjs

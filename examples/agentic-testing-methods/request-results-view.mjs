@@ -1,5 +1,6 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
+import { currentVerificationLabel, reviewDetails } from './result-verification-view.mjs';
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -14,11 +15,15 @@ function details(label, ...content) {
   return node;
 }
 
-function headlineFields({ verdict, assessment, cannotComplete }) {
+function headlineFields(result) {
+  const { headline, verification } = result;
   const fields = el('div', undefined, 'headlines');
-  for (const [label, value] of [['Test verdict', verdict], ['Verdict assessment', cannotComplete ? 'Unresolved' : assessment]]) {
+  for (const [label, value] of [['Test result', headline.verdict], ['Current verification', currentVerificationLabel(headline)],
+    ['Review agent', verification?.status ?? 'Not verified']]) {
     const field = el('div', undefined, 'headline');
     field.append(el('span', label, 'muted'), el('strong', value));
+    if (label === 'Current verification') field.append(el('p', headline.cannotComplete ? 'Unresolved'
+      : headline.assessment === 'Not established' ? 'No independent reference' : headline.assessment, 'muted'));
     fields.append(field);
   }
   return fields;
@@ -55,8 +60,9 @@ function profileCard(result, comparison) {
   }
   card.append(el('p', result.source ?? (result.capturedLive ? 'Captured live' : 'Scripted replay'), 'muted'));
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
-  card.append(headlineFields(result.headline));
+  card.append(headlineFields(result));
   if (warning) card.append(warning);
+  if (result.verification) card.append(reviewDetails(result.verification));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));
   if (result.reviewSummary) {
@@ -111,12 +117,13 @@ function profileCard(result, comparison) {
   return card;
 }
 
-function runAction(label, perCallLimit, run) {
+function runAction(label, perCallLimit, reviewEnabled, run) {
   const area = el('div');
   const confirm = el('input');
   confirm.type = 'checkbox';
   const text = el('label');
-  text.append(confirm, document.createTextNode(' Confirm one live call · ' + perCallLimit.toLocaleString() + ' tokens maximum · no retries'));
+  text.append(confirm, document.createTextNode((reviewEnabled ? ' Confirm up to two live calls, including independent result review'
+    : ' Confirm one live call') + ' · ' + perCallLimit.toLocaleString() + ' tokens maximum per call · no retries'));
   const button = el('button', label);
   button.disabled = true;
   confirm.addEventListener('change', () => { button.disabled = !confirm.checked; });
@@ -133,7 +140,8 @@ function onePageReport(comparison) {
       block.append(el('p', 'Unavailable · ' + result.reason));
       continue;
     }
-    block.append(headlineFields(result.headline), el('p', 'Source · ' + result.source));
+    block.append(headlineFields(result), el('p', 'Source · ' + result.source));
+    if (result.verification) block.append(reviewDetails(result.verification));
     const warning = failureBadge(result, comparison.request.caseId);
     if (warning) block.append(warning);
     for (const [status, title] of [['FAIL', 'Failed requirements'], ['UNCHECKED', 'Unchecked requirements']]) {
@@ -282,7 +290,7 @@ export async function mountRequestResults(root, nonce) {
         row.append(link);
         trials.append(row);
       }
-      if (comparison.freshEnabled) trials.append(runAction('Run fresh PF1', menu.perCallLimit, () => execute('fresh-pf1')));
+      if (comparison.freshEnabled) trials.append(runAction('Run fresh PF1', menu.perCallLimit, menu.resultReviewEnabled, () => execute('fresh-pf1')));
       const target = el('select');
       target.setAttribute('aria-label', 'PF1 finding to review');
       const parents = comparison.attempts.filter(({ kind, reviewable }) => kind === 'tester' && reviewable);
@@ -290,7 +298,8 @@ export async function mountRequestResults(root, nonce) {
       const selectedParent = comparison.attempts.find(({ id }) => id === comparison.selectedAttempt)?.pairId;
       if (parents.some(({ id }) => id === selectedParent)) target.value = selectedParent;
       if (comparison.freshEnabled && parents.length) {
-        trials.append(target, runAction('Review this PF1 finding', menu.perCallLimit, () => execute('review-pf1', target.value)));
+        trials.append(target, runAction('Run PF2 on this PF1 finding', menu.perCallLimit, menu.resultReviewEnabled,
+          () => execute('review-pf1', target.value)));
       }
       for (const attempt of comparison.attempts) {
         const link = el('a', (attempt.kind === 'tester' ? 'PF1' : 'PF2') + ' · ' + attempt.stop + ' · ' + attempt.headline.verdict

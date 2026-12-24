@@ -21,7 +21,7 @@
     select { display:block; width:100%; margin-top:5px; background:#fff; color:inherit; border:1px solid #a7bac9; }
     button { background:#195568; color:#fff; border:0; font-weight:650; cursor:pointer; margin-top:7px; }
     button:disabled { opacity:.6; cursor:default; }
-    .headlines { display:grid; gap:6px; grid-template-columns:1fr 1fr; margin:10px 0; }
+    .headlines { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(min(100px,100%),1fr)); margin:10px 0; }
     .headline { background:#edf5f7; border-radius:6px; padding:8px; }
     .headline strong { display:block; font-size:17px; }
     .warning { background:#fff4df; padding:10px; border-radius:6px; margin-bottom:8px; }

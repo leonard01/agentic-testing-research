@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,7 +12,8 @@ import { launchUi, UiLaunchError } from './ui-launcher.mjs';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
-import { blindSpotMenu, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
+import { blindSpotMenu, completion, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
+import { assessIndependentReview, resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
@@ -22,7 +23,7 @@ const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
-  'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs'].map((name) =>
+  'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -55,9 +56,10 @@ async function parseBody(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function createUiServer({ adapter, classificationAdapter, execute = executeUiRun, instanceToken } = {}) {
+export function createUiServer({ adapter, classificationAdapter, reviewAdapter, execute = executeUiRun, instanceToken } = {}) {
   const allowLive = typeof adapter?.complete === 'function';
   const allowLiveClassification = typeof classificationAdapter?.compare === 'function';
+  const resultReviewEnabled = typeof reviewAdapter?.run === 'function';
   const nonce = randomBytes(24).toString('hex');
   const accepted = new Set();
   let active = null;
@@ -138,7 +140,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()));
+      json(response, 200, { ...blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()), resultReviewEnabled });
       return;
     }
     const currentResult = request.method === 'GET' && currentResultPath.exec(path ?? '');
@@ -154,7 +156,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
-      json(response, 200, requestComparisonMenu());
+      json(response, 200, { ...requestComparisonMenu(), resultReviewEnabled });
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results/controls') {
@@ -256,12 +258,27 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
           return;
         }
         mkdirSync(runDirectory, { recursive: true });
+        const reviewable = workflow || (profileRun && body.action !== undefined);
+        const target = reviewable ? resultReviewTarget(result) : null;
+        const resultRecord = profileRun ? result.result : result;
+        if (reviewable) resultRecord.verification = assessIndependentReview(target);
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
+        if (reviewable && live && resultReviewEnabled && target) {
+          try {
+            resultRecord.verification = await reviewResult(target, (stage) => completion(reviewAdapter, stage));
+            const temporary = new URL(`${body.id}.review.tmp`, runDirectory);
+            writeFileSync(temporary, JSON.stringify(result, null, 2), { flag: 'wx' });
+            renameSync(temporary, file);
+          } catch {
+            resultRecord.verification = { ...assessIndependentReview(target), reason: 'The independent review could not be completed and saved.' };
+            result.saveWarning = 'The original test result was saved. Independent review is unavailable.';
+          }
+        }
         if ((workflow || profileRun) && live && typeof classificationAdapter.saveBlindSpotRun === 'function') {
           try {
             await classificationAdapter.saveBlindSpotRun(result);
           } catch {
-            result.saveWarning = 'The local run was saved but the private verdict copy could not be written.';
+            result.saveWarning ??= 'The local run was saved but the private verdict copy could not be written.';
           }
         }
         json(response, 201, result);
@@ -350,7 +367,7 @@ if (import.meta.main) {
           && typeof classificationAdapter?.run !== 'function') {
           throw new UiLaunchError('The classification adapter must export a default object with a run or compare method');
         }
-        return createUiServer({ adapter, classificationAdapter, instanceToken });
+        return createUiServer({ adapter, classificationAdapter, reviewAdapter: classificationAdapter, instanceToken });
       },
     });
     console.log(reused ? `Agentic Testing Research is already running at ${url}/`

@@ -9,6 +9,7 @@ import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mj
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
 import { assessTesterReview, bothPairedVerdictsWrong, makeReviewerRequest, pairedPatterns, summarizeRequirementReview, testerReviewerId } from './tester-reviewer.mjs';
 import { perCallLimit, runDirectory } from './ui-runner.mjs';
+import { currentResultVerification, resultReviewTarget } from './result-verification.mjs';
 import liveCaptures from './live-verification-captures.json' with { type: 'json' };
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
 
@@ -413,11 +414,19 @@ export function compareCurrentRequest(caseId, replyId, adapter, history = archiv
   const { replays, illustrative, ...comparison } = compareRequest(caseId, replyId, adapter, history, attemptId);
   const menu = blindSpotMenu(adapter, liveVerificationObservations(history), livePairPatterns(history));
   const item = menu.cases.find(({ id }) => id === caseId);
+  const selected = history.find(({ id }) => id === comparison.selectedAttempt);
+  const original = history.find(({ id, schema }) => id === comparison.reply.id && schema === 'at-005-case-run@1');
   return { ...comparison, results: currentProfiles.map(({ id }) => {
     const result = comparison.results.find(({ profile }) => profile.id === id);
     const issues = item?.verificationIssues[id] ?? [];
+    const paired = selected?.kind === 'review' && id === profileId
+      ? history.find(({ id }) => id === selected.parentId) : selected;
+    const recorded = paired?.result.profile.id === id ? paired : original?.profile.id === id ? original : null;
+    const target = resultReviewTarget({ schema: 'at-008-attempt@1', id: recorded?.id ?? comparison.reply.id, caseId,
+      request: comparison.request, answer: comparison.reply.answer, result });
     return { ...result, knownFailure: issues.find(({ replyId: failing }) => failing === comparison.reply.id) ?? issues[0] ?? null,
-      pendingRecheck: item?.profileRechecks[id]?.[0] ?? null };
+      pendingRecheck: item?.profileRechecks[id]?.[0] ?? null,
+      verification: currentResultVerification(target, recorded?.result?.verification ?? recorded?.verification) };
   }) };
 }
 
@@ -427,8 +436,9 @@ export function currentRunView(run, adapter) {
   if (run.mode === 'saved') {
     const current = compareCurrentRequest(run.caseId, run.replyId, adapter).results.find(({ profile: item }) => item.id === profile.id);
     if (current.state !== 'complete') throw new Error('The current profile has no result for this saved reply.');
-    return { ...run, profile, baseline: current.baseline, checks: current.checks, stages: current.stages,
+    const revised = { ...run, profile, baseline: current.baseline, checks: current.checks, stages: current.stages,
       capturedLive: current.capturedLive ?? false, knownBlindSpot: null };
+    return { ...revised, verification: currentResultVerification(resultReviewTarget(revised), run.verification) };
   }
   const selection = selectedReply(run.caseId, run.id, [run]);
   const stages = run.stages.filter(({ role }) => role !== 'subject');
@@ -436,7 +446,8 @@ export function currentRunView(run, adapter) {
     throw new Error('The current profile has not assessed this reply. Open it in Request results to run a new check.');
   }
   const current = report(profile, selection, stages, true);
-  return { ...run, profile, baseline: current.baseline, checks: current.checks, knownBlindSpot: null };
+  const revised = { ...run, profile, baseline: current.baseline, checks: current.checks, knownBlindSpot: null };
+  return { ...revised, verification: currentResultVerification(resultReviewTarget(revised), run.verification) };
 }
 
 export async function executeComparisonProfile(id, { caseId, replyId, profileId: selected }, adapter) {

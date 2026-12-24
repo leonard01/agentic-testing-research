@@ -1,5 +1,6 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
+import { currentVerificationLabel, reviewDetails } from './result-verification-view.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -89,19 +90,18 @@ function renderRun(container, run, examples, history, knownFailure, pendingReche
   if (verification) {
     card.append(element('p', 'Saved reply reference · ' + verification, 'muted'));
   }
-  const verdicts = element('div', undefined, 'inspection-columns');
+  const verdicts = element('div', undefined, 'result-headlines');
   const assessment = headline.cannotComplete ? 'Unresolved'
     : headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
   for (const [label, value, help] of [
-    ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
-    saved
-      ? ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail.']
-      : ['Past results on this case', historyHeadline(history), 'These verdicts are for saved replies judged against their fixture references. The test verdict beside them is for the fresh reply.'],
+    ['Test result', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
+    ['Current verification', currentVerificationLabel(headline), 'The profile’s result compared with the available reference for this exact reply.'],
+    ['Review agent', run.verification?.status ?? 'Not verified', 'A separate agent makes its own judgment. Verified means its conclusions agree with the profile at the decision and requirement levels.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
-    if (label === 'Test verdict' && !saved) cell.append(element('p', 'Fresh reply · ' + assessment, 'muted'));
-    if (label === 'Test verdict' && (knownFailure || pendingRecheck)) {
+    if (label === 'Current verification') cell.append(element('p', assessment, 'muted'));
+    if (label === 'Test result' && (knownFailure || pendingRecheck)) {
       const issue = knownFailure ?? pendingRecheck;
       const warning = element('div', undefined, 'blind-spot-notice');
       const link = element('a', knownFailure ? 'See recorded failure' : 'Open reply to recheck');
@@ -111,20 +111,23 @@ function renderRun(container, run, examples, history, knownFailure, pendingReche
       warning.append(element('strong', knownFailure ? 'Known verification failure on this case' : 'Current profile needs a recheck on this case'), link);
       cell.append(warning);
     }
-    if (label === 'Past results on this case' && history?.total) {
-      cell.append(element('p', history.source, 'muted'));
-      cell.append(element('p', `${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
-      if (history.unresolved) cell.append(element('p', `${history.unresolved} unresolved`, 'muted'));
-      if (history.exampleText) cell.append(element('blockquote', history.exampleText));
-      const link = element('a', 'Show saved example');
-      const params = new URLSearchParams({ case: run.caseId, reply: history.exampleId });
-      if (history.attemptId) params.set('attempt', history.attemptId);
-      link.href = '/request-results?' + params;
-      cell.append(link);
-    }
+    if (label === 'Review agent' && run.verification) cell.append(reviewDetails(run.verification));
     verdicts.append(cell);
   }
   card.append(verdicts);
+  if (!saved && history?.total) {
+    const past = element('section', undefined, 'verdict-summary');
+    past.append(element('p', 'Past results on this case', 'muted'), element('h3', historyHeadline(history)),
+      element('p', history.source + ` · ${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
+    if (history.unresolved) past.append(element('p', `${history.unresolved} unresolved`, 'muted'));
+    if (history.exampleText) past.append(element('blockquote', history.exampleText));
+    const link = element('a', 'Show saved example');
+    const params = new URLSearchParams({ case: run.caseId, reply: history.exampleId });
+    if (history.attemptId) params.set('attempt', history.attemptId);
+    link.href = '/request-results?' + params;
+    past.append(link);
+    card.append(past);
+  }
   const steps = blindSpotResultSteps(run, explanation.rows);
   if (steps[0]?.priority < 4) card.append(renderStep(steps.shift(), run, enhanced, true));
   const summary = element('section', undefined, 'verdict-summary');
@@ -279,9 +282,11 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
-      const count = method.completions === 1 ? '1 live completion for the agent under test'
+      const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
           + (method.completions === 3 ? ' and reviewer' : '');
+      const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 1)
+        + ' live completions, including one for independent result review' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()
         + ' tokens per call · no retries';
     }
