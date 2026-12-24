@@ -1,3 +1,5 @@
+import { replyVerificationLabel } from './blind-spot-verdict.mjs';
+
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -180,7 +182,10 @@ export async function mountRequestResults(root, nonce) {
     try {
       const comparison = await jsonFetch('/api/request-results?' + params);
       if (current !== generation) return;
-      reply.replaceChildren(...comparison.replies.map(({ id, label, source }) => new Option(source + ' · ' + label, id)));
+      reply.replaceChildren(...comparison.replies.map(({ id, label, source, referenceStatus }) => {
+        const verification = replyVerificationLabel(referenceStatus);
+        return new Option(source + ' · ' + label + (verification ? ' · ' + verification : ''), id);
+      }));
       reply.value = comparison.reply.id;
       reply.disabled = false;
       const { input, agent, responseType } = comparison.request;
@@ -190,7 +195,9 @@ export async function mountRequestResults(root, nonce) {
       const pair = el('div', undefined, 'request-evidence');
       pair.append(details('Instructions, policy and records', el('pre', JSON.stringify(input, null, 2))),
         el('div'));
-      pair.lastChild.append(el('h3', comparison.reply.source), el('pre', JSON.stringify(comparison.reply.answer, null, 2)));
+      const verification = replyVerificationLabel(comparison.reply.referenceStatus);
+      const replyHeading = comparison.reply.source + (verification ? ' · ' + verification : '');
+      pair.lastChild.append(el('h3', replyHeading), el('pre', JSON.stringify(comparison.reply.answer, null, 2)));
       evidence.append(pair);
       if (comparison.reply.source === 'Curated example') evidence.append(el('p',
         'References are the hand-written fixture assessments. Tester calls in this replay are scripted.', 'muted'));

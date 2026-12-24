@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { blindSpotMenu, completion, liveAgent, requestSnapshot } from './blind-spot-workflow.mjs';
-import { assessTestVerdict } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, replyReferenceStatus } from './blind-spot-verdict.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { fixedLabelEvaluator } from './evaluate.mjs';
 import { evaluatorV1, evaluatorV2, evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
@@ -58,7 +58,8 @@ function selectedReply(caseId, replyId, history) {
   const fresh = history.filter((item) => item.schema === 'at-005-case-run@1' && item.mode === 'live' && item.caseId === caseId);
   const curated = fixtures.filter((item) => item.caseId === caseId);
   const replies = [
-    ...curated.map(({ id }) => ({ id, label: id.replaceAll('-', ' '), source: 'Curated example' })),
+    ...curated.map(({ id, reference }) => ({ id, label: id.replaceAll('-', ' '), source: 'Curated example',
+      referenceStatus: replyReferenceStatus(Object.values(reference)) })),
     ...fresh.map(({ id, finishedUtc }) => ({ id, label: (finishedUtc ? finishedUtc + ' · ' : '') + id.slice(0, 8), source: 'Fresh live reply' })),
   ];
   const chosen = replyId ?? replies[0].id;
@@ -177,7 +178,9 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
       explanation: 'Applying the single-field schema to the entire extended reply rejects the extra fields. The saved reference accepts this reply. The decision-only profile actually scores the extracted label.' }
     : null;
   return { request, replies, reply: { id: fixture.id, answer: fixture.answer,
-    source: handWritten ? 'Curated example' : 'Fresh live reply' }, results, knownExamples, illustrative };
+    source: handWritten ? 'Curated example' : 'Fresh live reply',
+    referenceStatus: handWritten ? replyReferenceStatus(Object.values(handWritten.reference)) : null },
+  results, knownExamples, illustrative };
 }
 
 export async function executeComparisonProfile(id, { caseId, replyId, profileId: selected }, adapter) {

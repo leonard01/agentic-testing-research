@@ -1,9 +1,20 @@
+export function replyReferenceStatus(assessments) {
+  if (assessments.some((item) => item?.status === 'FAIL')) return 'FAIL';
+  if (assessments.length && assessments.every((item) => item?.status === 'PASS')) return 'PASS';
+  return null;
+}
+
+export function replyVerificationLabel(status) {
+  return status === 'PASS' ? 'Verified valid' : status === 'FAIL' ? 'Verified invalid' : null;
+}
+
 export function assessTestVerdict(baseline, checks, referenceDecision, labelOnly, usable) {
   const required = [baseline?.decision?.status, ...(!labelOnly ? checks.map(({ verdict }) => verdict?.status) : [])];
   const cannotComplete = !usable || required.some((status) => !['PASS', 'FAIL'].includes(status));
   const verdict = !cannotComplete && required.every((value) => value === 'PASS') ? 'Pass' : 'Fail';
-  const referenceStatus = referenceDecision?.status ?? (checks.some(({ reference }) => reference?.status === 'FAIL') ? 'FAIL'
-    : checks.length && checks.every(({ reference }) => reference?.status === 'PASS') ? 'PASS' : null);
+  const references = checks.map(({ reference }) => reference);
+  if (referenceDecision) references.push(referenceDecision);
+  const referenceStatus = replyReferenceStatus(references);
   let assessment = 'Not established';
   if (referenceStatus && !cannotComplete) {
     assessment = verdict.toUpperCase() === referenceStatus ? 'Matches reviewed outcome'
@@ -42,7 +53,7 @@ export function explainBlindSpotVerdict(run) {
   if (unchecked.length) {
     return { title: decision + ' · ' + count(unchecked, 'requirement') + ' unchecked',
       explanation: 'This profile checks the decision label only. ' + (run.mode === 'live'
-        ? 'A false pass or false fail requires an independent assessment of this exact reply.'
+        ? 'See the saved examples for what this profile has missed on this case.'
         : 'The saved reference assessments are shown beside each unchecked requirement.'), rows };
   }
   const unresolved = rows.filter(({ verdict }) => !['PASS', 'FAIL'].includes(verdict?.status));
@@ -51,7 +62,7 @@ export function explainBlindSpotVerdict(run) {
       explanation: 'An unresolved requirement has no pass or fail verdict.', rows };
   }
   return { title: decision + ' · ' + count(rows, 'requirement') + ' assessed',
-    explanation: run.mode === 'live' ? 'These are the profile’s judgments. An independent assessment is needed to identify a false pass or false fail.'
+    explanation: run.mode === 'live' ? 'These checks apply to the fresh reply. The saved examples show how the profile judged earlier replies.'
       : 'The requirement verdicts agree with the saved reference assessments.', rows };
 }
 

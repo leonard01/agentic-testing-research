@@ -5,6 +5,7 @@ import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profile-fixtures.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
+import { assessTestVerdict, replyReferenceStatus } from './blind-spot-verdict.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
 const profiles = [
@@ -26,6 +27,27 @@ export function requestSnapshot(fixture, agent, input = fixture.input) {
     fields: ['decision', ...requirements.map(({ field }) => field)], input, requirements, expectedDecision };
 }
 
+function summarizeReplayHistory(replies, referenceDecisions, profile) {
+  const labelOnly = profile.id === 'decision-only';
+  const verified = replies.flatMap((reply) => {
+    const checks = reply.checks.map(({ methods, reference }) => ({
+      verdict: labelOnly ? methods.decisionOnly : methods.withChecks, reference,
+    }));
+    const { assessment, referenceStatus } = assessTestVerdict(
+      reply.baseline, checks, referenceDecisions.get(reply.id), labelOnly, true);
+    return referenceStatus ? [{ id: reply.id, assessment }] : [];
+  });
+  const count = (assessment) => verified.filter((item) => item.assessment === assessment).length;
+  return {
+    matches: count('Matches reviewed outcome'),
+    falsePasses: count('False pass'),
+    falseFails: count('False fail'),
+    unresolved: count('Not established'),
+    total: verified.length,
+    exampleId: (verified.find(({ assessment }) => assessment === 'False pass' || assessment === 'False fail') ?? verified[0])?.id ?? null,
+  };
+}
+
 export function blindSpotMenu(adapter) {
   const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
   const cases = new Map(casesWithReplies.map(({ caseId, title, input, requirements }) => [caseId, {
@@ -33,10 +55,14 @@ export function blindSpotMenu(adapter) {
     hasRequirements: requirements.length > 0,
   }]));
   const replayReplies = [...replies, ...diagnostics, ...extensions];
+  const referenceDecisions = new Map(casesWithReplies.map(({ id, reference }) => [id, reference.decision]));
   for (const reply of replayReplies) {
     const item = cases.get(reply.caseId);
+    const assessments = reply.checks.map(({ reference }) => reference);
+    const referenceDecision = referenceDecisions.get(reply.id);
+    if (referenceDecision) assessments.push(referenceDecision);
     item.replies.push({ id: reply.id, label: reply.split === 'diagnostic' ? 'Diagnostic · ' + reply.title
-      : reply.id.replaceAll('-', ' ') });
+      : reply.id.replaceAll('-', ' '), referenceStatus: replyReferenceStatus(assessments) });
   }
   const decisionExamples = blindSpotCases.filter(({ blindSpot }) => blindSpot).map(({ id, title, blindSpot }) => ({
     caseId: id, profileId: 'decision-only', replyId: blindSpot.exampleId, title, explanation: blindSpot.explanation,
@@ -58,6 +84,9 @@ export function blindSpotMenu(adapter) {
     ...profileExamples.filter((item) => item.profileId === 'decision-only')];
   for (const item of cases.values()) {
     item.knownBlindSpot = examples.find(({ caseId }) => caseId === item.id)?.explanation ?? null;
+    const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
+    item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id === 'decision-only' || item.hasRequirements)
+      .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
   }
   return { cases: [...cases.values()], profiles, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',

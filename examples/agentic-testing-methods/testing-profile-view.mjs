@@ -1,4 +1,4 @@
-import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -55,7 +55,16 @@ function renderStep(step, run, enhanced, highlighted = false) {
   return panel;
 }
 
-function renderRun(container, run, examples, openExample) {
+function historyHeadline(history) {
+  if (!history?.total) return 'No verified examples';
+  const issues = [];
+  if (history.falsePasses) issues.push('Known false pass');
+  if (history.falseFails) issues.push('Known false fail');
+  if (issues.length) return issues.join(' · ');
+  return history.matches ? 'Matched saved references' : 'No conclusive verdicts';
+}
+
+function renderRun(container, run, examples, history, openExample) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
@@ -63,17 +72,31 @@ function renderRun(container, run, examples, openExample) {
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
   const explanation = explainBlindSpotVerdict(run);
   const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced, Boolean(run.baseline));
-  if (!saved && headline.referenceStatus === null) {
-    card.append(element('p', 'Exploratory run · This exact reply has no reference outcome. Saved examples show confirmed false verdicts.', 'muted'));
+  const verification = replyVerificationLabel(headline.referenceStatus);
+  if (verification) {
+    card.append(element('p', 'Saved reply reference · ' + verification, 'muted'));
   }
   const verdicts = element('div', undefined, 'inspection-columns');
   const assessment = headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
   for (const [label, value, help] of [
     ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
-    ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail. A fresh reply may not have a separate assessment yet.'],
+    saved
+      ? ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail.']
+      : ['Past results on this case', historyHeadline(history), 'These results come from saved replies with reference outcomes for this case and testing profile. The test verdict beside them is for the fresh reply.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
+    if (label === 'Past results on this case' && history?.total) {
+      cell.append(element('p', `${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
+      if (history.unresolved) cell.append(element('p', `${history.unresolved} unresolved`, 'muted'));
+      const link = element('a', 'Show saved example');
+      link.href = '#testing-saved-example';
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openExample(history.exampleId, run.caseId, run.profile.id);
+      });
+      cell.append(link);
+    }
     verdicts.append(cell);
   }
   card.append(verdicts);
@@ -82,7 +105,7 @@ function renderRun(container, run, examples, openExample) {
   const summary = element('section', undefined, 'verdict-summary');
   summary.append(element('h3', explanation.title), element('p', explanation.explanation));
   const caseExample = examples.find(({ caseId, profileId }) => caseId === run.caseId && profileId === run.profile.id);
-  if (!saved && caseExample && run.baseline) {
+  if (!saved && caseExample && run.baseline && !history?.exampleId) {
     const link = element('a', 'Show a saved reply that exposes this gap');
     link.href = '#testing-saved-example';
     link.addEventListener('click', (event) => {
@@ -200,11 +223,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   }
 
   function loadReplies() {
-    reply.replaceChildren(...(chosenCase()?.replies ?? []).map(({ label, id }) => new Option(label, id)));
+    reply.replaceChildren(...(chosenCase()?.replies ?? []).map(({ label, id, referenceStatus }) => {
+      const verification = replyVerificationLabel(referenceStatus);
+      return new Option(verification ? label + ' · ' + verification : label, id);
+    }));
   }
 
   function showRun(run) {
-    renderRun(result, run, menu.knownBlindSpots, openExample);
+    const history = menu.cases.find(({ id }) => id === run.caseId)?.profileHistory?.[run.profile.id];
+    renderRun(result, run, menu.knownBlindSpots, history, openExample);
   }
 
   async function execute() {

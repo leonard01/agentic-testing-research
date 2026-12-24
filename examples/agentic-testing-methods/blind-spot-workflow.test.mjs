@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { createUiServer } from './ui-server.mjs';
-import { blindSpotResultSteps, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { profileId } from './testing-profile.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
@@ -55,6 +55,13 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const diagnosticLink = menu.knownBlindSpots.find(({ replyId }) => replyId === 'unrelated-order-number');
     assert.equal(diagnosticLink.profileId, profileId);
     assert.equal(diagnosticLink.caseId, 'clarification');
+    const replies = menu.cases.find(({ id }) => id === 'clarification').replies;
+    assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'order-number').referenceStatus), 'Verified valid');
+    assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'shared-weekday').referenceStatus), 'Verified invalid');
+    const history = menu.cases.find(({ id }) => id === 'clarification').profileHistory;
+    assert.equal(history['decision-only'].falsePasses, 3);
+    assert.equal(history[profileId].falsePasses, 1);
+    assert.equal(history[profileId].exampleId, 'unrelated-order-number');
     assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
@@ -76,6 +83,8 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(labelOnly.stages.length, 1);
     assert.equal(labelOnly.baseline.requirements[2].check.status, 'UNCHECKED');
     const explanation = explainBlindSpotVerdict(labelOnly);
+    const headline = assessTestVerdict(labelOnly.baseline, explanation.rows, labelOnly.referenceDecision, true, true);
+    assert.equal(replyVerificationLabel(headline.referenceStatus), null);
     assert.equal(explanation.title, 'Decision label passed · 3 requirements unchecked');
     assert(explanation.rows.every(({ error }) => error === null));
     const linkedPage = await fetch(origin + '/blind-spots?run=' + labelOnly.id);

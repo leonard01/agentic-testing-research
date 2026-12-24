@@ -8,6 +8,7 @@ import { runDirectory } from './ui-runner.mjs';
 
 test('a shared exact reply exposes coverage, evaluator version differences and valid control outcomes', () => {
   const shared = compareRequest('clarification', 'shared-weekday', null, []);
+  assert.equal(shared.reply.referenceStatus, 'FAIL');
   assert.equal(shared.results[0].headline.assessment, 'False pass');
   assert.equal(shared.results[0].checks[0].verdict.status, 'UNCHECKED');
   assert.equal(shared.results[1].checks[0].verdict.status, 'FAIL');
@@ -24,6 +25,7 @@ test('a shared exact reply exposes coverage, evaluator version differences and v
   assert.equal(review.checks[0].review.status, 'FAIL');
   assert.equal(review.headline.assessment, 'Matches reviewed outcome');
   const clean = compareRequest('distinct-delivery-days', 'distinct-weekday', null, []);
+  assert.equal(clean.reply.referenceStatus, 'PASS');
   assert.equal(clean.results[2].headline.verdict, 'Pass');
   assert.equal(clean.illustrative.assessment, 'False fail');
   const narrow = compareRequest('refund-boundary-label', 'exclusive-boundary', null, []);
@@ -73,6 +75,7 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     const compare = async (replyId) => (await fetch(root + '/api/request-results?case=clarification&reply=' + replyId)).json();
     let comparison = await compare(subject.id);
     assert.deepEqual(comparison.reply.answer, actualReply);
+    assert.equal(comparison.reply.referenceStatus, null);
     assert.equal(comparison.results[0].headline.assessment, 'Not established');
     assert.equal(comparison.results[1].state, 'unrun');
     assert.equal(comparison.request.input.instructions, subject.input.instructions);
