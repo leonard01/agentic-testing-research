@@ -19,7 +19,8 @@ const profiles = [
 const complexityLevels = [
   { id: 1, description: 'Baseline cases with no observed verification failure in the current profiles.' },
   { id: 2, description: 'Cases that expose a gap in PF0. PF1 can assess the reply requirements that PF0 leaves unchecked.' },
-  { id: 3, description: 'Cases where PF1 has made a live verification error. The results show whether PF2 corrected it or shared it.' },
+  { id: 3, description: 'Cases where PF1 gives a wrong verdict. The scripted refund example shows PF2 correcting it.' },
+  { id: 4, description: 'All three current profiles give a wrong verdict on the same saved reply.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -106,10 +107,12 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
       && (id === 'decision-only' || item.hasRequirements))
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
     const historicalTester = item.hasRequirements ? summarizeReplayHistory(
-      historicalReplies.filter(({ caseId }) => caseId === item.id), referenceDecisions, profiles[1]) : null;
+      historicalReplies.filter(({ caseId, split }) => caseId === item.id && split !== 'level-3-demo'),
+      referenceDecisions, profiles[1]) : null;
     const newResearchCase = casesWithReplies.find(({ caseId }) => caseId === item.id)?.split === 'at-008';
     item.complexityLevel = newResearchCase ? null
-      : caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester }, caseReplies.length);
+      : caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester },
+        caseReplies.filter(({ split }) => split !== 'level-3-demo').length);
     const observations = liveObservations.filter(({ caseId }) => caseId === item.id);
     const wrong = (assessment) => ['False pass', 'False fail'].includes(assessment);
     item.verificationIssues = Object.fromEntries(profiles.map(({ id }) => [id, observations.filter(
@@ -134,8 +137,14 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
     const easier = item.verificationIssues['decision-only'].filter(
       ({ replyId }) => reviewed.has(replyId) && testerMatched.has(replyId));
     const hasIssues = Object.values(item.verificationIssues).some((issues) => issues.length > 0);
-    item.comparisonLevel = harder.length || testerIssues.length ? 3 : !item.hasRequirements || newResearchCase ? null : hasIssues ? 2 : 1;
-    item.comparisonReplies = [...new Set([...harder, ...testerIssues.map(({ replyId }) => replyId), ...easier.map(({ replyId }) => replyId)])];
+    const allWrong = item.livePatterns.filter(({ bothWrong, replyId }) => bothWrong
+      && item.verificationIssues['decision-only'].some((issue) => issue.replyId === replyId));
+    const demo = caseReplies.find(({ split }) => split === 'level-3-demo');
+    item.comparisonSource = demo && !testerIssues.length && !harder.length ? 'Scripted example' : null;
+    item.comparisonLevel = allWrong.length ? 4 : harder.length || testerIssues.length || demo ? 3
+      : !item.hasRequirements || newResearchCase ? null : hasIssues ? 2 : 1;
+    item.comparisonReplies = [...new Set([...allWrong.map(({ replyId }) => replyId), ...harder, ...testerIssues.map(({ replyId }) => replyId),
+      ...(demo ? [demo.id] : []), ...easier.map(({ replyId }) => replyId)])];
   }
   return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples, pairEvidence,
     liveEnabled: typeof adapter?.run === 'function',
@@ -187,8 +196,8 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
     const liveReplay = savedComparison?.stages?.some(({ stop }) => stop === 'final-response');
-    let checks = liveReplay ? savedComparison.checks : reply.checks;
-    if (profile.id === testerReviewerId && !liveReplay) {
+    let checks = savedComparison?.checks ?? reply.checks;
+    if (profile.id === testerReviewerId && !savedComparison?.checks) {
       const fixture = savedFixture ?? orderNumberDiagnosticFixture();
       const scripted = { usable: true, answer: reply.response };
       checks = assessTesterReview(fixture, scripted, scripted, evaluatorV3).checks;

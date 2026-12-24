@@ -31,6 +31,15 @@ test('the bundled T08 finding appears as a shared error without adding a second 
     replyId === 'weekday-unknown-a' && distinctPairs === 1), false);
 });
 
+test('the Level 3 scripted comparison misses the refund guarantee in PF1 and catches it in PF2', () => {
+  const { results } = compareRequest('clarification-and-review', 'scripted-refund-correction', null, []);
+  const primary = results.filter(({ profile }) => /^PF[012]/.test(profile.label));
+  assert.deepEqual(primary.map(({ headline }) => headline.assessment),
+    ['False pass', 'False pass', 'Matches reviewed outcome']);
+  assert.deepEqual(primary.map(({ source }) => source), ['Deterministic', 'Scripted replay', 'Scripted replay']);
+  assert(primary.every(({ dispatched }) => dispatched === 0));
+});
+
 test('five pairs preserve unique trials and exact parentage; replay is free and stale configuration is rejected', async () => {
   const history = [];
   const calls = [];

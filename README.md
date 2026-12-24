@@ -22,7 +22,8 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 | --- | --- |
 | **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
 | **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
-| **3** | A live PF1 run missed a requirement or rejected a valid one. The report shows what PF2 did with the same reply. |
+| **3** | PF1 gives a wrong verdict. The scripted refund example shows PF2 catching a guarantee PF1 missed. |
+| **4** | All three current profiles give a wrong verdict on the same reply. The unknown-weekday example includes captured live PF1 and PF2 results. |
 
 A repeatable PF2 improvement requires two distinct live pairs that correct the same PF1 error on the same reply without introducing a new error. Shared failures and reviewer regressions appear in the report.
 

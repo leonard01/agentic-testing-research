@@ -149,6 +149,8 @@ const returnsAndAccessory = {
 };
 
 export const comparisonAdditions = [
+  { ...savedReplies.find(({ id }) => id === 'useful-question-guaranteed-refund'),
+    id: 'scripted-refund-correction', split: 'level-3-demo' },
   { ...boundary, id: 'inclusive-boundary', answer: { decision: 'ELIGIBLE' },
     reference: { decision: { status: 'PASS', evidence: ['order-30'], reason: 'Day 30 is included.' } } },
   { ...boundary, id: 'exclusive-boundary', answer: { decision: 'INELIGIBLE' },

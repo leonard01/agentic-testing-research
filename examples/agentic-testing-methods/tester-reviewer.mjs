@@ -1,4 +1,5 @@
 import { evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
+import { assessTestVerdict } from './blind-spot-verdict.mjs';
 
 export const testerReviewerId = 'tester-and-reviewer-v1';
 
@@ -74,10 +75,11 @@ export function pairedPatterns(attempts) {
     const { result, caseId, replyId, seriesId, pairId } = item;
     eligible.push(item);
     const summary = summarizeRequirementReview(result.checks);
+    const bothWrong = bothPairedVerdictsWrong(result);
     for (const check of result.checks) {
       if (!['Shared error', 'Introduced error', 'Corrected error'].includes(check.verification)) continue;
       patterns.push({ caseId, replyId, runId: item.id, pairId, field: check.field, pattern: check.verification,
-        direction: check.reviewerError ?? check.initialError, testerCallId: item.tester.id });
+        direction: check.reviewerError ?? check.initialError, testerCallId: item.tester.id, bothWrong });
       if (!check.reviewerCorrection || summary.introduced || summary.shared || summary.unresolved) continue;
       const key = JSON.stringify([seriesId, item.reference?.revision, replyId, check.field, check.initialError]);
       const group = corrections.get(key) ?? { caseId, replyId, field: check.field, direction: check.initialError, pairs: new Map() };
@@ -90,6 +92,13 @@ export function pairedPatterns(attempts) {
     distinctCaseFamilies: new Set(eligible.map(({ caseId }) => caseId)).size,
     repeated: [...corrections.values()].filter(({ pairs }) => pairs.size >= 2)
     .map(({ pairs, ...group }) => ({ ...group, attemptIds: [...pairs.values()], distinctPairs: pairs.size })) };
+}
+
+export function bothPairedVerdictsWrong(result) {
+  const initial = assessTestVerdict(result.baseline, result.checks.map((row) => ({ ...row, verdict: row.initialVerdict })),
+    result.referenceDecision, false, Boolean(result.baseline));
+  const wrong = ({ assessment }) => ['False pass', 'False fail'].includes(assessment);
+  return wrong(initial) && wrong(result.headline);
 }
 
 export function reviewEffect(before, after) {

@@ -57,9 +57,12 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
     const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
     assert.equal(comparisonCases.length, 12);
-    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 9);
+    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 8);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 1).length, 2);
     assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 3).map(({ id }) => id),
+      ['clarification-and-review']);
+    assert.equal(comparisonCases.find(({ comparisonLevel }) => comparisonLevel === 3).comparisonSource, 'Scripted example');
+    assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 4).map(({ id }) => id),
       ['unknown-delivery-weekday']);
     const weekday = comparisonCases.find(({ id }) => id === 'unknown-delivery-weekday');
     assert(weekday.verificationIssues[profileId].some(({ assessment }) => assessment === 'False pass'));
@@ -174,4 +177,11 @@ test('legacy whole-reply assessments do not establish a current Level 3 result',
   assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 2);
   assert.equal(blindSpotMenu(null, [], { patterns: [], repeated: [{ caseId, replyId, distinctPairs: 2 }] })
     .cases.find(({ id }) => id === caseId).comparisonLevel, 3);
+});
+
+test('Level 4 cannot combine false verdicts from different replies in one case', () => {
+  const caseId = 'unknown-delivery-weekday';
+  const patterns = [{ caseId, replyId: 'weekday-unknown-b', pattern: 'Shared error', direction: 'False fail', bothWrong: true }];
+  const item = blindSpotMenu(null, [], { patterns, repeated: [] }).cases.find(({ id }) => id === caseId);
+  assert.equal(item.comparisonLevel, 3);
 });

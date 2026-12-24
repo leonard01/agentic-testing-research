@@ -23,7 +23,7 @@ Give a prospective client a short, verifiable walkthrough of the Classification 
 
 ## Completion
 
-The opening example works offline and every headline claim has visible supporting evidence. Level 3 lists cases with an observed live PF1 verification error. Claiming a repeatable PF2 improvement still requires two distinct clean corrections of the same PF1 error on the same reply. Shared failures and reviewer regressions are shown as outcomes in the report.
+The opening example works offline and every headline claim has visible supporting evidence. Level 3 includes a labeled scripted example of a PF1 error that PF2 corrects. Level 4 requires wrong verdicts from all three profiles on the same reply. A repeatable live PF2 improvement still requires two distinct clean corrections of the same PF1 error on the same reply.
 
 ## Verification
 
@@ -39,4 +39,4 @@ The [frozen baseline](AT-008-Baseline.md) predates the evaluator change. The see
 | T03 correct attribution | Unresolved, HTTP 429 | Skipped |
 | Delivery-age contradiction control | Matches reference | Unresolved, HTTP 429 |
 
-The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). T08 appears in Level 3 based on one observed shared miss. The batch established no repeatable PF2 correction. The 220 proposed pairs remain a backlog.
+The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). T08 appears in Level 4 because PF0 also wrongly passes the live pair's exact saved reply. The batch established no repeatable PF2 correction. The 220 proposed pairs remain a backlog.

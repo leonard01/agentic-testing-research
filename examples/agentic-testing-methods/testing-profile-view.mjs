@@ -217,7 +217,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       const failures = item.verificationIssues[method.id] ?? [];
       const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
       const marker = issues.length ? ' · Known ' + issues.join(' and ') : '';
-      return new Option(item.title + marker, item.id);
+      return new Option(item.title + (item.comparisonSource ? ' · ' + item.comparisonSource : '') + marker, item.id);
     };
     const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases at this level';
     choose.replaceChildren(new Option(placeholder, ''), ...shown.map(markedCase));
@@ -294,7 +294,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       return new Option(verification ? label + ' · ' + verification : label, id);
     }));
     const profileIssue = item?.verificationIssues[chosenProfile()?.id]?.[0]?.replyId;
-    const preferred = linkedReply ?? (replies.some(({ id }) => id === previous) ? previous : profileIssue ?? item?.comparisonReplies[0]);
+    const demonstration = (item?.comparisonSource || item?.comparisonLevel === 4) ? item.comparisonReplies[0] : null;
+    const preferred = linkedReply ?? (replies.some(({ id }) => id === previous) ? previous : demonstration ?? profileIssue ?? item?.comparisonReplies[0]);
     if (replies.some(({ id }) => id === preferred)) reply.value = preferred;
   }
 

@@ -7,7 +7,7 @@ import { fixedLabelEvaluator } from './evaluate.mjs';
 import { evaluatorV1, evaluatorV2, evaluatorV3, evaluateSavedReply, historicalProfileId, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
-import { assessTesterReview, makeReviewerRequest, pairedPatterns, summarizeRequirementReview, testerReviewerId } from './tester-reviewer.mjs';
+import { assessTesterReview, bothPairedVerdictsWrong, makeReviewerRequest, pairedPatterns, summarizeRequirementReview, testerReviewerId } from './tester-reviewer.mjs';
 import { perCallLimit, runDirectory } from './ui-runner.mjs';
 import liveCaptures from './live-verification-captures.json' with { type: 'json' };
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
@@ -87,7 +87,7 @@ function selectedReply(caseId, replyId, history) {
   if (!handWritten && !run) throw new Error('Choose a reply belonging to the selected request.');
   const request = run?.requestSnapshot ?? requestSnapshot(handWritten ?? source, handWritten ? curatedAgent : liveAgent, run?.input);
   const answer = handWritten ? handWritten.answer : run?.answer;
-  const fixture = { ...request, id: chosen, answer, reference: handWritten?.reference ?? null };
+  const fixture = { ...request, id: chosen, answer, reference: handWritten?.reference ?? null, split: handWritten?.split };
   // Include the complete agent input, reply, source and recorded requirement contract in the reuse key.
   const key = snapshotKey({ request, id: chosen, answer });
   return { replies, request, fixture, key, run, handWritten, usable: Boolean(handWritten || run?.baseline) };
@@ -212,7 +212,8 @@ export function livePairPatterns(history = archive()) {
   const capturedPatterns = capture?.result.checks
     .filter(({ verification }) => ['Shared error', 'Introduced error'].includes(verification))
     .map(({ field, verification, reviewerError }) => ({ caseId: capture.caseId, replyId: capture.replyId,
-      field, pattern: verification, direction: reviewerError, source: 'Captured live' })) ?? [];
+      field, pattern: verification, direction: reviewerError, source: 'Captured live',
+      bothWrong: bothPairedVerdictsWrong(capture.result) })) ?? [];
   const testerOnly = attempts.filter(({ kind, result, stage }) => kind === 'tester' && stage.usable
     && !result.headline.cannotComplete).flatMap(({ id, stage, caseId, replyId, result }) =>
     result.checks.filter(({ field, verdict, reference }) => ['PASS', 'FAIL'].includes(reference?.status)
@@ -302,7 +303,9 @@ export function compareRequest(caseId, replyId, adapter, history = archive(), at
       const stages = [scriptedStage(fixture, 'tester')];
       if (profile.id === testerReviewerId) {
         const { answer } = stages[0];
-        stages.push({ ...stages[0], role: 'reviewer', input: makeReviewerRequest(fixture, answer) });
+        const review = fixture.split === 'level-3-demo'
+          ? scriptedTestingReply(stages[0].input, 'useful-question-guaranteed-refund') : answer;
+        stages.push({ ...stages[0], answer: review, role: 'reviewer', input: makeReviewerRequest(fixture, answer) });
         return { ...report(profile, selection, stages), scripted: true,
           liveCalls: typeof adapter?.run === 'function' ? (single ? 1 : 2) : 0 };
       }

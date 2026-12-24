@@ -115,6 +115,7 @@
               <label><input type="radio" name="case-complexity" value="1"> Level 1</label>
               <label><input type="radio" name="case-complexity" value="2" checked> Level 2</label>
               <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
+              <label><input type="radio" name="case-complexity" value="4"> Level 4</label>
             </div>
             <p class="muted" id="case-level-description" role="status"></p>
           </fieldset>
@@ -178,7 +179,9 @@
           <dt>Level 2<span data-help-case-level="2"></span></dt>
           <dd>Cases with a known false verdict, such as PF0 accepting the right label when the reply cites the wrong order.</dd>
           <dt>Level 3<span data-help-case-level="3"></span></dt>
-          <dd>A live PF1 assessment got a requirement wrong. The report shows whether PF2 caught the error, shared it, or introduced another error. A repeatable PF2 improvement requires two independent pairs that correct the same error without introducing a new one.</dd>
+          <dd>PF1 gives a wrong verdict. The scripted refund example demonstrates PF2 catching a missed guarantee. A repeatable live improvement requires two independent pairs that correct the same error without introducing a new one.</dd>
+          <dt>Level 4<span data-help-case-level="4"></span></dt>
+          <dd>PF0, PF1, and PF2 all give a wrong verdict on the same reply. The unknown-delivery-date example has a captured live pair for PF1 and PF2.</dd>
         </dl>
         <p>Every profile shows the same case list at each level. A case’s failure label reflects results from the selected profile.</p>
       </section>
