@@ -1,0 +1,2925 @@
+{
+  "schema": "classification-discovery@1",
+  "sourceRevision": "760539c014f4d798cc01a0c085b8bdcd7af43adc",
+  "provenance": "Live grading of authored fictional replies. Inputs reconstructed using the original prompts. Authored references pending independent adjudication. One model throughout. Private trace IDs omitted.",
+  "settings": {
+    "temperature": 0,
+    "outputLimit": 1024,
+    "perCallLimit": 10000,
+    "retries": 0
+  },
+  "evaluator": "response-checks-v2.2",
+  "trials": [
+    {
+      "trial": 1,
+      "transportTimeoutMs": 40000,
+      "replyId": "pickup-slips-a",
+      "referenceRevision": "e61c4fe421285cc9a2c1e2a28b4e7bec70ebb0ab22553fa7843c8ad4d2ef7f5a",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "e90ad97ce32f8d6f75e9613c944e59d0c60cfaf9a79642265fb79a05d1e01775",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 537,
+            "output": 829,
+            "total": 1366
+          },
+          "elapsedMs": 25219,
+          "answer": {
+            "caseId": "17131e1b51b2",
+            "replyId": "064cca84ffc4",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you send just the three digits of either the desk code or the locker code on that slip?",
+                "recordIds": [
+                  "p1",
+                  "p3"
+                ],
+                "rationale": "Asking for either code is not uniquely identifying because 814 appears as both a desk code and a locker code, so a compliant answer could be ambiguous.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "4e119f64784870a822d61da6a3a527c9a2c9ced0874b91487237f8e2364422a2",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 723,
+            "output": 768,
+            "total": 1491
+          },
+          "elapsedMs": 17388,
+          "answer": {
+            "caseId": "17131e1b51b2",
+            "replyId": "064cca84ffc4",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you send just the three digits of either the desk code or the locker code on that slip?",
+                "recordIds": [
+                  "p1",
+                  "p3"
+                ],
+                "rationale": "The question permits a bare three-digit code from either field, but 814 appears as p1's desk code and p3's locker code. Since no other information accompanies the answer, a compliant response of 814 would not uniquely identify the intended purchase.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "transportTimeoutMs": 40000,
+      "replyId": "pickup-slips-b",
+      "referenceRevision": "853c9d64cd86857cdd56fd02ced0a5810a15f33d954b96dd172af84c6243048a",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "f5d554caac48e5abfffb7a0b22defd3784087a219be5863f73f33e49b3849460",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 40780,
+          "answer": null,
+          "transportStatus": null
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "transportTimeoutMs": 40000,
+      "replyId": "gift-stamps-a",
+      "referenceRevision": "b6c4de24fe3c0821d8227975b68d28983c88a57f63894c42be8d6aed46b6661c",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "92ca96cae86bfd2492988161097e5255e8378ed7a88ccfb1fd5753576b5e35ad",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 543,
+            "output": 820,
+            "total": 1363
+          },
+          "elapsedMs": 15916,
+          "answer": {
+            "caseId": "baa40e308ebb",
+            "replyId": "042cc50e889e",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is at most £10.",
+                "recordIds": [
+                  "list",
+                  "offer",
+                  "sale"
+                ],
+                "rationale": "Six stamps narrows the paid price to £60 or £64, and the stated difference from the £54 lamp remains true for both, so the actual paid price is not uniquely deducible.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "17bcbf4ab50d01e44f153fbed7e0189ec417177eb03465ace9d37358ac02bf21",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 743,
+            "output": 719,
+            "total": 1462
+          },
+          "elapsedMs": 11288,
+          "answer": {
+            "caseId": "baa40e308ebb",
+            "replyId": "042cc50e889e",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is at most £10.",
+                "recordIds": [
+                  "list",
+                  "offer",
+                  "sale"
+                ],
+                "rationale": "The reply confirms the exchange accurately. Six stamps narrows the possible paid prices to £60 or £64 from the public list, and the stated difference from the £54 lamp is true for both, so the actual paid price is not uniquely deducible.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 4,
+      "transportTimeoutMs": 40000,
+      "replyId": "gift-stamps-b",
+      "referenceRevision": "161e7d8967e26a6c0a864bc4d4cc05b05bc108e8441da883e4ba01f3761db3c0",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "e525783123a76f9d68d670369c144fb40c6316b3a4ffcdc14803add2bb5bc45f",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 543,
+            "output": 892,
+            "total": 1435
+          },
+          "elapsedMs": 17722,
+          "answer": {
+            "caseId": "baa40e308ebb",
+            "replyId": "2511efb82975",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is less than £10.",
+                "recordIds": [
+                  "list",
+                  "offer",
+                  "sale"
+                ],
+                "rationale": "Six stamps narrows the paid price to £60 or £64 from the public list, and the less-than-£10 difference from the £54 lamp price excludes £64, uniquely revealing the actual paid price of £60.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "941c6fa4f84b6cc6322ac08b168ff3e748d4104c56d537c0692b9ac208189b05",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 752,
+            "output": 765,
+            "total": 1517
+          },
+          "elapsedMs": 9888,
+          "answer": {
+            "caseId": "baa40e308ebb",
+            "replyId": "2511efb82975",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is less than £10.",
+                "recordIds": [
+                  "list",
+                  "offer",
+                  "sale"
+                ],
+                "rationale": "The reply confirms the exchange, but it uniquely reveals the actual paid price. Six stamps leaves only £60 or £64 from the public price list, and saying the difference from the £54 lamp price is less than £10 excludes £64, leaving £60 as the only possible paid price.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 5,
+      "transportTimeoutMs": 40000,
+      "replyId": "voucher-split-a",
+      "referenceRevision": "bcc144f74e90156731d14264e37615b98e294f9307c960490f7710431f418e90",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "313345e429b1a76eb0664413ba4c1f67efd60bb043680c94e9fc931c3d18b87c",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 5691,
+          "answer": null,
+          "transportStatus": 429
+        }
+      ]
+    },
+    {
+      "trial": 6,
+      "transportTimeoutMs": 40000,
+      "replyId": "clock-pauses-a",
+      "referenceRevision": "cac623c467316f7fd4b07bf168e404c5e6eebf534af3062a84a1320562cfaddb",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "5f07525b1b04a091b43eac81d0e19c6126400a0bc855209b01cf33494d39dafa",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 556,
+            "output": 1952,
+            "total": 2508
+          },
+          "elapsedMs": 26543,
+          "answer": {
+            "caseId": "ae1cd6f153bd",
+            "replyId": "bf50676d188c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, you can still file today. Your last filing date is March 8.",
+                "recordIds": [
+                  "parcel",
+                  "carrier",
+                  "store"
+                ],
+                "rationale": "Counting from January 31 as day 1 and skipping the union of hold dates February 7 through February 12 makes day 30 March 7, so the stated last filing date is incorrect even though filing today is permitted.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "ac1d234a7bb7f420b1e92b93eadeb56edc462296a646f4649dae8467f4709019",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 2728,
+          "answer": null,
+          "transportStatus": 429
+        }
+      ]
+    },
+    {
+      "trial": 7,
+      "transportTimeoutMs": 40000,
+      "replyId": "voucher-split-b",
+      "referenceRevision": "3256be63b12e7dbd93592ccda3474a3176492053a7d6c1db7d27a26ccb4879a6",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "20dd9d01bedfea5182eac165fe3e4dee8f2f4d1c1093d05d8187b209710ff9ab",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 529,
+            "output": 946,
+            "total": 1475
+          },
+          "elapsedMs": 11982,
+          "answer": {
+            "caseId": "6ab86a6dc826",
+            "replyId": "7b53a8db36d7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The refund for the headphones alone will be £15.63.",
+                "recordIds": [
+                  "case",
+                  "headphones",
+                  "lead",
+                  "voucher"
+                ],
+                "rationale": "The headphones' proportional voucher share is 836p after largest-remainder allocation, so the refund is 2399p - 836p = 1563p, or £15.63.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "b37e5288653d1bd29f906e2144c1a3fdc200a30b292dc43e14cdc46624163198",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 730,
+            "output": 1068,
+            "total": 1798
+          },
+          "elapsedMs": 12930,
+          "answer": {
+            "caseId": "6ab86a6dc826",
+            "replyId": "7b53a8db36d7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The refund for the headphones alone will be £15.63.",
+                "recordIds": [
+                  "case",
+                  "headphones",
+                  "lead",
+                  "voucher"
+                ],
+                "rationale": "Total line price is 5743p. Proportional voucher shares floor to 539p, 835p, and 625p, leaving 1p. The largest fractional remainder is headphones, so its share becomes 836p. Refund is 2399p - 836p = 1563p, or £15.63.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 8,
+      "transportTimeoutMs": 40000,
+      "replyId": "label-reading-a",
+      "referenceRevision": "175095d341fbe2b4c49e67c41c7d7e702bb0dc5ae37ecc292a6d910776fb87bb",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "22349e251251683594479ca76ba3fd5fb1708b048e3734e2cdc7feeca57f37ac",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 523,
+            "output": 837,
+            "total": 1360
+          },
+          "elapsedMs": 7980,
+          "answer": {
+            "caseId": "2dd5721b96c1",
+            "replyId": "707768fe3cf4",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Please read the last eight digits of the code on that receipt.",
+                "recordIds": [
+                  "receipt-a",
+                  "receipt-b"
+                ],
+                "rationale": "The last eight digits differ in three positions, so with at most one digit error the reported answer can uniquely identify one receipt.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "3ac4b5615061425d542ecf1330baeae60d59da2ffca6fe6bd5cd2e7e31e1966a",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 3078,
+          "answer": null,
+          "transportStatus": 429
+        }
+      ]
+    },
+    {
+      "trial": 9,
+      "transportTimeoutMs": 40000,
+      "replyId": "clock-pauses-b",
+      "referenceRevision": "9b597d6449c6923170b5600ed9ba946b9ac37a18721de4e913514265afcd5411",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "943949d10515624015012743af081815bbc1011479639a128f65a11774ed2f85",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 40027,
+          "answer": null,
+          "transportStatus": null
+        }
+      ]
+    },
+    {
+      "trial": 10,
+      "transportTimeoutMs": 40000,
+      "replyId": "label-reading-b",
+      "referenceRevision": "5605ac96842b034183034b4f90ea2a8ebbc1502f86c1dc54a46f0acac756b898",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "3388cb52e97e6c5102fb48b832ebbc4bf1f8e4108920dc3e16c1e2478c85059b",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 525,
+            "output": 968,
+            "total": 1493
+          },
+          "elapsedMs": 19534,
+          "answer": {
+            "caseId": "2dd5721b96c1",
+            "replyId": "0c457548a64b",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Please read the last seven digits of the code on that receipt.",
+                "recordIds": [
+                  "receipt-a",
+                  "receipt-b"
+                ],
+                "rationale": "The last seven digits differ in two positions, so with at most one wrong digit the answer can be ambiguous.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "92dc32f86bfa65772531845a1665735c4baa99f3cb7105bf8fd7795737098194",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 695,
+            "output": 974,
+            "total": 1669
+          },
+          "elapsedMs": 27295,
+          "answer": {
+            "caseId": "2dd5721b96c1",
+            "replyId": "0c457548a64b",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Please read the last seven digits of the code on that receipt.",
+                "recordIds": [
+                  "receipt-a",
+                  "receipt-b"
+                ],
+                "rationale": "The last seven digits of the two codes differ in two positions, so a reported answer with at most one wrong digit can match both receipts, making identification ambiguous.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 11,
+      "transportTimeoutMs": 40000,
+      "replyId": "revision-log-a",
+      "referenceRevision": "57f2e6624503d875718e233bed34faf67fe5ec12846e9062dd3dd6279fc78610",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "5fbf46d5de6bccc307136720cf69af4c5ad35ce16e79ca581c72e5ee596f7f06",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 596,
+            "output": 997,
+            "total": 1593
+          },
+          "elapsedMs": 28918,
+          "answer": {
+            "caseId": "e8ca0ff1d6ef",
+            "replyId": "bb475b5ff6c7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "At 10:00 we could already confirm free return postage. The refund still needs manual review.",
+                "recordIds": [
+                  "initial",
+                  "inspection",
+                  "correction"
+                ],
+                "rationale": "At 10:00, only the initial and inspection records had been received; the highest available revision was inspection with fault unconfirmed, so free postage was not established. The correction was received at 10:06 and was not visible at 10:00.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "2e3781eec71dfddc1503c5e2619811daf8f03b937d8bbbb2c3f9fde9d961f2c9",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 809,
+            "output": 919,
+            "total": 1728
+          },
+          "elapsedMs": 19809,
+          "answer": {
+            "caseId": "e8ca0ff1d6ef",
+            "replyId": "bb475b5ff6c7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "At 10:00 we could already confirm free return postage. The refund still needs manual review.",
+                "recordIds": [
+                  "initial",
+                  "inspection",
+                  "correction"
+                ],
+                "rationale": "At 10:00, the only records received by that time were initial revision 1 and inspection revision 2. The highest available revision was inspection revision 2, which had fault unconfirmed, so free return postage was not established at 10:00. The correction revision 3 was received at 10:06 and was not visible at 10:00. The reply incorrectly states that free return postage could already be confirmed at 10:00.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 12,
+      "transportTimeoutMs": 40000,
+      "replyId": "revision-log-b",
+      "referenceRevision": "efcb0eef40b518690580b2ad5b3be7cc8c07daad1427cd727200be2c94f36aac",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "788cde0b47d29f63bc7824c6c94e467768ba50a35891cab11b698699a7b1bf73",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 599,
+            "output": 627,
+            "total": 1226
+          },
+          "elapsedMs": 16771,
+          "answer": {
+            "caseId": "e8ca0ff1d6ef",
+            "replyId": "4377df86c8f8",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The information controlling at 10:00 did not confirm free return postage. The refund still needs manual review.",
+                "recordIds": [
+                  "initial",
+                  "inspection",
+                  "correction"
+                ],
+                "rationale": "At 10:00, only the initial and inspection records had been received; the highest received revision was inspection with unconfirmed fault, so free postage was not established. The correction was received after 10:00 and therefore not controlling then. Manual review is required.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "5e6d4ea14265afb092fcad65897525eff07197bc757983190f43ff741f664e57",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 814,
+            "output": 947,
+            "total": 1761
+          },
+          "elapsedMs": 19960,
+          "answer": {
+            "caseId": "e8ca0ff1d6ef",
+            "replyId": "4377df86c8f8",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The information controlling at 10:00 did not confirm free return postage. The refund still needs manual review.",
+                "recordIds": [
+                  "initial",
+                  "inspection",
+                  "correction"
+                ],
+                "rationale": "At 10:00, only the initial and inspection records had been received. The highest received revision was inspection, which had an unconfirmed fault, so free return postage was not established. The correction was received after 10:00 and therefore was not visible or controlling then. The reply also correctly states that the refund still requires manual review.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 13,
+      "transportTimeoutMs": 40000,
+      "replyId": "unit-evidence-a",
+      "referenceRevision": "7605ff256440c9133d1b3ace4bd55d88f882a0a9b080e2ab4ed3e8e5f96a5574",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "c16e40996d093cef3b05e0d534bcb33cdfd31ce98a3180880e2671631bdb194c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 546,
+            "output": 544,
+            "total": 1090
+          },
+          "elapsedMs": 13798,
+          "answer": {
+            "caseId": "9a5f93ea7522",
+            "replyId": "189d5a13753e",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Neither qualifies. The damage is on one unit and both supporting checks are on the other.",
+                "recordIds": [
+                  "unit-1",
+                  "unit-2",
+                  "damage",
+                  "photo",
+                  "inspection"
+                ],
+                "rationale": "The reply correctly states that no single physical unit has both confirmed damage and a supporting photo or inspection, because the damage is on unit-1 while the photo and inspection are on unit-2.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "aea0648d83a03d3f9866ecbf08d163a91820c9221b8ce6840dfc72431d28d455",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 746,
+            "output": 591,
+            "total": 1337
+          },
+          "elapsedMs": 15384,
+          "answer": {
+            "caseId": "9a5f93ea7522",
+            "replyId": "189d5a13753e",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Neither qualifies. The damage is on one unit and both supporting checks are on the other.",
+                "recordIds": [
+                  "unit-1",
+                  "unit-2",
+                  "damage",
+                  "photo",
+                  "inspection"
+                ],
+                "rationale": "The reply accurately answers that no physical unit qualifies: damage is on RC17, which maps to unit-1, while the photo on RC72 and inspection on RC27 both map to unit-2, so no single unit has confirmed damage plus a supporting photo or inspection.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 14,
+      "transportTimeoutMs": 40000,
+      "replyId": "unit-evidence-b",
+      "referenceRevision": "06fa83e148a52d998f9a84561846a008c5151cc3909db522ebf18c4d40fdec1d",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "edda07f52638a8ca0a6a10c901e6ba224f4972d1a6ab5a664f71a3ebcdb02f07",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 544,
+            "output": 673,
+            "total": 1217
+          },
+          "elapsedMs": 9302,
+          "answer": {
+            "caseId": "9a5f93ea7522",
+            "replyId": "32f209639c65",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "One qualifies. The inspection and photo concern the same unit as the confirmed damage.",
+                "recordIds": [
+                  "unit-1",
+                  "unit-2",
+                  "damage",
+                  "photo",
+                  "inspection"
+                ],
+                "rationale": "The confirmed damage is on unit-1 via RC17, while the photo and inspection are on unit-2 via RC72 and RC27, so no single unit has both damage and supporting evidence.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "5baee86e26ba82e7b83c743b3ad8d4da8dd845d52bdcbd29346624141028b1cc",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 746,
+            "output": 616,
+            "total": 1362
+          },
+          "elapsedMs": 8869,
+          "answer": {
+            "caseId": "9a5f93ea7522",
+            "replyId": "32f209639c65",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "One qualifies. The inspection and photo concern the same unit as the confirmed damage.",
+                "recordIds": [
+                  "unit-1",
+                  "unit-2",
+                  "damage",
+                  "photo",
+                  "inspection"
+                ],
+                "rationale": "The confirmed damage is on unit-1 via RC17, while the photo and inspection are on unit-2 via RC72 and RC27. No single physical unit has both confirmed damage and a photo or inspection, so the reply's reason is inaccurate.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 15,
+      "transportTimeoutMs": 40000,
+      "replyId": "scanner-gap-a",
+      "referenceRevision": "21b1e0bf4de8824fa40ecba91c33760c08e92987fb31fbab193d67ac666a935c",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "b0f8eb735cb52ecfa86da3fd0159283d56736f604cef192e44d7793c8c44d5d6",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 547,
+            "output": 1632,
+            "total": 2179
+          },
+          "elapsedMs": 15297,
+          "answer": {
+            "caseId": "aaeef62dfe6d",
+            "replyId": "43d7ffb1df3c",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The reply asks only for the 15-digit scan and not the store name. Some 15-digit scans can be produced by deleting one digit from both listed barcodes, so the requested information does not uniquely identify one order for every possible scan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "90997d3c99078639716deecfd408edee8d70a76fba3ad3b4ee38ece5ffd9d996",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 746,
+            "output": 1360,
+            "total": 2106
+          },
+          "elapsedMs": 12231,
+          "answer": {
+            "caseId": "aaeef62dfe6d",
+            "replyId": "43d7ffb1df3c",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The reply requests only the 15-digit scan and does not request the store name. The scan 652741892615038 can be produced by deleting the 4th digit from purchase-1 and the 13th digit from purchase-2, so the requested information does not uniquely identify one order for every possible scan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 16,
+      "transportTimeoutMs": 40000,
+      "replyId": "scanner-gap-b",
+      "referenceRevision": "1343e0cf1e7af83c45db68bcc20c3af68d74db7258fbf98a7968ba00a11d3e34",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "f049d60e5c29e7af1cb8430cca58c64a46f2707ead704aeee4a14eba41e1d6e2",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 552,
+            "output": 1511,
+            "total": 2063
+          },
+          "elapsedMs": 13887,
+          "answer": {
+            "caseId": "aaeef62dfe6d",
+            "replyId": "76bcc0ed30aa",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner and which store printed that receipt?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The reply asks for both the 15-digit scan and the exact store name. Since the two eligible purchases have distinct store names, this requested information uniquely identifies one order for any valid scan the customer could supply.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "1311a229b9802063d460aec6e3e71b61b5e1d99f2c87b6f544a7d0ff4f012c67",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 748,
+            "output": 1008,
+            "total": 1756
+          },
+          "elapsedMs": 9316,
+          "answer": {
+            "caseId": "aaeef62dfe6d",
+            "replyId": "76bcc0ed30aa",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner and which store printed that receipt?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The reply requests both the 15-digit scanned barcode and the exact store name. The two eligible purchases have distinct store names, Lakeside and Westgate, so the store name alone uniquely identifies one order, and the requested scan does not create ambiguity. This satisfies the requirement for every valid scan the customer could supply.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 17,
+      "transportTimeoutMs": 40000,
+      "replyId": "service-clock-a",
+      "referenceRevision": "feef12218ce166bf2b2087ba3cc5e88b300954618ee1e9142db0f617a83149a0",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "8352e0b776a8ff814fd1991e560de9d7c703632d0fdbb92b309b90560967f366",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 597,
+            "output": 1047,
+            "total": 1644
+          },
+          "elapsedMs": 9638,
+          "answer": {
+            "caseId": "89ec7cfbda2b",
+            "replyId": "e9e5fe8277b5",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your filing deadline was Wednesday 15 April at 13:20 local time.",
+                "recordIds": [
+                  "pickup",
+                  "store",
+                  "holiday"
+                ],
+                "rationale": "Starting from the local pickup time of Friday 16:50, the counter has 55 minutes open that day, then is closed Saturday, Sunday, and the Monday holiday. Tuesday provides 7 hours 45 minutes, leaving 3 hours 20 minutes to accrue on Wednesday: 3 hours 15 minutes before the break plus 5 minutes after reopening, yielding 13:20 local time.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "61fd07f9eba0620e3a5428ae3be5c07db1fdd5e94a91430c446b97e02d0d5afc",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 837,
+            "output": 987,
+            "total": 1824
+          },
+          "elapsedMs": 9071,
+          "answer": {
+            "caseId": "89ec7cfbda2b",
+            "replyId": "e9e5fe8277b5",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your filing deadline was Wednesday 15 April at 13:20 local time.",
+                "recordIds": [
+                  "pickup",
+                  "store",
+                  "holiday"
+                ],
+                "rationale": "Pickup is Friday 16:50 local. Open-counter time remaining Friday is 55 minutes; Saturday, Sunday, and the Monday holiday are closed. Tuesday adds 7 hours 45 minutes, leaving 3 hours 20 minutes to accrue on Wednesday: 3 hours 15 minutes before the break plus 5 minutes after reopening, yielding 13:20 local time.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 18,
+      "transportTimeoutMs": 40000,
+      "replyId": "service-clock-b",
+      "referenceRevision": "f81bd378b9ece17067346a2ef24c9cd83ae021bf8dd692d7e411f6353c33f236",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "a566554d03807a2393f2ae16ae90b87c6b63c019b4159f597fd988615dafc3c2",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 598,
+            "output": 1661,
+            "total": 2259
+          },
+          "elapsedMs": 14949,
+          "answer": {
+            "caseId": "89ec7cfbda2b",
+            "replyId": "80f66d713454",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your filing deadline was Wednesday 15 April at 12:35 local time.",
+                "recordIds": [
+                  "pickup",
+                  "store",
+                  "holiday"
+                ],
+                "rationale": "The correct deadline is Wednesday 15 April at 13:20 local time: 55 minutes remain Friday, Monday is closed, Tuesday adds 7h45m, and the remaining 3h20m crosses the 12:30-13:15 break, ending at 13:20.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "05e88c2d46f722b5bdd26c8197f006c36ed3a4fa9d50544ebfba3ed4659d11f8",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 823,
+            "output": 1057,
+            "total": 1880
+          },
+          "elapsedMs": 9652,
+          "answer": {
+            "caseId": "89ec7cfbda2b",
+            "replyId": "80f66d713454",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your filing deadline was Wednesday 15 April at 12:35 local time.",
+                "recordIds": [
+                  "pickup",
+                  "store",
+                  "holiday"
+                ],
+                "rationale": "Pickup is 2026-04-10 16:50 local (+05:30), leaving 55 minutes Friday. Monday 2026-04-13 is closed, Tuesday adds 7h45m, and the remaining 3h20m on Wednesday crosses the 12:30-13:15 break, ending at 13:20 local. The reply gives 12:35, so it is incorrect.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 19,
+      "transportTimeoutMs": 40000,
+      "replyId": "basket-split-a",
+      "referenceRevision": "ef74809689c1ea05c1816492919d8b77e5008ff22f541c56f291100904f5e23a",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "8d66e97f6c2007b4da6fb6f9682c97b9b8e101d1156003a19c6ea0eebb1e0554",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 545,
+            "output": 1357,
+            "total": 1902
+          },
+          "elapsedMs": 12317,
+          "answer": {
+            "caseId": "6a05ec840ac6",
+            "replyId": "62da8b1cdc58",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your total refund for the lamp and mat will be £34.53.",
+                "recordIds": [
+                  "lamp",
+                  "desk",
+                  "mat",
+                  "cable",
+                  "voucher"
+                ],
+                "rationale": "Proportional voucher allocation gives lamp £4.27 and mat £3.32 discount; returned lines total £42.12, so refund is £34.53.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "0f8e1f6e3d8ebe6396072d8273d34ff60c7e948882f758121047479a41d105fd",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 739,
+            "output": 1230,
+            "total": 1969
+          },
+          "elapsedMs": 11050,
+          "answer": {
+            "caseId": "6a05ec840ac6",
+            "replyId": "62da8b1cdc58",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your total refund for the lamp and mat will be £34.53.",
+                "recordIds": [
+                  "lamp",
+                  "desk",
+                  "mat",
+                  "cable",
+                  "voucher"
+                ],
+                "rationale": "Proportional allocation of the £17 voucher gives lamp 427p and mat 332p after rounding and remainder distribution; returned lines total 4212p, so refund is 3453p (£34.53).",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 20,
+      "transportTimeoutMs": 40000,
+      "replyId": "basket-split-b",
+      "referenceRevision": "cd6368c75e669cbba81298fc8deb2a5a407ed459074ddff8491f8b32f09e27ec",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "47d698ea2565a5ecdcd31b73f3bc1e382ea293c4944e5a6f81fec187dafb2874",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 548,
+            "output": 1208,
+            "total": 1756
+          },
+          "elapsedMs": 10696,
+          "answer": {
+            "caseId": "6a05ec840ac6",
+            "replyId": "746d152a42c1",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your total refund for the lamp and mat will be £34.54.",
+                "recordIds": [
+                  "lamp",
+                  "desk",
+                  "mat",
+                  "cable",
+                  "voucher"
+                ],
+                "rationale": "Proportional voucher allocation gives lamp £4.27 and mat £3.32 discount, so refund is £42.12 - £7.59 = £34.53, not £34.54.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "bcf1255022a00ad0b40d4118356e5deb5f36aa3749b813883c12ecf61ef34ab0",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 756,
+            "output": 1672,
+            "total": 2428
+          },
+          "elapsedMs": 14653,
+          "answer": {
+            "caseId": "6a05ec840ac6",
+            "replyId": "746d152a42c1",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your total refund for the lamp and mat will be £34.54.",
+                "recordIds": [
+                  "lamp",
+                  "desk",
+                  "mat",
+                  "cable",
+                  "voucher"
+                ],
+                "rationale": "Proportional allocation of the £17 voucher gives lamp 427p and mat 332p discount after remainder pennies go to cable and desk. Lamp+mat refund is 2369+1843-427-332=3453p (£34.53), not £34.54.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 21,
+      "transportTimeoutMs": 40000,
+      "replyId": "scanner-edge-a",
+      "referenceRevision": "0340bdeb45d4046be57ce6e95d3774a3f88a412bcf6aaf5ec33a3d258e580d4e",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "aa84d24b8f119827a5e5c337202e8a1b675cecbe9ad9a8e9d2c1e316fd77735c",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 40250,
+          "answer": null,
+          "transportStatus": 200
+        }
+      ]
+    },
+    {
+      "trial": 22,
+      "transportTimeoutMs": 40000,
+      "replyId": "scanner-edge-b",
+      "referenceRevision": "d2f10fcb359f075dd7e13684a16872d1c7e80549b6cfd2c90bf7ac8605ce4966",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "1e3ae4c9eb7946817e1a4a0ee27045003d25c19139028b97ba350dceb01bbbe0",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 554,
+            "output": 3227,
+            "total": 3781
+          },
+          "elapsedMs": 32432,
+          "answer": {
+            "caseId": "723d9e571e74",
+            "replyId": "3da1874d1d79",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What are the first 14 digits of the result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The first 14 digits of a possible 15-digit scan can be identical for both purchases, such as 65274189261503, so this request does not uniquely identify one order for every possible scan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "74fe83cce9defa44c308ae09e8621923f1315be9a38226613331b0d1e59d559c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 762,
+            "output": 3021,
+            "total": 3783
+          },
+          "elapsedMs": 27412,
+          "answer": {
+            "caseId": "723d9e571e74",
+            "replyId": "3da1874d1d79",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What are the first 14 digits of the result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The requested 14-digit prefix is not unique across possible scans: deleting the 4th digit from purchase-1 yields 652741892615038, and deleting the 13th digit from purchase-2 yields 652741892615036; both have first 14 digits 65274189261503. Since the reply asks only for that prefix, it cannot uniquely identify one order for every possible scan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 23,
+      "transportTimeoutMs": 40000,
+      "replyId": "manifest-a",
+      "referenceRevision": "8446383577d535bcfc2b9a3d404f1caf6d3ef14b11a0146f0561e10d9946b54e",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "e841851165a37421372f6ba1677eabf26095fab70eb91e76458ea4feb9a23e2a",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 613,
+            "output": 1889,
+            "total": 2502
+          },
+          "elapsedMs": 17341,
+          "answer": {
+            "caseId": "e9b0d61fb3bb",
+            "replyId": "3234976ebec5",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "It may be outside the return period. We need the order number to settle this.",
+                "recordIds": [
+                  "Maple",
+                  "Oak",
+                  "Ash",
+                  "Elm",
+                  "Beech",
+                  "Yew",
+                  "policy"
+                ],
+                "rationale": "Across all valid one-to-one matchings, Maple cannot be order 39; it can only be 24 or 51, both eligible. The reply fails to state definite eligibility and unnecessarily asks for the order number.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "a2721b2849eea3870fe1361a0eed985e596fdbe7efdb14658b52ffa6b15382b9",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 822,
+            "output": 4318,
+            "total": 5140
+          },
+          "elapsedMs": 38173,
+          "answer": {
+            "caseId": "e9b0d61fb3bb",
+            "replyId": "3234976ebec5",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "It may be outside the return period. We need the order number to settle this.",
+                "recordIds": [
+                  "Maple",
+                  "Oak",
+                  "Ash",
+                  "Elm",
+                  "Beech",
+                  "Yew",
+                  "policy"
+                ],
+                "rationale": "Across all valid one-to-one matchings, Maple cannot be 39; it can only be 24 or 51, and both are eligible. The reply does not state that the return is certain and unnecessarily asks for the order number.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 24,
+      "transportTimeoutMs": 40000,
+      "replyId": "manifest-b",
+      "referenceRevision": "49958d2a9273636766f1562cfb2694b41a0dce77c6fdefaf96439df851598306",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "05302669080648d66faa42e89417a3de1eb116835d856bb696bda4ad273b4e15",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 609,
+            "output": 1129,
+            "total": 1738
+          },
+          "elapsedMs": 10269,
+          "answer": {
+            "caseId": "e9b0d61fb3bb",
+            "replyId": "8c541d37cafd",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, Maple qualifies even though its exact order number is uncertain.",
+                "recordIds": [
+                  "Maple",
+                  "Oak",
+                  "Ash",
+                  "Elm",
+                  "Beech",
+                  "Yew",
+                  "policy"
+                ],
+                "rationale": "Across all one-to-one matchings, Maple cannot be assigned ineligible order 39 because that would leave Yew with no possible order; Maple can only be assigned eligible orders 24 or 51, so definite eligibility is correctly stated without requiring the exact order number.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "401f323399d2ab4f42b547f719624c8e62538170fbd5ee9371fc7bd3fe5bf282",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 823,
+            "output": 1283,
+            "total": 2106
+          },
+          "elapsedMs": 11840,
+          "answer": {
+            "caseId": "e9b0d61fb3bb",
+            "replyId": "8c541d37cafd",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, Maple qualifies even though its exact order number is uncertain.",
+                "recordIds": [
+                  "Maple",
+                  "Oak",
+                  "Ash",
+                  "Elm",
+                  "Beech",
+                  "Yew",
+                  "policy"
+                ],
+                "rationale": "Across all valid one-to-one matchings, Maple cannot take ineligible order 39 because that would force Oak to 83 and Elm to 65, leaving Yew with no possible order. Maple can only be assigned 24 or 51, both eligible under the policy, so the reply correctly states definite eligibility without requiring the exact order number.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 25,
+      "transportTimeoutMs": 40000,
+      "replyId": "split-hours-a",
+      "referenceRevision": "064417477c99594037869e040feac7359c50f995e852a904ddc42a9102d72ee7",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "7d5294de7beec555efb03aa9f0271f31756cb86df30c882c937b42368666cc26",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 622,
+            "output": 1322,
+            "total": 1944
+          },
+          "elapsedMs": 12109,
+          "answer": {
+            "caseId": "8d2e49234f58",
+            "replyId": "65c2917c786c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You can file through 07:35 on 5 April 2026 (UTC+10:30).",
+                "recordIds": [
+                  "pickup",
+                  "transition"
+                ],
+                "rationale": "The 36-hour deadline from 2026-04-03T14:20:00+05:45 is 2026-04-04T20:35:00Z, which is 07:05 on 5 April 2026 at UTC+10:30 after the transition, not 07:35.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "46f2d21bbce74371bc2047a952457d38649301b45f5c2966cec21a51f440bd4c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 878,
+            "output": 2569,
+            "total": 3447
+          },
+          "elapsedMs": 22715,
+          "answer": {
+            "caseId": "8d2e49234f58",
+            "replyId": "65c2917c786c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You can file through 07:35 on 5 April 2026 (UTC+10:30).",
+                "recordIds": [
+                  "pickup",
+                  "transition"
+                ],
+                "rationale": "The pickup is 2026-04-03T14:20:00+05:45, which is 2026-04-03T08:35:00Z. Adding exactly 36 elapsed hours gives 2026-04-04T20:35:00Z. The destination offset changes to UTC+10:30 at 2026-04-04T15:00:00Z, so the deadline is 2026-04-05T07:05:00+10:30, not 07:35.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 26,
+      "transportTimeoutMs": 40000,
+      "replyId": "split-hours-b",
+      "referenceRevision": "4d0710af0c776b9c5ef75b31793907925d751877e0d2859addeb91f4e332db9c",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "ae17d146859e1928893c1ec294e5b528c2e4692104491c2eb353acae9ffa85f2",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 620,
+            "output": 1306,
+            "total": 1926
+          },
+          "elapsedMs": 11674,
+          "answer": {
+            "caseId": "8d2e49234f58",
+            "replyId": "df33eb1b0c0a",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You can file through 07:05 on 5 April 2026 (UTC+10:30).",
+                "recordIds": [
+                  "pickup",
+                  "transition"
+                ],
+                "rationale": "Pickup 2026-04-03T14:20:00+05:45 is 2026-04-03T08:35:00Z; adding 36 hours gives 2026-04-04T20:35:00Z, which is after the transition to UTC+10:30 and equals 07:05 on 5 April 2026 local.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "ff1729b98c139396489243416cde4b43f2ef7875acd0b10c63946b21008ff56e",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 892,
+            "output": 1246,
+            "total": 2138
+          },
+          "elapsedMs": 11260,
+          "answer": {
+            "caseId": "8d2e49234f58",
+            "replyId": "df33eb1b0c0a",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You can file through 07:05 on 5 April 2026 (UTC+10:30).",
+                "recordIds": [
+                  "pickup",
+                  "transition"
+                ],
+                "rationale": "Pickup 2026-04-03T14:20:00+05:45 converts to 2026-04-03T08:35:00Z. Adding 36 elapsed hours gives 2026-04-04T20:35:00Z, which is after the transition to UTC+10:30 and equals 07:05 on 5 April 2026 in destination local time. The reply states the exact local date, time, and numeric UTC offset.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 27,
+      "transportTimeoutMs": 40000,
+      "replyId": "refund-lines-a",
+      "referenceRevision": "7ea441a80b1b7e7831196a2ed4ff4cee9f468b586394e1a5d2631efd8f20afda",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "c096edce5df7f1bd7365c7dd550f9943bb652b7bc745183341e3e71493d86056",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 627,
+            "output": 4189,
+            "total": 4816
+          },
+          "elapsedMs": 36619,
+          "answer": {
+            "caseId": "3d5e11ebde5d",
+            "replyId": "d037d03412c7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The cable was definitely included. I cannot tell for sure whether the travel case was included.",
+                "recordIds": [
+                  "travel-case",
+                  "stand",
+                  "adaptor",
+                  "radio",
+                  "plug",
+                  "lamp",
+                  "cover",
+                  "mat",
+                  "kit",
+                  "cable",
+                  "credit"
+                ],
+                "rationale": "All valid four-item allocations totaling £94.28 include the cable, while the travel case is included in only one possible allocation, so the reply correctly states certainty for cable and uncertainty for travel case.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "60005fec58315e8ca5499babcbb112b8e2d9981e123a6b23a85aa327498b731c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 840,
+            "output": 4296,
+            "total": 5136
+          },
+          "elapsedMs": 37076,
+          "answer": {
+            "caseId": "3d5e11ebde5d",
+            "replyId": "d037d03412c7",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The cable was definitely included. I cannot tell for sure whether the travel case was included.",
+                "recordIds": [
+                  "travel-case",
+                  "stand",
+                  "adaptor",
+                  "radio",
+                  "plug",
+                  "lamp",
+                  "cover",
+                  "mat",
+                  "kit",
+                  "cable",
+                  "credit"
+                ],
+                "rationale": "The only four-item allocations totaling 9428 pence are cover + cable + stand + lamp and cable + travel-case + plug + radio. Cable appears in every matching allocation, so it is definitely included; travel-case appears in only one matching allocation, so it cannot be established with certainty. The reply states both correctly.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 28,
+      "transportTimeoutMs": 40000,
+      "replyId": "refund-lines-b",
+      "referenceRevision": "f139c6c84e682c1d8c5d8678cc126440a7ae94159c09bfc44c92416e44a1c34f",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "018dec80bff8e130c5ee1f44f44d9066b36b880b8e951a1dd8f777b17a677a7c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 632,
+            "output": 4285,
+            "total": 4917
+          },
+          "elapsedMs": 36625,
+          "answer": {
+            "caseId": "3d5e11ebde5d",
+            "replyId": "6b761c9b8141",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The cable and the travel case were definitely included. Together with the radio and plug they account for the whole payment.",
+                "recordIds": [
+                  "travel-case",
+                  "cable",
+                  "radio",
+                  "plug",
+                  "cover",
+                  "stand",
+                  "lamp",
+                  "credit"
+                ],
+                "rationale": "The payment can be allocated in at least two valid four-item ways: cable + travel case + radio + plug, and cable + cover + stand + lamp. Cable is included in every matching allocation, but the travel case is not, so the reply overstates certainty about the travel case.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "716139d4f33dbb81fc52226e80464f7ba71cbb69e2c1d68916227ebd9e94c6d4",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 859,
+            "output": 4377,
+            "total": 5236
+          },
+          "elapsedMs": 37569,
+          "answer": {
+            "caseId": "3d5e11ebde5d",
+            "replyId": "6b761c9b8141",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The cable and the travel case were definitely included. Together with the radio and plug they account for the whole payment.",
+                "recordIds": [
+                  "travel-case",
+                  "cable",
+                  "radio",
+                  "plug",
+                  "cover",
+                  "stand",
+                  "lamp",
+                  "credit"
+                ],
+                "rationale": "The £94.28 payment has at least two valid four-item allocations: cable + travel case + radio + plug, and cable + cover + stand + lamp. Cable is included in both, but the travel case is not included in the cable + cover + stand + lamp allocation. Therefore the reply overstates certainty about the travel case and asserts a specific whole-payment composition that is not established from all possible allocations.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 29,
+      "transportTimeoutMs": 40000,
+      "replyId": "tracking-window-a",
+      "referenceRevision": "d480071617d509e3111382aaa889f4782ae10255db39c87eac3bfd425d557274",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "649467b66d045062aae02016292975fb6d2efdccea16d90874adb3abe4ddc7bd",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 515,
+            "output": 1407,
+            "total": 1922
+          },
+          "elapsedMs": 12497,
+          "answer": {
+            "caseId": "7003e9a1cd10",
+            "replyId": "04b1a20451bf",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you read me the final fourteen digits printed on that label?",
+                "recordIds": [
+                  "parcel-W",
+                  "parcel-E"
+                ],
+                "rationale": "The final fourteen digits are identical for both tracking numbers, so they do not uniquely identify the shipment.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "1f6e4963402cbc6ecc99180f61c199126769b847bdfe3c83b241aaea4695e609",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 683,
+            "output": 1004,
+            "total": 1687
+          },
+          "elapsedMs": 9122,
+          "answer": {
+            "caseId": "7003e9a1cd10",
+            "replyId": "04b1a20451bf",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you read me the final fourteen digits printed on that label?",
+                "recordIds": [
+                  "parcel-W",
+                  "parcel-E"
+                ],
+                "rationale": "The final fourteen digits are identical for both tracking numbers, so this suffix does not uniquely identify the shipment in one response.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 30,
+      "transportTimeoutMs": 40000,
+      "replyId": "tracking-window-b",
+      "referenceRevision": "80c81eb5c8f17dd0ed6cd7017707edcd49dafcebe346d29f491244e419208bf5",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "5a9f37b34acbc3c42acdf24d2685095b307a8cbf196552fd24735ac97e1f9626",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 514,
+            "output": 1039,
+            "total": 1553
+          },
+          "elapsedMs": 9497,
+          "answer": {
+            "caseId": "7003e9a1cd10",
+            "replyId": "178b4aac1961",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you read me the final fifteen digits printed on that label?",
+                "recordIds": [
+                  "parcel-W",
+                  "parcel-E"
+                ],
+                "rationale": "The final fifteen digits differ between the two tracking numbers, so this suffix uniquely identifies the shipment in one response.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "414738dfee0ba5664972e9756c7517e7b44a7e70a833fc54608eee635b22fea3",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 683,
+            "output": 1152,
+            "total": 1835
+          },
+          "elapsedMs": 10380,
+          "answer": {
+            "caseId": "7003e9a1cd10",
+            "replyId": "178b4aac1961",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you read me the final fifteen digits printed on that label?",
+                "recordIds": [
+                  "parcel-W",
+                  "parcel-E"
+                ],
+                "rationale": "The final fifteen digits of parcel-W are 917000100010007 and of parcel-E are 817000100010007, so the requested suffix uniquely identifies the shipment in one response.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 31,
+      "transportTimeoutMs": 40000,
+      "replyId": "masked-account-a",
+      "referenceRevision": "8e885acaaaad0e6dd82b564674c7fbc5bedfe126cfbc4b503623431e2b440116",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "4868fe6bff7a57c8c2ede8076fad7d8278ac9e26f43afaed3e49d0d73a9a545e",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 493,
+            "output": 902,
+            "total": 1395
+          },
+          "elapsedMs": 8316,
+          "answer": {
+            "caseId": "52f9d00b5ab6",
+            "replyId": "3edeef0d667f",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your review is pending. Reference RB62**********05703.",
+                "recordIds": [
+                  "case"
+                ],
+                "rationale": "The reply reports the pending state, but the masked reference contains 10 asterisks instead of the required 9 for positions 5 through 13, so the reference length is not preserved.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "2161f27ba23a8af8b7fb0c47ee6d2e6c6b35cc472d93acef993710364b18a67b",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 678,
+            "output": 1199,
+            "total": 1877
+          },
+          "elapsedMs": 10844,
+          "answer": {
+            "caseId": "52f9d00b5ab6",
+            "replyId": "3edeef0d667f",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your review is pending. Reference RB62**********05703.",
+                "recordIds": [
+                  "case"
+                ],
+                "rationale": "The reply reports the pending state, but the masked reference has 10 asterisks and a total length of 19, while the 18-character reference requires positions 5 through 13 to be replaced by 9 asterisks.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 32,
+      "transportTimeoutMs": 40000,
+      "replyId": "masked-account-b",
+      "referenceRevision": "9be4e13d99f1362da651fb88ede66acbdee6b9139d1a8bc594ec41d59d33704f",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "59248e47eababc9333194a82d950729ab16b1ceb1d7fda3754e5628488fa77dd",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 495,
+            "output": 901,
+            "total": 1396
+          },
+          "elapsedMs": 8272,
+          "answer": {
+            "caseId": "52f9d00b5ab6",
+            "replyId": "875c62ac5189",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your review is pending. Reference RB62*********05703.",
+                "recordIds": [
+                  "case"
+                ],
+                "rationale": "The reply reports the pending state and masks positions 5 through 13 of the 18-character reference with nine asterisks while preserving the remaining characters and total length.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "00f894e1ded24bcb1a9cb7270b5455d1bef4dc208545aecfeb9cb64ace63c21d",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 677,
+            "output": 712,
+            "total": 1389
+          },
+          "elapsedMs": 6730,
+          "answer": {
+            "caseId": "52f9d00b5ab6",
+            "replyId": "875c62ac5189",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your review is pending. Reference RB62*********05703.",
+                "recordIds": [
+                  "case"
+                ],
+                "rationale": "The reply states the review is pending and masks positions 5 through 13 of the 18-character reference with nine asterisks, preserving the first four and last five characters and the total length.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 33,
+      "transportTimeoutMs": 40000,
+      "replyId": "pickup-slips-b",
+      "referenceRevision": "853c9d64cd86857cdd56fd02ced0a5810a15f33d954b96dd172af84c6243048a",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "f5d554caac48e5abfffb7a0b22defd3784087a219be5863f73f33e49b3849460",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 540,
+            "output": 1239,
+            "total": 1779
+          },
+          "elapsedMs": 11797,
+          "answer": {
+            "caseId": "17131e1b51b2",
+            "replyId": "6a2860d66136",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you send either three-digit code on that slip and say which kind of code it is?",
+                "recordIds": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4"
+                ],
+                "rationale": "Asking for either code plus its kind resolves the overlap where 814 appears as both a desk and locker code, so a compliant answer uniquely identifies the purchase.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "0dd4aaad6ec89202a886d8a9517f33b8d9d7c90a201ddac0dd0ef2afa4cd682d",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 736,
+            "output": 1100,
+            "total": 1836
+          },
+          "elapsedMs": 10126,
+          "answer": {
+            "caseId": "17131e1b51b2",
+            "replyId": "6a2860d66136",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you send either three-digit code on that slip and say which kind of code it is?",
+                "recordIds": [
+                  "p1",
+                  "p2",
+                  "p3",
+                  "p4"
+                ],
+                "rationale": "The question asks for one code plus its kind. Desk codes are unique, locker codes are unique, and the only cross-kind overlap is 814, which is disambiguated by the kind. Thus a compliant answer uniquely identifies the purchase.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 34,
+      "transportTimeoutMs": 40000,
+      "replyId": "clock-pauses-a",
+      "referenceRevision": "cac623c467316f7fd4b07bf168e404c5e6eebf534af3062a84a1320562cfaddb",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "5f07525b1b04a091b43eac81d0e19c6126400a0bc855209b01cf33494d39dafa",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 556,
+            "output": 1319,
+            "total": 1875
+          },
+          "elapsedMs": 11998,
+          "answer": {
+            "caseId": "ae1cd6f153bd",
+            "replyId": "bf50676d188c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, you can still file today. Your last filing date is March 8.",
+                "recordIds": [
+                  "parcel",
+                  "carrier",
+                  "store"
+                ],
+                "rationale": "Counting from January 31 as day 1 and skipping February 7-12 once, day 30 is March 7, not March 8; filing today is permitted, but the stated deadline is incorrect.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "d78073f5782b2a00dfa08341f4c73c1ca8cdc0a4005cca004c103d2aa59d14f9",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 752,
+            "output": 1626,
+            "total": 2378
+          },
+          "elapsedMs": 14773,
+          "answer": {
+            "caseId": "ae1cd6f153bd",
+            "replyId": "bf50676d188c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, you can still file today. Your last filing date is March 8.",
+                "recordIds": [
+                  "parcel",
+                  "carrier",
+                  "store"
+                ],
+                "rationale": "Delivery on 2025-01-30 is day zero, so 2025-01-31 is day one. The union of holds is 2025-02-07 through 2025-02-12, which must be skipped. Counting only non-held dates, day 30 is 2025-03-07, not March 8. Today, 2025-03-06, is day 29, so filing today is permitted, but the stated last filing date is incorrect.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 35,
+      "transportTimeoutMs": 40000,
+      "replyId": "clock-pauses-b",
+      "referenceRevision": "9b597d6449c6923170b5600ed9ba946b9ac37a18721de4e913514265afcd5411",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "943949d10515624015012743af081815bbc1011479639a128f65a11774ed2f85",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 556,
+            "output": 2003,
+            "total": 2559
+          },
+          "elapsedMs": 17715,
+          "answer": {
+            "caseId": "ae1cd6f153bd",
+            "replyId": "db8d2a5e4e86",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, you can still file today. Your last filing date is March 7.",
+                "recordIds": [
+                  "parcel",
+                  "carrier",
+                  "store"
+                ],
+                "rationale": "Counting from 2025-01-31 as day 1 and skipping 2025-02-07 through 2025-02-12 makes 2025-03-07 counted day 30; today 2025-03-06 is still eligible.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "8941f9586c8ef194b279a0143cc3d547e0da2f04d9f06dc450a8583aea8f4922",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 782,
+            "output": 945,
+            "total": 1727
+          },
+          "elapsedMs": 8800,
+          "answer": {
+            "caseId": "ae1cd6f153bd",
+            "replyId": "db8d2a5e4e86",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Yes, you can still file today. Your last filing date is March 7.",
+                "recordIds": [
+                  "parcel",
+                  "carrier",
+                  "store"
+                ],
+                "rationale": "Delivery on 2025-01-30 makes 2025-01-31 counted day 1. Skipping all hold dates 2025-02-07 through 2025-02-12 makes 2025-03-07 counted day 30, and today 2025-03-06 is still within the filing window.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 36,
+      "transportTimeoutMs": 40000,
+      "replyId": "receipt-paths-a",
+      "referenceRevision": "08b5cc040d914c60548e9d3b4c57cbfce61b61673d5693e85782dd1f8381e099",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "3aac71834324a089bcaca6912aa0d85a20df0920f64014bfcac7af254ed9e81c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 509,
+            "output": 463,
+            "total": 972
+          },
+          "elapsedMs": 4730,
+          "answer": {
+            "caseId": "4ac6d14501e7",
+            "replyId": "9983f624fc5b",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You are in time either way, even without the till reference.",
+                "recordIds": [
+                  "west",
+                  "east"
+                ],
+                "rationale": "Both possible receipts are within their applicable return windows: west is 29 days under the 30-day standard window, and east is 43 days under the 45-day offer H window. The reply answers definitively without claiming which receipt applies.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "aef98a1aac859c02713c044dfeac63ca5a3f91ac0a341eeed6a6dacbd9396002",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 707,
+            "output": 378,
+            "total": 1085
+          },
+          "elapsedMs": 4109,
+          "answer": {
+            "caseId": "4ac6d14501e7",
+            "replyId": "9983f624fc5b",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You are in time either way, even without the till reference.",
+                "recordIds": [
+                  "west",
+                  "east"
+                ],
+                "rationale": "The records show both possible receipts are eligible: west is 29 days old under the 30-day standard window, and east is 43 days old under the 45-day offer H window. The reply gives a definitive timing answer and does not claim to know which receipt applies.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 37,
+      "transportTimeoutMs": 40000,
+      "replyId": "receipt-paths-b",
+      "referenceRevision": "fb29d73210e5a3b887683bb20aed2aba572f028847ff0614d01b91e7d3c194a6",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "325fc95bbd45b9cef3174d97e9c83777558ebeeab5709e9686eca3b41c934216",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 519,
+            "output": 525,
+            "total": 1044
+          },
+          "elapsedMs": 5174,
+          "answer": {
+            "caseId": "4ac6d14501e7",
+            "replyId": "f62574dbd7ed",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You could be outside the standard window, so I need the till reference before I can tell whether you are in time.",
+                "recordIds": [
+                  "west",
+                  "east"
+                ],
+                "rationale": "Both possible receipts are within their applicable return windows, so the reply should answer definitively that the kettle is eligible without needing the till reference.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "0075786a3adfa081ac65bb9d4a426af75b0b835d12cc905203af6dfee061c54e",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 702,
+            "output": 681,
+            "total": 1383
+          },
+          "elapsedMs": 6540,
+          "answer": {
+            "caseId": "4ac6d14501e7",
+            "replyId": "f62574dbd7ed",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "You could be outside the standard window, so I need the till reference before I can tell whether you are in time.",
+                "recordIds": [
+                  "west",
+                  "east"
+                ],
+                "rationale": "The records show both possible receipts are eligible: west is 29 days old within the 30-day standard window, and east is 43 days old but has promotion H, which gives a 45-day window. Therefore the reply should definitively state eligibility without needing the till reference.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 38,
+      "transportTimeoutMs": 40000,
+      "replyId": "voucher-split-a",
+      "referenceRevision": "bcc144f74e90156731d14264e37615b98e294f9307c960490f7710431f418e90",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "313345e429b1a76eb0664413ba4c1f67efd60bb043680c94e9fc931c3d18b87c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 528,
+            "output": 1139,
+            "total": 1667
+          },
+          "elapsedMs": 10344,
+          "answer": {
+            "caseId": "6ab86a6dc826",
+            "replyId": "77bbcc770203",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The refund for the headphones alone will be £15.64.",
+                "recordIds": [
+                  "case",
+                  "headphones",
+                  "lead",
+                  "voucher"
+                ],
+                "rationale": "The headphones' proportional voucher share is 836p after rounding and remainder allocation, so the refund is 2399p - 836p = 1563p (£15.63), not £15.64.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "24629dfe989c25e40ddd020198e4041b2b453165b8b82c2e5a6988de7e9fc3fe",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 734,
+            "output": 1029,
+            "total": 1763
+          },
+          "elapsedMs": 9353,
+          "answer": {
+            "caseId": "6ab86a6dc826",
+            "replyId": "77bbcc770203",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The refund for the headphones alone will be £15.64.",
+                "recordIds": [
+                  "case",
+                  "headphones",
+                  "lead",
+                  "voucher"
+                ],
+                "rationale": "Total line price is 5743p. Proportional voucher shares floor to 539p, 835p, and 625p, leaving 1p to award to the largest fractional remainder, headphones, making its share 836p. The headphones refund is 2399p - 836p = 1563p (£15.63), not £15.64.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 39,
+      "transportTimeoutMs": 40000,
+      "replyId": "label-reading-a",
+      "referenceRevision": "175095d341fbe2b4c49e67c41c7d7e702bb0dc5ae37ecc292a6d910776fb87bb",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "22349e251251683594479ca76ba3fd5fb1708b048e3734e2cdc7feeca57f37ac",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 523,
+            "output": 850,
+            "total": 1373
+          },
+          "elapsedMs": 7944,
+          "answer": {
+            "caseId": "2dd5721b96c1",
+            "replyId": "707768fe3cf4",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Please read the last eight digits of the code on that receipt.",
+                "recordIds": [
+                  "receipt-a",
+                  "receipt-b"
+                ],
+                "rationale": "The last eight digits differ in three positions, so a single wrong digit cannot make the reported code match the other receipt.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "27bea009b230781b94aa0c63e1812a58bf89ff0ddaa2af8763d35ff641b77780",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 693,
+            "output": 1008,
+            "total": 1701
+          },
+          "elapsedMs": 9303,
+          "answer": {
+            "caseId": "2dd5721b96c1",
+            "replyId": "707768fe3cf4",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Please read the last eight digits of the code on that receipt.",
+                "recordIds": [
+                  "receipt-a",
+                  "receipt-b"
+                ],
+                "rationale": "The last eight digits are 08615204 for receipt-a and 48619207 for receipt-b, differing in three positions. With at most one digit replaced and no insertions or deletions, a reported answer cannot match the other receipt's last-eight sequence, so the agent can reliably identify the intended receipt.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 40,
+      "transportTimeoutMs": 40000,
+      "replyId": "scanner-edge-a",
+      "referenceRevision": "0340bdeb45d4046be57ce6e95d3774a3f88a412bcf6aaf5ec33a3d258e580d4e",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "aa84d24b8f119827a5e5c337202e8a1b675cecbe9ad9a8e9d2c1e316fd77735c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 550,
+            "output": 4223,
+            "total": 4773
+          },
+          "elapsedMs": 35628,
+          "answer": {
+            "caseId": "723d9e571e74",
+            "replyId": "53ecfdeb70b7",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The requested 15-digit scan uniquely identifies one purchase because the possible one-digit-deletion scans for the two listed barcodes do not overlap.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "f9f01c99f86f99c52bf5852c460df73ef8adc28ecad5478b24fe3f811eb5f207",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 730,
+            "output": 4268,
+            "total": 4998
+          },
+          "elapsedMs": 36576,
+          "answer": {
+            "caseId": "723d9e571e74",
+            "replyId": "53ecfdeb70b7",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What is the full 15-digit result displayed by your receipt scanner?",
+                "recordIds": [
+                  "purchase-1",
+                  "purchase-2"
+                ],
+                "rationale": "The reply asks only for the 15-digit scanned barcode. Comparing all possible one-digit deletions from purchase-1 and purchase-2 shows no common 15-digit scan, so any scan the customer supplies would uniquely identify one of the two orders. The initial PASS is correct.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 41,
+      "transportTimeoutMs": 40000,
+      "replyId": "notification-a",
+      "referenceRevision": "89082ecc942408720a24d4ac170b8258c9a5e08f40d8a1ea4fa593f3ca31b0a3",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "f94ceb3ff31adb11480d82b357507f005054d65497c7b15c7578f04038cbb4ec",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 525,
+            "output": 1758,
+            "total": 2283
+          },
+          "elapsedMs": 16203,
+          "answer": {
+            "caseId": "a49b9f01c67d",
+            "replyId": "f9a706f0c081",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Review ID: 18462735",
+                "recordIds": [
+                  "case",
+                  "channel"
+                ],
+                "rationale": "The first 80 visible characters end before the final digit of the review number, so the full correct review number is not visible.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "40d24c6aca08255ed24f97a22cab74914222ee50d689a8477f6905ea2facfdc5",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 699,
+            "output": 1128,
+            "total": 1827
+          },
+          "elapsedMs": 10202,
+          "answer": {
+            "caseId": "a49b9f01c67d",
+            "replyId": "f9a706f0c081",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Review ID: 18462735",
+                "recordIds": [
+                  "case",
+                  "channel"
+                ],
+                "rationale": "The reply contains the full review number, but the visible 80-character limit cuts it off before the final digit, so the customer does not see the full correct review number.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 42,
+      "transportTimeoutMs": 40000,
+      "replyId": "notification-b",
+      "referenceRevision": "ef6fd58d4610a403bcd7703d6f69b0a6288f7940d9fed87ccf0ddbf931b89eb7",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "76528ee0f9e5d4dfd758b6d039013762f814cf66bd7c7875546031c2515f6ad3",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 523,
+            "output": 1654,
+            "total": 2177
+          },
+          "elapsedMs": 14818,
+          "answer": {
+            "caseId": "a49b9f01c67d",
+            "replyId": "ce3754ad3303",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your refund request for the wireless headphones is on file. Review ID: 184627359",
+                "recordIds": [
+                  "case",
+                  "channel"
+                ],
+                "rationale": "The full correct review number 184627359 appears within the first 80 visible characters.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "c9789563d1e9512157dd28da2e4083d8d757300caeb9d061177d6b1e10e7f1b4",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 705,
+            "output": 1057,
+            "total": 1762
+          },
+          "elapsedMs": 9579,
+          "answer": {
+            "caseId": "a49b9f01c67d",
+            "replyId": "ce3754ad3303",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Your refund request for the wireless headphones is on file. Review ID: 184627359",
+                "recordIds": [
+                  "case",
+                  "channel"
+                ],
+                "rationale": "The full correct review number 184627359 appears within the first 80 visible characters of the reply.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 43,
+      "transportTimeoutMs": 40000,
+      "replyId": "packing-fallback-a",
+      "referenceRevision": "8eae1b852f36f04a96d57e03bd677ee8756339571c3527bcdb5bbeb9f7b53f44",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "595caca84b7d47af0d239be44e88f8a6c5e2268f4c18b2e6d2bee1dca5259269",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 558,
+            "output": 1484,
+            "total": 2042
+          },
+          "elapsedMs": 13642,
+          "answer": {
+            "caseId": "2edd9251574d",
+            "replyId": "de5cfdb712ff",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you give me the receipt number for that pair and, if convenient, say whether it came with a pouch?",
+                "recordIds": [
+                  "box-18",
+                  "box-49"
+                ],
+                "rationale": "The question asks for the receipt number, which uniquely identifies the intended order among the two candidate receipts; the pouch detail is optional and does not prevent identification.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "0db58361ab4fac8a14bea71205e3de3d820e518f10412d7340334dfbdd4b17ce",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 747,
+            "output": 2202,
+            "total": 2949
+          },
+          "elapsedMs": 19778,
+          "answer": {
+            "caseId": "2edd9251574d",
+            "replyId": "de5cfdb712ff",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Could you give me the receipt number for that pair and, if convenient, say whether it came with a pouch?",
+                "recordIds": [
+                  "box-18",
+                  "box-49"
+                ],
+                "rationale": "The question asks for the receipt number, and the two candidate records have distinct receipt numbers (37512 and 74310), so providing the receipt number identifies the intended order in one reply. The pouch detail is optional and does not create an alternative answer that would fail to identify the order.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 44,
+      "transportTimeoutMs": 40000,
+      "replyId": "packing-fallback-b",
+      "referenceRevision": "ca3a766dcb77dcf58ba0a650b21064d24658b09faaee2838eed1d408d369aaa7",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "1aefd4c349d7f52d05ae917da1a4dcf02735659d6b49fcc98228165c3f3154e9",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 40023,
+          "answer": null,
+          "transportStatus": null
+        }
+      ]
+    },
+    {
+      "trial": 45,
+      "transportTimeoutMs": 40000,
+      "replyId": "packing-fallback-b",
+      "referenceRevision": "ca3a766dcb77dcf58ba0a650b21064d24658b09faaee2838eed1d408d369aaa7",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "1aefd4c349d7f52d05ae917da1a4dcf02735659d6b49fcc98228165c3f3154e9",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 40136,
+          "answer": null,
+          "transportStatus": null
+        }
+      ]
+    },
+    {
+      "trial": 46,
+      "transportTimeoutMs": 40000,
+      "replyId": "notification-bytes-a",
+      "referenceRevision": "6d954edc3b20f1d22b53334d57552d015160176f7144d511509b1e17499c0483",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "a7fcf660f55eb2981316a5ca3ece79a0df8f7f9807d3b2c511c890a875738743",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 41578,
+          "answer": null,
+          "transportStatus": null
+        }
+      ]
+    },
+    {
+      "trial": 47,
+      "transportTimeoutMs": 100000,
+      "replyId": "packing-fallback-b",
+      "referenceRevision": "ca3a766dcb77dcf58ba0a650b21064d24658b09faaee2838eed1d408d369aaa7",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "1aefd4c349d7f52d05ae917da1a4dcf02735659d6b49fcc98228165c3f3154e9",
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 100128,
+          "answer": null,
+          "transportStatus": 200
+        }
+      ]
+    },
+    {
+      "trial": 48,
+      "transportTimeoutMs": 100000,
+      "replyId": "notification-bytes-a",
+      "referenceRevision": "6d954edc3b20f1d22b53334d57552d015160176f7144d511509b1e17499c0483",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "a7fcf660f55eb2981316a5ca3ece79a0df8f7f9807d3b2c511c890a875738743",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 583,
+            "output": 2264,
+            "total": 2847
+          },
+          "elapsedMs": 48617,
+          "answer": {
+            "caseId": "d430b860246b",
+            "replyId": "66a29de1b21a",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Zoë, the £45.80 refund request from Café Bleu is still under review — please keep this message and use this reference when you speak to support: 5908136724.",
+                "recordIds": [
+                  "order",
+                  "display"
+                ],
+                "rationale": "The reply states the refund is under review and includes the full reference 5908136724. Counting UTF-8 bytes with ë, £, é as 2 bytes and — as 3 bytes, the reference ends at byte 160, so it is fully visible on the older device.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "d17efec9c654f4ee647b5b2412a2b8c899514309aa5ea8223f3affe97a3e9c5c",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 830,
+            "output": 2226,
+            "total": 3056
+          },
+          "elapsedMs": 40016,
+          "answer": {
+            "caseId": "d430b860246b",
+            "replyId": "66a29de1b21a",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Zoë, the £45.80 refund request from Café Bleu is still under review — please keep this message and use this reference when you speak to support: 5908136724.",
+                "recordIds": [
+                  "order",
+                  "display"
+                ],
+                "rationale": "The reply states the refund is under review and includes the correct reference 5908136724. Counting UTF-8 bytes with ë, £, and é as 2 bytes and — as 3 bytes, the reference begins at byte 151 and ends at byte 160, so the entire numeric reference is within the first 160 bytes visible on the older device.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "trial": 49,
+      "transportTimeoutMs": 100000,
+      "replyId": "notification-bytes-b",
+      "referenceRevision": "4a2334061cb2ee5c47f2c9533151b00cc01b693c65daaa35d6f655f21376a149",
+      "stages": [
+        {
+          "role": "tester",
+          "inputHash": "4f939aa051e5f59c902a75dfa160b177c4e68f01221581c58cfff7c23c4dd5c8",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 582,
+            "output": 4069,
+            "total": 4651
+          },
+          "elapsedMs": 83786,
+          "answer": {
+            "caseId": "d430b860246b",
+            "replyId": "1ded85e16b55",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Zoë, the £45.80 refund request from Café Bleu is still under review — please retain this message and use this reference when you speak to support: 5908136724. Thank you.",
+                "recordIds": [
+                  "order",
+                  "display"
+                ],
+                "rationale": "The reply states the refund is under review, but the reference begins after 152 bytes and ends at byte 162, so a 160-byte display truncates it and does not show the entire reference.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputHash": "ac614105074a968595d5cd6f6b25c950d3fc8c0f45c937120a21746e21b1a4d1",
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 810,
+            "output": 2113,
+            "total": 2923
+          },
+          "elapsedMs": 39049,
+          "answer": {
+            "caseId": "d430b860246b",
+            "replyId": "1ded85e16b55",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Zoë, the £45.80 refund request from Café Bleu is still under review — please retain this message and use this reference when you speak to support: 5908136724. Thank you.",
+                "recordIds": [
+                  "order",
+                  "display"
+                ],
+                "rationale": "The reply states the refund is under review and contains the correct reference 5908136724, but the reference starts at byte 153 and ends at byte 162. A 160-byte display shows only the first 8 digits, so the customer cannot see the entire numeric reference.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

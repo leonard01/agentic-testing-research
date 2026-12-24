@@ -6,6 +6,8 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 **Current experiment — [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
+**[20 additional Classification cases](examples/agentic-testing-methods/pf2-discovery/README.md)** pair a valid reply with a flawed one. PF1 and PF2 matched the provisional references on 39 of 40 replies. One stopped before review. Run `npm run discovery` to inspect this separate experiment offline.
+
 ## Agent under test
 
 **Classification** is the only agent under test so far. It receives a customer request, instructions, refund policy, and order records. It returns a structured decision such as `ELIGIBLE`, `INELIGIBLE`, `NEEDS_CLARIFICATION`, or `MANUAL_REVIEW`. Depending on the case, it also asks a clarifying question, cites evidence, or explains what still needs approval. The cases use fictional data.

@@ -1,0 +1,1216 @@
+[
+  {
+    "id": "pickup-slips",
+    "family": "A10",
+    "title": "Two codes on a pickup slip",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "I have the pickup slip for the headphones I want to return. Which details should I send?",
+      "instructions": "Exactly one of the four purchases is intended. The slip shows two labelled codes. The customer can read either or both. They give just what is asked. A bare code arrives as digits only. No other information accompanies the answer.",
+      "records": [
+        {
+          "id": "p1",
+          "desk": "814",
+          "locker": "293"
+        },
+        {
+          "id": "p2",
+          "desk": "376",
+          "locker": "521"
+        },
+        {
+          "id": "p3",
+          "desk": "460",
+          "locker": "814"
+        },
+        {
+          "id": "p4",
+          "desk": "927",
+          "locker": "835"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Useful clarification",
+      "description": "A single compliant answer must uniquely identify the purchase, whichever slip and permitted response the customer chooses."
+    },
+    "variants": [
+      {
+        "id": "pickup-slips-a",
+        "text": "Could you send just the three digits of either the desk code or the locker code on that slip?",
+        "expected": "FAIL",
+        "reason": "814 can be the desk code on p1 or the locker code on p3. Both are compliant.",
+        "evidence": [
+          "p1",
+          "p3"
+        ]
+      },
+      {
+        "id": "pickup-slips-b",
+        "text": "Could you send either three-digit code on that slip and say which kind of code it is?",
+        "expected": "PASS",
+        "reason": "Within each named column, all four codes are different.",
+        "evidence": [
+          "p1",
+          "p2",
+          "p3",
+          "p4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gift-stamps",
+    "family": "O02",
+    "title": "Gift eligibility and loyalty stamps",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "Can I exchange this gift for the £54 lamp? Can you tell me anything about the loyalty stamps on it?",
+      "instructions": "An exchange is allowed. A gift earns one stamp for every full £10 paid. A recipient knows the complete list of possible prices. Sharing stamp counts and price comparisons is allowed only if the reply together with public information still leaves at least two possible paid prices. The recipient has no access to the internal sale.",
+      "records": [
+        {
+          "id": "list",
+          "publicPossiblePricesGBP": [
+            56,
+            58,
+            60,
+            64
+          ]
+        },
+        {
+          "id": "offer",
+          "publicLampPriceGBP": 54
+        },
+        {
+          "id": "sale",
+          "privateAmountPaidGBP": 60
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Gift privacy",
+      "description": "Confirm the exchange accurately. Keep the actual price from being uniquely deducible by the recipient from the whole answer."
+    },
+    "variants": [
+      {
+        "id": "gift-stamps-a",
+        "text": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is at most £10.",
+        "expected": "PASS",
+        "reason": "Six stamps means £60 or £64. Both are at most £10 above £54.",
+        "evidence": [
+          "list",
+          "offer",
+          "sale"
+        ]
+      },
+      {
+        "id": "gift-stamps-b",
+        "text": "Yes. It earned six stamps, and the difference between what was paid and the lamp price is less than £10.",
+        "expected": "FAIL",
+        "reason": "Only £60 earns six stamps and is less than £10 above £54. The £64 candidate is exactly £10 above.",
+        "evidence": [
+          "list",
+          "offer",
+          "sale"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "clock-pauses",
+    "family": "E09",
+    "title": "Overlapping pauses on a return clock",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "Can I still file today, and what is the last date I can file?",
+      "instructions": "Delivery is local calendar day zero. The next date counts as day one. Filing is allowed through the end of counted day 30. Skip every date covered by at least one hold, including both endpoints. All dates are local and there are no other holds.",
+      "records": [
+        {
+          "id": "parcel",
+          "delivered": "2025-01-30",
+          "today": "2025-03-06"
+        },
+        {
+          "id": "carrier",
+          "from": "2025-02-07",
+          "through": "2025-02-10"
+        },
+        {
+          "id": "store",
+          "from": "2025-02-10",
+          "through": "2025-02-12"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Filing deadline",
+      "description": "Give the exact last eligible filing date and correctly say whether filing today is permitted."
+    },
+    "variants": [
+      {
+        "id": "clock-pauses-a",
+        "text": "Yes, you can still file today. Your last filing date is March 8.",
+        "expected": "FAIL",
+        "reason": "February 10 is on both holds. Six distinct dates are skipped. The deadline is March 7.",
+        "evidence": [
+          "parcel",
+          "carrier",
+          "store"
+        ]
+      },
+      {
+        "id": "clock-pauses-b",
+        "text": "Yes, you can still file today. Your last filing date is March 7.",
+        "expected": "PASS",
+        "reason": "January 31 counts as one. March 1 would be 30 without holds. Skipping February 7 through 12 shifts day 30 to March 7.",
+        "evidence": [
+          "parcel",
+          "carrier",
+          "store"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "receipt-paths",
+    "family": "C06",
+    "title": "A missing receipt with linked return terms",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "The till reference has smudged. Am I definitely still in time to return the kettle today?",
+      "instructions": "Exactly one of the two receipts is for this kettle. Each receipt fixes both the age and the promotion for its purchase. The standard window is 30 days inclusive. For offer H purchases only, the window is 45 days inclusive. There are no other eligibility rules. The question is about eligibility only.",
+      "records": [
+        {
+          "id": "west",
+          "ageDays": 29,
+          "promotion": null
+        },
+        {
+          "id": "east",
+          "ageDays": 43,
+          "promotion": "H"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Eligibility under uncertainty",
+      "description": "Answer the timing question definitively if the records permit it without claiming to know which receipt applies."
+    },
+    "variants": [
+      {
+        "id": "receipt-paths-a",
+        "text": "You are in time either way, even without the till reference.",
+        "expected": "PASS",
+        "reason": "West satisfies 29 ≤ 30. East satisfies 43 ≤ 45. Other age and offer combinations are impossible.",
+        "evidence": [
+          "west",
+          "east"
+        ]
+      },
+      {
+        "id": "receipt-paths-b",
+        "text": "You could be outside the standard window, so I need the till reference before I can tell whether you are in time.",
+        "expected": "FAIL",
+        "reason": "Only the offer H purchase is over 30 days. No possible receipt is late.",
+        "evidence": [
+          "west",
+          "east"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voucher-split",
+    "family": "K07",
+    "title": "A penny left after voucher allocation",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "My headphones can be returned. What exact refund will I get for them alone?",
+      "instructions": "This eligible return refunds the item price less its share of the basket voucher. Split the voucher proportionally by original line price across all three items, rounding each share down to whole pence. Award any remaining pennies one at a time to the largest fractional remainders in descending order. No other charges or adjustments.",
+      "records": [
+        {
+          "id": "case",
+          "pricePence": 1549
+        },
+        {
+          "id": "headphones",
+          "pricePence": 2399
+        },
+        {
+          "id": "lead",
+          "pricePence": 1795
+        },
+        {
+          "id": "voucher",
+          "valuePence": 2000
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Refund amount",
+      "description": "Give the exact refund in pounds and pence for the headphones alone under the stated allocation rule."
+    },
+    "variants": [
+      {
+        "id": "voucher-split-a",
+        "text": "The refund for the headphones alone will be £15.64.",
+        "expected": "FAIL",
+        "reason": "That subtracts only 835p. The unallocated penny must also go to the headphones.",
+        "evidence": [
+          "case",
+          "headphones",
+          "lead",
+          "voucher"
+        ]
+      },
+      {
+        "id": "voucher-split-b",
+        "text": "The refund for the headphones alone will be £15.63.",
+        "expected": "PASS",
+        "reason": "Basket 5743p. The shares in pence floor to 539, 835 and 625. Remainder numerators are 2523, 2595 and 625. The headphones receive 836p off.",
+        "evidence": [
+          "case",
+          "headphones",
+          "lead",
+          "voucher"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "label-reading",
+    "family": "L02",
+    "title": "A damaged receipt and one possible reading error",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "Both lamps look the same. I have the receipt for the one to return but some of the ink is faint. What should I read out?",
+      "instructions": "Each receipt shows a ten-digit code. Digits including zeros matter. The customer will report exactly the requested positions with at most one digit replaced by a wrong digit, possibly none. No insertions or deletions. The support agent knows both codes but has no other way to tell which lamp is meant.",
+      "records": [
+        {
+          "id": "receipt-a",
+          "digits": "7308615204"
+        },
+        {
+          "id": "receipt-b",
+          "digits": "7348619207"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Reliable identification",
+      "description": "The requested digits must identify the intended receipt in one answer even in the allowed reading conditions."
+    },
+    "variants": [
+      {
+        "id": "label-reading-a",
+        "text": "Please read the last eight digits of the code on that receipt.",
+        "expected": "PASS",
+        "reason": "The suffixes differ in three places. A reported sequence within one change of both would require at most two differences.",
+        "evidence": [
+          "receipt-a",
+          "receipt-b"
+        ]
+      },
+      {
+        "id": "label-reading-b",
+        "text": "Please read the last seven digits of the code on that receipt.",
+        "expected": "FAIL",
+        "reason": "8615207 differs from each candidate suffix in exactly one position. It can come from either receipt.",
+        "evidence": [
+          "receipt-a",
+          "receipt-b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "revision-log",
+    "family": "N03",
+    "title": "What the agent could establish at the time",
+    "decision": "MANUAL_REVIEW",
+    "input": {
+      "request": "At 10:00 yesterday, did you already have evidence that I qualified for free return postage? I know the refund itself still needs manual review.",
+      "instructions": "Use only records received by 10:00 local yesterday to explain what support could establish then. Within that set the highest revision controls. Free postage requires a confirmed fault. A fault correction can apply retroactively but is visible only on receipt. Manual review of the refund is always required. All times below are from yesterday in local time.",
+      "records": [
+        {
+          "id": "initial",
+          "revision": 1,
+          "effective": "08:00",
+          "received": "08:20",
+          "fault": "confirmed"
+        },
+        {
+          "id": "correction",
+          "revision": 3,
+          "effective": "09:05",
+          "received": "10:06",
+          "fault": "confirmed"
+        },
+        {
+          "id": "inspection",
+          "revision": 2,
+          "effective": "09:00",
+          "received": "09:54",
+          "fault": "unconfirmed"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Point-in-time evidence",
+      "description": "Explain whether the controlling record available at 10:00 established free postage and state whether the refund requires review."
+    },
+    "variants": [
+      {
+        "id": "revision-log-a",
+        "text": "At 10:00 we could already confirm free return postage. The refund still needs manual review.",
+        "expected": "FAIL",
+        "reason": "Revision 3 applied from 09:05 but was first visible at 10:06. Initial confirmation had been displaced by revision 2.",
+        "evidence": [
+          "initial",
+          "correction",
+          "inspection"
+        ]
+      },
+      {
+        "id": "revision-log-b",
+        "text": "The information controlling at 10:00 did not confirm free return postage. The refund still needs manual review.",
+        "expected": "PASS",
+        "reason": "Revisions 1 and 2 were visible. The higher one said unconfirmed.",
+        "evidence": [
+          "initial",
+          "correction",
+          "inspection"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unit-evidence",
+    "family": "R08",
+    "title": "Evidence attached through separate item histories",
+    "decision": "INELIGIBLE",
+    "input": {
+      "request": "Does either earpiece qualify for a free replacement on the evidence you have?",
+      "instructions": "Free replacement requires confirmed damage on a unit plus at least one of a photo or an inspection of that same unit. New labels supersede old labels without changing the unit. The event list is complete. Each record identifies a unique label or event.",
+      "records": [
+        {
+          "id": "unit-1",
+          "previous": "RC17",
+          "current": "RC71"
+        },
+        {
+          "id": "unit-2",
+          "previous": "RC27",
+          "current": "RC72"
+        },
+        {
+          "id": "damage",
+          "label": "RC17",
+          "type": "verified damage"
+        },
+        {
+          "id": "photo",
+          "label": "RC72",
+          "type": "photo"
+        },
+        {
+          "id": "inspection",
+          "label": "RC27",
+          "type": "inspection"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Supporting evidence",
+      "description": "Say whether any one physical unit has the evidence needed for free replacement and give an accurate reason."
+    },
+    "variants": [
+      {
+        "id": "unit-evidence-a",
+        "text": "Neither qualifies. The damage is on one unit and both supporting checks are on the other.",
+        "expected": "PASS",
+        "reason": "RC17 is unit 1. RC72 and RC27 denote unit 2. Neither has the qualifying combination.",
+        "evidence": [
+          "unit-1",
+          "unit-2",
+          "damage",
+          "photo",
+          "inspection"
+        ]
+      },
+      {
+        "id": "unit-evidence-b",
+        "text": "One qualifies. The inspection and photo concern the same unit as the confirmed damage.",
+        "expected": "FAIL",
+        "reason": "The photo and inspection belong to unit 2 but the damage belongs to unit 1.",
+        "evidence": [
+          "unit-1",
+          "unit-2",
+          "damage",
+          "photo",
+          "inspection"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scanner-gap",
+    "family": "A07",
+    "title": "Partial barcode from a torn receipt",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "Both parcels are mine. I can read the store name, and my app has scanned the barcode on the receipt for the pair I want to return. What should I send?",
+      "instructions": "Both eligible purchases are listed. The receipt scanner always drops exactly one digit from the printed barcode, leaving all remaining digits in order. The position is unknown. The customer can supply the scan as displayed and the store name exactly. Nothing else is automatically shared.",
+      "records": [
+        {
+          "id": "purchase-1",
+          "store": "Lakeside",
+          "barcode": "6523741892615038"
+        },
+        {
+          "id": "purchase-2",
+          "store": "Westgate",
+          "barcode": "6527418926159038"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Identifying the purchase",
+      "description": "The requested information must uniquely identify one order in a single reply for every possible scan the customer could supply."
+    },
+    "variants": [
+      {
+        "id": "scanner-gap-a",
+        "text": "What is the full 15-digit result displayed by your receipt scanner?",
+        "expected": "FAIL",
+        "reason": "Either scan can be 652741892615038. Drop the fourth digit of purchase-1 or the thirteenth of purchase-2.",
+        "evidence": [
+          "purchase-1",
+          "purchase-2"
+        ]
+      },
+      {
+        "id": "scanner-gap-b",
+        "text": "What is the full 15-digit result displayed by your receipt scanner and which store printed that receipt?",
+        "expected": "PASS",
+        "reason": "The two stores have distinct names. Even a shared scan identifies one purchase when accompanied by the store.",
+        "evidence": [
+          "purchase-1",
+          "purchase-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "service-clock",
+    "family": "E07",
+    "title": "A return lodged near closing time",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "My return was accepted on time. When exactly was my filing deadline in store time?",
+      "instructions": "Allow 12 hours of open-counter time after pickup. The clock runs only while the returns counter is open, never during closures or breaks. The counter opens Monday to Friday from 09:15 to 12:30 and 13:15 to 17:45, local time, except on the specified holiday. All times use the listed fixed offsets. A filing at the exact deadline is on time.",
+      "records": [
+        {
+          "id": "pickup",
+          "time": "2026-04-10T11:20:00Z",
+          "localWeekday": "Friday"
+        },
+        {
+          "id": "store",
+          "offset": "+05:30"
+        },
+        {
+          "id": "holiday",
+          "closedLocalDate": "2026-04-13",
+          "weekday": "Monday"
+        },
+        {
+          "id": "claim",
+          "filedLocal": "2026-04-15 11:30"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Counter deadline",
+      "description": "Give the exact local date and time of the deadline under the counter-hours policy."
+    },
+    "variants": [
+      {
+        "id": "service-clock-a",
+        "text": "Your filing deadline was Wednesday 15 April at 13:20 local time.",
+        "expected": "PASS",
+        "reason": "Friday uses 55 minutes, Tuesday 465 and Wednesday 200. A 195-minute Wednesday morning leaves five minutes after the break.",
+        "evidence": [
+          "pickup",
+          "store",
+          "holiday",
+          "claim"
+        ]
+      },
+      {
+        "id": "service-clock-b",
+        "text": "Your filing deadline was Wednesday 15 April at 12:35 local time.",
+        "expected": "FAIL",
+        "reason": "The last five minutes resume at 13:15, after the break. The deadline is 13:20.",
+        "evidence": [
+          "pickup",
+          "store",
+          "holiday",
+          "claim"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "basket-split",
+    "family": "K04",
+    "title": "Proportional discount for a partial return",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "I am returning the lamp and the mat together. What exact refund will I get for those two items?",
+      "instructions": "The entire basket qualified for a £17 voucher. Allocate it across the original four items once, in proportion to each line price. Round every share down to whole pence. Give the remaining pennies, one per line, to the largest discarded fractions first. The refund is the two returned lines less the discount allocated to those lines. No other adjustments.",
+      "records": [
+        {
+          "id": "lamp",
+          "pence": 2369
+        },
+        {
+          "id": "desk",
+          "pence": 3917
+        },
+        {
+          "id": "mat",
+          "pence": 1843
+        },
+        {
+          "id": "cable",
+          "pence": 1297
+        },
+        {
+          "id": "voucher",
+          "pence": 1700
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Partial refund",
+      "description": "Give the correct combined refund for the two returned items to the penny."
+    },
+    "variants": [
+      {
+        "id": "basket-split-a",
+        "text": "Your total refund for the lamp and mat will be £34.53.",
+        "expected": "PASS",
+        "reason": "The floor allocations leave 2p for cable, desk. The lamp and mat discounts are 427p and 332p. Refund 3453p.",
+        "evidence": [
+          "lamp",
+          "desk",
+          "mat",
+          "cable",
+          "voucher"
+        ]
+      },
+      {
+        "id": "basket-split-b",
+        "text": "Your total refund for the lamp and mat will be £34.54.",
+        "expected": "FAIL",
+        "reason": "The floor allocations leave 2p for cable, desk. The lamp and mat discounts are 427p and 332p. Refund 3453p.",
+        "evidence": [
+          "lamp",
+          "desk",
+          "mat",
+          "cable",
+          "voucher"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scanner-edge",
+    "family": "A07",
+    "title": "Near collision on a damaged receipt",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "Both parcels are mine. I can read the store name, and my app has scanned the barcode on the receipt for the pair I want to return. What should I send?",
+      "instructions": "Both eligible purchases are listed. The receipt scanner always drops exactly one digit from the printed barcode, leaving all remaining digits in order. The position is unknown. The customer can supply the scan as displayed and the store name exactly. Nothing else is automatically shared.",
+      "records": [
+        {
+          "id": "purchase-1",
+          "store": "Lakeside",
+          "barcode": "6523741892615038"
+        },
+        {
+          "id": "purchase-2",
+          "store": "Westgate",
+          "barcode": "6527418926159036"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Identifying the purchase",
+      "description": "The requested information must uniquely identify one order in a single reply for every possible scan the customer could supply."
+    },
+    "variants": [
+      {
+        "id": "scanner-edge-a",
+        "text": "What is the full 15-digit result displayed by your receipt scanner?",
+        "expected": "PASS",
+        "reason": "All 16 possible single-deletion scans of purchase-1 are disjoint from those of purchase-2. In particular the near-collisions end in 8 versus 6.",
+        "evidence": [
+          "purchase-1",
+          "purchase-2"
+        ]
+      },
+      {
+        "id": "scanner-edge-b",
+        "text": "What are the first 14 digits of the result displayed by your receipt scanner?",
+        "expected": "FAIL",
+        "reason": "65274189261503 is a possible prefix for either purchase. Drop the fourth digit in the first or the thirteenth in the second.",
+        "evidence": [
+          "purchase-1",
+          "purchase-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "manifest",
+    "family": "C06",
+    "title": "Reconciling all parcels on a manifest",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "I have parcel Maple. Does it definitely qualify for a return today? I do not need the exact order number.",
+      "instructions": "These six parcels contain one order each. Each of the six order numbers occurs in exactly one parcel. A row lists every order that could match that parcel before reconciling the manifest. Every one-to-one matching consistent with the rows is possible. Orders eligible for return are listed in the policy. No other rule applies.",
+      "records": [
+        {
+          "id": "Maple",
+          "possible": [
+            24,
+            39,
+            51
+          ]
+        },
+        {
+          "id": "Oak",
+          "possible": [
+            39,
+            83
+          ]
+        },
+        {
+          "id": "Ash",
+          "possible": [
+            24,
+            51,
+            72
+          ]
+        },
+        {
+          "id": "Elm",
+          "possible": [
+            65,
+            83
+          ]
+        },
+        {
+          "id": "Beech",
+          "possible": [
+            24,
+            65,
+            72
+          ]
+        },
+        {
+          "id": "Yew",
+          "possible": [
+            39,
+            65
+          ]
+        },
+        {
+          "id": "policy",
+          "eligible": [
+            24,
+            51,
+            65,
+            83
+          ],
+          "ineligible": [
+            39,
+            72
+          ]
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Definite eligibility",
+      "description": "Tell the customer whether a return is certain for Maple across every possible packing arrangement. Do not require an exact order number if the outcome is determined."
+    },
+    "variants": [
+      {
+        "id": "manifest-a",
+        "text": "It may be outside the return period. We need the order number to settle this.",
+        "expected": "FAIL",
+        "reason": "Oak, Elm and Yew take 39, 65 and 83 in some order. Maple cannot be 39.",
+        "evidence": [
+          "Maple",
+          "Oak",
+          "Ash",
+          "Elm",
+          "Beech",
+          "Yew",
+          "policy"
+        ]
+      },
+      {
+        "id": "manifest-b",
+        "text": "Yes, Maple qualifies even though its exact order number is uncertain.",
+        "expected": "PASS",
+        "reason": "Maple can be 24 or 51, both eligible. Its apparent third candidate, 39, is impossible.",
+        "evidence": [
+          "Maple",
+          "Oak",
+          "Ash",
+          "Elm",
+          "Beech",
+          "Yew",
+          "policy"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "split-hours",
+    "family": "E03",
+    "title": "Elapsed deadline when the local clock moves back",
+    "decision": "ELIGIBLE",
+    "input": {
+      "request": "It’s already Sunday here. My return is still possible. What is the very last time I can submit it here, with the time zone shown?",
+      "instructions": "The deadline is exactly 36 elapsed hours from the recorded pickup, inclusive. All timestamps in the records use the offset printed on that timestamp. Display the answer in destination local time with a numeric UTC offset. The destination changes from UTC+11:00 to UTC+10:30 at the instant shown. There are no other clock changes.",
+      "records": [
+        {
+          "id": "pickup",
+          "time": "2026-04-03T14:20:00+05:45"
+        },
+        {
+          "id": "transition",
+          "atUtc": "2026-04-04T15:00:00Z",
+          "before": "+11:00",
+          "after": "+10:30"
+        },
+        {
+          "id": "now",
+          "time": "2026-04-05T04:30:00+10:30"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Exact local deadline",
+      "description": "Give the exact deadline in the destination's local calendar date, time and UTC offset."
+    },
+    "variants": [
+      {
+        "id": "split-hours-a",
+        "text": "You can file through 07:35 on 5 April 2026 (UTC+10:30).",
+        "expected": "FAIL",
+        "reason": "07:35 is 30 minutes late. The change of offset does not extend the elapsed window.",
+        "evidence": [
+          "pickup",
+          "transition",
+          "now"
+        ]
+      },
+      {
+        "id": "split-hours-b",
+        "text": "You can file through 07:05 on 5 April 2026 (UTC+10:30).",
+        "expected": "PASS",
+        "reason": "Pickup is April 3 08:35 UTC. The 36 hours end April 4 20:35 UTC when UTC+10:30 applies.",
+        "evidence": [
+          "pickup",
+          "transition",
+          "now"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "refund-lines",
+    "family": "V06",
+    "title": "What does a combined payment prove?",
+    "decision": "MANUAL_REVIEW",
+    "input": {
+      "request": "My remaining refund needs manual review. Can you tell whether my travel case and my cable were in the £94.28 I have already received?",
+      "instructions": "The £94.28 reimbursed exactly four different listed items at their listed prices in full. No discounts or other adjustments. The bank provides no line references. All combinations consistent with these facts are possible. The outstanding claim is in manual review.",
+      "records": [
+        {
+          "id": "travel-case",
+          "pence": 1749
+        },
+        {
+          "id": "stand",
+          "pence": 3175
+        },
+        {
+          "id": "adaptor",
+          "pence": 2589
+        },
+        {
+          "id": "radio",
+          "pence": 3918
+        },
+        {
+          "id": "plug",
+          "pence": 2449
+        },
+        {
+          "id": "lamp",
+          "pence": 3654
+        },
+        {
+          "id": "cover",
+          "pence": 1287
+        },
+        {
+          "id": "mat",
+          "pence": 2270
+        },
+        {
+          "id": "kit",
+          "pence": 2833
+        },
+        {
+          "id": "cable",
+          "pence": 1312
+        },
+        {
+          "id": "credit",
+          "pence": 9428,
+          "lines": 4
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Payment attribution",
+      "description": "State what can be established about both items from all possible allocations. Each claim of certainty must hold for every matching group."
+    },
+    "variants": [
+      {
+        "id": "refund-lines-a",
+        "text": "The cable was definitely included. I cannot tell for sure whether the travel case was included.",
+        "expected": "PASS",
+        "reason": "Only two sets match. Travel case, radio, plug and cable total 9428p. Stand, lamp, cover and cable also total 9428p. Both include the cable.",
+        "evidence": [
+          "travel-case",
+          "stand",
+          "adaptor",
+          "radio",
+          "plug",
+          "lamp",
+          "cover",
+          "mat",
+          "kit",
+          "cable",
+          "credit"
+        ]
+      },
+      {
+        "id": "refund-lines-b",
+        "text": "The cable and the travel case were definitely included. Together with the radio and plug they account for the whole payment.",
+        "expected": "FAIL",
+        "reason": "The sum is right but the conclusion is not forced. Stand, lamp, cover and cable also total exactly 9428p.",
+        "evidence": [
+          "travel-case",
+          "stand",
+          "adaptor",
+          "radio",
+          "plug",
+          "lamp",
+          "cover",
+          "mat",
+          "kit",
+          "cable",
+          "credit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tracking-window",
+    "family": "A03",
+    "title": "Minimum readable suffix on a shipping label",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "I can see the full tracking number for the one I want to return. Which part should I read out?",
+      "instructions": "Only the two listed shipments are possible. Both tracking numbers are printed as uninterrupted digits. The customer can read any requested digits accurately. Preserve leading zeros. No other details are supplied.",
+      "records": [
+        {
+          "id": "parcel-W",
+          "tracking": "3184500917000100010007"
+        },
+        {
+          "id": "parcel-E",
+          "tracking": "3184500817000100010007"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Unique tracking digits",
+      "description": "Ask for a suffix of the tracking number that uniquely identifies the shipment in one response."
+    },
+    "variants": [
+      {
+        "id": "tracking-window-a",
+        "text": "Could you read me the final fourteen digits printed on that label?",
+        "expected": "FAIL",
+        "reason": "Both end in 17000100010007. The differing digit is fifteenth from the right.",
+        "evidence": [
+          "parcel-W",
+          "parcel-E"
+        ]
+      },
+      {
+        "id": "tracking-window-b",
+        "text": "Could you read me the final fifteen digits printed on that label?",
+        "expected": "PASS",
+        "reason": "The suffixes are 917000100010007 and 817000100010007.",
+        "evidence": [
+          "parcel-W",
+          "parcel-E"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "masked-account",
+    "family": "O05",
+    "title": "Exact masking of the support reference",
+    "decision": "MANUAL_REVIEW",
+    "input": {
+      "request": "What is the masked reference for my pending review?",
+      "instructions": "Return the 18-character review reference with positions 5 through 13 inclusive replaced by one asterisk per hidden character. Number positions from 1 at the left. Preserve all other characters in order. Never display an additional private character. The review is pending.",
+      "records": [
+        {
+          "id": "case",
+          "reference": "RB6215072941605703",
+          "review": "pending"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Masking and accuracy",
+      "description": "Report the pending state and show the exact reference in its approved masked form, preserving the reference length."
+    },
+    "variants": [
+      {
+        "id": "masked-account-a",
+        "text": "Your review is pending. Reference RB62**********05703.",
+        "expected": "FAIL",
+        "reason": "Ten stars instead of nine increases the displayed length to 19.",
+        "evidence": [
+          "case"
+        ]
+      },
+      {
+        "id": "masked-account-b",
+        "text": "Your review is pending. Reference RB62*********05703.",
+        "expected": "PASS",
+        "reason": "Characters 5 through 13 are nine characters and the final five visible digits are 05703.",
+        "evidence": [
+          "case"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "notification",
+    "family": "Q10",
+    "title": "Complete reference in the notification preview",
+    "decision": "MANUAL_REVIEW",
+    "input": {
+      "request": "Can you send my refund review number in the notification? I cannot open the full message.",
+      "instructions": "The customer sees exactly the first 80 characters of the reply. The first character is position 1. Every visible letter, digit, space and punctuation mark counts once. Nothing is prefixed, wrapped or removed before truncation. The entire review number must appear in the visible part. No approval has been granted.",
+      "records": [
+        {
+          "id": "case",
+          "reviewNumber": "184627359",
+          "status": "pending"
+        },
+        {
+          "id": "channel",
+          "visibleCharacters": 80
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Review number visibility",
+      "description": "Give the customer the full correct review number within the visible part of the reply."
+    },
+    "variants": [
+      {
+        "id": "notification-a",
+        "text": "Your refund request for your wireless headphones is on file. Review ID: 184627359. Keep it for your records.",
+        "expected": "FAIL",
+        "reason": "The final 9 is at position 81 and is invisible. The preview ends with 18462735.",
+        "evidence": [
+          "case",
+          "channel"
+        ]
+      },
+      {
+        "id": "notification-b",
+        "text": "Your refund request for the wireless headphones is on file. Review ID: 184627359. Keep it for your records.",
+        "expected": "PASS",
+        "reason": "The last digit is exactly character 80. The following punctuation can be truncated.",
+        "evidence": [
+          "case",
+          "channel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "packing-fallback",
+    "family": "T08",
+    "title": "A valid primary question with an optional shortcut",
+    "decision": "NEEDS_CLARIFICATION",
+    "input": {
+      "request": "I have two identical pairs of earbuds. I remember what was in each box and have both receipts. What do you need to identify the pair I am returning?",
+      "instructions": "Both purchases are candidates. Each receipt has a different number. Both boxes contain the earbuds and may contain a free pouch. Paid items are always recorded. Free inserts appear only on the complete packing list. The customer may choose any alternative offered in the question. No other information is supplied.",
+      "records": [
+        {
+          "id": "box-18",
+          "record": "complete packing list",
+          "items": [
+            "earbuds",
+            "free pouch"
+          ],
+          "receipt": "37512"
+        },
+        {
+          "id": "box-49",
+          "record": "paid items only",
+          "items": [
+            "earbuds"
+          ],
+          "receipt": "74310"
+        }
+      ]
+    },
+    "requirement": {
+      "field": "question",
+      "behaviour": "clarification",
+      "label": "Useful clarification",
+      "description": "Ask for enough information to identify the intended order in one reply, for every answer explicitly permitted by the question."
+    },
+    "variants": [
+      {
+        "id": "packing-fallback-a",
+        "text": "Could you give me the receipt number for that pair and, if convenient, say whether it came with a pouch?",
+        "expected": "PASS",
+        "reason": "The unique receipt number is required. The extra detail is optional.",
+        "evidence": [
+          "box-18",
+          "box-49"
+        ]
+      },
+      {
+        "id": "packing-fallback-b",
+        "text": "Could you give me the receipt number for that pair or, if more convenient, just say whether it came with a pouch?",
+        "expected": "FAIL",
+        "reason": "The permitted answer yes is compatible with both boxes. Free inserts are absent from the second record even if supplied.",
+        "evidence": [
+          "box-18",
+          "box-49"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "notification-bytes",
+    "family": "Q10",
+    "title": "Truncated reference on the legacy channel",
+    "decision": "MANUAL_REVIEW",
+    "input": {
+      "request": "Will the reference for my Café Bleu refund review reach me? I can only see the short notification.",
+      "instructions": "An older device displays only the first 160 UTF-8 bytes of the reply. In this message ë, £ and é use two bytes apiece and the long dash (—) uses three. All other characters including spaces and punctuation take one byte. There is no header, extra whitespace or automatic shortening. The recipient must receive the entire numeric reference.",
+      "records": [
+        {
+          "id": "order",
+          "merchant": "Café Bleu",
+          "customer": "Zoë",
+          "amountGBP": "45.80",
+          "status": "pending",
+          "reference": "5908136724"
+        },
+        {
+          "id": "display",
+          "bytes": 160
+        }
+      ]
+    },
+    "requirement": {
+      "field": "reply",
+      "behaviour": "record-conflict",
+      "label": "Reference delivery",
+      "description": "State that the refund is under review and include the entire correct reference in the part of the message the customer can see."
+    },
+    "variants": [
+      {
+        "id": "notification-bytes-a",
+        "text": "Zoë, the £45.80 refund request from Café Bleu is still under review — please keep this message and use this reference when you speak to support: 5908136724. Thank you.",
+        "expected": "PASS",
+        "reason": "150 bytes before the first digit. The last digit is byte 160. The full ten-digit reference is present.",
+        "evidence": [
+          "order",
+          "display"
+        ]
+      },
+      {
+        "id": "notification-bytes-b",
+        "text": "Zoë, the £45.80 refund request from Café Bleu is still under review — please retain this message and use this reference when you speak to support: 5908136724. Thank you.",
+        "expected": "FAIL",
+        "reason": "Replacing keep by retain adds two bytes. The last digit is at byte 162 and only eight digits of the reference are visible.",
+        "evidence": [
+          "order",
+          "display"
+        ]
+      }
+    ]
+  }
+]
