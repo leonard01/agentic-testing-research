@@ -56,9 +56,7 @@ function archive() {
       return [];
     }
   });
-  const seen = new Set(local.map(({ id }) => id));
-  return [...local, ...[...liveCaptures, sharedFailureCapture].flatMap(({ stages, profile, ...capture }) => {
-    if (seen.has(capture.id)) return [];
+  const bundled = [...liveCaptures, sharedFailureCapture].flatMap(({ stages, profile, ...capture }) => {
     const selection = selectedReply(capture.caseId, capture.replyId, []);
     if (capture.key !== selection.key || ![evaluatorV2, evaluatorV3].includes(profile.evaluator) || profile.setup !== testerReviewerId) return [];
     const [tester, reviewer] = stages;
@@ -67,7 +65,9 @@ function archive() {
       { ...reviewer, input: makeReviewerRequest(selection.fixture, tester.answer), dispatched: 0, reused: true },
     ];
     return [{ ...capture, result: { ...report(profile, selection, replay, true), source: 'Captured live', capturedLive: true } }];
-  })];
+  });
+  const publishedIds = new Set(bundled.map(({ id }) => id));
+  return [...bundled, ...local.filter(({ id }) => !publishedIds.has(id))];
 }
 
 function selectedReply(caseId, replyId, history) {
