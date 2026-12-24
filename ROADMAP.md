@@ -4,7 +4,7 @@
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
-Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). A [separate client demo project](#research-evidence-and-the-future-client-demo) will follow once we have methods and results worth presenting. Its presentation needs do not determine which experiments run here.
+Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). This proof of concept will inform a broader [research project](#research-evidence-and-follow-on-work) that tests the methods on a wider range of agents and use cases.
 
 ## Three roles
 
@@ -51,7 +51,7 @@ Hold the customer request, policy, testing profiles and proposed question fixed.
 | Tuesday | Tuesday | Ineffective. A yes still leaves two matches. |
 | Tuesday | Unknown | Insufficient. The second order might also have arrived Tuesday. |
 
-Now change only the customer’s ability to recall the day, or ask for a unique receipt number as a valid control. This separates record ambiguity from the customer’s ability to answer. The [AT-008 pilot](https://github.com/leonard01/agentic-testing-research/blob/fc09a3e1f7af9347e4b7575c39518a3e760702ae/planning/AT-008-Client-Demo-Fixes.md#verification) found a shared PF1/PF2 miss on the unknown-day variant against a hand-written reference. It is a discovery signal. Confirm it independently before drawing a conclusion about repeatability.
+Now change only the customer’s ability to recall the day, or ask for a unique receipt number as a valid control. This separates record ambiguity from the customer’s ability to answer. The [AT-008 pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found a shared PF1/PF2 miss on the unknown-day variant against a hand-written reference. It is a discovery signal. Confirm it independently before drawing a conclusion about repeatability.
 
 **Configured case complexity** describes the input. **Observed verification difficulty** describes what a particular version of a profile did with it. The historical levels in the research UI describe results. Track clean outcomes, baseline gaps, corrections, shared misses and reviewer regressions separately, including mixed results. A simple case can expose a serious miss. A demanding case can be easy to verify.
 
@@ -106,13 +106,9 @@ The current [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
 
-## Research evidence and the future client demo
+## Research evidence and follow-on work
 
-| In this research repository | In the future client demo project |
-| --- | --- |
-| Vary the agent, case settings and profile independently. Explore failure boundaries and alternative solutions. | Choose a small set of recognisable business scenarios and show the decisions a team could make. |
-| Keep controls, raw findings suitable for sharing, failures, regressions, abandoned approaches and unresolved questions. | Present a dependable walkthrough with the business consequence, verification options, cost and residual risk. |
-| Preserve versioned evidence and explain why a conclusion changed. | Link each claim back to a specific research revision so people and AI agents can check it independently. |
+Use the POC to vary the agent, case settings and testing profile independently. Preserve controls, shareable findings, regressions, abandoned approaches and unresolved questions. The follow-on research can reproduce these experiments, revisit open hypotheses and investigate which findings transfer across agents and domains.
 
 **Record the experiment.** State the hypothesis, scope, controls and decision criteria before running it. Afterward, link the result to its cases, trial IDs, references and versions. Explain why an approach was retained, revised or rejected and what could change the decision. Keep the original result when a fix is tried.
 
@@ -131,8 +127,8 @@ For general chat, part of the experiment is deciding what a satisfactory answer 
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
 | [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Conditional experiment. The proposal uses a blind second assessment and one reconciliation round. The working trigger is three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. It remains a proposed experiment. |
 | [Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) and [simulated actions](https://github.com/leonard01/agentic-testing-research/issues/14) | Add capability when the previous range has been reviewed. Ticket numbers reflect creation order. |
-| [AT-008 · Classification evidence and replay](planning/AT-008-Client-Demo-Fixes.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
+| [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
-| [AT-015 · Future demo handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify findings suitable for a separate project or explain why to wait. Demo development belongs in that project. |
+| [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
 
 Later transfer experiments can use support-ticket routing or another domain. Compare specification-led, implementation-led, hybrid and agent-generated suites at matched effort while holding evaluation settings fixed. Keep the [research findings](FINDINGS.md) separate from planned work.

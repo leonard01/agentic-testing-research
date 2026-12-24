@@ -55,7 +55,7 @@ The [bundled live assessments](examples/agentic-testing-methods/live-verificatio
 
 To check the totals offline, group the eight saved stages by `role` and sum `usage.total` and `elapsedMs`. Within each reply, match the two sets of `answer.findings` by `field` and compare `verdict`. These are the agents’ recorded judgments before deterministic checks. The times are sums across calls.
 
-The extra review changed no requirement verdict in this sample. Agreement alone cannot establish correctness or tell us how often review helps on unseen cases. Independent reference review is pending. The [later AT-008 pilot](planning/AT-008-Client-Demo-Fixes.md#verification) examined different replies and is excluded from these totals.
+The extra review changed no requirement verdict in this sample. Agreement alone cannot establish correctness or tell us how often review helps on unseen cases. Independent reference review is pending. The [later AT-008 pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) examined different replies and is excluded from these totals.
 
 ## How far to test a conversation
 
@@ -79,7 +79,7 @@ The experiments covered one policy domain, a small set of inputs and seeded faul
 
 The saved unrelated-purchase example demonstrates how a correct decision label can hide an unhelpful clarification. PF0 passes that reply. The captured PF1 and PF2 findings both identify the missed requirement. The [demo walkthrough](README.md#try-the-demo) links the captured findings to the exact fictional reply.
 
-The [live pilot](planning/AT-008-Client-Demo-Fixes.md#verification) found one shared miss. PF1 and PF2 accepted a Tuesday clarification although the other order's confirmed date was unknown. PF0 also passed the same defective reply, placing the case at Level 4. Both live profiles accepted its receipt-number control and matched the two stale-status references. Three provider calls returned HTTP 429 and left their checks unresolved. The pilot established no repeatable PF2 correction. References were written by hand. Independent blinded review is pending.
+The [live pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found one shared miss. PF1 and PF2 accepted a Tuesday clarification although the other order's confirmed date was unknown. PF0 also passed the same defective reply, placing the case at Level 4. Both live profiles accepted its receipt-number control and matched the two stale-status references. Three provider calls returned HTTP 429 and left their checks unresolved. The pilot established no repeatable PF2 correction. References were written by hand. Independent blinded review is pending.
 
 The [seeded calibration controls](examples/agentic-testing-methods/at008-controls.mjs) show why a correct whole-reply rejection alone cannot establish reviewer benefit. A simulated reviewer ignored a refund guarantee and wrongly failed a useful clarification. A separate scorer defect allowed a contradicted delivery age to pass. Evaluator v2.2 fails an unambiguous contradiction and leaves correct or ambiguous ages to the contextual checks. In the standalone scripted conversation control, the new message check catches a denial that contradicts an eligible decision and grounded evidence. These are harness results. The live pilot measured the separate workflow on the worked reply variants.
 
@@ -99,6 +99,6 @@ Once that transfer check works, compare specification-led, implementation-led, a
 
 For each reviewed experiment, identify the question, conditions, versions, controls and reference status. Link the [experiment record](https://github.com/leonard01/agentic-testing-research/issues/16) or available evidence. State what the result leaves unproven and why the approach was retained, revised or dropped. Preserve failed attempts, inconclusive results and comparisons where extra review made no difference, even if later experiments succeed.
 
-Label scripted controls, synthetic mutations and summaries of live observations explicitly. Keep credentials, account information, private traces and private review records outside the repository. The [future demo selection](https://github.com/leonard01/agentic-testing-research/issues/17) has no bearing on which findings are recorded here.
+Label scripted controls, synthetic mutations and summaries of live observations explicitly. Keep credentials, account information, private traces and private review records outside the repository. Preserve the full record for the [follow-on research](https://github.com/leonard01/agentic-testing-research/issues/17), including unsuccessful experiments and unresolved results.
 
 Research context: [methodology evaluation #28](https://github.com/leonard01/aml-agent-evaluation-lab/issues/28), [agent-agnostic adequacy #43](https://github.com/leonard01/aml-agent-evaluation-lab/issues/43), and [bounded decision profile #44](https://github.com/leonard01/aml-agent-evaluation-lab/issues/44).
