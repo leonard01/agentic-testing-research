@@ -182,6 +182,11 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const response = await fetch('/api/blind-spots', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
+  for (const counter of root.querySelectorAll('[data-help-case-level]')) {
+    const level = Number(counter.dataset.helpCaseLevel);
+    const count = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level).length;
+    counter.textContent = ` · ${count} ${count === 1 ? 'case' : 'cases'}`;
+  }
   const by = (selector) => root.querySelector(selector);
   const choose = by('#blind-spot-case');
   const levelControls = [...root.querySelectorAll('input[name="case-complexity"]')];

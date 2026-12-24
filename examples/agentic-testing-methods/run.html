@@ -51,6 +51,14 @@
       font:12px/1.45 Consolas,monospace; margin:5px 0; }
     #evidence-link { font-size:14px; } [hidden] { display:none !important; }
     .run-fields, .inspection-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
+    .run-heading-row { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+    .run-heading-row h2 { margin:0; }
+    button.run-help { display:grid; place-items:center; width:28px; height:28px; padding:0; border:1px solid #92adb9;
+      border-radius:50%; background:white; color:#135c77; }
+    #run-help-dialog section + section { margin-top:14px; }
+    #run-help-dialog dl { margin:6px 0; }
+    #run-help-dialog dt { font-weight:650; }
+    #run-help-dialog dd { margin:0 0 7px; line-height:1.45; }
     .run-fields label { display:block; font-weight:600; }
     .run-fields select { font:inherit; color:inherit; width:100%; padding:7px; margin:5px 0 11px;
       background:white; border:1px solid #a7bac9; border-radius:6px; }
@@ -94,7 +102,11 @@
 <main class="shell">
   <div id="case-run">
     <section class="panel" aria-labelledby="run-heading">
-      <h2 id="run-heading">Configure run</h2>
+      <div class="run-heading-row">
+        <h2 id="run-heading">Configure run</h2>
+        <button id="open-run-help" class="run-help" type="button" aria-label="Help with Run tests"
+          aria-haspopup="dialog" aria-controls="run-help-dialog">?</button>
+      </div>
       <div class="run-fields">
         <div>
           <fieldset class="case-levels" aria-describedby="case-level-description">
@@ -137,6 +149,43 @@
       <div class="actions"><button type="button" data-blind-run disabled>Run selected case</button></div>
       <p role="status" data-blind-status>Loading cases…</p>
     </section>
+    <dialog id="run-help-dialog" class="request-preview" aria-labelledby="run-help-title">
+      <div>
+        <h2 id="run-help-title">About these tests</h2>
+        <button id="close-run-help" class="secondary" type="button" autofocus>Close</button>
+      </div>
+      <section>
+        <h3>Agent under test</h3>
+        <p><strong>Classification</strong> is the only agent under test so far. It reads a customer request, refund rules, and fictional order records. It returns a decision such as eligible, needs clarification, or manual review. Depending on the case, it also asks a question, cites a record, or explains what still needs approval.</p>
+      </section>
+      <section>
+        <h3>Testing profiles</h3>
+        <dl>
+          <dt>PF0 · Decision only</dt>
+          <dd>Checks the structured decision against the expected label.</dd>
+          <dt>PF1 · One tester</dt>
+          <dd>Adds a testing agent that checks the meaning of the reply against the requirements and records. Deterministic checks validate its findings and verify supported facts.</dd>
+          <dt>PF2 · Tester and reviewer</dt>
+          <dd>Adds a second agent that reviews the tester’s findings in a separate conversation. The same deterministic checks apply to the reviewed findings.</dd>
+        </dl>
+      </section>
+      <section>
+        <h3>Case levels</h3>
+        <dl>
+          <dt>Level 1<span data-help-case-level="1"></span></dt>
+          <dd>Baseline cases with no confirmed verification failures in the current profiles.</dd>
+          <dt>Level 2<span data-help-case-level="2"></span></dt>
+          <dd>Cases with a known false verdict, such as PF0 accepting the right label when the reply cites the wrong order.</dd>
+          <dt>Level 3<span data-help-case-level="3"></span></dt>
+          <dd>A case qualifies when live PF1 makes the wrong call on the same reply in two distinct assessments and PF2 gets it right in both corresponding reviews.</dd>
+        </dl>
+        <p>Every profile shows the same case list at each level. A case’s failure label reflects results from the selected profile.</p>
+      </section>
+      <section>
+        <h3>What we’ve found</h3>
+        <p><strong>PF1 appears adequate for the most complex Classification cases tested so far.</strong> It caught known PF0 false passes and matched the reviewed outcomes on harder cases, including customer corrections across turns and a return that had to stay open to preserve a replacement slot. Live tests have yet to show a repeatable PF1 error that PF2 corrects when the requirement is explicit.</p>
+      </section>
+    </dialog>
     <div data-blind-result id="testing-saved-example"></div>
     <details class="panel" data-blind-examples hidden>
       <summary>Known blind spots and saved examples</summary>
@@ -203,6 +252,9 @@
   const el = (id) => document.getElementById(id);
   const nonce = document.querySelector('meta[name="ui-session"]').content;
   const caseView = el('case-run');
+  const runHelp = el('run-help-dialog');
+  el('open-run-help').addEventListener('click', () => runHelp.showModal());
+  el('close-run-help').addEventListener('click', () => runHelp.close());
   mountBlindSpotWorkflow(caseView, nonce).catch((error) => {
     caseView.querySelector('[data-blind-status]').textContent = error.message;
   });
