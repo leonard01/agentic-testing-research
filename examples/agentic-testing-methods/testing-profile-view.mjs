@@ -49,6 +49,10 @@ function renderStep(step, run, enhanced, highlighted = false) {
   const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
   if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
   if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
+  if (enhanced && check.verifiedFact) {
+    panel.append(verdictLine('Fact verified from the records', check.verifiedFact));
+    panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
+  }
   if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
     panel.append(verdictLine('Original tester judgment', check.methods.agentOnly));
   }
@@ -337,7 +341,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const savedRun = await savedResponse.json();
   if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
   selectGroupedCase(menu.cases.find(({ id }) => id === savedRun.caseId));
-  profile.value = savedRun.profile.id;
+  profile.value = menu.profiles.find(({ id }) => id === savedRun.profile.id)?.id
+    ?? menu.profiles.find(({ completions }) => completions === 2)?.id ?? '';
   source.value = savedRun.mode;
   if (savedRun.replyId) reply.value = savedRun.replyId;
   sync();

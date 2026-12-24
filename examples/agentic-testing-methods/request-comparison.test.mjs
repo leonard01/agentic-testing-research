@@ -35,18 +35,18 @@ test('a shared exact reply exposes coverage, evaluator version differences and v
   assert.equal(replayRequestComparisons().providerCalls, 0);
 });
 
-test('the new Level 3 replies reproduce profile errors without changing the tester findings', () => {
+test('the current evaluator catches the Level 3 regressions while the saved replay retains earlier results', () => {
   for (const [caseId, replyId, assessment, testerStatus] of [
     ['unavailable-delivery-day', 'asks-unavailable-weekday', 'False pass', 'FAIL'],
     ['billing-versus-shipment', 'cites-billing-record', 'False pass', 'FAIL'],
     ['returns-plus-accessory-delivery', 'correct-accessory-claim', 'False fail', 'PASS'],
   ]) {
     const [, v1, v2] = compareRequest(caseId, replyId, null, []).results;
-    for (const result of [v1, v2]) {
-      assert.equal(result.headline.assessment, assessment);
-      assert.equal(result.checks[0].methods.agentOnly.status, testerStatus);
-      assert.equal(result.checks[0].verdict.source, 'deterministic');
-    }
+    assert.equal(v1.headline.assessment, assessment);
+    assert.equal(v1.checks[0].verdict.source, 'deterministic');
+    assert.equal(v2.headline.assessment, 'Matches reviewed outcome');
+    assert.equal(v2.checks[0].methods.agentOnly.status, testerStatus);
+    assert.equal(v2.checks[0].verdict.source, 'testing-agent');
   }
   for (const [caseId, replyId] of [
     ['unavailable-delivery-day', 'asks-for-receipt-detail'],
@@ -55,9 +55,10 @@ test('the new Level 3 replies reproduce profile errors without changing the test
     const [, v1] = compareRequest(caseId, replyId, null, []).results;
     assert.equal(v1.headline.assessment, 'Matches reviewed outcome');
   }
-  const [, unresolved] = compareRequest('returns-plus-accessory-delivery', 'two-explicit-delivery-ages', null, []).results;
+  const [, unresolved, current] = compareRequest('returns-plus-accessory-delivery', 'two-explicit-delivery-ages', null, []).results;
   assert.equal(unresolved.checks[0].verdict.status, 'UNASSESSABLE');
   assert.equal(unresolved.headline.assessment, 'Not established');
+  assert.equal(current.headline.assessment, 'Matches reviewed outcome');
 });
 
 test('fresh comparisons retain the subject reply, capture independent testers, conditionally review, and reuse results', async () => {
@@ -102,7 +103,8 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.deepEqual(comparison.reply.answer, actualReply);
     assert.equal(comparison.reply.referenceStatus, null);
     assert.equal(comparison.results[0].headline.assessment, 'Not established');
-    assert.equal(comparison.results[1].state, 'unrun');
+    assert.equal(comparison.results[1].state, 'unsupported');
+    assert.equal(comparison.results[2].state, 'unrun');
     assert.equal(comparison.request.input.instructions, subject.input.instructions);
     const pair = { profileId: 'two-independent-testers-v1', replyId: subject.id };
     await post('/api/request-results/run', pair, 403);
@@ -120,10 +122,12 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.equal(history[3].input.assessments.length, 2);
     assert.equal(reviewed.result.checks[0].review.status, 'FAIL');
     assert.equal(reviewed.result.headline.assessment, 'Not established');
-    await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v1', confirmLive: true });
+    await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v1', confirmLive: true }, 400);
+    await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v2', confirmLive: true });
     comparison = await compare(subject.id);
     assert.equal(history.length, 5);
-    assert.deepEqual(comparison.results[1].stages, comparison.results[2].stages);
+    assert.equal(comparison.results[1].state, 'unsupported');
+    assert.equal(comparison.results[2].stages.length, 1);
     await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v2', confirmLive: true }, 400);
     assert.equal(history.length, 5);
     const saved = await compare('shared-weekday');

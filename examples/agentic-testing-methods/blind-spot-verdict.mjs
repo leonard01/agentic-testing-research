@@ -8,13 +8,24 @@ export function replyVerificationLabel(status) {
   return status === 'PASS' ? 'Verified valid' : status === 'FAIL' ? 'Verified invalid' : null;
 }
 
+export function caseReplyReferenceStatus(baseline, checks, referenceDecision) {
+  const references = checks.map(({ reference }) => reference);
+  if (!referenceDecision && !references.some(Boolean)) return null;
+  if (checks.length < (baseline?.requirements?.length ?? 0)) references.push(null);
+  // The expected label is part of the case specification and is checked independently of the tester.
+  // Include it in the whole-reply reference even when the review covers only the extended fields.
+  const labelFromCase = baseline?.expectedDecision && ['PASS', 'FAIL'].includes(baseline.decision?.status)
+    ? baseline.decision : null;
+  const label = referenceDecision && labelFromCase && referenceDecision.status !== labelFromCase.status
+    ? null : referenceDecision ?? labelFromCase;
+  return replyReferenceStatus([label, ...references]);
+}
+
 export function assessTestVerdict(baseline, checks, referenceDecision, labelOnly, usable) {
   const required = [baseline?.decision?.status, ...(!labelOnly ? checks.map(({ verdict }) => verdict?.status) : [])];
   const cannotComplete = !usable || required.some((status) => !['PASS', 'FAIL'].includes(status));
   const verdict = !cannotComplete && required.every((value) => value === 'PASS') ? 'Pass' : 'Fail';
-  const references = checks.map(({ reference }) => reference);
-  if (referenceDecision) references.push(referenceDecision);
-  const referenceStatus = replyReferenceStatus(references);
+  const referenceStatus = caseReplyReferenceStatus(baseline, checks, referenceDecision);
   let assessment = 'Not established';
   if (referenceStatus && !cannotComplete) {
     assessment = verdict.toUpperCase() === referenceStatus ? 'Matches reviewed outcome'

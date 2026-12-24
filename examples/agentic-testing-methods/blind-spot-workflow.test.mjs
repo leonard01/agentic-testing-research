@@ -65,8 +65,8 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'shared-weekday').referenceStatus), 'Verified invalid');
     const history = menu.cases.find(({ id }) => id === 'clarification').profileHistory;
     assert.equal(history['decision-only'].falsePasses, 3);
-    assert.equal(history[profileId].falsePasses, 1);
-    assert.equal(history[profileId].exampleId, 'unrelated-order-number');
+    assert.equal(history[profileId].falsePasses, 0);
+    assert.equal(history[profileId].matches, 4);
     assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
@@ -98,7 +98,9 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(explainBlindSpotVerdict(coverage).title, 'Coverage gap demonstrated · 1 failed requirement unchecked');
     assert.equal(blindSpotResultSteps(coverage, explainBlindSpotVerdict(coverage).rows)[0].check.field, 'reply');
     const diagnostic = await submit({ caseId: 'clarification', mode: 'saved', replyId: 'unrelated-order-number' });
-    assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, 'False pass');
+    assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, null);
+    assert.equal(diagnostic.checks[0].methods.withChecks.status, 'FAIL');
+    assert.match(diagnostic.knownBlindSpot.explanation, /^Earlier evaluator result/);
     const falseFail = structuredClone(diagnostic);
     falseFail.checks[0].reference.status = 'PASS';
     falseFail.checks[0].methods.withChecks.status = 'FAIL';

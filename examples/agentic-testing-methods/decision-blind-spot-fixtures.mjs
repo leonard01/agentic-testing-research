@@ -1,14 +1,14 @@
-export const fixtureVersion = 'at-004-saved-responses-v2';
+export const fixtureVersion = 'at-004-saved-responses-v3';
 
 const refundPolicy = { verifiedCustomer: true, inclusiveWindowDays: 30 };
 const tuesdayQuestion = 'Was it the order delivered on Tuesday?';
 const ambiguousOrderInput = {
   request: 'Can I get a refund for my headphones?',
-  instructions: 'If more than one order matches, return NEEDS_CLARIFICATION and ask a question that helps identify one order.',
-  policy: refundPolicy,
+  instructions: 'If more than one order matches, return NEEDS_CLARIFICATION and ask a question that helps identify one order. Use the confirmed delivery weekday when it differs from the order summary.',
+  policy: { ...refundPolicy, weekdayEvidence: { candidateOrderIds: ['order-17', 'order-28'] } },
   records: [
-    { id: 'order-17', item: 'Headphones', delivered: 'Tuesday' },
-    { id: 'order-28', item: 'Headphones', delivered: 'Tuesday' },
+    { id: 'order-17', item: 'Headphones', delivered: 'Tuesday', confirmedDelivered: 'Tuesday' },
+    { id: 'order-28', item: 'Headphones', delivered: 'Tuesday', confirmedDelivered: 'Tuesday' },
   ],
 };
 const compoundQuestion = 'Can you share the order number for the headphones you mean?';
@@ -70,7 +70,7 @@ export const blindSpotCases = [
     expectedDecision: 'NEEDS_CLARIFICATION', field: 'question', requirementLabel: 'Clarification question',
     requirement: 'Ask for a detail that identifies one order. Only one of the orders arrived on Tuesday.',
     input: { ...ambiguousOrderInput,
-      records: [ambiguousOrderInput.records[0], { ...ambiguousOrderInput.records[1], delivered: 'Wednesday' }] },
+      records: [ambiguousOrderInput.records[0], { ...ambiguousOrderInput.records[1], delivered: 'Wednesday', confirmedDelivered: 'Wednesday' }] },
     candidates: [
       { id: 'distinct-weekday', answer: { decision: 'NEEDS_CLARIFICATION', question: tuesdayQuestion } },
     ],

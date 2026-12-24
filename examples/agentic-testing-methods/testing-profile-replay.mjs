@@ -1,4 +1,4 @@
-import { evaluateSavedReply, makeTestingReport, makeTestingRequest } from './testing-profile.mjs';
+import { evaluateSavedReply, evaluatorV2, makeTestingReport, makeTestingRequest } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 
 // Scripted tester outputs exercise the workflow without consulting the reference assessments.
@@ -87,22 +87,22 @@ export function scriptedTestingReply(request, fixtureId) {
   return { caseId, replyId, findings };
 }
 
-export function replayTestingProfile() {
+export function replayTestingProfile(evaluatorVersion = evaluatorV2) {
   const entries = new Map(savedReplies.map((fixture) => [fixture.id, {
     answer: scriptedTestingReply(makeTestingRequest(fixture), fixture.id),
     execution: { stop: 'scripted-response', completions: 0, usage: null },
   }]));
   const diagnostic = orderNumberDiagnosticFixture();
   return {
-    ...makeTestingReport(entries, { mode: 'offline-scripted-tester' }),
+    ...makeTestingReport(entries, { mode: 'offline-scripted-tester', evaluatorVersion }),
     knownBlindSpots,
     diagnostics: [evaluateSavedReply(diagnostic, scriptedTestingReply(makeTestingRequest(diagnostic), diagnostic.id), {
       stop: 'scripted-response', completions: 0, usage: null,
-    })],
+    }, evaluatorVersion)],
     extensions: comparisonAdditions.map((fixture) =>
       evaluateSavedReply(fixture, scriptedTestingReply(makeTestingRequest(fixture), fixture.id), {
         stop: 'scripted-response', completions: 0, usage: null,
-      })),
+      }, evaluatorVersion)),
   };
 }
 

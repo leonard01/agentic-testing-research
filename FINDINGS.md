@@ -42,6 +42,8 @@ Two scripted testers agreed with 23 reference assessments and left one disagreem
 
 Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases are available at **Complexity level 3** in **Run tests**.
 
+In the corrected evaluator, these replays retain the tester's judgments and match the saved references. It confirms record facts separately and only replaces a judgment when the evidence settles the requirement. The earlier failures remain reproducible in the saved comparison and define the historical Level 3 grouping. These are offline regression results.
+
 ## How far to test a conversation
 
 The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.

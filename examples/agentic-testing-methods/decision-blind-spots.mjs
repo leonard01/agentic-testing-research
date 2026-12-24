@@ -3,7 +3,7 @@ import { blindSpotCases, fixtureVersion, referenceAssessments, responseRequireme
 import { fixedLabelEvaluator, scoreDecision } from './evaluate.mjs';
 
 export function scoreBlindSpotReply(fixture, answer) {
-  const label = answer && Object.hasOwn(answer, 'decision') ? { decision: answer.decision } : undefined;
+  const label = answer && typeof answer === 'object' && !Array.isArray(answer) ? { decision: answer.decision } : answer ?? undefined;
   return {
     decisionInput: label ?? null,
     expectedDecision: fixture.expectedDecision,

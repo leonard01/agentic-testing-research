@@ -1,6 +1,6 @@
 import { blindSpotCases, fixtureVersion, referenceAssessments, responseRequirements } from './decision-blind-spot-fixtures.mjs';
 
-export const suiteVersion = 'at-005-saved-replies-v1';
+export const suiteVersion = 'at-005-saved-replies-v2';
 export const sourceFixtureVersion = fixtureVersion;
 
 const clarification = 'Ask for a detail that identifies one of the matching orders or tells the customer how to find it.';

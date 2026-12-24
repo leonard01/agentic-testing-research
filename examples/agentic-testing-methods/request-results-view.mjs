@@ -69,7 +69,7 @@ function profileCard(result, comparison, menu, execute) {
     section.append(verdictText('Profile check', check.verdict));
     if (check.reference) section.append(verdictText('Saved reference', check.reference));
     if (check.verifiedFact) {
-      section.append(el('p', check.verifiedFact.reason + ' This fact alone cannot establish what the question refers to. The profile retains the tester’s judgment.'));
+      section.append(el('p', check.verifiedFact.reason + ' This fact does not settle the full requirement. The profile retains the tester’s judgment.'));
     }
     if (check.independent) {
       section.append(...check.independent.map((verdict, index) => verdictText('Tester ' + (index + 1), verdict)));

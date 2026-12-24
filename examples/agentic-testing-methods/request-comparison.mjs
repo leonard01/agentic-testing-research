@@ -1,21 +1,20 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { blindSpotMenu, completion, liveAgent, requestSnapshot } from './blind-spot-workflow.mjs';
-import { assessTestVerdict, replyReferenceStatus } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { fixedLabelEvaluator } from './evaluate.mjs';
-import { evaluatorV1, evaluatorV2, evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
+import { evaluatorV1, evaluatorV2, evaluateSavedReply, historicalProfileId, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
 import { perCallLimit, runDirectory } from './ui-runner.mjs';
 
-const singleV2 = 'one-tester-with-deterministic-checks-v2';
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
 const profiles = [
   { id: 'decision-only', label: 'Decision only', setup: 'none', evaluator: fixedLabelEvaluator.id, calls: 0 },
-  { id: profileId, label: 'One tester · v1', setup: 'one-tester-v1', evaluator: evaluatorV1, calls: 1 },
-  { id: singleV2, label: 'One tester · v2', setup: 'one-tester-v1', evaluator: evaluatorV2, calls: 1 },
+  { id: historicalProfileId, label: 'One tester · v1 (saved replay)', setup: 'one-tester-v1', evaluator: evaluatorV1, calls: 1 },
+  { id: profileId, label: 'One tester · v2', setup: 'one-tester-v1', evaluator: evaluatorV2, calls: 1 },
   { id: independentId, label: 'Two independent testers', setup: 'two-independent-testers-v1', evaluator: evaluatorV2, calls: 2 },
   { id: reviewId, label: 'Two testers with review', setup: 'review-on-disagreement-v1', evaluator: evaluatorV2, calls: 3 },
 ];
@@ -59,8 +58,9 @@ function selectedReply(caseId, replyId, history) {
   const fresh = history.filter((item) => item.schema === 'at-005-case-run@1' && item.mode === 'live' && item.caseId === caseId);
   const curated = fixtures.filter((item) => item.caseId === caseId);
   const replies = [
-    ...curated.map(({ id, reference }) => ({ id, label: id.replaceAll('-', ' '), source: 'Curated example',
-      referenceStatus: replyReferenceStatus(Object.values(reference)) })),
+    ...curated.map((fixture) => ({ id: fixture.id, label: fixture.id.replaceAll('-', ' '), source: 'Curated example',
+      referenceStatus: caseReplyReferenceStatus(scoreBlindSpotReply(fixture, fixture.answer),
+        fixture.requirements.map(({ field }) => ({ reference: fixture.reference[field] })), fixture.reference.decision) })),
     ...fresh.map(({ id, finishedUtc }) => ({ id, label: (finishedUtc ? finishedUtc + ' · ' : '') + id.slice(0, 8), source: 'Fresh live reply' })),
   ];
   const chosen = replyId ?? replies[0].id;
@@ -144,9 +144,12 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
       && result.profile.evaluator === profile.evaluator)?.result;
   };
   const originalRun = run?.stages?.find(({ role }) => role === 'tester');
-  const single = recorded(profileId)?.stages ?? recorded(singleV2)?.stages ?? (originalRun ? [originalRun] : null);
+  const single = recorded(profileId)?.stages ?? recorded(historicalProfileId)?.stages ?? (originalRun ? [originalRun] : null);
   const pair = recorded(independentId)?.stages ?? recorded(reviewId)?.stages.slice(0, 2);
   const results = profiles.map((profile) => {
+    if (!handWritten && profile.id === historicalProfileId) {
+      return { profile, state: 'unsupported', reason: 'The earlier evaluator is available only for saved demo examples.' };
+    }
     const existing = recorded(profile.id);
     if (existing) return existing;
     if (profile.calls === 0) return report(profile, selection, []);
@@ -156,7 +159,7 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
       const stages = [scriptedStage(fixture, 'tester')];
       if (profile.calls > 1) stages.push(scriptedStage(fixture, 'tester-b'));
       if (profile.calls === 3 && findingsDisagree(fixture, stages)) stages.push(scriptedStage(fixture, 'reviewer', stages));
-      return report(profile, selection, stages, profile.id === singleV2);
+      return report(profile, selection, stages, profile.id === profileId);
     }
     if (profile.calls === 1 && single) return report(profile, selection, single, true);
     if (profile.calls === 2 && pair) return report(profile, selection, pair, true);
@@ -180,7 +183,7 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
     : null;
   return { request, replies, reply: { id: fixture.id, answer: fixture.answer,
     source: handWritten ? 'Curated example' : 'Fresh live reply',
-    referenceStatus: handWritten ? replyReferenceStatus(Object.values(handWritten.reference)) : null },
+    referenceStatus: results[0].headline.referenceStatus },
   results, knownExamples, illustrative };
 }
 
@@ -189,7 +192,9 @@ export async function executeComparisonProfile(id, { caseId, replyId, profileId:
   const selection = selectedReply(caseId, replyId, history);
   const { fixture, key, usable, handWritten } = selection;
   const profile = profiles.find((item) => item.id === selected);
-  if (!profile || profile.calls === 0 || handWritten || !usable) throw new Error('Choose a compatible, unrun profile for a fresh reply.');
+  if (!profile || profile.id === historicalProfileId || profile.calls === 0 || handWritten || !usable) {
+    throw new Error('Choose a compatible, unrun profile for a fresh reply.');
+  }
   const current = compareRequest(caseId, replyId, adapter).results.find((item) => item.profile.id === selected);
   if (current.state !== 'unrun') throw new Error('This profile already has a result or is unavailable.');
   const cachedPair = profile.calls === 3 ? history.find((item) => item.schema === 'at-006-profile-result@1'

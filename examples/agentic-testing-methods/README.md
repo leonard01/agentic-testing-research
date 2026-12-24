@@ -95,7 +95,7 @@ Open **Request results** from **Run tests**, or follow **Compare testing profile
 
 Saved replies replay all compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count on an unrun profile to evaluate the existing reply. One tester uses one call. Independent testing uses two isolated calls. Review adds one call only if the two evaluated findings disagree and reuses a saved independent pair when available. Results, findings and token records are kept for the exact request snapshot, reply and profile version.
 
-The single-tester profiles reuse the same finding. Evaluator v2 records distinct order numbers as an objective fact and retains the tester's judgment about what the question refers to. This avoids making a correctness decision from a fact that establishes only part of the clarification requirement. The earlier version and its known false pass remain in the comparison.
+The single-tester replay compares the same finding under the earlier and current evaluators. The earlier evaluator is available for saved examples. Live runs use the current checks. They enforce required response fields, include the decision label in the whole-reply reference, and distinguish verified facts from judgments about the full requirement. For example, distinct order numbers do not establish whether a question refers to the right order.
 
 ```sh
 node examples/agentic-testing-methods/request-comparison.mjs

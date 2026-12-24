@@ -2,21 +2,21 @@ import { randomUUID } from 'node:crypto';
 import { blindSpotCases } from './decision-blind-spot-fixtures.mjs';
 import { blindSpotInput } from './decision-blind-spot-runner.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
-import { evaluateSavedReply, makeTestingRequest, profileId } from './testing-profile.mjs';
+import { evaluateSavedReply, evaluatorV1, evaluatorV2, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profile-fixtures.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
-import { assessTestVerdict, replyReferenceStatus } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
 const profiles = [
   { id: 'decision-only', label: 'Decision only', description: 'Check the decision label.', completions: 1 },
-  { id: profileId, label: 'One testing agent with deterministic checks',
+  { id: profileId, label: 'One testing agent with deterministic checks', evaluator: evaluatorV2,
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
 ];
 const complexityLevels = [
   { id: 1, description: 'Decision only matched the reference outcomes for all saved replies.' },
-  { id: 2, description: 'Decision only made a confirmed error. One tester v1 matched the reference outcomes.' },
-  { id: 3, description: 'One tester v1 made a confirmed false pass or false fail.' },
+  { id: 2, description: 'Decision only made a confirmed error. The earlier one-tester evaluator matched the reference outcomes.' },
+  { id: 3, description: 'An earlier one-tester evaluator made a confirmed false pass or false fail. Current runs use the corrected evaluator.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -63,6 +63,8 @@ function caseComplexityLevel(history, replyCount) {
 
 export function blindSpotMenu(adapter) {
   const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
+  const historical = replayTestingProfile(evaluatorV1);
+  const historicalReplies = [...historical.replies, ...historical.diagnostics, ...historical.extensions];
   const cases = new Map(casesWithReplies.map(({ caseId, title, input, requirements }) => [caseId, {
     id: caseId, title, request: input.request, replies: [],
     hasRequirements: requirements.length > 0,
@@ -71,11 +73,9 @@ export function blindSpotMenu(adapter) {
   const referenceDecisions = new Map(casesWithReplies.map(({ id, reference }) => [id, reference.decision]));
   for (const reply of replayReplies) {
     const item = cases.get(reply.caseId);
-    const assessments = reply.checks.map(({ reference }) => reference);
-    const referenceDecision = referenceDecisions.get(reply.id);
-    if (referenceDecision) assessments.push(referenceDecision);
     item.replies.push({ id: reply.id, label: reply.split === 'diagnostic' ? 'Diagnostic · ' + reply.title
-      : reply.id.replaceAll('-', ' '), referenceStatus: replyReferenceStatus(assessments) });
+      : reply.id.replaceAll('-', ' '),
+    referenceStatus: caseReplyReferenceStatus(reply.baseline, reply.checks, referenceDecisions.get(reply.id)) });
   }
   const decisionExamples = blindSpotCases.filter(({ blindSpot }) => blindSpot).map(({ id, title, blindSpot }) => ({
     caseId: id, profileId: 'decision-only', replyId: blindSpot.exampleId, title, explanation: blindSpot.explanation,
@@ -88,10 +88,11 @@ export function blindSpotMenu(adapter) {
       title: reply.title, explanation: missed.reference.reason + ' The decision-only profile leaves this requirement unchecked.' });
   }
   const profileExamples = knownBlindSpots.map((example) => {
-    const reply = replayReplies.find(({ id }) => id === example.replyId);
+    const reply = historicalReplies.find(({ id }) => id === example.replyId);
     const wrongVerdict = reply.checks.some(({ reference, methods }) =>
       ['PASS', 'FAIL'].includes(methods.withChecks.status) && reference?.status !== methods.withChecks.status);
-    return { ...example, caseId: reply.caseId, profileId: wrongVerdict ? profileId : 'decision-only' };
+    return { ...example, caseId: reply.caseId, profileId: wrongVerdict ? profileId : 'decision-only',
+      ...(wrongVerdict && { explanation: 'Earlier evaluator result. ' + example.explanation }) };
   });
   const examples = [...profileExamples.filter((item) => item.profileId === profileId), ...decisionExamples,
     ...profileExamples.filter((item) => item.profileId === 'decision-only')];
@@ -100,7 +101,9 @@ export function blindSpotMenu(adapter) {
     const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
     item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id === 'decision-only' || item.hasRequirements)
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
-    item.complexityLevel = caseComplexityLevel(item.profileHistory, caseReplies.length);
+    const historicalTester = item.hasRequirements ? summarizeReplayHistory(
+      historicalReplies.filter(({ caseId }) => caseId === item.id), referenceDecisions, profiles[1]) : null;
+    item.complexityLevel = caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester }, caseReplies.length);
   }
   return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',
@@ -143,7 +146,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   const result = { schema: 'at-005-case-run@1', id, caseId, mode, profile, perCallLimit, retries: 0, stages: [] };
 
   if (mode === 'saved') {
-    const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
+    const { replies, diagnostics, extensions } = replayTestingProfile();
     const reply = [...replies, ...diagnostics, ...extensions].find((item) => item.caseId === caseId && item.id === replyId);
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     return { ...result, status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
@@ -151,7 +154,8 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
       baseline: reply.baseline, checks: reply.checks.map(({ methods, finding, ...check }) => profile.id === profileId
         ? { ...check, methods, finding }
         : { ...check, methods: { decisionOnly: methods.decisionOnly } }),
-      knownBlindSpot: knownBlindSpots.find((item) => item.replyId === replyId) ?? null };
+      knownBlindSpot: blindSpotMenu(adapter).knownBlindSpots.find((item) =>
+        item.replyId === replyId && item.profileId === profile.id) ?? null };
   }
 
   if (mode !== 'live' || replyId !== undefined) throw new Error('Invalid live case selection');

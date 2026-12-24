@@ -33,8 +33,10 @@ test('the expanded replay separates actual checks from illustrative false passes
   const [clarification, , , distinct, compound] = report.cases;
   assert(clarification.input.records.every(({ delivered }) => delivered === 'Tuesday'));
   assert.equal(clarification.candidates[2].answer.question, distinct.candidates[0].answer.question);
-  assert.deepEqual(clarification.input.records.map(({ delivered, ...record }) => record),
-    distinct.input.records.map(({ delivered, ...record }) => record));
+  assert.deepEqual(clarification.input.records.map(({ delivered, confirmedDelivered, ...record }) => record),
+    distinct.input.records.map(({ delivered, confirmedDelivered, ...record }) => record));
+  assert.deepEqual(clarification.input.records.map(({ confirmedDelivered }) => confirmedDelivered), ['Tuesday', 'Tuesday']);
+  assert.deepEqual(distinct.input.records.map(({ confirmedDelivered }) => confirmedDelivered), ['Tuesday', 'Wednesday']);
   assert.equal(clarification.candidates[2].requirements[0].reference.status, 'FAIL');
   assert.equal(distinct.candidates[0].requirements[0].reference.status, 'PASS');
   assert.equal(distinct.blindSpot, null);
