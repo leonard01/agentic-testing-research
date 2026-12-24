@@ -130,7 +130,6 @@ export function blindSpotMenu(adapter, liveObservations = []) {
       if (wrong(assessment)) item.verificationIssues['decision-only']
         .push({ replyId: reply.id, assessment, source: 'saved-reply' });
     }
-    item.historicalTesterIssue = Boolean(historicalTester?.falsePasses || historicalTester?.falseFails);
     const reviewerMatches = observations.filter(({ profileId: tested, assessment }) => tested === testerReviewerId
       && assessment === 'Matches reviewed outcome');
     const reviewed = new Set(reviewerMatches.map(({ replyId }) => replyId));

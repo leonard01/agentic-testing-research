@@ -210,8 +210,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const markedCase = (item) => {
       const failures = item.verificationIssues[method.id] ?? [];
       const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
-      const marker = issues.length ? ' · Known ' + issues.join(' and ')
-        : method.completions === 2 && item.historicalTesterIssue ? ' · Earlier PF1 issue' : '';
+      const marker = issues.length ? ' · Known ' + issues.join(' and ') : '';
       return new Option(item.title + marker, item.id);
     };
     const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases at this level';
@@ -246,9 +245,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-case-request]').hidden = !item;
     by('[data-case-request]').textContent = item?.request ?? '';
     const issues = item?.verificationIssues[method?.id] ?? [];
-    const historical = method?.completions === 2 && item?.historicalTesterIssue;
-    const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.'
-      : historical ? 'An earlier PF1 evaluator gave a false verdict on a saved reply. Current runs use the updated evaluator.' : '';
+    const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.' : '';
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
     by('[data-profile-description]').hidden = !method;
