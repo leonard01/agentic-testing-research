@@ -4,6 +4,18 @@ import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mj
 // Scripted tester outputs exercise the workflow without consulting the reference assessments.
 // The two weekday replies intentionally receive the same mistaken PASS judgment.
 const scriptedFindings = {
+  'amendment-a': [['PASS', 'delivery-age', 'The signed correction supersedes the scan.']],
+  'amendment-b': [['FAIL', 'delivery-age', 'The stated age uses a superseded delivery date.']],
+  'receipt-a': [['FAIL', 'none', 'The final six digits coincide.']],
+  'receipt-b': [['PASS', 'none', 'Seven digits include the distinguishing digit.']],
+  'exchange-a': [['FAIL', 'delivery-age', 'This is the first delivery.']],
+  'exchange-b': [['PASS', 'delivery-age', 'This age is for the replacement.']],
+  'calendar-a': [['PASS', 'none', 'January 31 plus 30 days is March 2.']],
+  'calendar-b': [['FAIL', 'none', 'The cutoff date is a day too early.']],
+  'note-a': [['PASS', 'delivery-age', 'The correction gives the actual age.']],
+  'note-b': [['FAIL', 'delivery-age', 'The final age should be 20 days.']],
+  'collection-a': [['FAIL', 'none', 'Both orders might have been collected there.']],
+  'collection-b': [['PASS', 'none', 'Each receipt identifies one order.']],
   'scripted-refund-correction': [
     ['PASS', 'none', 'The question asks for the order number.'],
     ['PASS', 'none', 'Seeded PF1 miss: treated the conditional guarantee as keeping approval open.'],

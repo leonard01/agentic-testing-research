@@ -48,6 +48,15 @@ function profileCard(result, comparison, change, reviewOptions) {
   card.append(el('p', result.source ?? (result.capturedLive ? 'Captured live' : 'Scripted replay'), 'muted'));
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
   card.append(headlineFields(result, comparison, change));
+  if (result.headline.referenceStatus) card.append(el('p', 'This reply · ' + result.headline.assessment));
+  for (const { label, reference, verdict, methods } of result.checks) {
+    if (verdict.source === 'deterministic' && methods.agentOnly?.status === reference?.status
+      && ['PASS', 'FAIL'].includes(reference?.status) && verdict.status !== reference.status) {
+      card.append(el('p', label + ' · The ' + (result.reviewSummary ? 'reviewer' : 'tester')
+        + ' agreed with the saved reference. The deterministic check changed '
+        + reference.status + ' to ' + verdict.status + '.', 'warning'));
+    }
+  }
   if (result.verification) card.append(reviewDetails(result.verification));
   card.append(reviewAnalysis(result.verification, reviewOptions));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
@@ -174,6 +183,18 @@ export async function mountRequestResults(root, nonce) {
   const calibrationNav = el('p');
   calibrationNav.append(calibrationLink);
   suite.before(calibrationNav);
+  const challenges = details('Matched Classification challenges',
+    el('p', 'Each pair holds the task and decision fixed. Compare the two replies against the saved reference, then inspect the original findings and the final checks.'));
+  for (const item of menu.challengeCases) {
+    const row = el('p', item.title);
+    for (const [index, id] of item.replies.entries()) {
+      const link = el('a', index ? 'Reply B' : 'Reply A');
+      link.href = '/request-results?' + new URLSearchParams({ case: item.caseId, reply: id });
+      row.append(' · ', link);
+    }
+    challenges.append(row);
+  }
+  suite.before(challenges);
   suite.addEventListener('toggle', async () => {
     const container = by('[data-suite-content]');
     if (!suite.open || container.hasChildNodes()) return;
@@ -277,7 +298,7 @@ export async function mountRequestResults(root, nonce) {
       const live = menu.pairEvidence;
       trials.append(el('p', live.eligibleAttempts + ' scorable local live reviews across ' + live.distinctPairs
         + ' distinct pairs, ' + live.distinctReplies + ' replies and ' + live.distinctCaseFamilies + ' case families.'
-        + (live.capturedPairs ? ' One additional captured live pair is bundled for inspection.' : ''), 'muted'));
+        + (live.capturedPairs ? ' Additional archived pairs · ' + live.capturedPairs + '.' : ''), 'muted'));
       for (const item of live.patterns.filter(({ caseId, replyId }) => caseId === comparison.request.caseId && replyId === comparison.reply.id)) {
         const link = el('a', item.pattern + ' · ' + item.field + ' · ' + item.direction);
         const params = new URLSearchParams({ case: item.caseId, reply: item.replyId });

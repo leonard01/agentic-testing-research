@@ -12,6 +12,8 @@ import { perCallLimit, runDirectory } from './ui-runner.mjs';
 import { currentResultVerification, resultReviewTarget } from './result-verification.mjs';
 import liveCaptures from './live-verification-captures.json' with { type: 'json' };
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
+import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
+import { challenges } from './classification-challenges.mjs';
 
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
@@ -40,6 +42,7 @@ const complexity = {
   'unavailable-delivery-day': [2, 3], 'billing-versus-shipment': [3, 2], 'returns-plus-accessory-delivery': [3, 2],
   'unknown-delivery-weekday': [2, 3], 'stale-refund-approval': [3, 3], 'two-delivery-attributions': [3, 2],
   'customer-message-consistency': [3, 2],
+  ...Object.fromEntries(challenges.map(({ caseId, levels }) => [caseId, levels])),
 };
 
 export function requestComparisonMenu() {
@@ -49,7 +52,10 @@ export function requestComparisonMenu() {
     return [fixture.caseId, { id: fixture.caseId, title: fixture.title, agent: request.agent,
       responseType: request.responseType, instructionLevel, dataLevel }];
   }));
-  return { cases: [...cases.values()], profiles: currentProfiles, perCallLimit, pairEvidence: livePairPatterns() };
+  const challengeCases = challenges.map(({ caseId, title, variants }) => ({
+    caseId, title, replies: variants.map(([id]) => id),
+  }));
+  return { cases: [...cases.values()], challengeCases, profiles: currentProfiles, perCallLimit, pairEvidence: livePairPatterns() };
 }
 
 export function requestResultArchive() {
@@ -62,7 +68,13 @@ export function requestResultArchive() {
       return [];
     }
   });
-  const bundled = [...liveCaptures, sharedFailureCapture].flatMap(({ stages, profile, ...capture }) => {
+  const bundled = bundledComparisons();
+  const publishedIds = new Set(bundled.map(({ id }) => id));
+  return [...bundled, ...local.filter(({ id }) => !publishedIds.has(id))];
+}
+
+export function bundledComparisons() {
+  return [...liveCaptures, sharedFailureCapture, ...challengeCaptures].flatMap(({ stages, profile, ...capture }) => {
     const selection = selectedReply(capture.caseId, capture.replyId, []);
     if (capture.key !== selection.key || ![evaluatorV2, evaluatorV3].includes(profile.evaluator) || profile.setup !== testerReviewerId) return [];
     const [tester, reviewer] = stages;
@@ -75,8 +87,6 @@ export function requestResultArchive() {
     ];
     return [{ ...capture, result: { ...report(profile, selection, replay, true), source: 'Captured live', capturedLive: true } }];
   });
-  const publishedIds = new Set(bundled.map(({ id }) => id));
-  return [...bundled, ...local.filter(({ id }) => !publishedIds.has(id))];
 }
 
 function selectedReply(caseId, replyId, history) {
@@ -250,26 +260,34 @@ export function livePairPatterns(history = requestResultArchive()) {
   const observations = pairedPatterns(attempts);
   const fingerprint = ({ stages }) => snapshotKey(stages.map(({ answer, usage, elapsedMs }) => ({ answer, usage, elapsedMs })));
   const alreadyRecorded = new Set(attempts.filter(({ kind }) => kind === 'review').map(({ result }) => fingerprint(result)));
-  // The bundled capture is evidence of an observed failure even in a clean
-  // checkout. Replaying it never adds an independent trial.
-  const capture = history.find(({ id, result }) => id === sharedFailureCapture.id && result?.capturedLive
-    && !alreadyRecorded.has(fingerprint(result)));
-  const captureSelection = capture && selectedReply(capture.caseId, capture.replyId, history);
+  // Re-score bundled pairs on a clean checkout without duplicating local trials
+  // or crediting a replay as a fresh confirmation.
   const captureProfile = currentProfiles.find(({ id }) => id === testerReviewerId);
-  const capturedResult = capture && compatibleFindings(captureSelection.fixture, captureProfile, capture.result.stages)
-    ? report(captureProfile, captureSelection, capture.result.stages, true) : null;
-  const capturedPatterns = capturedResult?.checks
-    .filter(({ verification }) => ['Shared error', 'Introduced error'].includes(verification))
-    .map(({ field, verification, reviewerError }) => ({ caseId: capture.caseId, replyId: capture.replyId,
-      field, pattern: verification, direction: reviewerError, source: 'Captured live',
-      bothWrong: bothPairedVerdictsWrong(capturedResult) })) ?? [];
+  let capturedPairs = 0;
+  const capturedPatterns = [];
+  for (const { caseId, replyId, result } of history) {
+    if (!result?.capturedLive || result.profile.id !== testerReviewerId || result.stages.length !== 2) continue;
+    const key = fingerprint(result);
+    if (alreadyRecorded.has(key)) continue;
+    const selection = selectedReply(caseId, replyId, history);
+    if (!compatibleFindings(selection.fixture, captureProfile, result.stages)) continue;
+    const replay = report(captureProfile, selection, result.stages, true);
+    if (replay.headline.cannotComplete) continue;
+    alreadyRecorded.add(key);
+    capturedPairs++;
+    for (const { field, verification, reviewerError, initialError } of replay.checks) {
+      if (!['Shared error', 'Introduced error', 'Corrected error'].includes(verification)) continue;
+      capturedPatterns.push({ caseId, replyId, field, pattern: verification, direction: reviewerError ?? initialError,
+        source: 'Captured live', bothWrong: bothPairedVerdictsWrong(replay) });
+    }
+  }
   const testerOnly = attempts.filter(({ kind, result, stage }) => kind === 'tester' && stage.usable
     && !result.headline.cannotComplete).flatMap(({ id, stage, caseId, replyId, result }) =>
     result.checks.filter(({ field, verdict, reference }) => ['PASS', 'FAIL'].includes(reference?.status)
       && ['PASS', 'FAIL'].includes(verdict?.status) && verdict.status !== reference.status
       && !observations.patterns.some((row) => row.testerCallId === stage.id && row.field === field)).map(({ field, verdict }) =>
       ({ caseId, replyId, field, runId: id, pattern: 'PF1 error', direction: verdict.status === 'PASS' ? 'False pass' : 'False fail' })));
-  return { ...observations, capturedPairs: capturedResult ? 1 : 0, patterns: [...observations.patterns, ...capturedPatterns, ...testerOnly] };
+  return { ...observations, capturedPairs, patterns: [...observations.patterns, ...capturedPatterns, ...testerOnly] };
 }
 
 function frozenSettings(adapter, input) {

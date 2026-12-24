@@ -55,7 +55,9 @@ function renderStep(step, run, enhanced, highlighted = false) {
   if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
   if (enhanced && check.verifiedFact) {
     panel.append(verdictLine('Fact verified from the records', check.verifiedFact));
-    panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
+    if (verdict?.source === 'testing-agent') {
+      panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
+    }
   }
   if (check.reviewAction) {
     panel.append(verdictLine('Initial profile check (PF1)', check.initialVerdict));

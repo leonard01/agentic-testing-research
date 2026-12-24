@@ -50,17 +50,17 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
-    assert.equal(menu.cases.length, 16);
+    assert.equal(menu.cases.length, 22);
     const members = (level) => menu.cases.filter(({ complexityLevel }) => complexityLevel === level).map(({ id }) => id);
     assert.deepEqual(members(1), ['distinct-delivery-days', 'refund-boundary-label']);
     assert.equal(members(2).length, 6);
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
     const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
-    assert.equal(comparisonCases.length, 12);
+    assert.equal(comparisonCases.length, 16);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 8);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 1).length, 2);
     assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 3).map(({ id }) => id),
-      ['clarification-and-review']);
+      ['clarification-and-review', 'amended-delivery', 'exchange-clock', 'local-return-cutoff', 'corrected-support-note']);
     assert.equal(comparisonCases.find(({ comparisonLevel }) => comparisonLevel === 3).comparisonSource, 'Scripted example');
     assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 4).map(({ id }) => id),
       ['unknown-delivery-weekday']);
@@ -82,7 +82,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert(clarification.verificationIssues['decision-only'].some(({ assessment }) => assessment === 'False pass'));
     assert.equal(clarification.verificationIssues[profileId].length, 0);
     assert.deepEqual(clarification.comparisonReplies, ['unrelated-order-number']);
-    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 16);
+    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, menu.cases.length);
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
     assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);

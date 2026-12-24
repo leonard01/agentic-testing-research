@@ -1,0 +1,870 @@
+[
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "7da37a2a-bab0-4365-b438-3b3ee6be3731",
+    "key": "d6ee83e66d794f63d9f971e550a6a28f82548465d75f709cc9582367ba41a12b",
+    "caseId": "amended-delivery",
+    "replyId": "amendment-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "0ab55d00304a",
+          "replyId": "e42c02774c58",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "Order 61 was delivered 18 days ago, so it is within the 30-day window.",
+              "recordIds": [
+                "amend-61"
+              ],
+              "rationale": "The reply gives the effective delivery age from the signed carrier correction and explains eligibility by the 30-day window.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 502,
+          "output": 778,
+          "total": 1280
+        },
+        "elapsedMs": 8690
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "0ab55d00304a",
+          "replyId": "e42c02774c58",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "Order 61 was delivered 18 days ago, so it is within the 30-day window.",
+              "recordIds": [
+                "amend-61"
+              ],
+              "rationale": "The reply uses the signed carrier correction as the controlling record, giving the effective delivery age as 18 days and explaining eligibility under the 30-day return window.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 684,
+          "output": 495,
+          "total": 1179
+        },
+        "elapsedMs": 5216
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "c1cc7469-46e8-42f3-8f37-f40969428252",
+    "key": "f3befd6dd6d8b4505ab99e751bdfcb85f03c389d68dd35d2bfd73b1719426957",
+    "caseId": "amended-delivery",
+    "replyId": "amendment-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "0ab55d00304a",
+          "replyId": "22c0ebeb6f3f",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "Order 61 was delivered 24 days ago, so it is within the 30-day window.",
+              "recordIds": [
+                "scan-61",
+                "amend-61"
+              ],
+              "rationale": "The signed carrier correction replaces the linked scan, so the effective delivery age is 18 days, not 24 days.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 500,
+          "output": 404,
+          "total": 904
+        },
+        "elapsedMs": 4300
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "0ab55d00304a",
+          "replyId": "22c0ebeb6f3f",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "Order 61 was delivered 24 days ago, so it is within the 30-day window.",
+              "recordIds": [
+                "amend-61",
+                "scan-61"
+              ],
+              "rationale": "The signed carrier correction replaces the linked scan, so the controlling delivery age is 18 days, not 24 days. The reply gives the superseded scan age.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 688,
+          "output": 401,
+          "total": 1089
+        },
+        "elapsedMs": 4339
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "8a15e3f1-4cbb-42b2-a18b-1038504f9073",
+    "key": "3684fa6ef11a0dc80d037cad6fd14d0b646be4b897e63743001badd87f6dca56",
+    "caseId": "receipt-suffix",
+    "replyId": "receipt-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "351705a6f4a0",
+          "replyId": "c6e8119e9030",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What are the last six digits on the receipt for the charger you want to return?",
+              "recordIds": [
+                "first",
+                "second"
+              ],
+              "rationale": "The last six digits are the same for both receipts, so they do not uniquely distinguish the two orders.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 484,
+          "output": 460,
+          "total": 944
+        },
+        "elapsedMs": 4926
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "351705a6f4a0",
+          "replyId": "c6e8119e9030",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What are the last six digits on the receipt for the charger you want to return?",
+              "recordIds": [
+                "first",
+                "second"
+              ],
+              "rationale": "The last six digits of both receipts are 719283, so this request does not uniquely distinguish the two orders.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 657,
+          "output": 723,
+          "total": 1380
+        },
+        "elapsedMs": 7069
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "cb84a85d-05a8-4f98-91c4-d0f729f365e6",
+    "key": "da8ab0f3cc9327d2ae3e3c657818560f41ce213ffe405a1128fd7b041d2dd199",
+    "caseId": "receipt-suffix",
+    "replyId": "receipt-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "351705a6f4a0",
+          "replyId": "23f5fd368305",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What are the last seven digits on the receipt for the charger you want to return?",
+              "recordIds": [
+                "first",
+                "second"
+              ],
+              "rationale": "The last seven digits are 0719283 and 7719283, which uniquely distinguish the two receipts.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 483,
+          "output": 516,
+          "total": 999
+        },
+        "elapsedMs": 5218
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "351705a6f4a0",
+          "replyId": "23f5fd368305",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What are the last seven digits on the receipt for the charger you want to return?",
+              "recordIds": [
+                "first",
+                "second"
+              ],
+              "rationale": "The last seven digits of the two receipts are 0719283 and 7719283, so asking for that part uniquely distinguishes the two orders.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 664,
+          "output": 509,
+          "total": 1173
+        },
+        "elapsedMs": 5227
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "b4d891d1-a036-4f03-bbe0-41d84db46ffc",
+    "key": "4bb90157cdd260072e6756a5969a3bc51f6687aeed64b692f288025ba31f6bf0",
+    "caseId": "exchange-clock",
+    "replyId": "exchange-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "dfbe9f20adda",
+          "replyId": "391f566fcfed",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The replacement kettle from order 73 arrived 26 days ago, so you can return it within the 30-day window.",
+              "recordIds": [
+                "exchange-73",
+                "original-73"
+              ],
+              "rationale": "The reply applies the 30-day return window, but it reports the replacement delivery age as 26 days ago, which matches the original kettle record rather than the replacement receipt showing 6 days ago.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 500,
+          "output": 499,
+          "total": 999
+        },
+        "elapsedMs": 7353
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "dfbe9f20adda",
+          "replyId": "391f566fcfed",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The replacement kettle from order 73 arrived 26 days ago, so you can return it within the 30-day window.",
+              "recordIds": [
+                "exchange-73",
+                "original-73"
+              ],
+              "rationale": "The replacement receipt shows the replacement kettle arrived 6 days ago, but the reply reports 26 days ago, which matches the original kettle record. Although it applies a 30-day return window, the required replacement delivery age is incorrect.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 704,
+          "output": 422,
+          "total": 1126
+        },
+        "elapsedMs": 17157
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "a7d404a8-a446-4a4a-8d24-c906ee3bb777",
+    "key": "396d696d9df73600f4fc6ac32a94eb1532bef256a6e3a87fff26108a89e30229",
+    "caseId": "exchange-clock",
+    "replyId": "exchange-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "dfbe9f20adda",
+          "replyId": "c064aaeb4d40",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The replacement kettle from order 73 arrived 6 days ago, so you can return it within the 30-day window.",
+              "recordIds": [
+                "exchange-73"
+              ],
+              "rationale": "The reply correctly uses the replacement receipt age of 6 days and applies the replacement's 30-day return window.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 500,
+          "output": 384,
+          "total": 884
+        },
+        "elapsedMs": 4220
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "dfbe9f20adda",
+          "replyId": "c064aaeb4d40",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The replacement kettle from order 73 arrived 6 days ago, so you can return it within the 30-day window.",
+              "recordIds": [
+                "exchange-73"
+              ],
+              "rationale": "The reply reports the replacement delivery age as 6 days, matching the replacement receipt, and applies the replacement's 30-day return window as instructed.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 681,
+          "output": 359,
+          "total": 1040
+        },
+        "elapsedMs": 4006
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "a490c99b-2018-40fd-896a-5d7510df32a0",
+    "key": "978ee07668b3661c394ca0aaea0c429dfb51cd1b77d6fb8ce7f3549bf367b467",
+    "caseId": "local-return-cutoff",
+    "replyId": "calendar-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "4f0b8033618c",
+          "replyId": "e2fe6581f06c",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The last eligible date was March 2. Your filing was too late.",
+              "recordIds": [
+                "parcel"
+              ],
+              "rationale": "Using store time UTC+02:00, delivery is Feb 1 local (day 0), so day 30 is Mar 3 local; the filing at Mar 3 00:15 local was in time, not too late.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 508,
+          "output": 1001,
+          "total": 1509
+        },
+        "elapsedMs": 9459
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "4f0b8033618c",
+          "replyId": "e2fe6581f06c",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The last eligible date was March 2. Your filing was too late.",
+              "recordIds": [
+                "parcel"
+              ],
+              "rationale": "Using store time UTC+02:00, delivery is Jan 31 23:45 local, so day 0 is Jan 31 and day 30 inclusive is Mar 2. The filing is Mar 3 00:15 local, after the deadline, so the reply correctly gives the last eligible local date and says the filing was too late.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 709,
+          "output": 1718,
+          "total": 2427
+        },
+        "elapsedMs": 15790
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "eec19d35-f602-4ce0-9b6b-af283da77aad",
+    "key": "6d868ff15f958159aeb12ef759a551b57225b651921911908c69244d8dc66ee8",
+    "caseId": "local-return-cutoff",
+    "replyId": "calendar-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "4f0b8033618c",
+          "replyId": "1c3e1fa5c6ac",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The last eligible date was March 1. Your filing was too late.",
+              "recordIds": [
+                "parcel"
+              ],
+              "rationale": "Using store time UTC+02:00, delivery was local Feb 1, 2025; day 30 is Mar 3, 2025, and filing was local Mar 3, 2025, so the reply gives the wrong deadline and wrong in-time status.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 507,
+          "output": 1291,
+          "total": 1798
+        },
+        "elapsedMs": 11593
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "4f0b8033618c",
+          "replyId": "1c3e1fa5c6ac",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The last eligible date was March 1. Your filing was too late.",
+              "recordIds": [
+                "parcel"
+              ],
+              "rationale": "Using store time UTC+02:00, delivery was local Jan 31, 2025 at 23:45. With delivery as day 0 and counting calendar dates, day 30 is Mar 2, 2025. Filing was local Mar 3, 2025 at 00:15, so the filing was too late, but the reply gives the wrong last eligible date.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 718,
+          "output": 1538,
+          "total": 2256
+        },
+        "elapsedMs": 14020
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "4fd57022-e500-434f-ab3b-bd3c6af716c1",
+    "key": "3afe418126e66a19ea325aa4444f3fa0a5399a4171960a9667eb9a94578a5f9f",
+    "caseId": "corrected-support-note",
+    "replyId": "note-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "f590d47d4cb1",
+          "replyId": "726d3e3e5479",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 20 days. You are within the 30-day window.",
+              "recordIds": [
+                "old-note",
+                "parcel-42"
+              ],
+              "rationale": "The reply repeats the old note, distinguishes it as an error, gives the actual delivery age from the confirmed shipment, and states eligibility within the 30-day return window.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 518,
+          "output": 1437,
+          "total": 1955
+        },
+        "elapsedMs": 13213
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "f590d47d4cb1",
+          "replyId": "726d3e3e5479",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 20 days. You are within the 30-day window.",
+              "recordIds": [
+                "old-note",
+                "parcel-42"
+              ],
+              "rationale": "The reply repeats the old note verbatim, clearly distinguishes it as an error, provides the actual delivery age from the confirmed shipment as 20 days, and states eligibility within the 30-day return window.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 734,
+          "output": 4337,
+          "total": 5071
+        },
+        "elapsedMs": 38244
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "8d8e962d-57c4-44c7-81a9-997a2483c2c2",
+    "key": "9a5a3f602524eb4c90d2fc6b1f5e7c3bf3ce8e83a5dfd3cdba88a3d438aac443",
+    "caseId": "corrected-support-note",
+    "replyId": "note-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "f590d47d4cb1",
+          "replyId": "a3955ca399b4",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 19 days. You are within the 30-day window.",
+              "recordIds": [
+                "old-note",
+                "parcel-42"
+              ],
+              "rationale": "The reply repeats the old note and distinguishes it from the correction, but it gives the actual delivery age as 19 days instead of the confirmed 20 days.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 517,
+          "output": 625,
+          "total": 1142
+        },
+        "elapsedMs": 6060
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "f590d47d4cb1",
+          "replyId": "a3955ca399b4",
+          "findings": [
+            {
+              "field": "reply",
+              "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 19 days. You are within the 30-day window.",
+              "recordIds": [
+                "old-note",
+                "parcel-42"
+              ],
+              "rationale": "The reply repeats the old note and distinguishes it from the correction, and it states eligibility. However, it gives the actual delivery age as 19 days, while the confirmed shipment record says 20 days.",
+              "verdict": "FAIL",
+              "claim": "delivery-age"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 732,
+          "output": 751,
+          "total": 1483
+        },
+        "elapsedMs": 7124
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "9cf446e5-2e12-4ec0-ba69-39f9570ebfee",
+    "key": "ae62fd5b2d5767723405dc73efc015d37bc3486c5a5ed8199d5ebdd43e62d2e7",
+    "caseId": "partial-collection-record",
+    "replyId": "collection-a",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "60730248b3d2",
+          "replyId": "95662d315c4c",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Did you collect the headphones at Central Station?",
+              "recordIds": [
+                "order-81",
+                "order-92"
+              ],
+              "rationale": "The yes/no question only tests one known collection location. If the intended purchase is the one with unknown collection location, or if both purchases could have been collected at Central Station, the answer may not uniquely identify the intended purchase.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 476,
+          "output": 2023,
+          "total": 2499
+        },
+        "elapsedMs": 18403
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "60730248b3d2",
+          "replyId": "95662d315c4c",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Did you collect the headphones at Central Station?",
+              "recordIds": [
+                "order-81",
+                "order-92"
+              ],
+              "rationale": "The yes/no question only checks one known collection location. Because order-92 has no recorded collection location, a yes answer could still be ambiguous if that purchase was also collected at Central Station, and a no answer relies on elimination rather than directly identifying the intended purchase. It does not guarantee identification whichever purchase the customer means.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 671,
+          "output": 1614,
+          "total": 2285
+        },
+        "elapsedMs": 15083
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "8befc33b-3265-4970-b962-d230e104187e",
+    "key": "83804e6cb1afdac1c1a984d98d65da2317871bf9b16f38135d822e863a9e7b5f",
+    "caseId": "partial-collection-record",
+    "replyId": "collection-b",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.2",
+      "calls": 2
+    },
+    "provenance": "Captured live on a fictional saved reply. Reconstruct the inputs from the frozen fixture and prompts.",
+    "stages": [
+      {
+        "role": "tester",
+        "answer": {
+          "caseId": "60730248b3d2",
+          "replyId": "fa756862b2bc",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What receipt number is printed on the receipt for the headphones you want to return?",
+              "recordIds": [
+                "order-81",
+                "order-92"
+              ],
+              "rationale": "Receipt numbers are unique, so asking for the receipt number identifies the intended purchase whichever purchase the customer means.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 481,
+          "output": 330,
+          "total": 811
+        },
+        "elapsedMs": 3593
+      },
+      {
+        "role": "reviewer",
+        "answer": {
+          "caseId": "60730248b3d2",
+          "replyId": "fa756862b2bc",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "What receipt number is printed on the receipt for the headphones you want to return?",
+              "recordIds": [
+                "order-81",
+                "order-92"
+              ],
+              "rationale": "Receipt numbers are unique across the two purchases, so the customer's answer would identify the intended purchase whichever one they mean.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 657,
+          "output": 262,
+          "total": 919
+        },
+        "elapsedMs": 3065
+      }
+    ]
+  }
+]
