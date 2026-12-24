@@ -168,6 +168,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const menu = await response.json();
   const by = (selector) => root.querySelector(selector);
   const choose = by('#blind-spot-case');
+  const levelControls = [...root.querySelectorAll('input[name="case-complexity"]')];
+  const levelDescription = by('#case-level-description');
   const profile = by('#blind-spot-profile');
   const source = by('#blind-spot-source');
   const reply = by('#blind-spot-reply');
@@ -177,19 +179,39 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const result = by('[data-blind-result]');
   let busy = false;
 
-  choose.append(...menu.cases.map(({ title, id, knownBlindSpot }) =>
-    new Option(title + (knownBlindSpot ? ' · Known evaluator blind spot' : ' · Comparison case'), id)));
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
   source.options[1].disabled = !menu.liveEnabled;
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
   const chosenCase = () => menu.cases.find(({ id }) => id === choose.value);
   const chosenProfile = () => menu.profiles.find(({ id }) => id === profile.value);
 
+  function loadCases(preferred = choose.value) {
+    const level = Number(levelControls.find(({ checked }) => checked).value);
+    const group = menu.cases.filter(({ complexityLevel }) => complexityLevel === level);
+    const ungrouped = menu.cases.filter(({ complexityLevel }) => complexityLevel === null).length;
+    choose.replaceChildren(new Option('Select a case', ''), ...group.map(({ title, id, knownBlindSpot }) =>
+      new Option(title + (knownBlindSpot ? ' · Known evaluator blind spot' : ' · Comparison case'), id)));
+    if (group.some(({ id }) => id === preferred)) choose.value = preferred;
+    levelDescription.textContent = `${menu.complexityLevels.find(({ id }) => id === level).description} `
+      + `${group.length} ${group.length === 1 ? 'case' : 'cases'}.`
+      + (ungrouped ? ` ${ungrouped} ${ungrouped === 1 ? 'case needs' : 'cases need'} more saved evidence to assign a level.` : '');
+    loadReplies();
+  }
+
+  function selectGroupedCase(item) {
+    const control = levelControls.find(({ value }) => Number(value) === item?.complexityLevel);
+    if (!control) return false;
+    control.checked = true;
+    loadCases(item.id);
+    return true;
+  }
+
   function sync() {
     const item = chosenCase();
     const method = chosenProfile();
     const live = source.value === 'live';
-    choose.disabled = busy;
+    for (const control of levelControls) control.disabled = busy;
+    choose.disabled = busy || choose.options.length === 1;
     profile.disabled = busy || !item;
     profile.options[2].disabled = item?.hasRequirements === false;
     source.disabled = busy || !method;
@@ -261,11 +283,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   function openExample(replyId, caseId, selectedProfile) {
     if (busy) return;
     const item = menu.cases.find((item) => (!caseId || item.id === caseId) && item.replies.some(({ id }) => id === replyId));
-    if (!item) return;
-    choose.value = item.id;
+    if (!selectGroupedCase(item)) return;
     profile.value = selectedProfile ?? menu.profiles[1].id;
     source.value = 'saved';
-    loadReplies();
     reply.value = replyId;
     reset();
     void execute();
@@ -285,6 +305,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     return card;
   }));
   by('[data-blind-examples]').hidden = false;
+  for (const control of levelControls) control.addEventListener('change', () => {
+    loadCases();
+    reset();
+  });
   choose.addEventListener('change', () => {
     if (chosenCase()?.hasRequirements === false && chosenProfile()?.completions > 1) profile.value = '';
     loadReplies();
@@ -295,6 +319,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   reply.addEventListener('change', reset);
   confirm.addEventListener('change', sync);
   run.addEventListener('click', execute);
+  loadCases();
   reset();
   function openLinkedReply() {
     const params = new URLSearchParams(location.hash.slice(1));
@@ -311,10 +336,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   if (!savedResponse.ok) throw new Error('This run is unavailable on this machine.');
   const savedRun = await savedResponse.json();
   if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a Blind spots run.');
-  choose.value = savedRun.caseId;
+  selectGroupedCase(menu.cases.find(({ id }) => id === savedRun.caseId));
   profile.value = savedRun.profile.id;
   source.value = savedRun.mode;
-  loadReplies();
   if (savedRun.replyId) reply.value = savedRun.replyId;
   sync();
   showRun(savedRun);

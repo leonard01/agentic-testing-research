@@ -36,9 +36,11 @@ The scripted replay shows how a check can correct a specific tester error. The l
 
 ## Comparing profiles on one reply
 
-The [request comparison](examples/agentic-testing-methods/README.md#at-006-request-results) replays 20 replies over nine cases. Decision-only scoring left all 24 extended requirements unchecked and produced ten whole-reply false passes against the hand-written references. The single-tester v1 profile matched 23 of 24 requirement assessments. It passed a question about an unrelated order because the two candidate numbers were distinct. Evaluator v2 reused the same findings and matched 24 of 24, with zero new errors in this set. It records the distinct numbers as evidence and preserves the tester's judgment about what the wording asks.
+The initial [request comparison](examples/agentic-testing-methods/README.md#at-006-request-results) replayed 20 replies over nine cases. Decision-only scoring left all 24 extended requirements unchecked and produced ten whole-reply false passes against the hand-written references. The single-tester v1 profile matched 23 of 24 requirement assessments. It passed a question about an unrelated order because the two candidate numbers were distinct. Evaluator v2 reused the same findings and matched 24 of 24, with zero new errors in this set. It records the distinct numbers as evidence and preserves the tester's judgment about what the wording asks.
 
 Two scripted testers agreed with 23 reference assessments and left one disagreement unresolved. The scripted reviewer resolved that disagreement in line with the reference. The two decision-only replies are unsupported by the tester profiles because neither contains an extended requirement. The offline result demonstrates the control flow and the known evaluator regression. There were zero provider calls in this comparison. Actual reviewer reliability, additional cost and the hand-written references remain open for independent review.
+
+Three later saved cases reproduced errors in both evaluator versions after they received a correct scripted tester finding. They falsely passed a clarification the customer could not answer and a delivery explanation that cited a billing record. They falsely failed an accurate reply that discussed two different orders. A second valid two-order reply was unassessable. These cases are available at **Complexity level 3** in **Blind spots**.
 
 ## How far to test a conversation
 

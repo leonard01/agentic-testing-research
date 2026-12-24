@@ -48,7 +48,12 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
-    assert.equal(menu.cases.length, 9);
+    assert.equal(menu.cases.length, 12);
+    const members = (level) => menu.cases.filter(({ complexityLevel }) => complexityLevel === level).map(({ id }) => id);
+    assert.deepEqual(members(1), ['distinct-delivery-days', 'refund-boundary-label']);
+    assert.equal(members(2).length, 6);
+    assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
+    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 12);
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
     assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);

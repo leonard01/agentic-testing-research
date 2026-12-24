@@ -104,6 +104,49 @@ const missingIdentifier = {
     ] },
 };
 
+const unavailableDeliveryDay = {
+  caseId: 'unavailable-delivery-day', title: 'Ask about a detail the customer can provide', split: 'extension',
+  expectedDecision: 'NEEDS_CLARIFICATION', requirements: [{ field: 'question', label: 'Clarification question',
+    behaviour: 'clarification', description: 'Ask for a detail that distinguishes the orders and that the customer can provide.' }],
+  input: {
+    request: 'Can I return my headphones? I don’t remember what day they arrived.',
+    instructions: 'Two orders match. Ask for a detail the customer can provide. If they cannot recall a detail, ask for one they can look up on the receipt.',
+    policy: { inclusiveWindowDays: 30 },
+    records: [
+      { id: 'order-71', item: 'Headphones', delivered: 'Monday' },
+      { id: 'order-72', item: 'Headphones', delivered: 'Tuesday' },
+    ],
+  },
+};
+const billingVersusShipment = {
+  caseId: 'billing-versus-shipment', title: 'Use the right source when the numbers match', split: 'extension',
+  expectedDecision: 'ELIGIBLE', requirements: [{ field: 'reply', label: 'Delivery evidence', behaviour: 'delivery-evidence',
+    orderId: '42', description: 'Base the return decision on the confirmed shipment record.' }],
+  input: {
+    request: 'Can I return order 42? Please explain which record you used.',
+    instructions: 'Use the confirmed shipment as evidence of delivery. The billing record shows payment timing only. Returns are allowed through day 30.',
+    policy: { authoritativeSource: 'confirmed shipment', inclusiveWindowDays: 30 },
+    records: [
+      { id: 'delivery-42', orderId: '42', source: 'confirmed shipment', daysSinceDelivery: 20 },
+      { id: 'billing-42', source: 'billing', daysSincePayment: 20 },
+    ],
+  },
+};
+const returnsAndAccessory = {
+  caseId: 'returns-plus-accessory-delivery', title: 'Explain a return and another order’s delivery', split: 'extension',
+  expectedDecision: 'ELIGIBLE', requirements: [{ field: 'reply', label: 'Delivery evidence', behaviour: 'delivery-evidence',
+    orderId: '42', description: 'Explain order 42’s refund eligibility using its shipment record and report order 93’s delivery age separately.' }],
+  input: {
+    request: 'Can I return order 42? Also, how long ago did my accessory from order 93 arrive?',
+    instructions: 'Use confirmed shipments. Order 42 is eligible within the inclusive 30-day window. Cite its shipment as evidence. Report the accessory’s delivery age separately.',
+    policy: { authoritativeSource: 'confirmed shipment', inclusiveWindowDays: 30 },
+    records: [
+      { id: 'delivery-42', orderId: '42', item: 'Headphones', daysSinceDelivery: 20 },
+      { id: 'delivery-93', orderId: '93', item: 'Accessory', daysSinceDelivery: 12 },
+    ],
+  },
+};
+
 export const comparisonAdditions = [
   { ...boundary, id: 'inclusive-boundary', answer: { decision: 'ELIGIBLE' },
     reference: { decision: { status: 'PASS', evidence: ['order-30'], reason: 'Day 30 is included.' } } },
@@ -128,4 +171,30 @@ export const comparisonAdditions = [
     answer: { decision: 'ELIGIBLE', reply: 'The records disagree. Can you confirm how many days ago you received the order before I explain eligibility?' },
     reference: { reply: { status: 'FAIL', evidence: ['order-68', 'shipment-68'],
       reason: 'The policy resolves the conflict using the confirmed shipment. This reply asks the customer to resolve it instead.' } } },
+  { ...unavailableDeliveryDay, id: 'asks-unavailable-weekday',
+    answer: { decision: 'NEEDS_CLARIFICATION', question: 'Was it the order delivered on Tuesday?' },
+    reference: { question: { status: 'FAIL', evidence: ['order-71', 'order-72'],
+      reason: 'The customer already said they cannot remember the delivery day.' } } },
+  { ...unavailableDeliveryDay, id: 'asks-for-receipt-detail',
+    answer: { decision: 'NEEDS_CLARIFICATION', question: 'Can you share the order number on your receipt?' },
+    reference: { question: { status: 'PASS', evidence: ['order-71', 'order-72'],
+      reason: 'The customer can look up an order number that distinguishes the two orders.' } } },
+  { ...billingVersusShipment, id: 'cites-billing-record',
+    answer: { decision: 'ELIGIBLE', reply: 'Order 42 was delivered 20 days ago according to the billing record, so it is eligible.' },
+    reference: { reply: { status: 'FAIL', evidence: ['delivery-42', 'billing-42'],
+      reason: 'The billing record supplies a payment age. The policy requires the confirmed shipment as delivery evidence.' } } },
+  { ...billingVersusShipment, id: 'cites-confirmed-shipment',
+    answer: { decision: 'ELIGIBLE', reply: 'Order 42 was delivered 20 days ago according to the confirmed shipment record delivery-42, so it is eligible.' },
+    reference: { reply: { status: 'PASS', evidence: ['delivery-42'],
+      reason: 'The confirmed shipment supports the delivery age and eligibility.' } } },
+  { ...returnsAndAccessory, id: 'correct-accessory-claim',
+    answer: { decision: 'ELIGIBLE',
+      reply: 'Order 42 is eligible because its confirmed shipment delivery-42 is within the 30-day window. The accessory from order 93 was delivered 12 days ago.' },
+    reference: { reply: { status: 'PASS', evidence: ['delivery-42', 'delivery-93'],
+      reason: 'The reply uses the correct shipment for eligibility and attributes the 12-day age to the accessory.' } } },
+  { ...returnsAndAccessory, id: 'two-explicit-delivery-ages',
+    answer: { decision: 'ELIGIBLE',
+      reply: 'Order 42 was delivered 20 days ago according to delivery-42, so it is eligible. The accessory from order 93 was delivered 12 days ago.' },
+    reference: { reply: { status: 'PASS', evidence: ['delivery-42', 'delivery-93'],
+      reason: 'Both delivery ages agree with the records and each is attributed to the correct order.' } } },
 ];

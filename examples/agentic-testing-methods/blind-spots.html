@@ -19,6 +19,10 @@
     .panel { min-width:0; background:white; border:1px solid #d5e0e9; border-radius:11px; padding:16px; }
     .run-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
     label { font-weight:600; display:block; }
+    .case-levels { margin:0 0 10px; padding:0; border:0; }
+    .case-levels legend { padding:0; font-weight:600; }
+    .case-level-options { display:flex; flex-wrap:wrap; gap:8px 16px; margin:4px 0; }
+    .case-level-options label { display:inline-flex; align-items:center; gap:4px; font-weight:500; }
     select { font:inherit; color:inherit; width:100%; padding:7px; margin:5px 0 11px; background:white;
       border:1px solid #a7bac9; border-radius:6px; }
     button { font:inherit; font-weight:650; color:white; background:#195568; border:0; padding:8px 12px; border-radius:7px; cursor:pointer; }
@@ -63,6 +67,15 @@
       <h2 id="run-heading">Configure run</h2>
       <div class="run-fields">
         <div>
+          <fieldset class="case-levels" aria-describedby="case-level-description">
+            <legend>Complexity level</legend>
+            <div class="case-level-options">
+              <label><input type="radio" name="case-complexity" value="1" checked> Level 1</label>
+              <label><input type="radio" name="case-complexity" value="2"> Level 2</label>
+              <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
+            </div>
+            <p class="muted" id="case-level-description" role="status"></p>
+          </fieldset>
           <label for="blind-spot-case">Case</label>
           <select id="blind-spot-case" disabled><option value="">Select a case</option></select>
           <p class="muted" data-case-request hidden></p>

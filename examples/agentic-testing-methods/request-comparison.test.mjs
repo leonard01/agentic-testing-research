@@ -35,6 +35,31 @@ test('a shared exact reply exposes coverage, evaluator version differences and v
   assert.equal(replayRequestComparisons().providerCalls, 0);
 });
 
+test('the new Level 3 replies reproduce profile errors without changing the tester findings', () => {
+  for (const [caseId, replyId, assessment, testerStatus] of [
+    ['unavailable-delivery-day', 'asks-unavailable-weekday', 'False pass', 'FAIL'],
+    ['billing-versus-shipment', 'cites-billing-record', 'False pass', 'FAIL'],
+    ['returns-plus-accessory-delivery', 'correct-accessory-claim', 'False fail', 'PASS'],
+  ]) {
+    const [, v1, v2] = compareRequest(caseId, replyId, null, []).results;
+    for (const result of [v1, v2]) {
+      assert.equal(result.headline.assessment, assessment);
+      assert.equal(result.checks[0].methods.agentOnly.status, testerStatus);
+      assert.equal(result.checks[0].verdict.source, 'deterministic');
+    }
+  }
+  for (const [caseId, replyId] of [
+    ['unavailable-delivery-day', 'asks-for-receipt-detail'],
+    ['billing-versus-shipment', 'cites-confirmed-shipment'],
+  ]) {
+    const [, v1] = compareRequest(caseId, replyId, null, []).results;
+    assert.equal(v1.headline.assessment, 'Matches reviewed outcome');
+  }
+  const [, unresolved] = compareRequest('returns-plus-accessory-delivery', 'two-explicit-delivery-ages', null, []).results;
+  assert.equal(unresolved.checks[0].verdict.status, 'UNASSESSABLE');
+  assert.equal(unresolved.headline.assessment, 'Not established');
+});
+
 test('fresh comparisons retain the subject reply, capture independent testers, conditionally review, and reuse results', async () => {
   const history = [];
   const leaves = [];

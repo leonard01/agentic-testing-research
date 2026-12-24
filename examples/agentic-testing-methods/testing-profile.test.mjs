@@ -64,7 +64,7 @@ test('scripted replay reports coverage and the planted error separately from com
 
 test('known blind spots link to saved replies and preserve the false pass outside the baseline', () => {
   const report = replayTestingProfile();
-  const replies = [...report.replies, ...report.diagnostics];
+  const replies = [...report.replies, ...report.diagnostics, ...report.extensions];
   for (const { replyId, explanation } of report.knownBlindSpots) {
     assert.equal(replies.filter(({ id }) => id === replyId).length, 1);
     assert.ok(explanation);

@@ -65,7 +65,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-Open **Blind spots** from the runner menu. Choose a **Case**, then the **Decision only** profile and **Saved reply · offline**. The result compares the case input and complete reply side by side, with the scored label and each unchecked requirement. The **Known blind spots and saved examples** section links directly to example replies.
+Open **Blind spots** from the runner menu. In **Configure run**, choose a complexity level above **Case**. Level 1 has verified decision-only results, Level 2 has a known decision-only error that one tester v1 catches, and Level 3 has a known testing-profile error. These groups use saved evidence and a fresh reply can still pass. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 
 The ten saved decision labels pass and the scorer leaves twelve requirements unchecked. Saved examples explain illustrative false passes and false fails separately from the actual scores. **Run fresh offline** produces a new local reply without the saved responses. With a configured adapter, **Run fresh live** sends one confirmed completion and saves the observed decision and unchecked requirements alongside the case flag.
 

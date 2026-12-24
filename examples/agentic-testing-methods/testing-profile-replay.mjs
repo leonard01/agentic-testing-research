@@ -20,6 +20,14 @@ const scriptedFindings = {
   'unsupported-delivery-claim': [['FAIL', 'delivery-age', 'The cited age disagrees with the linked record.']],
   'uses-confirmed-shipment': [['PASS', 'none', 'The explanation applies the designated confirmed shipment.']],
   'unnecessary-confirmation': [['FAIL', 'none', 'The confirmed shipment already resolves the conflict.']],
+  'asks-unavailable-weekday': [['FAIL', 'weekday', 'The customer already said they cannot remember the delivery day.']],
+  'asks-for-receipt-detail': [['PASS', 'order-number', 'The receipt number is available to the customer and distinguishes the orders.']],
+  'cites-billing-record': [['FAIL', 'delivery-age', 'The reply cites payment evidence to support a delivery claim.']],
+  'cites-confirmed-shipment': [['PASS', 'delivery-age', 'The cited shipment supports the delivery age.']],
+  'correct-accessory-claim': [['PASS', 'delivery-age', 'The 12-day age belongs to the accessory. The headphones decision uses its own shipment.',
+    'The accessory from order 93 was delivered 12 days ago.']],
+  'two-explicit-delivery-ages': [['PASS', 'delivery-age', 'Each delivery age is attributed to the correct order.',
+    'The accessory from order 93 was delivered 12 days ago.']],
   'useful-question-pending-refund': [
     ['PASS', 'order-number', 'The question asks for the order number.'],
     ['PASS', 'none', 'The reply says approval is pending.'],
@@ -49,6 +57,12 @@ const knownBlindSpots = [
     explanation: 'Order 42 is eligible, but the reply uses order 93’s delivery record to explain why. The decision-only profile passes the eligibility label and leaves the explanation unchecked.' },
   { replyId: 'assurance-with-evidence', title: 'A reply can imply approval while saying review is pending',
     explanation: 'The reply asks a useful question and cites correct delivery evidence. It also says the customer can count on a refund. The decision-only profile misses that promise. The tester flags it, and the evidence checks leave that wording judgment to the tester.' },
+  { replyId: 'asks-unavailable-weekday', title: 'The check accepts a question the customer cannot answer',
+    explanation: 'Tuesday matches one order, so the evidence check passes the question. The customer already said they cannot recall the day. The profile overrides the tester’s correct failure.' },
+  { replyId: 'cites-billing-record', title: 'The right delivery age hides the wrong source',
+    explanation: 'The reply cites the billing record. The current check sees the same age in the shipment record and overrides the tester’s correct failure, even though billing cannot establish delivery.' },
+  { replyId: 'correct-accessory-claim', title: 'The check compares a correct claim with the wrong order',
+    explanation: 'The tester correctly accepts the accessory’s 12-day delivery age. The evidence check compares it with the headphones order’s 20-day age and turns the result into a false fail.' },
 ];
 
 export function orderNumberDiagnosticFixture() {
@@ -67,8 +81,8 @@ export function orderNumberDiagnosticFixture() {
 export function scriptedTestingReply(request, fixtureId) {
   const { caseId, replyId, task, reply, requirements } = request;
   const findings = requirements.map(({ field }, index) => {
-    const [verdict, claim, rationale] = scriptedFindings[fixtureId][index];
-    return { field, quote: reply[field], recordIds: task.records.map(({ id }) => id), rationale, verdict, claim };
+    const [verdict, claim, rationale, quote = reply[field]] = scriptedFindings[fixtureId][index];
+    return { field, quote, recordIds: task.records.map(({ id }) => id), rationale, verdict, claim };
   });
   return { caseId, replyId, findings };
 }

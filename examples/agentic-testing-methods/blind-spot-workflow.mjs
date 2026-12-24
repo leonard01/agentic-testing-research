@@ -13,6 +13,11 @@ const profiles = [
   { id: profileId, label: 'One testing agent with deterministic checks',
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
 ];
+const complexityLevels = [
+  { id: 1, description: 'Decision only matched the reference outcomes for all saved replies.' },
+  { id: 2, description: 'Decision only made a confirmed error. One tester v1 matched the reference outcomes.' },
+  { id: 3, description: 'One tester v1 made a confirmed false pass or false fail.' },
+];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
 
@@ -46,6 +51,14 @@ function summarizeReplayHistory(replies, referenceDecisions, profile) {
     total: verified.length,
     exampleId: (verified.find(({ assessment }) => assessment === 'False pass' || assessment === 'False fail') ?? verified[0])?.id ?? null,
   };
+}
+
+function caseComplexityLevel(history, replyCount) {
+  const decision = history['decision-only'];
+  const tester = history[profileId];
+  if (tester && (tester.falsePasses || tester.falseFails)) return 3;
+  if ((decision.falsePasses || decision.falseFails) && tester?.matches === replyCount) return 2;
+  return decision.matches === replyCount && replyCount > 0 ? 1 : null;
 }
 
 export function blindSpotMenu(adapter) {
@@ -87,8 +100,9 @@ export function blindSpotMenu(adapter) {
     const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
     item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id === 'decision-only' || item.hasRequirements)
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
+    item.complexityLevel = caseComplexityLevel(item.profileHistory, caseReplies.length);
   }
-  return { cases: [...cases.values()], profiles, knownBlindSpots: examples,
+  return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',
     perCallLimit, retries: 0 };
 }
