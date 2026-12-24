@@ -4,7 +4,6 @@ import { readFileSync, rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { compareCurrentRequest } from './request-comparison.mjs';
 import { assessIndependentReview, makeIndependentReviewRequest, resultReviewTarget } from './result-verification.mjs';
-import { currentVerificationLabel } from './result-verification-view.mjs';
 import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
@@ -30,7 +29,7 @@ test('reverification keeps a known Level 4 miss separate from the original pass'
   for (const forbidden of ['reference', 'headline', 'expectedDecision', 'profileStatus', 'initialAssessment']) {
     assert(!Object.hasOwn(input, forbidden));
   }
-  assert.equal(currentVerificationLabel(record.result.headline), 'Not verified');
+  assert.equal(record.result.headline.assessment, 'False pass');
   const review = assessIndependentReview(target, { usable: true, answer: findings(input, { decision: 'PASS', question: 'FAIL' }) });
   assert.equal(review.status, 'Not verified');
   assert.equal(review.checks[1].profileStatus, 'UNCHECKED');
@@ -50,7 +49,7 @@ test('independent agreement on a wrong-reason block still requires agreement on 
   const input = makeIndependentReviewRequest(target);
   const verification = assessIndependentReview(target, { usable: true,
     answer: findings(input, { decision: 'PASS', question: 'PASS', reply: 'FAIL' }) });
-  assert.equal(currentVerificationLabel(result.headline), 'Verified');
+  assert.equal(result.headline.assessment, 'Matches reviewed outcome');
   assert.equal(verification.status, 'Not verified');
   assert.deepEqual(verification.checks.filter(({ reason }) => reason).map(({ field }) => field), ['question', 'reply']);
 });
@@ -62,7 +61,7 @@ test('a correct saved result can be verified by both checks and a stopped review
     request: comparison.request, answer: comparison.reply.answer, result });
   const input = makeIndependentReviewRequest(target);
   assert.equal(result.headline.verdict, 'Pass');
-  assert.equal(currentVerificationLabel(result.headline), 'Verified');
+  assert.equal(result.headline.assessment, 'Matches reviewed outcome');
   assert.equal(assessIndependentReview(target, {
     usable: true, answer: findings(input, { decision: 'PASS', question: 'PASS' }),
   }).status, 'Verified');
@@ -115,7 +114,7 @@ test('the result is saved before independent review, and fresh passes can have s
     const comparison = await (await fetch(origin + '/api/request-results?case=' + caseId + '&reply=' + id)).json();
     const assessment = comparison.results.find(({ profile }) => profile.label.startsWith('PF1'));
     assert.equal(assessment.headline.verdict, 'Pass');
-    assert.equal(currentVerificationLabel(assessment.headline), 'Not verified');
+    assert.equal(assessment.headline.assessment, 'Not established');
     assert.equal(assessment.verification.status, 'Verified');
     assert.equal(calls.length, 1);
   } finally {

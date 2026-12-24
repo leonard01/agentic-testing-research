@@ -107,7 +107,9 @@ When the deterministic checks change, the current evaluator can rescore compatib
 
 ## AT-011 independent reverification
 
-Results show the profile's **Test result**, **Current verification** against the available reference, and the **Review agent** status. The independent reviewer assesses the exact reply, instructions, policy, records and requirements without receiving the profile's conclusions or a reference verdict. The harness compares the decision and each requirement with the original profile result. **Verified** means those judgments agree. A matching overall verdict does not verify a missed requirement or an incorrect reason.
+Results show the profile's **Test result**, **Known verification issues** for the case, and the **Review agent** status. The independent reviewer assesses the exact reply, instructions, policy, records and requirements without receiving the profile's conclusions or a reference verdict. The harness compares the decision and each requirement with the original profile result. **Verified** means those judgments agree. A matching overall verdict does not verify a missed requirement or an incorrect reason.
+
+Use **Record confirmed issue** on a saved result to record a false pass or false fail for the overall verdict, label or a specific requirement. Enter why the verdict was wrong. The warning carries across other replies to the same case for that profile. To resolve it, open a current saved assessment that correctly scores the original reply and the same check, then choose **Resolve with this assessment**. The issue and its resolution remain in the local research record under `.agentic-testing-local/verification-issues/`.
 
 The original result is saved before review. **Independent review details** shows the reason, cited evidence and reported usage. If the independent judgment agrees with the profile and conflicts with a saved reference, the report flags that conflict for human adjudication. Offline replays and earlier results without a recorded review show **Not verified** without making a provider call.
 

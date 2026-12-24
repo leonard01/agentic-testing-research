@@ -425,6 +425,7 @@ export function compareCurrentRequest(caseId, replyId, adapter, history = archiv
     const target = resultReviewTarget({ schema: 'at-008-attempt@1', id: recorded?.id ?? comparison.reply.id, caseId,
       request: comparison.request, answer: comparison.reply.answer, result });
     return { ...result, knownFailure: issues.find(({ replyId: failing }) => failing === comparison.reply.id) ?? issues[0] ?? null,
+      observedIssues: issues,
       pendingRecheck: item?.profileRechecks[id]?.[0] ?? null,
       verification: currentResultVerification(target, recorded?.result?.verification ?? recorded?.verification) };
   }) };

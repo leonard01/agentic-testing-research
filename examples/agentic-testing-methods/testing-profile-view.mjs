@@ -1,6 +1,7 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
-import { currentVerificationLabel, reviewDetails } from './result-verification-view.mjs';
+import { reviewDetails } from './result-verification-view.mjs';
+import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -68,16 +69,7 @@ function renderStep(step, run, enhanced, highlighted = false) {
   return panel;
 }
 
-function historyHeadline(history) {
-  if (!history?.total) return 'No verified examples';
-  const issues = [];
-  if (history.falsePasses) issues.push('Known false pass');
-  if (history.falseFails) issues.push('Known false fail');
-  if (issues.length) return issues.join(' · ');
-  return history.matches ? 'Matched saved references' : 'No conclusive verdicts';
-}
-
-function renderRun(container, run, examples, history, knownFailure, pendingRecheck, openExample) {
+function renderRun(container, run, examples, changeIssue) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
@@ -91,57 +83,23 @@ function renderRun(container, run, examples, history, knownFailure, pendingReche
     card.append(element('p', 'Saved reply reference · ' + verification, 'muted'));
   }
   const verdicts = element('div', undefined, 'result-headlines');
-  const assessment = headline.cannotComplete ? 'Unresolved'
-    : headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
   for (const [label, value, help] of [
     ['Test result', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
-    ['Current verification', currentVerificationLabel(headline), 'The profile’s result compared with the available reference for this exact reply.'],
+    ['Known verification issues', issueHeadline(run.issueView), 'Confirmed false passes or false fails for this profile on the case. A pass on another reply does not resolve them.'],
     ['Review agent', run.verification?.status ?? 'Not verified', 'A separate agent makes its own judgment. Verified means its conclusions agree with the profile at the decision and requirement levels.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
-    if (label === 'Current verification') cell.append(element('p', assessment, 'muted'));
-    if (label === 'Test result' && (knownFailure || pendingRecheck)) {
-      const issue = knownFailure ?? pendingRecheck;
-      const warning = element('div', undefined, 'blind-spot-notice');
-      const link = element('a', knownFailure ? 'See recorded failure' : 'Open reply to recheck');
-      const params = new URLSearchParams({ case: run.caseId, reply: issue.replyId });
-      if (issue.attemptId) params.set('attempt', issue.attemptId);
-      link.href = '/request-results?' + params;
-      warning.append(element('strong', knownFailure ? 'Known verification failure on this case' : 'Current profile needs a recheck on this case'), link);
-      cell.append(warning);
-    }
+    if (label === 'Known verification issues') cell.append(issueDetails(run.issueView, { caseId: run.caseId }, changeIssue));
     if (label === 'Review agent' && run.verification) cell.append(reviewDetails(run.verification));
     verdicts.append(cell);
   }
   card.append(verdicts);
-  if (!saved && history?.total) {
-    const past = element('section', undefined, 'verdict-summary');
-    past.append(element('p', 'Past results on this case', 'muted'), element('h3', historyHeadline(history)),
-      element('p', history.source + ` · ${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
-    if (history.unresolved) past.append(element('p', `${history.unresolved} unresolved`, 'muted'));
-    if (history.exampleText) past.append(element('blockquote', history.exampleText));
-    const link = element('a', 'Show saved example');
-    const params = new URLSearchParams({ case: run.caseId, reply: history.exampleId });
-    if (history.attemptId) params.set('attempt', history.attemptId);
-    link.href = '/request-results?' + params;
-    past.append(link);
-    card.append(past);
-  }
   const steps = blindSpotResultSteps(run, explanation.rows);
   if (steps[0]?.priority < 4) card.append(renderStep(steps.shift(), run, enhanced, true));
   const summary = element('section', undefined, 'verdict-summary');
   summary.append(element('h3', explanation.title), element('p', explanation.explanation));
   const caseExample = examples.find(({ caseId, profileId }) => caseId === run.caseId && profileId === run.profile.id);
-  if (!saved && caseExample && run.baseline && !history?.exampleId) {
-    const link = element('a', 'Show a saved reply that exposes this gap');
-    link.href = '#testing-saved-example';
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      openExample(caseExample.replyId, caseExample.caseId, caseExample.profileId);
-    });
-    summary.append(link);
-  }
   card.append(summary);
   const known = run.knownBlindSpot ?? (saved && caseExample?.replyId === run.replyId ? caseExample : null);
   if (known) {
@@ -316,10 +274,13 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   }
 
   function showRun(run) {
-    const item = menu.cases.find(({ id }) => id === run.caseId);
-    const history = item?.profileLiveHistory[run.profile.id] ?? item?.profileHistory[run.profile.id];
-    renderRun(result, run, menu.knownBlindSpots, history, item?.verificationIssues[run.profile.id]?.[0],
-      item?.profileRechecks[run.profile.id]?.[0], openExample);
+    renderRun(result, run, menu.knownBlindSpots, async (change) => {
+      await saveVerificationIssue(nonce, { caseId: run.caseId, replyId: run.replyId ?? run.id, profileId: run.profile.id }, change);
+      const response = await fetch('/api/blind-spots/current-run/' + run.id, { cache: 'no-store' });
+      const updated = await response.json();
+      if (!response.ok) throw new Error(updated.error);
+      showRun(updated);
+    });
   }
 
   async function execute() {

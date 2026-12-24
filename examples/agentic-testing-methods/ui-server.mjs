@@ -14,6 +14,7 @@ import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { blindSpotMenu, completion, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
 import { assessIndependentReview, resultReviewTarget, reviewResult } from './result-verification.mjs';
+import { createVerificationIssueStore, issueTarget } from './verification-issues.mjs';
 import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
@@ -23,7 +24,8 @@ const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
-  'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs'].map((name) =>
+  'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
+  'verification-issues-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -56,7 +58,8 @@ async function parseBody(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function createUiServer({ adapter, classificationAdapter, reviewAdapter, execute = executeUiRun, instanceToken } = {}) {
+export function createUiServer({ adapter, classificationAdapter, reviewAdapter, execute = executeUiRun, instanceToken,
+  issueStore = createVerificationIssueStore(new URL('../verification-issues/', runDirectory)) } = {}) {
   const allowLive = typeof adapter?.complete === 'function';
   const allowLiveClassification = typeof classificationAdapter?.compare === 'function';
   const resultReviewEnabled = typeof reviewAdapter?.run === 'function';
@@ -65,6 +68,16 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   let active = null;
   let latest = null;
   let stopping = false;
+  function withIssueViews(comparison) {
+    const records = issueStore.records();
+    return { ...comparison, results: comparison.results.map((result) => ({ ...result,
+      issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues, records) })) };
+  }
+  function withRunIssues(run) {
+    const comparison = compareCurrentRequest(run.caseId, run.replyId ?? run.id, classificationAdapter);
+    const result = comparison.results.find(({ profile }) => profile.id === run.profile.id);
+    return { ...run, issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues) };
+  }
   const server = createServer(async (request, response) => {
     const host = `127.0.0.1:${server.address()?.port}`;
     if (request.headers.host !== host || request.socket.remoteAddress !== '127.0.0.1') {
@@ -149,7 +162,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const file = new URL(currentResult[1] + '.json', runDirectory);
         const savedRun = JSON.parse(readFileSync(file, 'utf8'));
         if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
-        json(response, 200, currentRunView(savedRun, classificationAdapter));
+        json(response, 200, withRunIssues(currentRunView(savedRun, classificationAdapter)));
       } catch (error) {
         json(response, 404, { error: error.code === 'ENOENT' ? 'This run is unavailable on this machine.' : error.message });
       }
@@ -177,10 +190,39 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path.startsWith('/api/request-results?')) {
       try {
         const params = new URLSearchParams(path.slice(path.indexOf('?') + 1));
-        json(response, 200, compareCurrentRequest(params.get('case'), params.get('reply') || undefined, classificationAdapter,
-          undefined, params.get('attempt') || undefined));
+        json(response, 200, withIssueViews(compareCurrentRequest(params.get('case'), params.get('reply') || undefined,
+          classificationAdapter, undefined, params.get('attempt') || undefined)));
       } catch (error) {
         json(response, 400, { error: error.message });
+      }
+      return;
+    }
+    if (request.method === 'POST' && path === '/api/verification-issues') {
+      if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
+        json(response, 403, { error: 'Verification issue changes must come from the local UI' });
+        return;
+      }
+      if (active || stopping) {
+        json(response, 409, { error: 'Wait for the current run to finish before changing verification issues.' });
+        return;
+      }
+      try {
+        const body = await parseBody(request);
+        if (!body || !['record', 'resolve'].includes(body.action) || typeof body.caseId !== 'string'
+          || typeof body.replyId !== 'string' || typeof body.profileId !== 'string'
+          || (body.attemptId !== undefined && !identifier.test(body.attemptId))) {
+          throw new Error('Choose a saved reply and profile result.');
+        }
+        const comparison = compareCurrentRequest(body.caseId, body.replyId, classificationAdapter, undefined, body.attemptId);
+        const result = comparison.results.find(({ profile }) => profile.id === body.profileId);
+        if (!result || (body.attemptId && comparison.selectedAttempt !== body.attemptId)) {
+          throw new Error('The selected profile result is unavailable.');
+        }
+        const target = issueTarget(comparison, result);
+        const change = body.action === 'record' ? issueStore.record(target, body) : issueStore.resolve(target, body.issueId);
+        json(response, 201, { id: change.id ?? change.issueId });
+      } catch (error) {
+        json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
       }
       return;
     }
@@ -281,7 +323,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
             result.saveWarning ??= 'The local run was saved but the private verdict copy could not be written.';
           }
         }
-        json(response, 201, result);
+        json(response, 201, workflow ? withRunIssues(result) : result);
       } catch (error) {
         if (error.code === 'EEXIST') json(response, 409, { error: 'This run request was already used' });
         else json(response, 500, { error: 'Could not save the comparison' });

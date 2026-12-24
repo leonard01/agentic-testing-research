@@ -4,10 +4,6 @@ function text(tag, content) {
   return node;
 }
 
-export function currentVerificationLabel(headline) {
-  return !headline.cannotComplete && headline.assessment === 'Matches reviewed outcome' ? 'Verified' : 'Not verified';
-}
-
 export function reviewDetails(verification) {
   if (!verification) return null;
   const details = document.createElement('details');

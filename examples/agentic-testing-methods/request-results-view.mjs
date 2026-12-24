@@ -1,6 +1,7 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
-import { currentVerificationLabel, reviewDetails } from './result-verification-view.mjs';
+import { reviewDetails } from './result-verification-view.mjs';
+import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -15,15 +16,16 @@ function details(label, ...content) {
   return node;
 }
 
-function headlineFields(result) {
+function headlineFields(result, comparison, change) {
   const { headline, verification } = result;
   const fields = el('div', undefined, 'headlines');
-  for (const [label, value] of [['Test result', headline.verdict], ['Current verification', currentVerificationLabel(headline)],
+  for (const [label, value] of [['Test result', headline?.verdict ?? 'Unavailable'], ['Known verification issues', issueHeadline(result.issueView)],
     ['Review agent', verification?.status ?? 'Not verified']]) {
     const field = el('div', undefined, 'headline');
     field.append(el('span', label, 'muted'), el('strong', value));
-    if (label === 'Current verification') field.append(el('p', headline.cannotComplete ? 'Unresolved'
-      : headline.assessment === 'Not established' ? 'No independent reference' : headline.assessment, 'muted'));
+    if (label === 'Known verification issues') {
+      field.append(issueDetails(result.issueView, { caseId: comparison.request.caseId }, change));
+    }
     fields.append(field);
   }
   return fields;
@@ -34,34 +36,18 @@ function verdictText(label, verdict) {
   return el('p', label + ' · ' + (verdict?.status ?? 'Unavailable') + (verdict?.reason ? ' · ' + verdict.reason : '') + evidence);
 }
 
-function failureBadge(result, caseId) {
-  const issue = result.knownFailure ?? result.pendingRecheck;
-  if (!issue) return null;
-  const warning = el('div', undefined, 'warning');
-  const link = el('a', result.knownFailure ? 'See recorded failure' : 'Open reply to recheck');
-  const params = new URLSearchParams({ case: caseId, reply: issue.replyId });
-  if (issue.attemptId) params.set('attempt', issue.attemptId);
-  link.href = '/request-results?' + params;
-  warning.append(el('strong', result.knownFailure ? 'Known verification failure on this case' : 'Current profile needs a recheck on this case'));
-  if (result.knownFailure) warning.append(el('p', issue.assessment ?? issue.pattern));
-  warning.append(link);
-  return warning;
-}
-
-function profileCard(result, comparison) {
+function profileCard(result, comparison, change) {
   const { profile } = result;
   const card = el('article', undefined, 'panel');
   card.append(el('h3', profile.label));
   if (result.state !== 'complete') card.append(el('p', (result.state === 'unsupported' ? 'Unsupported' : 'Unrun') + ' · ' + result.reason));
-  const warning = failureBadge(result, comparison.request.caseId);
   if (result.state !== 'complete') {
-    if (warning) card.append(warning);
+    card.append(headlineFields(result, comparison));
     return card;
   }
   card.append(el('p', result.source ?? (result.capturedLive ? 'Captured live' : 'Scripted replay'), 'muted'));
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
-  card.append(headlineFields(result));
-  if (warning) card.append(warning);
+  card.append(headlineFields(result, comparison, change));
   if (result.verification) card.append(reviewDetails(result.verification));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));
@@ -140,10 +126,8 @@ function onePageReport(comparison) {
       block.append(el('p', 'Unavailable · ' + result.reason));
       continue;
     }
-    block.append(headlineFields(result), el('p', 'Source · ' + result.source));
+    block.append(headlineFields(result, comparison), el('p', 'Source · ' + result.source));
     if (result.verification) block.append(reviewDetails(result.verification));
-    const warning = failureBadge(result, comparison.request.caseId);
-    if (warning) block.append(warning);
     for (const [status, title] of [['FAIL', 'Failed requirements'], ['UNCHECKED', 'Unchecked requirements']]) {
       const labels = result.checks.filter(({ verdict }) => verdict.status === status).map(({ label }) => label);
       if (status === 'FAIL' && result.baseline?.decision.status === 'FAIL') labels.unshift('Decision label');
@@ -271,7 +255,11 @@ export async function mountRequestResults(root, nonce) {
         evidence.append(notice);
       }
       const cards = el('div', undefined, 'profiles');
-      cards.append(...comparison.results.map((result) => profileCard(result, comparison)));
+      cards.append(...comparison.results.map((result) => profileCard(result, comparison, async (change) => {
+        await saveVerificationIssue(nonce, { caseId: comparison.request.caseId, replyId: comparison.reply.id,
+          profileId: result.profile.id, attemptId: comparison.selectedAttempt ?? undefined }, change);
+        await load(comparison.reply.id, comparison.selectedAttempt);
+      })));
       results.replaceChildren(evidence, cards);
       results.append(onePageReport(comparison));
       const trials = el('section', undefined, 'panel');
