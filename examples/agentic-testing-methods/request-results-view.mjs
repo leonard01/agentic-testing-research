@@ -53,6 +53,7 @@ function profileCard(result, comparison, menu, execute) {
   }
   if (result.state !== 'complete') return card;
   if (result.scripted) card.append(el('p', 'Scripted replay · The reviewer repeats the tester’s finding.', 'muted'));
+  if (result.capturedLive) card.append(el('p', 'Findings captured in a live run on this saved reply.', 'muted'));
   card.append(headlineFields(result.headline));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));

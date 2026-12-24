@@ -9,6 +9,7 @@ import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mj
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
 import { assessTesterReview, makeReviewerRequest, reviewEffect, testerReviewerId } from './tester-reviewer.mjs';
 import { perCallLimit, runDirectory } from './ui-runner.mjs';
+import liveCaptures from './live-verification-captures.json' with { type: 'json' };
 
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
@@ -43,8 +44,8 @@ export function requestComparisonMenu() {
 }
 
 function archive() {
-  if (!existsSync(runDirectory)) return [];
-  return readdirSync(runDirectory).filter((name) => storedFile.test(name)).flatMap((name) => {
+  const files = existsSync(runDirectory) ? readdirSync(runDirectory).filter((name) => storedFile.test(name)) : [];
+  const local = files.flatMap((name) => {
     try {
       const run = JSON.parse(readFileSync(new URL(name, runDirectory), 'utf8'));
       return ['at-005-case-run@1', 'at-006-profile-result@1'].includes(run.schema) ? [run] : [];
@@ -52,6 +53,18 @@ function archive() {
       return [];
     }
   });
+  const seen = new Set(local.map(({ id }) => id));
+  return [...local, ...liveCaptures.flatMap(({ stages, profile, ...capture }) => {
+    if (seen.has(capture.id)) return [];
+    const selection = selectedReply(capture.caseId, capture.replyId, []);
+    if (capture.key !== selection.key || profile.evaluator !== evaluatorV2 || profile.setup !== testerReviewerId) return [];
+    const [tester, reviewer] = stages;
+    const replay = [
+      { ...tester, input: makeTestingRequest(selection.fixture), dispatched: 0, reused: true },
+      { ...reviewer, input: makeReviewerRequest(selection.fixture, tester.answer), dispatched: 0, reused: true },
+    ];
+    return [{ ...capture, result: { ...report(profile, selection, replay, true), capturedLive: true } }];
+  })];
 }
 
 function selectedReply(caseId, replyId, history) {
@@ -157,6 +170,31 @@ function findingsDisagree(fixture, stages) {
   return first.some(({ methods }, i) => methods.withChecks.status !== second[i].methods.withChecks.status);
 }
 
+export function liveVerificationObservations(history = archive()) {
+  const observations = new Map();
+  for (const run of history) {
+    if (run.schema !== 'at-006-profile-result@1') continue;
+    if (!fixtures.some(({ caseId, id }) => caseId === run.caseId && id === run.replyId)) continue;
+    const selection = selectedReply(run.caseId, run.replyId, []);
+    if (run.key !== selection.key) continue;
+    const { profile, headline, stages } = run.result;
+    const current = profiles.find(({ id }) => id === profile.id);
+    if (!current || current.evaluator !== profile.evaluator || current.setup !== profile.setup) continue;
+    const outcomes = [[profile.id, headline.assessment]];
+    if (profile.id === testerReviewerId) {
+      const testerProfile = profiles.find(({ id }) => id === profileId);
+      outcomes.push([profileId, report(testerProfile, selection, stages.slice(0, 1)).headline.assessment]);
+    }
+    for (const [tested, assessment] of outcomes) {
+      if (!['False pass', 'False fail', 'Matches reviewed outcome'].includes(assessment)) continue;
+      const { caseId, replyId } = run;
+      observations.set(JSON.stringify([caseId, replyId, tested, assessment]),
+        { caseId, replyId, profileId: tested, assessment, source: 'live-test' });
+    }
+  }
+  return [...observations.values()];
+}
+
 export function compareRequest(caseId, replyId, adapter, history = archive()) {
   const selection = selectedReply(caseId, replyId, history);
   const { replies, request, fixture, key, handWritten, run, usable } = selection;
@@ -180,7 +218,9 @@ export function compareRequest(caseId, replyId, adapter, history = archive()) {
     if (profile.calls === 0) return report(profile, selection, []);
     if (!fixture.requirements.length) return { profile, state: 'unsupported',
       reason: 'This response type has only a decision label. No reply requirement needs a testing agent.' };
-    if (profile.id === profileId && single) return report(profile, selection, [single], true);
+    if (profile.id === profileId && single) {
+      return { ...report(profile, selection, [single], true), ...(handWritten ? { capturedLive: true } : {}) };
+    }
     if (handWritten) {
       const stages = [scriptedStage(fixture, 'tester')];
       if (profile.id === testerReviewerId) {

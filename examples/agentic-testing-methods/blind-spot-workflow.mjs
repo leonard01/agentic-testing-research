@@ -17,9 +17,9 @@ const profiles = [
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
 ];
 const complexityLevels = [
-  { id: 1, description: 'Decision only matched the reference outcomes for all saved replies.' },
-  { id: 2, description: 'Decision only made a confirmed error. The earlier one-tester evaluator matched the reference outcomes.' },
-  { id: 3, description: 'An earlier one-tester evaluator made a confirmed false pass or false fail. Current runs use the corrected evaluator.' },
+  { id: 1, description: 'Baseline cases are outside the comparison suite when every profile gives the correct verdict.' },
+  { id: 2, description: 'PF0 gave a false verdict. PF1 and PF2 matched the independent reference on the same reply.' },
+  { id: 3, description: 'Current PF1 gave a false verdict. PF2 matched the independent reference on the same reply.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -64,7 +64,7 @@ function caseComplexityLevel(history, replyCount) {
   return decision.matches === replyCount && replyCount > 0 ? 1 : null;
 }
 
-export function blindSpotMenu(adapter) {
+export function blindSpotMenu(adapter, liveObservations = []) {
   const { replies, diagnostics, extensions, knownBlindSpots } = replayTestingProfile();
   const historical = replayTestingProfile(evaluatorV1);
   const historicalReplies = [...historical.replies, ...historical.diagnostics, ...historical.extensions];
@@ -108,6 +108,32 @@ export function blindSpotMenu(adapter) {
     const historicalTester = item.hasRequirements ? summarizeReplayHistory(
       historicalReplies.filter(({ caseId }) => caseId === item.id), referenceDecisions, profiles[1]) : null;
     item.complexityLevel = caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester }, caseReplies.length);
+    const observations = liveObservations.filter(({ caseId }) => caseId === item.id);
+    const wrong = (assessment) => ['False pass', 'False fail'].includes(assessment);
+    item.verificationIssues = Object.fromEntries(profiles.map(({ id }) => [id, observations.filter(
+      ({ profileId: tested, assessment }) => tested === id && wrong(assessment))]));
+    for (const reply of caseReplies) {
+      const { assessment } = assessTestVerdict(reply.baseline, reply.checks.map(({ reference }) => ({ reference })),
+        referenceDecisions.get(reply.id), true, true);
+      if (wrong(assessment)) item.verificationIssues['decision-only']
+        .push({ replyId: reply.id, assessment, source: 'saved-reply' });
+    }
+    item.historicalTesterIssue = Boolean(historicalTester?.falsePasses || historicalTester?.falseFails);
+    const reviewed = new Set(observations.filter(({ profileId: tested, assessment }) => tested === testerReviewerId
+      && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
+    const testerMatched = new Set(observations.filter(({ profileId: tested, assessment }) => tested === profileId
+      && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
+    const matchesReview = ({ replyId }) => reviewed.has(replyId);
+    const harder = item.verificationIssues[profileId].filter(matchesReview);
+    const easier = item.verificationIssues['decision-only'].filter(
+      ({ replyId }) => reviewed.has(replyId) && testerMatched.has(replyId));
+    item.comparisonLevel = null;
+    item.comparisonReplies = [];
+    if (!item.verificationIssues[testerReviewerId].length) {
+      if (harder.length) item.comparisonLevel = 3;
+      else if (easier.length) item.comparisonLevel = 2;
+      item.comparisonReplies = [...new Set([...harder, ...easier].map(({ replyId }) => replyId))];
+    }
   }
   return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',
@@ -143,7 +169,7 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };
 }
 
-export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: selectedProfile, mode }, adapter) {
+export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: selectedProfile, mode }, adapter, savedComparison) {
   const source = casesWithReplies.find((item) => item.caseId === caseId);
   const profile = profiles.find((item) => item.id === selectedProfile);
   if (!source || !profile) throw new Error('Choose a case and a testing profile');
@@ -157,13 +183,15 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     const reply = [...replies, ...diagnostics, ...extensions].find((item) => item.caseId === caseId && item.id === replyId);
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
-    let checks = reply.checks;
-    if (profile.id === testerReviewerId) {
+    const liveReplay = savedComparison?.stages?.some(({ stop }) => stop === 'final-response');
+    let checks = liveReplay ? savedComparison.checks : reply.checks;
+    if (profile.id === testerReviewerId && !liveReplay) {
       const fixture = savedFixture ?? orderNumberDiagnosticFixture();
       const scripted = { usable: true, answer: reply.response };
       checks = assessTesterReview(fixture, scripted, scripted, evaluatorV2).checks;
     }
-    return { ...result, status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
+    return { ...result, ...(liveReplay ? { capturedLive: true, stages: savedComparison.stages } : {}),
+      status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
       referenceDecision: savedFixture?.reference.decision ?? null,
       baseline: reply.baseline, checks: checks.map(({ methods, finding, ...check }) => profile.id !== 'decision-only'
         ? { ...check, methods, finding }

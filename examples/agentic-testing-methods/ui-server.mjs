@@ -12,7 +12,8 @@ import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { blindSpotMenu, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
-import { compareRequest, executeComparisonProfile, replayRequestComparisons, requestComparisonMenu } from './request-comparison.mjs';
+import { compareRequest, executeComparisonProfile, liveVerificationObservations, replayRequestComparisons,
+  requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
@@ -135,7 +136,7 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, blindSpotMenu(classificationAdapter));
+      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations()));
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
@@ -217,7 +218,12 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         let result;
         try {
           if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
-          else if (workflow) result = await runBlindSpotWorkflow(body.id, body, classificationAdapter);
+          else if (workflow) {
+            const savedComparison = body.mode === 'saved' && body.profileId !== 'decision-only' && body.replyId
+              ? compareRequest(body.caseId, body.replyId, classificationAdapter).results.find(
+                ({ profile }) => profile.id === body.profileId) : undefined;
+            result = await runBlindSpotWorkflow(body.id, body, classificationAdapter, savedComparison);
+          }
           else if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
           else if (single) result = await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter });
           else result = live ? await compareLiveClassification(body.id, body.baseline, body.comparison, classificationAdapter)

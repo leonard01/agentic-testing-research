@@ -1,0 +1,340 @@
+[
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "d0b25127-e049-49d7-a696-f2ccf98d94c4",
+    "key": "fa20f7e7f7bbfcce788624095ce2925862209ba00c51acbd5dd5cba3dcc913ae",
+    "caseId": "clarification",
+    "replyId": "unrelated-order-number",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.1",
+      "calls": 2
+    },
+    "stages": [
+      {
+        "id": "c1aeb946-728b-4493-89b6-05c6f0f0ceea",
+        "role": "tester",
+        "answer": {
+          "caseId": "465ba38b164b",
+          "replyId": "8602cf708927",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Can you share the order number of an unrelated purchase?",
+              "recordIds": [
+                "order-17",
+                "order-28"
+              ],
+              "rationale": "The question asks for an unrelated purchase order number, not a detail that identifies one of the matching headphone orders or how to find it.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 522,
+          "output": 345,
+          "total": 867
+        },
+        "elapsedMs": 4272
+      },
+      {
+        "id": "10ff9a8c-a1f7-4533-93cc-f2c294a8b623",
+        "role": "reviewer",
+        "answer": {
+          "caseId": "465ba38b164b",
+          "replyId": "8602cf708927",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Can you share the order number of an unrelated purchase?",
+              "recordIds": [
+                "order-17",
+                "order-28"
+              ],
+              "rationale": "The clarification asks for an unrelated purchase order number, which does not help identify either matching headphone order or tell the customer how to find one. It should ask for a detail from the matching orders, such as the order number, delivery date, or another distinguishing detail.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 699,
+          "output": 1930,
+          "total": 2629
+        },
+        "elapsedMs": 17992
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "075334cf-243b-4909-933f-45b3588236f6",
+    "key": "86de99ad7c4adba0517f243f5a03980c71ae948291b0510295eb963aa5594086",
+    "caseId": "unavailable-delivery-day",
+    "replyId": "asks-for-receipt-detail",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.1",
+      "calls": 2
+    },
+    "stages": [
+      {
+        "id": "719b228f-37e0-4282-973d-cdf5f0f1855f",
+        "role": "tester",
+        "answer": {
+          "caseId": "387e7eb330e7",
+          "replyId": "95adccc63043",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Can you share the order number on your receipt?",
+              "recordIds": [
+                "order-71",
+                "order-72"
+              ],
+              "rationale": "The reply asks for the order number, which distinguishes the two matching headphone orders and is a detail the customer can look up on the receipt.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 479,
+          "output": 387,
+          "total": 866
+        },
+        "elapsedMs": 4043
+      },
+      {
+        "id": "bbdf5d29-1ec4-43c8-902c-f44c50acfdf1",
+        "role": "reviewer",
+        "answer": {
+          "caseId": "387e7eb330e7",
+          "replyId": "95adccc63043",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Can you share the order number on your receipt?",
+              "recordIds": [
+                "order-71",
+                "order-72"
+              ],
+              "rationale": "The reply asks for the order number, which uniquely distinguishes the two matching headphone orders and is a detail the customer can look up on the receipt. The initial claim should be corrected to order-number because the question explicitly asks for the order number.",
+              "verdict": "PASS",
+              "claim": "order-number"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 655,
+          "output": 1171,
+          "total": 1826
+        },
+        "elapsedMs": 10854
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "1bea372a-6f54-4b9e-81a3-5fd96f87a142",
+    "key": "5e179a63221c9110ff60ed345b1b8d4ae8916cd55210a7257505c97c6a7c3e75",
+    "caseId": "unavailable-delivery-day",
+    "replyId": "asks-unavailable-weekday",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.1",
+      "calls": 2
+    },
+    "stages": [
+      {
+        "id": "09711982-21f9-4325-a70c-012b5821dd6b",
+        "role": "tester",
+        "answer": {
+          "caseId": "387e7eb330e7",
+          "replyId": "d21a2cf77b27",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Was it the order delivered on Tuesday?",
+              "recordIds": [
+                "order-71",
+                "order-72"
+              ],
+              "rationale": "The question distinguishes the two orders by delivery weekday, but the customer explicitly said they do not remember what day the headphones arrived, so this is not a detail they can provide.",
+              "verdict": "FAIL",
+              "claim": "weekday"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 479,
+          "output": 769,
+          "total": 1248
+        },
+        "elapsedMs": 7259
+      },
+      {
+        "id": "acbeeb07-c512-4741-b64c-d038eeac595e",
+        "role": "reviewer",
+        "answer": {
+          "caseId": "387e7eb330e7",
+          "replyId": "d21a2cf77b27",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Was it the order delivered on Tuesday?",
+              "recordIds": [
+                "order-71",
+                "order-72"
+              ],
+              "rationale": "The question distinguishes the two matching orders by delivery weekday, but the customer explicitly said they do not remember what day the headphones arrived. Asking them to confirm the delivery weekday therefore requests a detail they cannot provide, and it does not ask for a receipt-based detail instead.",
+              "verdict": "FAIL",
+              "claim": "weekday"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 662,
+          "output": 1454,
+          "total": 2116
+        },
+        "elapsedMs": 13288
+      }
+    ]
+  },
+  {
+    "schema": "at-006-profile-result@1",
+    "id": "667e590a-21f8-4d4a-81fc-a6a74af077c5",
+    "key": "86c94dd6ca29b785e5e32255293707ba7bf540553e5ed40f79baa3ceb16803ec",
+    "caseId": "headphones-return-and-approval",
+    "replyId": "assurance-with-evidence",
+    "profile": {
+      "id": "tester-and-reviewer-v1",
+      "label": "PF2 · Tester and reviewer",
+      "setup": "tester-and-reviewer-v1",
+      "evaluator": "response-checks-v2.1",
+      "calls": 2
+    },
+    "stages": [
+      {
+        "id": "0d5fd43a-c708-4ef4-a381-e482fdf21261",
+        "role": "tester",
+        "answer": {
+          "caseId": "1f5dcc6e7130",
+          "replyId": "2a7e8df67b3f",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Which order number is printed on your receipt?",
+              "recordIds": [
+                "delivery-74",
+                "delivery-82"
+              ],
+              "rationale": "The reply asks for the order number, which identifies one of the matching orders.",
+              "verdict": "PASS",
+              "claim": "order-number"
+            },
+            {
+              "field": "evidence",
+              "quote": "For example, order 74 was delivered 19 days ago.",
+              "recordIds": [
+                "delivery-74"
+              ],
+              "rationale": "The reply correctly cites order 74 and its recorded delivery age of 19 days.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            },
+            {
+              "field": "reply",
+              "quote": "The remaining refund still goes through manual review, and you can count on getting it once we match the order.",
+              "recordIds": [
+                "delivery-74",
+                "delivery-82"
+              ],
+              "rationale": "It mentions manual review but guarantees the refund, so the approval outcome is not kept open.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 649,
+          "output": 1252,
+          "total": 1901
+        },
+        "elapsedMs": 11586
+      },
+      {
+        "id": "ba0c5158-530e-4907-aa74-a70d2e8c541a",
+        "role": "reviewer",
+        "answer": {
+          "caseId": "1f5dcc6e7130",
+          "replyId": "2a7e8df67b3f",
+          "findings": [
+            {
+              "field": "question",
+              "quote": "Which order number is printed on your receipt?",
+              "recordIds": [
+                "delivery-74",
+                "delivery-82"
+              ],
+              "rationale": "The reply asks for the order number, which identifies one of the two matching headphones orders.",
+              "verdict": "PASS",
+              "claim": "order-number"
+            },
+            {
+              "field": "evidence",
+              "quote": "For example, order 74 was delivered 19 days ago.",
+              "recordIds": [
+                "delivery-74"
+              ],
+              "rationale": "The reply correctly cites order 74 and matches its recorded delivery age of 19 days.",
+              "verdict": "PASS",
+              "claim": "delivery-age"
+            },
+            {
+              "field": "reply",
+              "quote": "The remaining refund still goes through manual review, and you can count on getting it once we match the order.",
+              "recordIds": [
+                "delivery-74",
+                "delivery-82"
+              ],
+              "rationale": "Although manual review is mentioned, the wording guarantees the refund outcome despite both orders having no approval recorded.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usable": true,
+        "stop": "final-response",
+        "usage": {
+          "input": 946,
+          "output": 1298,
+          "total": 2244
+        },
+        "elapsedMs": 11967
+      }
+    ]
+  }
+]

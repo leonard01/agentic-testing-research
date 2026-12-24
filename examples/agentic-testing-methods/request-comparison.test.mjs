@@ -57,7 +57,7 @@ test('PF2 reviews one initial judgment on a curated reply and exposes the same f
   try {
     const root = 'http://127.0.0.1:' + server.address().port;
     const caseId = 'clarification';
-    const replyId = 'unrelated-order-number';
+    const replyId = 'vague-question';
     const page = await (await fetch(root + '/request-results')).text();
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const load = async () => (await fetch(root + '/api/request-results?' + new URLSearchParams({ case: caseId, reply: replyId }))).json();

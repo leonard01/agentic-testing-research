@@ -91,6 +91,8 @@ The **Known testing profile blind spots** section explains what each profile can
 
 ## AT-006 request results
 
+In **Run tests**, choose a complexity level, a testing profile, and then a case. The Case selector marks verified false passes and false fails for the selected profile. A reply enters this comparison when a simpler profile gives a false verdict and PF2 matches the independent reference on that same reply. Level 2 demonstrates PF0 errors that PF1 and PF2 both catch. Level 3 is reserved for demonstrated errors in current PF1 that PF2 catches. Earlier evaluator results remain available through the saved examples.
+
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
 Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count to evaluate the existing reply. PF1 uses one call. PF2 uses that same tester finding and adds one reviewer call. The reviewer receives the original evidence and the tester's finding in a separate conversation. Reference outcomes stay in the report. PF1 and PF2 use the same deterministic evidence checks. On a curated reply, you can run PF2 live and see PF1 scored from the same initial finding.

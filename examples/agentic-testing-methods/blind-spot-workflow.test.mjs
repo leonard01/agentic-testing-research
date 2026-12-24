@@ -54,6 +54,14 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.deepEqual(members(1), ['distinct-delivery-days', 'refund-boundary-label']);
     assert.equal(members(2).length, 6);
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
+    const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
+    assert.deepEqual(comparisonCases.map(({ id }) => id),
+      ['clarification', 'headphones-return-and-approval', 'unavailable-delivery-day']);
+    assert(comparisonCases.every(({ comparisonLevel }) => comparisonLevel === 2));
+    const clarification = comparisonCases.find(({ id }) => id === 'clarification');
+    assert(clarification.verificationIssues['decision-only'].some(({ assessment }) => assessment === 'False pass'));
+    assert.equal(clarification.verificationIssues[profileId].length, 0);
+    assert.deepEqual(clarification.comparisonReplies, ['unrelated-order-number']);
     assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 12);
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
@@ -81,6 +89,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     };
     const saved = await submit({ mode: 'saved', replyId: 'assurance-with-evidence' });
     assert.equal(saved.checks[2].reference.status, 'FAIL');
+    assert.equal(saved.capturedLive, true);
     assert.equal(calls.length, 0);
     await submit({ mode: 'live' }, 403);
     assert.equal(calls.length, 0);

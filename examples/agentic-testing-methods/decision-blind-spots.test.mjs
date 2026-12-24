@@ -67,6 +67,7 @@ test('Run tests includes the saved cases, preserves old links, and keeps fresh-c
     const page = await (await fetch(origin + '/')).text();
     assert.match(page, /<h1>Run tests<\/h1>/);
     assert.match(page, /id="blind-spot-case"/);
+    assert.match(page, /name="case-complexity"[\s\S]*id="blind-spot-profile"[\s\S]*id="blind-spot-case"/);
     assert.match(page, /<summary>Advanced setup<\/summary>/);
     assert.match(page, /id="run-form"/);
     const menu = await (await fetch(origin + '/api/classification')).json();

@@ -100,21 +100,23 @@
           <fieldset class="case-levels" aria-describedby="case-level-description">
             <legend>Complexity level</legend>
             <div class="case-level-options">
-              <label><input type="radio" name="case-complexity" value="1" checked> Level 1</label>
-              <label><input type="radio" name="case-complexity" value="2"> Level 2</label>
+              <label><input type="radio" name="case-complexity" value="1"> Level 1</label>
+              <label><input type="radio" name="case-complexity" value="2" checked> Level 2</label>
               <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
             </div>
             <p class="muted" id="case-level-description" role="status"></p>
           </fieldset>
-          <label for="blind-spot-case">Case</label>
-          <select id="blind-spot-case" disabled><option value="">Select a case</option></select>
-          <p class="muted" data-case-request hidden></p>
-          <p class="muted" data-case-known-gap hidden></p>
         </div>
         <div>
           <label for="blind-spot-profile">Testing profile</label>
           <select id="blind-spot-profile" disabled><option value="">Select a testing profile</option></select>
           <p class="muted" data-profile-description hidden></p>
+        </div>
+        <div>
+          <label for="blind-spot-case">Case</label>
+          <select id="blind-spot-case" disabled><option value="">Select a testing profile first</option></select>
+          <p class="muted" data-case-request hidden></p>
+          <p class="muted" data-case-known-gap hidden></p>
         </div>
         <div>
           <label for="blind-spot-source">Reply source</label>
