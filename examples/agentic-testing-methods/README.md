@@ -2,7 +2,7 @@
 
 **What can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.
 
-These scripts and the browser UI support experiments in [Agentic Testing Research](../../README.md). Use them to replay both successful checks and missed defects. The [roadmap](../../ROADMAP.md#research-evidence-and-the-future-client-demo) describes how selected findings could later support a separate client demo project.
+These scripts and the browser UI support experiments in the [Agentic Testing Research POC](../../README.md). Use them to replay both successful checks and missed defects. The [roadmap](../../ROADMAP.md#research-evidence-and-follow-on-work) explains how to carry reproducible findings and open questions into follow-on research.
 
 ## Run offline
 

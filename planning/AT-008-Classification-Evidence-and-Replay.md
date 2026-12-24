@@ -4,11 +4,11 @@
 
 ## Goal
 
-Make it possible to reproduce a Classification comparison, inspect the evidence and find mistakes in the testing process. Use the same saved reply to examine what the decision check omits, what each testing agent catches and where both agents can be wrong. The [future client demo](../ROADMAP.md#research-evidence-and-the-future-client-demo) will have its own project.
+Make it possible to reproduce a Classification comparison, inspect the evidence and find mistakes in the testing process. Use the same saved reply to examine what the decision check omits, what each testing agent catches and where both agents can be wrong.
 
 ## Verification
 
-The [AT-008 pilot revision](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) records the implementation and [pilot evidence](https://github.com/leonard01/agentic-testing-research/blob/fc09a3e1f7af9347e4b7575c39518a3e760702ae/planning/AT-008-Client-Demo-Fixes.md#verification) separately from the examples on main. For T08, PF1 and PF2 both passed a question about Tuesday with an unknown second delivery day. The receipt-number control passed correctly. Three provider calls were rate-limited and left checks unresolved. The pilot supplied a discovery example. Independent reference review and fresh confirmation remain outstanding.
+The [AT-008 pilot revision](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) records the implementation separately from the examples on main. For T08, PF1 and PF2 both passed a question about Tuesday with an unknown second delivery day. The receipt-number control passed correctly. Three provider calls were rate-limited and left checks unresolved. The pilot supplied a discovery example. Independent reference review and fresh confirmation remain outstanding.
 
 The [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) is the next implementation priority. Use these comparisons as inputs for its first review. Keep the observed verification groups separate from [the configured case dimensions](https://github.com/leonard01/agentic-testing-research/issues/11).
 

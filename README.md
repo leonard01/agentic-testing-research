@@ -1,8 +1,8 @@
 # Agentic Testing Research
 
-**How do we know when a testing agent is good enough to assess another agent?** This early research project develops and tests ways to answer that question. We start with fictional customer support and work towards a general-purpose conversational service.
+**How do we know when a testing agent is good enough to assess another agent?** This research proof of concept explores that question in fictional customer support. It lays the groundwork for a broader research project that will test these methods on progressively more capable agents, up to a general-purpose conversational service.
 
-The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. **A future client demo will be a separate project.** Once the methods have been tested, it can use selected, reproducible findings to explain a business risk, the testing options and the limits of the evidence.
+The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
 **Current experiment — [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
@@ -18,7 +18,7 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 | **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
 | [**PF2 · Tester and reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A second agent reviews the PF1 tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
 
-The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Client-Demo-Fixes.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
+The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
 <a id="cases-in-the-demo"></a>
 
@@ -65,7 +65,7 @@ Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&
 
 The saved examples run offline without a model account. They include scripted findings and findings captured from live evaluations of fictional data. Replaying a saved judgment makes it inspectable. Only a fresh assessment can tell us whether the same error recurs.
 
-For a client trial, agree the requirements and reference outcomes first. Select objective checks for facts that can be verified and use a tester for contextual judgments. Run a fixed set of requests against the release candidate, retain its original replies and evidence, and review disagreements, unclear outcomes and suspect passes before using results as a release signal.
+Before running a comparison, agree the requirements and reference outcomes. Use objective checks for verifiable facts and a tester for contextual judgments. Run the profiles on a fixed set of replies, retain the original evidence, and review disagreements, unclear outcomes and suspect passes before drawing conclusions.
 
 ## Design for practical testing
 
@@ -73,9 +73,11 @@ For a refund request, a rule can check the delivery date against the policy. A t
 
 In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-replies), the reviewer used an additional 8,815 tokens and changed none of the six requirement verdicts. That is a reason to investigate where review helps. Four replies cannot establish its general value.
 
-Compare practical rules and testing agents on the same evidence. Check their judgments against independent references, repeat the comparison and test unseen case families. Count errors corrected and introduced, unchecked requirements and uncertainty. Weigh the benefit against runtime, token usage, human review, setup and maintenance. The aim is to identify the simplest adequate method for a defined risk and recognise when the evidence is too thin to choose.
+Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.
 
-The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-the-future-client-demo) explains how a person or an AI agent could verify a finding and how we will decide what belongs in the future demo.
+Before adding another tester, try a general improvement to the simpler profile. A longer prompt can be practical if it stays stable as cases change. Recurring case-specific instructions and regressions are reasons to test an architecture change. Compare improved PF1, PF2 and proposed PF3 on the same unseen case families at a comparable budget. Measure both the errors corrected and the errors introduced, alongside runtime, token usage, human review, setup and maintenance. Keep the simplest profile that meets the agreed criteria. [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8)
+
+The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-follow-on-work) explains how to verify a finding and decide what can inform follow-on research.
 
 ## Explore the project
 
