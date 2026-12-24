@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { replayDemoControls } from './at008-controls.mjs';
-import { compareRequest, executeFreshAttempt } from './request-comparison.mjs';
+import { compareRequest, executeFreshAttempt, livePairPatterns } from './request-comparison.mjs';
 import { pairedPatterns } from './tester-reviewer.mjs';
 
 test('AT-008 controls distinguish shared misses, new false fails, and deterministic defects', () => {
@@ -21,6 +21,14 @@ test('AT-008 controls distinguish shared misses, new false fails, and determinis
   assert.equal(result.conversation.current.steps[0].decision.status, 'PASS');
   assert.equal(result.conversation.current.steps[0].grounding.status, 'PASS');
   assert.equal(result.conversation.current.steps[0].messageConsistency.status, 'FAIL');
+});
+
+test('the bundled T08 finding appears as a shared error without adding a second independent pair', () => {
+  const observations = livePairPatterns();
+  assert.equal(observations.patterns.some(({ caseId, replyId, pattern }) =>
+    caseId === 'unknown-delivery-weekday' && replyId === 'weekday-unknown-a' && pattern === 'Shared error'), true);
+  assert.equal(observations.repeated.some(({ replyId, distinctPairs }) =>
+    replyId === 'weekday-unknown-a' && distinctPairs === 1), false);
 });
 
 test('five pairs preserve unique trials and exact parentage; replay is free and stale configuration is rejected', async () => {

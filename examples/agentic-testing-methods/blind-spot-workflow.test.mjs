@@ -56,10 +56,14 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(members(2).length, 6);
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
     const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
-    assert.equal(comparisonCases.length, 11);
+    assert.equal(comparisonCases.length, 12);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 9);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 1).length, 2);
-    assert(!comparisonCases.some(({ comparisonLevel }) => comparisonLevel === 3));
+    assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 3).map(({ id }) => id),
+      ['unknown-delivery-weekday']);
+    const weekday = comparisonCases.find(({ id }) => id === 'unknown-delivery-weekday');
+    assert(weekday.verificationIssues[profileId].some(({ assessment }) => assessment === 'False pass'));
+    assert(weekday.verificationIssues[testerReviewerId].some(({ assessment }) => assessment === 'False pass'));
     const pending = comparisonCases.find(({ id }) => id === 'pending-review');
     assert.equal(pending.comparisonLevel, 2);
     assert.equal(pending.comparisonReplies.length, 0);
@@ -157,7 +161,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
   }
 });
 
-test('Level 3 requires live corrections from two distinct initial tester calls on the same reply', () => {
+test('legacy whole-reply assessments do not establish a current Level 3 result', () => {
   const caseId = 'clarification';
   const replyId = 'unrelated-order-number';
   const paired = (runId, testerCallId) => [

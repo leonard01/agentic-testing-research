@@ -22,9 +22,9 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 | --- | --- |
 | **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
 | **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
-| **3** | Two distinct live pairs must correct the same PF1 requirement error on the same reply, with no new reviewer error in either pair. |
-| **4** | A shared failure observed in a live pair. |
-| **5** | A reviewer regression observed in a live pair. |
+| **3** | A live PF1 run missed a requirement or rejected a valid one. The report shows what PF2 did with the same reply. |
+
+A repeatable PF2 improvement requires two distinct live pairs that correct the same PF1 error on the same reply without introducing a new error. Shared failures and reviewer regressions appear in the report.
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 

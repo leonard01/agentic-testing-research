@@ -182,7 +182,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const response = await fetch('/api/blind-spots', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
-  const atLevel = (item, level) => level < 4 ? item.comparisonLevel === level : item.observedLevels.includes(level);
+  const atLevel = (item, level) => item.comparisonLevel === level;
   for (const counter of root.querySelectorAll('[data-help-case-level]')) {
     const level = Number(counter.dataset.helpCaseLevel);
     const count = menu.cases.filter((item) => atLevel(item, level)).length;
@@ -256,7 +256,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const patternBox = by('[data-case-patterns]');
     patternBox.replaceChildren(...livePatterns.map(({ caseId, replyId, runId, field, pattern }) => {
       const link = element('a', pattern + ' · ' + field);
-      link.href = '/request-results?' + new URLSearchParams({ case: caseId, reply: replyId, attempt: runId });
+      const params = new URLSearchParams({ case: caseId, reply: replyId });
+      if (runId) params.set('attempt', runId);
+      link.href = '/request-results?' + params;
       const row = element('p');
       row.append(link);
       return row;

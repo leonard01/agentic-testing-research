@@ -115,8 +115,6 @@
               <label><input type="radio" name="case-complexity" value="1"> Level 1</label>
               <label><input type="radio" name="case-complexity" value="2" checked> Level 2</label>
               <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
-              <label><input type="radio" name="case-complexity" value="4"> Level 4 · Shared failure</label>
-              <label><input type="radio" name="case-complexity" value="5"> Level 5 · Reviewer regression</label>
             </div>
             <p class="muted" id="case-level-description" role="status"></p>
           </fieldset>
@@ -180,11 +178,7 @@
           <dt>Level 2<span data-help-case-level="2"></span></dt>
           <dd>Cases with a known false verdict, such as PF0 accepting the right label when the reply cites the wrong order.</dd>
           <dt>Level 3<span data-help-case-level="3"></span></dt>
-          <dd>A case qualifies when two independent live pairs correct the same PF1 requirement error on the same reply, with no new reviewer error in either pair.</dd>
-          <dt>Level 4 · Shared failure<span data-help-case-level="4"></span></dt>
-          <dd>Both profiles got the same requirement wrong in a live pair.</dd>
-          <dt>Level 5 · Reviewer regression<span data-help-case-level="5"></span></dt>
-          <dd>PF2 got a requirement wrong after PF1 got it right. Levels 4 and 5 are observed patterns and a case can show both.</dd>
+          <dd>A live PF1 assessment got a requirement wrong. The report shows whether PF2 caught the error, shared it, or introduced another error. A repeatable PF2 improvement requires two independent pairs that correct the same error without introducing a new one.</dd>
         </dl>
         <p>Every profile shows the same case list at each level. A case’s failure label reflects results from the selected profile.</p>
       </section>

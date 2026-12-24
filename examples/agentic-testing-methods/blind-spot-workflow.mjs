@@ -17,11 +17,9 @@ const profiles = [
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
 ];
 const complexityLevels = [
-  { id: 1, description: 'Baseline cases with no confirmed verification failures in the current profiles.' },
-  { id: 2, description: 'Cases with a known verification failure. Some still need a live comparison across profiles.' },
-  { id: 3, description: 'PF2 corrected the same requirement error in two distinct current live pairs without introducing a new error.' },
-  { id: 4, description: 'Observed shared failure. PF1 and PF2 got the same requirement wrong.' },
-  { id: 5, description: 'Observed reviewer regression. PF2 got a requirement wrong after PF1 got it right.' },
+  { id: 1, description: 'Baseline cases with no observed verification failure in the current profiles.' },
+  { id: 2, description: 'Cases that expose a gap in PF0. PF1 can assess the reply requirements that PF0 leaves unchecked.' },
+  { id: 3, description: 'Cases where PF1 has made a live verification error. The results show whether PF2 corrected it or shared it.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
 export const liveAgent = { id: 'live-classifier-v1', label: 'Live requests', version: 'v1' };
@@ -129,13 +127,15 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
       && assessment === 'Matches reviewed outcome').map(({ replyId }) => replyId));
     const harder = pairEvidence.repeated.filter(({ caseId }) => caseId === item.id).map(({ replyId }) => replyId);
     item.livePatterns = pairEvidence.patterns.filter(({ caseId }) => caseId === item.id);
-    item.observedLevels = [item.livePatterns.some(({ pattern }) => pattern === 'Shared error') ? 4 : null,
-      item.livePatterns.some(({ pattern }) => pattern === 'Introduced error') ? 5 : null].filter(Boolean);
+    const testerIssues = item.livePatterns.filter(({ pattern }) => ['Shared error', 'Corrected error', 'PF1 error'].includes(pattern));
+    item.verificationIssues[profileId].push(...testerIssues.map((issue) => ({ ...issue, assessment: issue.direction })));
+    item.verificationIssues[testerReviewerId].push(...item.livePatterns.filter(({ pattern }) => ['Shared error', 'Introduced error'].includes(pattern))
+      .map((issue) => ({ ...issue, assessment: issue.direction })));
     const easier = item.verificationIssues['decision-only'].filter(
       ({ replyId }) => reviewed.has(replyId) && testerMatched.has(replyId));
     const hasIssues = Object.values(item.verificationIssues).some((issues) => issues.length > 0);
-    item.comparisonLevel = harder.length ? 3 : !item.hasRequirements || newResearchCase ? null : hasIssues ? 2 : 1;
-    item.comparisonReplies = [...new Set([...harder, ...easier.map(({ replyId }) => replyId)])];
+    item.comparisonLevel = harder.length || testerIssues.length ? 3 : !item.hasRequirements || newResearchCase ? null : hasIssues ? 2 : 1;
+    item.comparisonReplies = [...new Set([...harder, ...testerIssues.map(({ replyId }) => replyId), ...easier.map(({ replyId }) => replyId)])];
   }
   return { cases: [...cases.values()], profiles, complexityLevels, knownBlindSpots: examples, pairEvidence,
     liveEnabled: typeof adapter?.run === 'function',

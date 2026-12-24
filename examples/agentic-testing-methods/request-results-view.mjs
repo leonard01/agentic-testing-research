@@ -163,7 +163,6 @@ export async function mountRequestResults(root, nonce) {
   const type = by('[data-type]');
   const instruction = by('[data-instruction]');
   const data = by('[data-data]');
-  const pattern = by('[data-pattern]');
   const request = by('[data-case]');
   const reply = by('[data-reply]');
   const status = by('[data-status]');
@@ -208,8 +207,7 @@ export async function mountRequestResults(root, nonce) {
   function filter(preferred) {
     const matching = menu.cases.filter((item) => (!type.value || item.responseType === type.value)
       && (!instruction.value || item.instructionLevel === Number(instruction.value))
-      && (!data.value || item.dataLevel === Number(data.value))
-      && (!pattern.value || menu.pairEvidence.patterns.some((row) => row.caseId === item.id && row.pattern === pattern.value)));
+      && (!data.value || item.dataLevel === Number(data.value)));
     const selected = matching.find(({ id }) => id === preferred);
     const shown = limitCaseOptions(matching, selected);
     request.replaceChildren(...shown.map(({ id, title }) => new Option(title, id)));
@@ -272,11 +270,14 @@ export async function mountRequestResults(root, nonce) {
       trials.append(el('h2', 'Paired assessments'),
         el('p', 'Refresh PF1 on this exact reply, then choose the saved finding for a separate PF2 review.'));
       const live = menu.pairEvidence;
-      trials.append(el('p', live.eligibleAttempts + ' scorable live reviews across ' + live.distinctPairs
-        + ' distinct pairs, ' + live.distinctReplies + ' replies and ' + live.distinctCaseFamilies + ' case families.', 'muted'));
+      trials.append(el('p', live.eligibleAttempts + ' scorable local live reviews across ' + live.distinctPairs
+        + ' distinct pairs, ' + live.distinctReplies + ' replies and ' + live.distinctCaseFamilies + ' case families.'
+        + (live.capturedPairs ? ' One additional captured live pair is bundled for inspection.' : ''), 'muted'));
       for (const item of live.patterns.filter(({ caseId, replyId }) => caseId === comparison.request.caseId && replyId === comparison.reply.id)) {
         const link = el('a', item.pattern + ' · ' + item.field + ' · ' + item.direction);
-        link.href = '/request-results?' + new URLSearchParams({ case: item.caseId, reply: item.replyId, attempt: item.runId });
+        const params = new URLSearchParams({ case: item.caseId, reply: item.replyId });
+        if (item.runId) params.set('attempt', item.runId);
+        link.href = '/request-results?' + params;
         const row = el('p');
         row.append(link);
         trials.append(row);
@@ -350,14 +351,14 @@ export async function mountRequestResults(root, nonce) {
     } catch (error) {
       message = error.message;
     } finally {
-      for (const control of [type, instruction, data, pattern, request]) control.disabled = false;
+      for (const control of [type, instruction, data, request]) control.disabled = false;
       running = false;
       await load(selectedReply, attempt);
       if (message) status.textContent = message;
     }
   }
 
-  for (const control of [type, instruction, data, pattern]) control.addEventListener('change', () => {
+  for (const control of [type, instruction, data]) control.addEventListener('change', () => {
     filter(request.value);
     void load();
   });

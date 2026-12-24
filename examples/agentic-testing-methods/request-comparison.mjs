@@ -200,8 +200,26 @@ export function liveVerificationObservations(history = archive()) {
 }
 
 export function livePairPatterns(history = archive()) {
-  return pairedPatterns(history.filter((item) => item.schema === 'at-008-attempt@1'
-    && item.result.profile.evaluator === evaluatorV3));
+  const attempts = history.filter((item) => item.schema === 'at-008-attempt@1'
+    && item.result.profile.evaluator === evaluatorV3);
+  const observations = pairedPatterns(attempts);
+  const fingerprint = ({ stages }) => snapshotKey(stages.map(({ answer, usage, elapsedMs }) => ({ answer, usage, elapsedMs })));
+  const alreadyRecorded = new Set(attempts.filter(({ kind }) => kind === 'review').map(({ result }) => fingerprint(result)));
+  // The bundled capture is evidence of an observed failure even in a clean
+  // checkout. Replaying it never adds an independent trial.
+  const capture = history.find(({ id, result }) => id === sharedFailureCapture.id && result?.capturedLive
+    && result.profile.evaluator === evaluatorV3 && !alreadyRecorded.has(fingerprint(result)));
+  const capturedPatterns = capture?.result.checks
+    .filter(({ verification }) => ['Shared error', 'Introduced error'].includes(verification))
+    .map(({ field, verification, reviewerError }) => ({ caseId: capture.caseId, replyId: capture.replyId,
+      field, pattern: verification, direction: reviewerError, source: 'Captured live' })) ?? [];
+  const testerOnly = attempts.filter(({ kind, result, stage }) => kind === 'tester' && stage.usable
+    && !result.headline.cannotComplete).flatMap(({ id, stage, caseId, replyId, result }) =>
+    result.checks.filter(({ field, verdict, reference }) => ['PASS', 'FAIL'].includes(reference?.status)
+      && ['PASS', 'FAIL'].includes(verdict?.status) && verdict.status !== reference.status
+      && !observations.patterns.some((row) => row.testerCallId === stage.id && row.field === field)).map(({ field, verdict }) =>
+      ({ caseId, replyId, field, runId: id, pattern: 'PF1 error', direction: verdict.status === 'PASS' ? 'False pass' : 'False fail' })));
+  return { ...observations, capturedPairs: capture ? 1 : 0, patterns: [...observations.patterns, ...capturedPatterns, ...testerOnly] };
 }
 
 function frozenSettings(adapter, input) {
