@@ -1,6 +1,6 @@
 # AT-006 — Compare testing results by request
 
-**Status** Implemented on the feature branch. Offline and test-adapter verification complete.
+**Status** Request comparison is on `main`. Case grouping is planned.
 
 **Related work** [AT-004 Blind spot demo](AT-004-Clarification-Scoring-Blind-Spot.md) · [AT-005 Testing profiles](AT-005-Evaluation-Comparison-Suite.md)
 
@@ -13,6 +13,22 @@ As a user, I want to open a customer request and compare how every testing profi
 Every demo request has an assigned agent-under-test profile. Use existing profile IDs and display labels. Custom names are outside this ticket. Save the profile version, instructions, data and response type with the run so the user can see exactly what the agent received.
 
 A request may have several saved replies, including a curated example or a fresh agent response. Identify their source. The user chooses one reply and sees it alongside every testing profile's result for that exact reply. Keep fresh runs as separate replies so a change in the agent's answer is visible independently of a change in testing method.
+
+## Case groups in Configure run
+
+In **Blind spots → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Keep the existing instruction and data complexity settings independent.
+
+These groups describe observed behaviour on saved replies with reference outcomes. Use the existing **Decision only** profile and **One tester · v1** for the initial grouping. Show the versions used so that a newer profile's performance can be compared without rewriting earlier findings.
+
+| Radio option | Grouping rule | Initial example |
+| --- | --- | --- |
+| **Level 1** | Every saved reply in the case has a verified decision-only result that agrees with its reference. No confirmed testing-agent error has been observed for the designated profile. | Check the inclusive day-30 boundary. A correct rejection of a bad reply counts as a matching result. |
+| **Level 2** | Decision only has a confirmed false pass or false fail. One tester · v1 matches the references on the same saved replies. | Preserve uncertainty during review. The decision-only profile passes a reply that promises an unapproved refund. |
+| **Level 3** | One tester · v1 has a confirmed false pass or false fail. | Identify the order. Its unrelated-purchase example exposes the deterministic override in the testing-agent profile. |
+
+Evaluate Level 3 first so a case with verified errors in both profiles appears in one group. Missing, unsupported or unresolved results do not count as a verified match or a confirmed error. If the evidence is insufficient to assign a group, explain why and keep it out of the three verified groups. A fresh reply can still pass in any group.
+
+The initial saved replay gives two cases at Level 1, six at Level 2 and one at Level 3. Keep the rules and membership together so new groups can be introduced without changing what Levels 1–3 mean.
 
 ## Results view
 
@@ -38,3 +54,4 @@ Treat each published pairing of testing-agent setup and deterministic evaluator 
 - [ ] Switch between two replies to the same request. Show each reply's own results and preserve the original reply and results when adding a fresh run.
 - [ ] Show meaningful differences at requirement level, with the testing profile's explanation and any available reviewed outcome. Users can understand a known gap without inspecting raw traces.
 - [ ] Compare two published versions of a profile when available. Show the testing-agent setup and evaluator version for each, and retain the original verdicts and known limitations alongside the newer results.
+- [ ] In Configure run, place the three keyboard-accessible radio buttons directly above Case. Verify that each level shows only its cases, that a case with errors in both profiles appears only at Level 3, and that changing levels clears an incompatible selected case and reply.
