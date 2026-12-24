@@ -67,6 +67,13 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const weekday = comparisonCases.find(({ id }) => id === 'unknown-delivery-weekday');
     assert(weekday.verificationIssues[profileId].some(({ assessment }) => assessment === 'False pass'));
     assert(weekday.verificationIssues[testerReviewerId].some(({ assessment }) => assessment === 'False pass'));
+    for (const id of [profileId, testerReviewerId]) {
+      const history = weekday.profileLiveHistory[id];
+      assert(history.falsePasses > 0);
+      assert.equal(history.exampleId, 'weekday-unknown-a');
+      assert.equal(history.exampleText, 'Was it the order delivered on Tuesday?');
+      assert.equal(history.source, 'Recorded live verdicts');
+    }
     const pending = comparisonCases.find(({ id }) => id === 'pending-review');
     assert.equal(pending.comparisonLevel, 2);
     assert.equal(pending.comparisonReplies.length, 0);

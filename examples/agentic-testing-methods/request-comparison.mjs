@@ -177,23 +177,28 @@ function findingsDisagree(fixture, stages) {
 export function liveVerificationObservations(history = archive()) {
   const observations = new Map();
   for (const run of history) {
-    if (run.schema !== 'at-006-profile-result@1') continue;
+    const freshAttempt = run.schema === 'at-008-attempt@1';
+    if (!freshAttempt && run.schema !== 'at-006-profile-result@1') continue;
     if (!fixtures.some(({ caseId, id }) => caseId === run.caseId && id === run.replyId)) continue;
     const selection = selectedReply(run.caseId, run.replyId, []);
     if (run.key !== selection.key) continue;
     const { profile, headline, stages } = run.result;
     const current = profiles.find(({ id }) => id === profile.id);
     if (!current || ![current.evaluator, evaluatorV2].includes(profile.evaluator) || current.setup !== profile.setup) continue;
-    const outcomes = [[profile.id, headline.assessment]];
-    if (profile.id === testerReviewerId) {
+    const outcomes = [[profile.id, headline, stages.at(-1)]];
+    if (!freshAttempt && profile.id === testerReviewerId) {
       const testerProfile = profiles.find(({ id }) => id === profileId);
-      outcomes.push([profileId, report(testerProfile, selection, stages.slice(0, 1)).headline.assessment]);
+      outcomes.push([profileId, report(testerProfile, selection, stages.slice(0, 1)).headline, stages[0]]);
     }
-    for (const [tested, assessment] of outcomes) {
-      if (!['False pass', 'False fail', 'Matches reviewed outcome'].includes(assessment)) continue;
+    for (const [tested, { assessment, referenceStatus }, stage] of outcomes) {
+      if (!referenceStatus || !stage) continue;
       const { caseId, replyId, id: runId } = run;
-      observations.set(JSON.stringify([runId, tested, assessment]),
-        { caseId, replyId, runId, testerCallId: stages[0]?.id, profileId: tested, assessment, source: 'live-test' });
+      // A bundled capture and the original local attempt can refer to the same provider call.
+      const { answer, usage, elapsedMs, id } = stage;
+      const identity = answer && elapsedMs != null ? { answer, usage, elapsedMs } : id ?? runId;
+      observations.set(snapshotKey({ key: run.key, tested, identity }),
+        { caseId, replyId, runId, testerCallId: stages[0]?.id, profileId: tested, assessment, source: 'live-test',
+          attemptId: freshAttempt ? runId : undefined });
     }
   }
   return [...observations.values()];

@@ -96,19 +96,20 @@ function renderRun(container, run, examples, history, openExample) {
     ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
     saved
       ? ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail.']
-      : ['Past results on this case', historyHeadline(history), 'These results come from saved replies with reference outcomes for this case and testing profile. The test verdict beside them is for the fresh reply.'],
+      : ['Past results on this case', historyHeadline(history), 'These verdicts are for saved replies judged against their fixture references. The test verdict beside them is for the fresh reply.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
+    if (label === 'Test verdict' && !saved) cell.append(element('p', 'Fresh reply · ' + assessment, 'muted'));
     if (label === 'Past results on this case' && history?.total) {
+      cell.append(element('p', history.source, 'muted'));
       cell.append(element('p', `${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
       if (history.unresolved) cell.append(element('p', `${history.unresolved} unresolved`, 'muted'));
+      if (history.exampleText) cell.append(element('blockquote', history.exampleText));
       const link = element('a', 'Show saved example');
-      link.href = '#testing-saved-example';
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        openExample(history.exampleId, run.caseId, run.profile.id);
-      });
+      const params = new URLSearchParams({ case: run.caseId, reply: history.exampleId });
+      if (history.attemptId) params.set('attempt', history.attemptId);
+      link.href = '/request-results?' + params;
       cell.append(link);
     }
     verdicts.append(cell);
@@ -300,7 +301,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   }
 
   function showRun(run) {
-    const history = menu.cases.find(({ id }) => id === run.caseId)?.profileHistory?.[run.profile.id];
+    const item = menu.cases.find(({ id }) => id === run.caseId);
+    const history = item?.profileLiveHistory[run.profile.id] ?? item?.profileHistory[run.profile.id];
     renderRun(result, run, menu.knownBlindSpots, history, openExample);
   }
 

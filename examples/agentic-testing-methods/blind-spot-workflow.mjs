@@ -46,14 +46,21 @@ function summarizeReplayHistory(replies, referenceDecisions, profile) {
       reply.baseline, checks, referenceDecisions.get(reply.id), labelOnly, true);
     return referenceStatus ? [{ id: reply.id, assessment }] : [];
   });
+  return summarizeHistory(verified, labelOnly ? 'Deterministic replay' : 'Scripted replay');
+}
+
+function summarizeHistory(verified, source) {
   const count = (assessment) => verified.filter((item) => item.assessment === assessment).length;
+  const example = verified.find(({ assessment }) => assessment === 'False pass' || assessment === 'False fail') ?? verified[0];
   return {
     matches: count('Matches reviewed outcome'),
     falsePasses: count('False pass'),
     falseFails: count('False fail'),
     unresolved: count('Not established'),
     total: verified.length,
-    exampleId: (verified.find(({ assessment }) => assessment === 'False pass' || assessment === 'False fail') ?? verified[0])?.id ?? null,
+    exampleId: example?.id ?? null,
+    ...(example?.attemptId ? { attemptId: example.attemptId } : {}),
+    source,
   };
 }
 
@@ -114,6 +121,14 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
       : caseComplexityLevel({ ...item.profileHistory, [profileId]: historicalTester },
         caseReplies.filter(({ split }) => split !== 'level-3-demo').length);
     const observations = liveObservations.filter(({ caseId }) => caseId === item.id);
+    item.profileLiveHistory = Object.fromEntries(profiles.flatMap(({ id }) => {
+      const rows = observations.filter(({ profileId }) => profileId === id)
+        .map(({ replyId, assessment, attemptId }) => ({ id: replyId, assessment, attemptId }));
+      if (!rows.length) return [];
+      const summary = summarizeHistory(rows, 'Recorded live verdicts');
+      const example = casesWithReplies.find(({ id }) => id === summary.exampleId)?.answer;
+      return [[id, { ...summary, exampleText: example?.question ?? example?.reply ?? null }]];
+    }));
     const wrong = (assessment) => ['False pass', 'False fail'].includes(assessment);
     item.verificationIssues = Object.fromEntries(profiles.map(({ id }) => [id, observations.filter(
       ({ profileId: tested, assessment }) => tested === id && wrong(assessment))]));
