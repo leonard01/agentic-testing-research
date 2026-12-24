@@ -1,6 +1,24 @@
 # Agentic Testing Research
 
-A cross-domain research project on how to test agents. The goal is to find which evaluation methods detect meaningful failures, how reliably they work, and what evidence supports a verdict.
+An early proof of concept for testing agentic services. We start with a fictional customer service agent that checks refund eligibility, asks clarifying questions and explains decisions using order records. The demo compares how different testing profiles assess the same reply and shows where each profile can produce a false pass or false fail.
+
+## Research direction
+
+We will increase the complexity of both the **agents under test** and the **requests they receive**. That means giving the agents more interacting rules, richer or conflicting records, and requests that combine tasks or unfold across several turns. At each step, we will look for reproducible failures and test which profile configurations catch them.
+
+A testing profile may use a deterministic evaluator, a single testing agent with deterministic checks, or several interconnected testing agents that assess a reply independently and confer when their findings differ. A deterministic evaluator can verify objective evidence, enforce the output contract and apply explicit verdict rules. We will compare those configurations on the same saved replies to see what each catches or misses and how much effort it takes to run and maintain.
+
+## Try the demo
+
+From the repository root, start the UI with Node.js 24.12 or later.
+
+```sh
+npm run ui
+```
+
+Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. One evaluator version turns a correct tester failure into a pass because the candidate orders have distinct numbers, even though the reply asks about an unrelated purchase. The next version retains the tester's finding and shows the verified fact separately. Use **Blind spots** for more examples and the evidence behind each result.
+
+Saved examples use fictional data and scripted tester findings. The demo runs offline without a model account. The [findings](FINDINGS.md) report the small live pilots separately and explain what remains untested.
 
 ## Design for practical testing
 
