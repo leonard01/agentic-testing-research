@@ -13,9 +13,9 @@ function details(label, ...content) {
   return node;
 }
 
-function headlineFields({ verdict, assessment }) {
+function headlineFields({ verdict, assessment, cannotComplete }) {
   const fields = el('div', undefined, 'headlines');
-  for (const [label, value] of [['Test verdict', verdict], ['Verdict assessment', assessment]]) {
+  for (const [label, value] of [['Test verdict', verdict], ['Verdict assessment', cannotComplete ? 'Unresolved' : assessment]]) {
     const field = el('div', undefined, 'headline');
     field.append(el('span', label, 'muted'), el('strong', value));
     fields.append(field);
@@ -32,30 +32,34 @@ function profileCard(result, comparison, menu, execute) {
   const { profile } = result;
   const card = el('article', undefined, 'panel');
   card.append(el('h3', profile.label), el('p', 'Tester setup ' + profile.setup + ' · Evaluator ' + profile.evaluator, 'muted'));
-  if (result.state !== 'complete') {
-    card.append(el('p', (result.state === 'unsupported' ? 'Unsupported' : 'Unrun') + ' · ' + result.reason));
-    if (result.state === 'unrun') {
-      const confirm = el('input');
-      confirm.type = 'checkbox';
-      const label = el('label');
-      label.append(confirm, document.createTextNode(' Confirm up to ' + result.calls + ' live testing ' +
-        (result.calls === 1 ? 'call' : 'calls') + ' · ' + menu.perCallLimit.toLocaleString() + ' tokens per call · no retries'));
-      const button = el('button', 'Run profile on this reply');
+  if (result.state !== 'complete') card.append(el('p', (result.state === 'unsupported' ? 'Unsupported' : 'Unrun') + ' · ' + result.reason));
+  const calls = result.liveCalls ?? (result.state === 'unrun' ? result.calls : 0);
+  if (calls) {
+    const confirm = el('input');
+    confirm.type = 'checkbox';
+    const label = el('label');
+    label.append(confirm, document.createTextNode(' Confirm up to ' + calls + ' live testing ' +
+      (calls === 1 ? 'call' : 'calls') + ' · ' + menu.perCallLimit.toLocaleString() + ' tokens per call · no retries'));
+    const button = el('button', 'Run profile on this reply');
+    button.disabled = true;
+    confirm.addEventListener('change', () => { button.disabled = !confirm.checked; });
+    button.addEventListener('click', () => {
+      if (!confirm.checked) return;
+      confirm.checked = false;
       button.disabled = true;
-      confirm.addEventListener('change', () => { button.disabled = !confirm.checked; });
-      button.addEventListener('click', () => {
-        if (!confirm.checked) return;
-        confirm.checked = false;
-        button.disabled = true;
-        void execute(profile.id);
-      });
-      card.append(label, button);
-    }
-    return card;
+      void execute(profile.id);
+    });
+    card.append(label, button);
   }
+  if (result.state !== 'complete') return card;
+  if (result.scripted) card.append(el('p', 'Scripted replay · The reviewer repeats the tester’s finding.', 'muted'));
   card.append(headlineFields(result.headline));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));
+  if (result.reviewSummary) {
+    const { effect, disagreements, unresolved } = result.reviewSummary;
+    card.append(el('p', effect + ' · ' + disagreements + ' disagreements · ' + unresolved + ' unresolved'));
+  }
   const report = details('Report and evidence');
   if (result.baseline) {
     report.append(el('p', 'Decision label · ' + result.baseline.decision.status + ' · Expected '
@@ -79,6 +83,12 @@ function profileCard(result, comparison, menu, execute) {
           check.review.status === check.reference.status ? 'Review resolved the disagreement in line with the saved reference.'
             : 'Review resolved the disagreement with the wrong verdict for the saved reference.'));
       }
+    } else if (check.reviewAction) {
+      section.append(verdictText('Initial profile check (PF1)', check.initialVerdict));
+      if (check.initialFinding) section.append(el('blockquote', check.initialFinding.quote),
+        el('p', 'Tester · ' + check.initialFinding.verdict + ' · ' + check.initialFinding.rationale
+          + (check.initialFinding.recordIds.length ? ' Records ' + check.initialFinding.recordIds.join(', ') + '.' : '')));
+      section.append(verdictText('Reviewer · ' + check.reviewAction, check.methods.agentOnly));
     } else if (check.methods?.agentOnly && check.verdict.source !== 'testing-agent') {
       section.append(verdictText('Original tester judgment', check.methods.agentOnly));
     }
@@ -91,10 +101,11 @@ function profileCard(result, comparison, menu, execute) {
     report.append(section);
   }
   if (result.stages.length) {
-    const cost = result.usage.map(({ role, usage, elapsedMs }) => el('p', role + ' · '
+    const cost = result.usage.map(({ role, usage, elapsedMs, reused }) => el('p', role + ' · ' + (reused ? 'saved call · ' : '')
       + (usage ? usage.input + ' input / ' + usage.output + ' output / ' + usage.total + ' total tokens' : 'no provider usage')
       + (elapsedMs === null ? '' : ' · ' + elapsedMs + ' ms')));
-    report.append(details('Tester requests, findings and usage', ...cost, el('pre', JSON.stringify(result.stages, null, 2))));
+    report.append(details('Tester requests, findings and usage', el('p', result.dispatched + ' provider calls for this result'),
+      ...cost, el('pre', JSON.stringify(result.stages, null, 2))));
   }
   card.append(report);
   return card;
@@ -200,7 +211,7 @@ export async function mountRequestResults(root, nonce) {
       pair.lastChild.append(el('h3', replyHeading), el('pre', JSON.stringify(comparison.reply.answer, null, 2)));
       evidence.append(pair);
       if (comparison.reply.source === 'Curated example') evidence.append(el('p',
-        'References are the hand-written fixture assessments. Tester calls in this replay are scripted.', 'muted'));
+        'References are hand-written fixture assessments. Live testing results include provider usage.', 'muted'));
       for (const example of comparison.knownExamples) {
         const notice = el('div', undefined, 'warning');
         const link = el('a', 'Show saved example');

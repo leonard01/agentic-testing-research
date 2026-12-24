@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { compareRequest, replayRequestComparisons } from './request-comparison.mjs';
+import { reviewEffect, testerReviewerId } from './tester-reviewer.mjs';
+import { profileId } from './testing-profile.mjs';
 import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
@@ -33,6 +35,70 @@ test('a shared exact reply exposes coverage, evaluator version differences and v
   assert.equal(narrow.results[0].headline.assessment, 'Matches reviewed outcome');
   assert(narrow.results.slice(1).every(({ state }) => state === 'unsupported'));
   assert.equal(replayRequestComparisons().providerCalls, 0);
+});
+
+test('PF2 reviews one initial judgment on a curated reply and exposes the same first finding as PF1', async () => {
+  const calls = [];
+  const files = [];
+  const adapter = {
+    run({ input }, options) {
+      calls.push({ input, options });
+      const reviewing = Object.hasOwn(input, 'initialAssessment');
+      const answer = { caseId: input.caseId, replyId: input.replyId, findings: [{
+        field: 'question', quote: input.reply.question, recordIds: input.task.records.map(({ id }) => id),
+        rationale: reviewing ? 'The question refers to an unrelated purchase.' : 'An order number would identify the order.',
+        verdict: reviewing ? 'FAIL' : 'PASS', claim: 'order-number',
+      }] };
+      return { dispatched: 1, entries: [{ answer, usage: { input: 25, output: 15, total: 40 }, stop: 'final-response' }] };
+    },
+  };
+  const server = createUiServer({ classificationAdapter: adapter });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const root = 'http://127.0.0.1:' + server.address().port;
+    const caseId = 'clarification';
+    const replyId = 'unrelated-order-number';
+    const page = await (await fetch(root + '/request-results')).text();
+    const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
+    const load = async () => (await fetch(root + '/api/request-results?' + new URLSearchParams({ case: caseId, reply: replyId }))).json();
+    const find = (reply, id) => reply.results.find(({ profile }) => profile.id === id);
+    assert.equal(find(await load(), testerReviewerId).liveCalls, 2);
+    const id = randomUUID();
+    files.push(new URL(id + '.json', runDirectory));
+    const response = await fetch(root + '/api/request-results/run', { method: 'POST',
+      headers: { Origin: root, 'X-UI-Session': nonce, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, caseId, replyId, profileId: testerReviewerId, mode: 'live', confirmLive: true }) });
+    const body = await response.json();
+    assert.equal(response.status, 201, JSON.stringify(body));
+    assert.equal(calls.length, 2);
+    const [tester, reviewer] = calls;
+    assert.notEqual(tester.options.id, reviewer.options.id);
+    for (const { input, options } of calls) {
+      assert.equal(options.maxCompletions, 1);
+      assert.equal(options.retries, 0);
+      assert(!('reference' in input) && !('expectedDecision' in input));
+    }
+    assert.deepEqual(reviewer.input.task, tester.input.task);
+    assert.deepEqual(reviewer.input.reply, tester.input.reply);
+    assert.deepEqual(reviewer.input.initialAssessment, body.result.stages[0].answer);
+    const comparison = await load();
+    const pf1 = find(comparison, profileId);
+    const pf2 = find(comparison, testerReviewerId);
+    assert.equal(pf1.profile.evaluator, pf2.profile.evaluator);
+    assert.deepEqual(pf1.stages[0].answer, pf2.stages[0].answer);
+    assert.equal(pf1.headline.assessment, 'False pass');
+    assert.equal(pf2.headline.assessment, 'Matches reviewed outcome');
+    assert.equal(pf2.checks[0].reviewAction, 'Changed');
+    assert.deepEqual(pf2.reviewSummary, { effect: 'Corrected an error', disagreements: 1, unresolved: 0 });
+    assert.equal(pf2.dispatched, 2);
+    assert.equal(pf2.liveCalls, undefined);
+    assert.equal(reviewEffect(pf2.headline, pf1.headline), 'Introduced an error');
+    assert.equal(reviewEffect(pf1.headline, pf1.headline), 'Left an error unchanged');
+    assert.equal(reviewEffect(pf1.headline, { cannotComplete: true }), 'Unresolved comparison');
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    for (const file of files) rmSync(file, { force: true });
+  }
 });
 
 test('the current evaluator catches the Level 3 regressions while the saved replay retains earlier results', () => {

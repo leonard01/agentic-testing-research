@@ -32,7 +32,8 @@ function renderStep(step, run, enhanced, highlighted = false) {
   const panel = element('section', undefined, 'inspection-panel' + (highlighted ? ' first-result-check' : ''));
   if (highlighted) panel.append(element('p', 'Check to look at first', 'muted'));
   if (step.kind === 'execution') {
-    const title = step.stage.role === 'subject' ? 'Customer service agent could not complete' : 'Testing agent could not complete';
+    const title = { subject: 'Customer service agent could not complete', tester: 'Tester could not complete',
+      reviewer: 'Reviewer could not complete' }[step.stage.role];
     panel.append(element('h3', title), element('p', step.stage.error));
     return panel;
   }
@@ -53,7 +54,13 @@ function renderStep(step, run, enhanced, highlighted = false) {
     panel.append(verdictLine('Fact verified from the records', check.verifiedFact));
     panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
   }
-  if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
+  if (check.reviewAction) {
+    panel.append(verdictLine('Initial profile check (PF1)', check.initialVerdict));
+    if (check.initialFinding) panel.append(element('blockquote', check.initialFinding.quote),
+      verdictLine('Tester', { status: check.initialFinding.verdict, reason: check.initialFinding.rationale,
+        evidence: check.initialFinding.recordIds }));
+    panel.append(verdictLine('Reviewer · ' + check.reviewAction, check.methods.agentOnly));
+  } else if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
     panel.append(verdictLine('Original tester judgment', check.methods.agentOnly));
   }
   return panel;
@@ -75,13 +82,15 @@ function renderRun(container, run, examples, history, openExample) {
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
   const explanation = explainBlindSpotVerdict(run);
-  const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced, Boolean(run.baseline));
+  const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced,
+    Boolean(run.baseline) && run.status !== 'stopped');
   const verification = replyVerificationLabel(headline.referenceStatus);
   if (verification) {
     card.append(element('p', 'Saved reply reference · ' + verification, 'muted'));
   }
   const verdicts = element('div', undefined, 'inspection-columns');
-  const assessment = headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
+  const assessment = headline.cannotComplete ? 'Unresolved'
+    : headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
   for (const [label, value, help] of [
     ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
     saved
@@ -136,16 +145,17 @@ function renderRun(container, run, examples, history, openExample) {
     const details = element('details');
     details.append(element('summary', 'Live completions and token usage'));
     for (const stage of run.stages) {
-      const role = stage.role === 'subject' ? 'Agent under test' : 'Testing agent';
+      const role = { subject: 'Agent under test', tester: 'Tester', reviewer: 'Reviewer' }[stage.role];
       const usage = stage.usage ? stage.usage.input + ' input · ' + stage.usage.output + ' output · '
         + stage.usage.total + ' total tokens' : 'Token usage unavailable';
-      details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage));
-      if (stage.role === 'tester') {
+      details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage
+        + (stage.elapsedMs === undefined ? '' : ' · ' + stage.elapsedMs + ' ms')));
+      if (stage.role !== 'subject') {
         const trace = element('details');
         const exchanges = element('div', undefined, 'inspection-columns');
-        exchanges.append(jsonPanel('Tester request', stage.input),
-          jsonPanel('Tester output', stage.outputText ?? stage.answer ?? 'No reply received.'));
-        trace.append(element('summary', 'Testing agent request and output'), exchanges);
+        exchanges.append(jsonPanel(role + ' request', stage.input),
+          jsonPanel(role + ' output', stage.outputText ?? stage.answer ?? 'No reply received.'));
+        trace.append(element('summary', role + ' request and output'), exchanges);
         details.append(trace);
       }
     }
@@ -217,7 +227,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     for (const control of levelControls) control.disabled = busy;
     choose.disabled = busy || choose.options.length === 1;
     profile.disabled = busy || !item;
-    profile.options[2].disabled = item?.hasRequirements === false;
+    for (const option of [...profile.options].slice(2)) option.disabled = item?.hasRequirements === false;
     source.disabled = busy || !method;
     reply.disabled = busy || !method || live;
     confirm.disabled = busy;
@@ -233,7 +243,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
       const count = method.completions === 1 ? '1 live completion for the agent under test'
-        : 'Up to 2 live completions · 1 for the agent under test and 1 for the testing agent';
+        : 'Up to ' + method.completions + ' live completions · agent under test, tester'
+          + (method.completions === 3 ? ' and reviewer' : '');
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()
         + ' tokens per call · no retries';
     }

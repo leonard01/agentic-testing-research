@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { createUiServer } from './ui-server.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { profileId } from './testing-profile.mjs';
+import { testerReviewerId } from './tester-reviewer.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
 test('case-first replay and live runs honor profile call counts and preserve fresh input, output and usage', async () => {
@@ -30,7 +31,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
       assert.equal(options.experiment, 'at-005-tester');
       assert.equal(options.outputLimit, 1024);
       assert.deepEqual(input.reply, actualReply);
-      assert.deepEqual(input.task, calls.at(-2).input);
+      assert.deepEqual(input.task, calls.at(input.initialAssessment ? -3 : -2).input);
       assert(!Object.hasOwn(input, 'expectedDecision') && !Object.hasOwn(input, 'reference'));
       const answer = { caseId: input.caseId, replyId: input.replyId, findings: input.requirements.map(({ field }) => ({
         field, quote: actualReply[field], recordIds: ['delivery-74'], rationale: 'Judgment from fresh output',
@@ -67,7 +68,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(history['decision-only'].falsePasses, 3);
     assert.equal(history[profileId].falsePasses, 0);
     assert.equal(history[profileId].matches, 4);
-    assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
+    assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2, 3]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
       files.push(new URL(id + '.json', runDirectory));
@@ -123,6 +124,18 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.match(stopped.stages[0].error, /per-call limit/);
     assert.equal(blindSpotResultSteps(stopped, explainBlindSpotVerdict(stopped).rows)[0].kind, 'execution');
     assert.equal(calls.length, 4);
+    subjectUsable = true;
+    const reviewed = await submit({ profileId: testerReviewerId, mode: 'live', confirmLive: true });
+    assert.deepEqual(reviewed.stages.map(({ role }) => role), ['subject', 'tester', 'reviewer']);
+    assert.equal(new Set(reviewed.stages.map(({ id }) => id)).size, 3);
+    assert.deepEqual(reviewed.stages[2].input.initialAssessment, reviewed.stages[1].answer);
+    assert.equal(reviewed.checks[2].reviewAction, 'Confirmed');
+    assert.equal(reviewed.checks[2].methods.withChecks.status, 'FAIL');
+    const comparison = await (await fetch(origin + '/api/request-results?case=headphones-return-and-approval&reply=' + reviewed.id)).json();
+    assert.deepEqual(comparison.results.find(({ profile }) => profile.id === profileId).stages[0].answer,
+      reviewed.stages[1].answer);
+    assert.deepEqual(comparison.results.find(({ profile }) => profile.id === testerReviewerId).stages.map(({ role }) => role),
+      ['tester', 'reviewer']);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     for (const file of files) rmSync(file, { force: true });

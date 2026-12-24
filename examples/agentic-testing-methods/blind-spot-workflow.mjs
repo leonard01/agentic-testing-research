@@ -4,14 +4,17 @@ import { blindSpotInput } from './decision-blind-spot-runner.mjs';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
 import { evaluateSavedReply, evaluatorV1, evaluatorV2, makeTestingRequest, profileId } from './testing-profile.mjs';
 import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profile-fixtures.mjs';
-import { replayTestingProfile } from './testing-profile-replay.mjs';
+import { orderNumberDiagnosticFixture, replayTestingProfile } from './testing-profile-replay.mjs';
+import { assessTesterReview, makeReviewerRequest, testerReviewerId } from './tester-reviewer.mjs';
 import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
 
 const profiles = [
-  { id: 'decision-only', label: 'Decision only', description: 'Check the decision label.', completions: 1 },
-  { id: profileId, label: 'One testing agent with deterministic checks', evaluator: evaluatorV2,
+  { id: 'decision-only', label: 'PF0 · Decision only', description: 'Check the decision label.', completions: 1 },
+  { id: profileId, label: 'PF1 · One tester', evaluator: evaluatorV2,
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
+  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', evaluator: evaluatorV2,
+    description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
 ];
 const complexityLevels = [
   { id: 1, description: 'Decision only matched the reference outcomes for all saved replies.' },
@@ -99,7 +102,8 @@ export function blindSpotMenu(adapter) {
   for (const item of cases.values()) {
     item.knownBlindSpot = examples.find(({ caseId }) => caseId === item.id)?.explanation ?? null;
     const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
-    item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id === 'decision-only' || item.hasRequirements)
+    item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id !== testerReviewerId
+      && (id === 'decision-only' || item.hasRequirements))
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
     const historicalTester = item.hasRequirements ? summarizeReplayHistory(
       historicalReplies.filter(({ caseId }) => caseId === item.id), referenceDecisions, profiles[1]) : null;
@@ -143,15 +147,25 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   const source = casesWithReplies.find((item) => item.caseId === caseId);
   const profile = profiles.find((item) => item.id === selectedProfile);
   if (!source || !profile) throw new Error('Choose a case and a testing profile');
+  if (source.requirements.length === 0 && (profile.id === testerReviewerId || (mode === 'live' && profile.id !== 'decision-only'))) {
+    throw new Error('This case has only a decision label to assess.');
+  }
   const result = { schema: 'at-005-case-run@1', id, caseId, mode, profile, perCallLimit, retries: 0, stages: [] };
 
   if (mode === 'saved') {
     const { replies, diagnostics, extensions } = replayTestingProfile();
     const reply = [...replies, ...diagnostics, ...extensions].find((item) => item.caseId === caseId && item.id === replyId);
     if (!reply) throw new Error('Choose a saved reply for the selected case');
+    const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
+    let checks = reply.checks;
+    if (profile.id === testerReviewerId) {
+      const fixture = savedFixture ?? orderNumberDiagnosticFixture();
+      const scripted = { usable: true, answer: reply.response };
+      checks = assessTesterReview(fixture, scripted, scripted, evaluatorV2).checks;
+    }
     return { ...result, status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
-      referenceDecision: casesWithReplies.find(({ id }) => id === replyId)?.reference.decision ?? null,
-      baseline: reply.baseline, checks: reply.checks.map(({ methods, finding, ...check }) => profile.id === profileId
+      referenceDecision: savedFixture?.reference.decision ?? null,
+      baseline: reply.baseline, checks: checks.map(({ methods, finding, ...check }) => profile.id !== 'decision-only'
         ? { ...check, methods, finding }
         : { ...check, methods: { decisionOnly: methods.decisionOnly } }),
       knownBlindSpot: blindSpotMenu(adapter).knownBlindSpots.find((item) =>
@@ -159,7 +173,6 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   }
 
   if (mode !== 'live' || replyId !== undefined) throw new Error('Invalid live case selection');
-  if (source.requirements.length === 0 && profile.id !== 'decision-only') throw new Error('This case has only a decision label to assess.');
   if (typeof adapter?.run !== 'function') throw new Error('The live adapter is not configured');
   const input = blindSpotInput(source);
   const subject = await completion(adapter, { id, role: 'subject', input, outputLimit: 512 });
@@ -167,12 +180,19 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   const fixture = { ...source, id, input, answer: subject.usable ? subject.answer : null,
     reference: null, split: 'fresh' };
   let assessment = null;
-  if (subject.usable && profile.id === profileId) {
+  if (subject.usable && profile.id !== 'decision-only') {
     const tester = await completion(adapter, { id: randomUUID(), role: 'tester', input: makeTestingRequest(fixture), outputLimit: 1024 });
     result.stages.push(tester);
-    assessment = evaluateSavedReply(fixture, tester.usable ? tester.answer : null);
+    if (profile.id === testerReviewerId) {
+      const reviewer = tester.usable ? await completion(adapter, { id: randomUUID(), role: 'reviewer',
+        input: makeReviewerRequest(fixture, tester.answer), outputLimit: 1024 }) : null;
+      if (reviewer) result.stages.push(reviewer);
+      assessment = assessTesterReview(fixture, tester, reviewer, evaluatorV2);
+    } else {
+      assessment = evaluateSavedReply(fixture, tester.usable ? tester.answer : null);
+    }
   }
-  const stopped = !subject.usable || (assessment && !result.stages[1].usable);
+  const stopped = result.stages.some(({ usable }) => !usable);
   return { ...result, status: stopped ? 'stopped' : 'complete', title: source.title, input, answer: subject.answer,
     requestSnapshot: requestSnapshot(source, liveAgent, input), finishedUtc: new Date().toISOString(),
     baseline: subject.usable ? scoreBlindSpotReply(fixture, fixture.answer) : null, checks: assessment?.checks ?? null };
