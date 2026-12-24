@@ -11,10 +11,10 @@ Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or
 | Role | Question | Output |
 | --- | --- | --- |
 | Agent under test | What should I do for this customer? | A reply, decisions and, for later agents, actions and state changes |
-| Testing profile | Does this particular response or trajectory meet the requirements? | A verdict and evidence for each applicable check. PF2 includes a reviewer of one tester’s finding. |
+| Testing profile | Does this particular response or trajectory meet the requirements? | A verdict and evidence for each applicable check. PF2's internal reviewer examines the tester's finding before the verdict is finalized. |
 | Test Results Review Agent | How well did the profiles verify the behaviour across cases and repeated trials? | An independent review of verification errors, coverage, confidence, cost and the next experiment |
 
-The review agent sits outside every testing profile. It preserves the original results. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
+The Test Results Review Agent examines completed results outside the testing profiles and preserves the original verdicts. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
 
 ## First milestone
 
@@ -105,6 +105,24 @@ The current [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent
 | **General chat · long-term target** | Understand open-ended intent and select appropriate evidence, tools and verification methods | Changing objectives, factual research, reasoning, creative tasks, long conversations and multiple valid outcomes |
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+
+## Illustrative research matrices
+
+The matrices show planning assumptions and proposed configurations. Use the [research findings](FINDINGS.md) for observed results. Choose a case's complexity settings within its agent, then compare the applicable profiles on the same evidence.
+
+### Case complexity by testing profile
+
+![Illustrative matrix showing which testing profiles might suit different case complexity dimensions](docs/images/complexity-by-testing-profile.png)
+
+### Agent progression by testing profile
+
+![Illustrative matrix showing possible agents under test and testing profiles to investigate](docs/images/agent-progression-by-testing-profile.png)
+
+### Potential Test Results Review Agent profiles
+
+PF2's internal reviewer participates in an individual test. The Test Results Review Agent examines completed results across cases, runs and profiles. The matrix shows possible configurations for that separate role.
+
+![Illustrative matrix showing possible configurations for the Test Results Review Agent](docs/images/test-results-review-agent-profiles.png)
 
 ## Research evidence and follow-on work
 

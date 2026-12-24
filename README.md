@@ -16,7 +16,17 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 | --- | --- |
 | **PF0 · Decision only** | A deterministic evaluator checks the decision label against the case. |
 | **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
-| [**PF2 · Tester and reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A second agent reviews the PF1 tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
+| [**PF2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | An internal reviewer checks the tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
+
+The **Test Results Review Agent** works separately from the testing profiles. It examines completed results across cases and runs to assess verification reliability and test adequacy.
+
+### Illustrative research matrices
+
+These diagrams show possible research directions. The symbols represent planning assumptions, and the [findings](FINDINGS.md) record measured results.
+
+- [Case complexity by testing profile](docs/images/complexity-by-testing-profile.png)
+- [Agent progression by testing profile](docs/images/agent-progression-by-testing-profile.png)
+- [Potential Test Results Review Agent profiles](docs/images/test-results-review-agent-profiles.png)
 
 The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
