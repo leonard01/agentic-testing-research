@@ -67,7 +67,7 @@ Now change only the customer’s ability to recall the day, or ask for a unique 
 | Sparse coverage, ambiguous reference or unreliable review | Seek independent adjudication, capture missing evidence or improve the reviewer. Mark a blank cell as untested. |
 | Meaningful combinations remain unexplored | Increase complexity **within the current agent**. Test one changed condition and then its interaction with others. |
 | An existing profile covers the risk | Retain the simplest adequate profile for that range. Document where a more expensive profile adds value. |
-| Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement first. Where the testing approach is the limit, propose a new profile and compare it on old regressions and unseen cases at a comparable budget. |
+| Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
 
 There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without PF3. A single agent can also motivate several new profiles.
@@ -86,6 +86,8 @@ Use one matrix per agent version. Rows are case configurations and families. Col
 PF0 establishes what a label check can miss. For a fair comparison, also use the strongest practical rule that can check the relevant requirement from the available evidence. For example, check a claimed delivery age against the linked shipment. Record when the rule cannot reliably tell which shipment the wording refers to.
 
 Compare that baseline, one tester, repeated independent tester assessments and a tester with a reviewer on matched evidence and comparable budgets where feasible. Count the errors the extra step corrects, the new ones it introduces and the serious risks it leaves unchecked. Show the additional calls, latency, tokens and human effort separately from setup and maintenance. Record unknown costs and any difference in budgets.
+
+For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8), agree the error, escalation and cost limits before opening the held-out cases. Compare improved PF1, PF2 and proposed PF3 on the same replies and independent references. Keep track of how much work each profile takes to update as rules and cases change.
 
 Prefer the simplest method that meets the agreed criteria for this configuration range. If review makes no useful difference, keep that finding. If it helps only when records conflict, test that narrower use on unseen cases before recommending it. Reassess the conclusion when the agent, data, policy or testing method changes.
 

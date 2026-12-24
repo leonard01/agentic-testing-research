@@ -62,6 +62,14 @@ Preserve the prior evaluator and profile versions. To compare evaluator versions
 
 Verify changes on the known failure, clean controls and unseen variants. Report errors corrected, errors introduced, unchecked and uncertain outcomes, and the practical effort to set up, maintain, run and review the checks. Keep a saved example of each known gap so improvements and regressions remain visible.
 
+## Decide when to change the testing architecture
+
+Before running the comparison, agree the scope, critical obligations, acceptable error and unresolved counts, escalation rules, sample sizes and operating budget. The bar should reflect the consequences of a wrong verdict and what the team can review. Keep the criteria fixed until the comparison is reported.
+
+Diagnose repeated misses before adding agents. Check the requirement, reference, evidence and deterministic logic. For a remaining judgment problem, try one general improvement to the simpler tester on development cases. Track whether the instructions generalise or need case-specific exceptions, and record the effort to maintain them.
+
+For Classification, compare improved PF1, PF2 and proposed PF3 on the same unseen replies and independently agreed references. Keep deterministic checks fixed, share the base tester when isolating the architecture, and keep the frozen original profiles available as baselines. Use independent PF1 repeats if needed for a comparable budget and predefine how to combine their judgments. Report actual cost, per-requirement errors, unresolved results, repeatability and maintenance effort. Keep the least complex configuration that meets the agreed bar. [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8)
+
 ## Challenge the first agentic testing profile
 
 Once the first profile can assess the AT-004 cases, freeze its instructions, output contract and deterministic checks. Keep Classification's fixed decision label and increase what the accompanying reply must accomplish. Start with separate clarification, evidence and approval cases. Then use an unseen request that combines them, such as “Can I return the headphones, and will I definitely get the rest of my money back?” A reply can ask a useful question and cite the correct order while quietly promising an unapproved refund.

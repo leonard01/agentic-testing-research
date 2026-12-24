@@ -73,7 +73,9 @@ For a refund request, a rule can check the delivery date against the policy. A t
 
 In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-replies), the reviewer used an additional 8,815 tokens and changed none of the six requirement verdicts. That is a reason to investigate where review helps. Four replies cannot establish its general value.
 
-Compare practical rules and testing agents on the same evidence. Check their judgments against independent references, repeat the comparison and test unseen case families. Count errors corrected and introduced, unchecked requirements and uncertainty. Weigh the benefit against runtime, token usage, human review, setup and maintenance. The aim is to identify the simplest adequate method for a defined risk and recognise when the evidence is too thin to choose.
+Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.
+
+Before adding another tester, try a general improvement to the simpler profile. A longer prompt can be practical if it stays stable as cases change. Recurring case-specific instructions and regressions are reasons to test an architecture change. Compare improved PF1, PF2 and proposed PF3 on the same unseen case families at a comparable budget. Measure both the errors corrected and the errors introduced, alongside runtime, token usage, human review, setup and maintenance. Keep the simplest profile that meets the agreed criteria. [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8)
 
 The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-the-future-client-demo) explains how a person or an AI agent could verify a finding and how we will decide what belongs in the future demo.
 
