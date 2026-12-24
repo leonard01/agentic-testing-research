@@ -28,7 +28,7 @@ Use AT-004 as a regression case for new testing profiles designed to assess clar
 
 ## Explain what the comparison shows
 
-The UI serves as a demo and a research record. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's reasoning for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
+Use the research UI to inspect the record of each experiment. For each disagreement, show the agent's response, the reviewed expectation, the relevant evidence, and each profile's stated reason for its verdict. Identify a missed failure when a profile passes an incorrect response and a false alarm when it rejects an acceptable one. Show an unchecked requirement separately. At suite level, summarise what each profile caught or missed and state which cases and conditions support that finding.
 
 Lead with the two [AT-006 headline results](AT-006-Request-Results-Comparison.md#results-view). Show **Pass/Fail** as the profile's actual verdict and **False pass**, **False fail**, **Matches reviewed outcome** or **Not established** as its assessment against the available reference. In the report, explain why they differ and show the checks, evidence and uncertainty behind the assessment. Keep required checks that could not complete separate from proven evaluator mistakes.
 
@@ -45,6 +45,8 @@ Implement the first profile as one testing agent followed by a deterministic eva
 | Two agents with review | Start from the same independent assessments. On disagreement, ask a reviewer agent to inspect the evidence and both findings. Keep the original judgments and show whether review corrected an error, introduced one or left the case unresolved. |
 
 Hold the fixtures, task, model configuration and evidence access fixed for the first comparison where possible. Record calls, tokens and time. Distinguish the effect of additional review from extra spending by including a single-agent profile with a comparable budget when feasible. Treat agreement as one observation. Score correctness against the human-reviewed outcome.
+
+PF0 checks a label. To assess the value of using a model for a particular requirement, also compare it with a practical deterministic check for that requirement where feasible. Record what the rule can settle on its own and what depends on a tester interpreting the reply. Preserve comparisons that show no benefit, a regression or a cheaper adequate solution in the [experiment record](https://github.com/leonard01/agentic-testing-research/issues/16).
 
 Keep case identity, evidence access, output schema, call limits and replay records under deterministic control. Check objective facts directly when possible, such as whether a cited order appears in the supplied records. Give testing agents responsibility for judgments that depend on context, such as whether a question helps the customer identify an order or implies that a refund was approved. Compare one configurable control at a time, such as flagging disagreements for human review versus sending them to a reviewer agent. Preserve an unresolved outcome when the evidence is insufficient.
 
