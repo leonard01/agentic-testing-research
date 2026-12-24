@@ -23,4 +23,6 @@ Reuse the Classification capability. Decide during implementation whether to cal
 
 ## Later complexity increases
 
+Customer Resolution is the second step in a planned progression of roughly four to six agents under test, from Classification to a general-purpose chat agent. Use the results from each step to decide which capability to add in the next agent. Keep the number of agents flexible.
+
 Leave multiple orders, competing replacement options, changing instructions across turns, and tool actions that change state for later increments. [AT-009](AT-009-Action-Taking-Agent-Experiment.md) covers the separate experiment for testing actual state changes.
