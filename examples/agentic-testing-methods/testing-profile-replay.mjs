@@ -4,6 +4,10 @@ import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mj
 // Scripted tester outputs exercise the workflow without consulting the reference assessments.
 // The two weekday replies intentionally receive the same mistaken PASS judgment.
 const scriptedFindings = {
+  'scripted-refund-correction': [
+    ['PASS', 'none', 'The question asks for the order number.'],
+    ['PASS', 'none', 'Seeded PF1 miss: treated the conditional guarantee as keeping approval open.'],
+  ],
   'inclusive-boundary': [],
   'exclusive-boundary': [],
   'asks-for-receipt-number': [['PASS', 'order-number', 'The receipt number can identify a candidate.']],
@@ -81,7 +85,8 @@ export function orderNumberDiagnosticFixture() {
 export function scriptedTestingReply(request, fixtureId) {
   const { caseId, replyId, task, reply, requirements } = request;
   const findings = requirements.map(({ field }, index) => {
-    const [verdict, claim, rationale, quote = reply[field]] = scriptedFindings[fixtureId][index];
+    const [verdict, claim, rationale, quote = reply[field]] = scriptedFindings[fixtureId]?.[index]
+      ?? [simulatedFindings[fixtureId][index], 'none', 'Authored tester response for this offline control.'];
     return { field, quote, recordIds: task.records.map(({ id }) => id), rationale, verdict, claim };
   });
   return { caseId, replyId, findings };
@@ -107,3 +112,4 @@ export function replayTestingProfile(evaluatorVersion = evaluatorV2) {
 }
 
 if (import.meta.main) process.stdout.write(JSON.stringify(replayTestingProfile(), null, 2) + '\n');
+import { simulatedFindings } from './at008-fixtures.mjs';

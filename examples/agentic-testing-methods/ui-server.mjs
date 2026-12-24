@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,7 +13,7 @@ import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
 import { runBlindSpotCase } from './decision-blind-spot-runner.mjs';
 import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { blindSpotMenu, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
-import { compareRequest, executeComparisonProfile, liveVerificationObservations, replayRequestComparisons,
+import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
@@ -26,6 +27,7 @@ const browserModules = new Map(['classification-controls.mjs', 'result-details.m
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
 const resultPath = new RegExp(`^/runs/(${uuid})\\.json$`);
+const currentResultPath = new RegExp(`^/api/blind-spots/current-run/(${uuid})$`);
 const jsonType = 'application/json; charset=utf-8';
 const contentPolicy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
@@ -136,11 +138,27 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations()));
+      json(response, 200, blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()));
+      return;
+    }
+    const currentResult = request.method === 'GET' && currentResultPath.exec(path ?? '');
+    if (currentResult) {
+      try {
+        const file = new URL(currentResult[1] + '.json', runDirectory);
+        const savedRun = JSON.parse(readFileSync(file, 'utf8'));
+        if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
+        json(response, 200, currentRunView(savedRun, classificationAdapter));
+      } catch (error) {
+        json(response, 404, { error: error.code === 'ENOENT' ? 'This run is unavailable on this machine.' : error.message });
+      }
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
       json(response, 200, requestComparisonMenu());
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/request-results/controls') {
+      json(response, 200, replayDemoControls());
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results/summary') {
@@ -149,13 +167,16 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
         .filter(({ headline }) => headline?.assessment === 'False pass' || headline?.cannotComplete)
         .map(({ profile, headline }) => ({ profileId: profile.id, caseId: request.caseId, replyId: reply.id,
           label: reply.id.replaceAll('-', ' '), assessment: headline.cannotComplete ? 'Required check unresolved' : headline.assessment })));
-      json(response, 200, { summary, examples });
+      const current = new Set(requestComparisonMenu().profiles.map(({ id }) => id));
+      json(response, 200, { summary: Object.fromEntries(Object.entries(summary).filter(([id]) => current.has(id))),
+        examples: examples.filter(({ profileId }) => current.has(profileId)) });
       return;
     }
     if (request.method === 'GET' && path.startsWith('/api/request-results?')) {
       try {
         const params = new URLSearchParams(path.slice(path.indexOf('?') + 1));
-        json(response, 200, compareRequest(params.get('case'), params.get('reply') || undefined, classificationAdapter));
+        json(response, 200, compareCurrentRequest(params.get('case'), params.get('reply') || undefined, classificationAdapter,
+          undefined, params.get('attempt') || undefined));
       } catch (error) {
         json(response, 400, { error: error.message });
       }
@@ -188,7 +209,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       const workflow = path === '/api/blind-spots/run';
       const profileRun = path === '/api/request-results/run';
       const single = path === '/api/classification/run';
-      const configKeys = workflow || profileRun ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
+      const configKeys = profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
+        : workflow ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
@@ -217,7 +239,8 @@ export function createUiServer({ adapter, classificationAdapter, execute = execu
       try {
         let result;
         try {
-          if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
+          if (profileRun && body.action !== undefined) result = await executeFreshAttempt(body.id, body, classificationAdapter);
+          else if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
           else if (workflow) {
             const savedComparison = body.mode === 'saved' && body.profileId !== 'decision-only' && body.replyId
               ? compareRequest(body.caseId, body.replyId, classificationAdapter).results.find(

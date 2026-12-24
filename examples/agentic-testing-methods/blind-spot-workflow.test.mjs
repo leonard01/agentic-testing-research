@@ -50,16 +50,30 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const nonce = page.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
-    assert.equal(menu.cases.length, 12);
+    assert.equal(menu.cases.length, 16);
     const members = (level) => menu.cases.filter(({ complexityLevel }) => complexityLevel === level).map(({ id }) => id);
     assert.deepEqual(members(1), ['distinct-delivery-days', 'refund-boundary-label']);
     assert.equal(members(2).length, 6);
     assert.deepEqual(members(3), ['clarification', 'unavailable-delivery-day', 'billing-versus-shipment', 'returns-plus-accessory-delivery']);
     const comparisonCases = menu.cases.filter(({ comparisonLevel }) => comparisonLevel !== null);
-    assert.equal(comparisonCases.length, 11);
-    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 9);
+    assert.equal(comparisonCases.length, 12);
+    assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 2).length, 8);
     assert.equal(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 1).length, 2);
-    assert(!comparisonCases.some(({ comparisonLevel }) => comparisonLevel === 3));
+    assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 3).map(({ id }) => id),
+      ['clarification-and-review']);
+    assert.equal(comparisonCases.find(({ comparisonLevel }) => comparisonLevel === 3).comparisonSource, 'Scripted example');
+    assert.deepEqual(comparisonCases.filter(({ comparisonLevel }) => comparisonLevel === 4).map(({ id }) => id),
+      ['unknown-delivery-weekday']);
+    const weekday = comparisonCases.find(({ id }) => id === 'unknown-delivery-weekday');
+    assert(weekday.verificationIssues[profileId].some(({ assessment }) => assessment === 'False pass'));
+    assert(weekday.verificationIssues[testerReviewerId].some(({ assessment }) => assessment === 'False pass'));
+    for (const id of [profileId, testerReviewerId]) {
+      const history = weekday.profileLiveHistory[id];
+      assert(history.falsePasses > 0);
+      assert.equal(history.exampleId, 'weekday-unknown-a');
+      assert.equal(history.exampleText, 'Was it the order delivered on Tuesday?');
+      assert.equal(history.source, 'Recorded live verdicts');
+    }
     const pending = comparisonCases.find(({ id }) => id === 'pending-review');
     assert.equal(pending.comparisonLevel, 2);
     assert.equal(pending.comparisonReplies.length, 0);
@@ -68,13 +82,12 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert(clarification.verificationIssues['decision-only'].some(({ assessment }) => assessment === 'False pass'));
     assert.equal(clarification.verificationIssues[profileId].length, 0);
     assert.deepEqual(clarification.comparisonReplies, ['unrelated-order-number']);
-    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 12);
+    assert.equal(new Set(menu.cases.map(({ id }) => id)).size, 16);
     assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
     assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
     assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);
-    const diagnosticLink = menu.knownBlindSpots.find(({ replyId }) => replyId === 'unrelated-order-number');
-    assert.equal(diagnosticLink.profileId, profileId);
-    assert.equal(diagnosticLink.caseId, 'clarification');
+    assert(!menu.knownBlindSpots.some(({ replyId, profileId: tested }) =>
+      replyId === 'unrelated-order-number' && tested === profileId));
     const replies = menu.cases.find(({ id }) => id === 'clarification').replies;
     assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'order-number').referenceStatus), 'Verified valid');
     assert.equal(replyVerificationLabel(replies.find(({ id }) => id === 'shared-weekday').referenceStatus), 'Verified invalid');
@@ -116,7 +129,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const diagnostic = await submit({ caseId: 'clarification', mode: 'saved', replyId: 'unrelated-order-number' });
     assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, null);
     assert.equal(diagnostic.checks[0].methods.withChecks.status, 'FAIL');
-    assert.match(diagnostic.knownBlindSpot.explanation, /^Earlier evaluator result/);
+    assert.equal(diagnostic.knownBlindSpot, null);
     const falseFail = structuredClone(diagnostic);
     falseFail.checks[0].reference.status = 'PASS';
     falseFail.checks[0].methods.withChecks.status = 'FAIL';
@@ -124,6 +137,11 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const enhanced = await submit({ mode: 'live', confirmLive: true });
     assert.equal(calls.length, 3);
     assert.deepEqual(enhanced.stages.map(({ role }) => role), ['subject', 'tester']);
+    const reopened = await fetch(origin + '/api/blind-spots/current-run/' + enhanced.id);
+    assert.equal(reopened.status, 200);
+    assert.deepEqual((await reopened.json()).checks.map(({ methods }) => methods.withChecks.status),
+      enhanced.checks.map(({ methods }) => methods.withChecks.status));
+    assert.equal(calls.length, 3);
     assert.notEqual(enhanced.stages[0].id, enhanced.stages[1].id);
     assert.deepEqual(enhanced.stages.map(({ usage }) => usage.total), [170, 170]);
     assert.equal(enhanced.checks[2].methods.withChecks.status, 'FAIL');
@@ -157,7 +175,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
   }
 });
 
-test('Level 3 requires live corrections from two distinct initial tester calls on the same reply', () => {
+test('legacy whole-reply assessments do not establish a current Level 3 result', () => {
   const caseId = 'clarification';
   const replyId = 'unrelated-order-number';
   const paired = (runId, testerCallId) => [
@@ -167,5 +185,14 @@ test('Level 3 requires live corrections from two distinct initial tester calls o
   const level = (observations) => blindSpotMenu(null, observations).cases.find(({ id }) => id === caseId).comparisonLevel;
   assert.equal(level(paired('run-a', 'tester-a')), 2);
   assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-a')]), 2);
-  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 3);
+  assert.equal(level([...paired('run-a', 'tester-a'), ...paired('run-b', 'tester-b')]), 2);
+  assert.equal(blindSpotMenu(null, [], { patterns: [], repeated: [{ caseId, replyId, distinctPairs: 2 }] })
+    .cases.find(({ id }) => id === caseId).comparisonLevel, 3);
+});
+
+test('Level 4 cannot combine false verdicts from different replies in one case', () => {
+  const caseId = 'unknown-delivery-weekday';
+  const patterns = [{ caseId, replyId: 'weekday-unknown-b', pattern: 'Shared error', direction: 'False fail', bothWrong: true }];
+  const item = blindSpotMenu(null, [], { patterns, repeated: [] }).cases.find(({ id }) => id === caseId);
+  assert.equal(item.comparisonLevel, 3);
 });

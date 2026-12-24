@@ -89,7 +89,8 @@ test('PF2 reviews one initial judgment on a curated reply and exposes the same f
     assert.equal(pf1.headline.assessment, 'False pass');
     assert.equal(pf2.headline.assessment, 'Matches reviewed outcome');
     assert.equal(pf2.checks[0].reviewAction, 'Changed');
-    assert.deepEqual(pf2.reviewSummary, { effect: 'Corrected an error', disagreements: 1, unresolved: 0 });
+    assert.deepEqual(pf2.reviewSummary, { effect: 'Requirement errors · 1 corrected', corrected: 1, shared: 0,
+      introduced: 0, disagreements: 1, unresolved: 0 });
     assert.equal(pf2.dispatched, 2);
     assert.equal(pf2.liveCalls, undefined);
     assert.equal(reviewEffect(pf2.headline, pf1.headline), 'Introduced an error');
@@ -169,8 +170,10 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.deepEqual(comparison.reply.answer, actualReply);
     assert.equal(comparison.reply.referenceStatus, null);
     assert.equal(comparison.results[0].headline.assessment, 'Not established');
-    assert.equal(comparison.results[1].state, 'unsupported');
-    assert.equal(comparison.results[2].state, 'unrun');
+    assert.deepEqual(comparison.results.map(({ profile }) => profile.label),
+      ['PF0 · Decision only', 'PF1 · One tester', 'PF2 · Tester and reviewer']);
+    assert.equal(comparison.results[1].state, 'unrun');
+    assert(!Object.hasOwn(comparison, 'replays'));
     assert.equal(comparison.request.input.instructions, subject.input.instructions);
     const pair = { profileId: 'two-independent-testers-v1', replyId: subject.id };
     await post('/api/request-results/run', pair, 403);
@@ -180,8 +183,7 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.deepEqual(history[1].input, history[2].input);
     assert(!Object.hasOwn(history[2].input, 'assessments'));
     assert.notEqual(history[1].options.id, history[2].options.id);
-    comparison = await compare(subject.id);
-    assert.equal(comparison.results[4].calls, 1);
+    assert.equal(compareRequest('clarification', subject.id, adapter).results[4].calls, 1);
     const reviewed = await post('/api/request-results/run', { replyId: subject.id,
       profileId: 'two-testers-with-review-v1', confirmLive: true });
     assert.equal(history.length, 4);
@@ -192,8 +194,7 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v2', confirmLive: true });
     comparison = await compare(subject.id);
     assert.equal(history.length, 5);
-    assert.equal(comparison.results[1].state, 'unsupported');
-    assert.equal(comparison.results[2].stages.length, 1);
+    assert.equal(comparison.results[1].stages.length, 1);
     await post('/api/request-results/run', { replyId: subject.id, profileId: 'one-tester-with-deterministic-checks-v2', confirmLive: true }, 400);
     assert.equal(history.length, 5);
     const saved = await compare('shared-weekday');
@@ -201,7 +202,8 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert(saved.replies.some(({ id }) => id === subject.id));
     const sameFresh = await compare(subject.id);
     assert.deepEqual(sameFresh.reply.answer, actualReply);
-    assert.equal(sameFresh.results[4].state, 'complete');
+    assert.equal(sameFresh.results[2].state, 'unrun');
+    assert.equal(compareRequest('clarification', subject.id, adapter).results[4].state, 'complete');
   } finally {
     await new Promise((resolve) => server.close(resolve));
     for (const leaf of leaves) rmSync(leaf, { force: true });

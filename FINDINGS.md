@@ -62,6 +62,14 @@ The [offline example](examples/agentic-testing-methods/README.md) reproduces fiv
 
 The experiments covered one policy domain, a small set of inputs and seeded faults, and bounded read-only tools. They establish detection of the tested faults in those conditions. General detection rates, model reliability, multi-agent behavior, and performance across providers and domains remain unproven. A trace shows the inputs delivered and outputs observed, while the model's reasoning remains outside the evidence.
 
+## AT-008 paired verification
+
+The saved unrelated-purchase example demonstrates how a correct decision label can hide an unhelpful clarification. PF0 passes that reply. The captured PF1 and PF2 findings both identify the missed requirement. The [demo walkthrough](README.md#try-the-demo) links the captured findings to the exact fictional reply.
+
+The [live pilot](planning/AT-008-Client-Demo-Fixes.md#verification) found one shared miss. PF1 and PF2 accepted a Tuesday clarification although the other order's confirmed date was unknown. PF0 also passed the same defective reply, placing the case at Level 4. Both live profiles accepted its receipt-number control and matched the two stale-status references. Three provider calls returned HTTP 429 and left their checks unresolved. The pilot established no repeatable PF2 correction. References were written by hand. Independent blinded review is pending.
+
+The [seeded calibration controls](examples/agentic-testing-methods/at008-controls.mjs) show why a correct whole-reply rejection alone cannot establish reviewer benefit. A simulated reviewer ignored a refund guarantee and wrongly failed a useful clarification. A separate scorer defect allowed a contradicted delivery age to pass. Evaluator v2.2 fails an unambiguous contradiction and leaves correct or ambiguous ages to the contextual checks. In the standalone scripted conversation control, the new message check catches a denial that contradicts an eligible decision and grounded evidence. These are harness results. The live pilot measured the separate workflow on the worked reply variants.
+
 ## Next experiment
 
 Build and validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) against frozen Classification evidence. Compare requirement-level judgments with whole-reply outcomes and independently adjudicated references. Include the wrong-reason control and show when evidence is insufficient to decide. Review outcomes across [configured case dimensions](https://github.com/leonard01/agentic-testing-research/issues/11) before proposing a new testing profile or agent under test. The [roadmap](ROADMAP.md) describes the decision process.

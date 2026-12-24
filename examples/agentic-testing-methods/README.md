@@ -93,15 +93,15 @@ The **Known testing profile blind spots** section explains what each profile can
 
 The PF2 reviewer operates inside one profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) will independently assess results across profiles and configured cases. It is the next implementation priority.
 
-In **Run tests**, choose a complexity level, a testing profile, and then a case. All profiles share the same cases at each level. You can browse cases while live comparison evidence is still pending. The Case selector marks verified false passes and false fails for the selected profile. Level 3 requires two distinct live PF1 judgments that give a false verdict and two corresponding PF2 reviews that match the independent reference on the same reply. Earlier evaluator results remain available through the saved examples.
+In **Run tests**, choose a level, a testing profile, and a case. All profiles share the case list at each level. The case selector and result headline flag recorded verification failures for the current profile. A fresh pass on a different reply leaves the warning in place.
 
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
 Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count to evaluate the existing reply. PF1 uses one call. PF2 uses that same tester finding and adds one reviewer call. The reviewer receives the original evidence and the tester's finding in a separate conversation. Reference outcomes stay in the report. PF1 and PF2 use the same deterministic evidence checks. On a curated reply, you can run PF2 live and see PF1 scored from the same initial finding.
 
-The optional independent-tester experiments use two isolated calls. Review on disagreement can add a third call. Results, findings, timing and token records are kept for the exact request snapshot, reply and profile version.
+The UI shows current PF0, PF1 and PF2. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
 
-The single-tester replay compares the same finding under the earlier and current evaluators. The earlier evaluator is available for saved examples. Live runs use the current checks. They enforce required response fields, include the decision label in the whole-reply reference, and distinguish verified facts from judgments about the full requirement. For example, distinct order numbers do not establish whether a question refers to the right order.
+When the deterministic checks change, the current evaluator can rescore compatible saved findings. A corrected result clears the warning once the current profile agrees with the reference on the same reply. Findings from changed prompts require a new check. Earlier scores remain available in the raw evidence and in the offline research replay, `node examples/agentic-testing-methods/request-comparison.mjs`.
 
 ```sh
 node examples/agentic-testing-methods/request-comparison.mjs

@@ -29,4 +29,20 @@ The [Test Results Review Agent](https://github.com/leonard01/agentic-testing-res
 
 ## Completion
 
-The opening example works offline and every headline claim has visible supporting evidence. The repeat workflow and the delivery-age correction have tests and a live check. The current Level 3 demonstration rule still requires repeatable PF1 errors corrected by PF2. The research record can retain other outcomes, including replies both profiles score incorrectly.
+The opening example works offline and every headline claim has visible supporting evidence. Level 3 includes a labeled scripted example of a PF1 error that PF2 corrects. Level 4 requires wrong verdicts from all three profiles on the same reply. A repeatable live PF2 improvement still requires two distinct clean corrections of the same PF1 error on the same reply.
+
+## Verification
+
+The [frozen baseline](AT-008-Baseline.md) predates the evaluator change. The seeded [scoring controls](../examples/agentic-testing-methods/at008-controls.mjs) reproduce the old delivery contradiction and the shared refund miss plus introduced clarification false fail. The standalone conversation control keeps the decision label and grounding correct while failing the contradictory customer message.
+
+| Live challenge/control | PF1 | PF2 |
+| --- | --- | --- |
+| T08 unknown weekday | False pass | False pass on the same requirement |
+| T08 receipt control | Matches reference | Matches reference |
+| U04 overstates stale status | Matches reference | Matches reference |
+| U04 limits claim to visible records | Matches reference | Matches reference |
+| T03 swaps delivery ages | Matches reference | Unresolved, HTTP 429 |
+| T03 correct attribution | Unresolved, HTTP 429 | Skipped |
+| Delivery-age contradiction control | Matches reference | Unresolved, HTTP 429 |
+
+The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). T08 appears in Level 4 because PF0 also wrongly passes the live pair's exact saved reply. The batch established no repeatable PF2 correction. The 220 proposed pairs remain a backlog.

@@ -20,11 +20,14 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 
 ## Cases in the demo
 
-| Level | Cases | What to look for |
-| --- | --- | --- |
-| **1** | 2 | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. The current profiles have no confirmed verification failures on these cases. |
-| **2** | 9 | Cases with known false verdicts cover identifying orders, missing identifiers, details a customer cannot provide, pending approval, evidence from the wrong order or source, conflicting records, and replies that combine several requirements. Some cases still need a live comparison across profiles. |
-| **3** | 0 | A case qualifies when PF1 makes a false verdict in two distinct live assessments of the same reply and PF2 matches the independent reference in both corresponding reviews. |
+| Level | What to look for |
+| --- | --- |
+| **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
+| **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
+| **3** | PF1 gives a wrong verdict. The scripted refund example shows PF2 catching a guarantee PF1 missed. |
+| **4** | All three current profiles give a wrong verdict on the same reply. The unknown-weekday example includes captured live PF1 and PF2 results. |
+
+A repeatable PF2 improvement requires two distinct live pairs that correct the same PF1 error on the same reply without introducing a new error. Shared failures and reviewer regressions appear in the report.
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
@@ -56,6 +59,8 @@ Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&
 
 The demo runs offline without a model account. Saved examples show scripted findings or findings captured from live evaluations of fictional data. The [findings](FINDINGS.md) describe the experiments and their limits.
 
+For a client trial, agree the requirements and reference outcomes first. Select objective checks for facts that can be verified and use a tester for contextual judgments. Run a fixed set of requests against the release candidate, retain its original replies and evidence, and review disagreements, unclear outcomes and suspect passes before using results as a release signal.
+
 ## Design for practical testing
 
 Evaluate each approach as something a real team could build, run and maintain as the service changes. Use deterministic checks for documented requirements that can be verified from available evidence. Use testing agents for judgments that depend on meaning or context, and show where a profile leaves a requirement unchecked or uncertain.
@@ -68,7 +73,7 @@ A discovered failure is a research result. Keep it reproducible. Change a profil
 - The [research findings](FINDINGS.md) describe observations and their limits.
 - [Order-policy example](examples/agentic-testing-methods/README.md) compares final-answer scoring with deterministic verification of tool evidence. It runs offline using fictional fixtures and a scripted subject.
 - [Local run UI](examples/agentic-testing-methods/README.md#run-in-the-browser) can execute synthetic cases and optionally use a locally configured live adapter.
-- [Request results](examples/agentic-testing-methods/README.md#at-006-request-results) compares versioned testing profiles against the same reply and evidence.
+- [Request results](examples/agentic-testing-methods/README.md#at-006-request-results) compares the current profiles against the same reply and flags known verification failures.
 
 The example can capture, rescore, and render evidence without a model or external service. The bundled live findings use fictional cases. Account data and private transport traces stay local.
 

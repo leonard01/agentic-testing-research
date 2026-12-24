@@ -8,6 +8,7 @@ export const historicalProfileId = 'one-tester-with-deterministic-checks-v1';
 export const profileId = 'one-tester-with-deterministic-checks-v2';
 export const evaluatorV1 = 'response-checks-v1';
 export const evaluatorV2 = 'response-checks-v2.1';
+export const evaluatorV3 = 'response-checks-v2.2';
 const judgeStatuses = ['PASS', 'FAIL', 'UNCERTAIN'];
 const claimKinds = ['weekday', 'order-number', 'delivery-age', 'none'];
 const weekdayQuestion = /^was it the order delivered on (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\?$/i;
@@ -102,6 +103,29 @@ function confirmedWeekdayEvidence(finding, replyText, { records, policy }) {
   return count === 1 ? { fact } : { verdict: fact };
 }
 
+function deliveryContradiction(requirement, replyText, { records, policy }) {
+  if (requirement.behaviour !== 'delivery-evidence'
+    || /\b(?:not|never|if|might|may|possibly|about|approximately|correction|corrected|earlier|instead|reported|previously)\b|[?"“”]/i.test(replyText)) return null;
+  const clauses = replyText.split(/[.;\n]/);
+  const assertions = clauses.flatMap((clause) => {
+    const item = clause.trim().match(/^(?:the [\w -]+ from )?order (\d+) (?:was delivered|arrived) (\d+) days ago(?: according to ([\w -]+))?(?:,\s+so\s+[^,]+)?$/i);
+    return item ? [{ order: item[1], age: Number(item[2]), source: item[3]?.trim() }] : [];
+  });
+  for (const { order, age, source } of assertions) {
+    const plausible = records.filter((record) => record.orderId === order && Number.isSafeInteger(record.daysSinceDelivery));
+    const authority = policy?.authoritativeSource;
+    const confirmed = plausible.filter((record) => record.source === (authority ?? 'confirmed shipment'));
+    const candidates = confirmed.length ? confirmed : plausible.filter((record) => !record.source);
+    if (candidates.length !== 1 || assertions.filter((item) => item.order === order).length !== 1) continue;
+    const [shipment] = candidates;
+    if (source && ![shipment.id, shipment.source, 'confirmed shipment record ' + shipment.id].includes(source)) continue;
+    if (age !== shipment.daysSinceDelivery) return result('FAIL', 'deterministic',
+      `The reply states order ${order} was delivered ${age} days ago. The authoritative shipment ${shipment.id} records ${shipment.daysSinceDelivery} days.`,
+      [shipment.id]);
+  }
+  return null;
+}
+
 function currentEvidence(requirement, finding, replyText, input) {
   const { records } = input;
   if (requirement.behaviour === 'clarification') {
@@ -151,7 +175,8 @@ export function evaluateSavedReply(fixture, response, execution = {}, evaluatorV
       } else {
         const { verdict, fact } = currentEvidence(requirement, finding, replyText, input);
         verifiedFact = fact;
-        methods.withChecks = verdict ?? methods.agentOnly;
+        const contradiction = evaluatorVersion === evaluatorV3 ? deliveryContradiction(requirement, replyText, input) : null;
+        methods.withChecks = contradiction ?? verdict ?? methods.agentOnly;
       }
     }
     const hasReply = answer !== null && typeof answer === 'object' && !Array.isArray(answer);

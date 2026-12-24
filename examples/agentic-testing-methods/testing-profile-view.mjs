@@ -76,7 +76,7 @@ function historyHeadline(history) {
   return history.matches ? 'Matched saved references' : 'No conclusive verdicts';
 }
 
-function renderRun(container, run, examples, history, openExample) {
+function renderRun(container, run, examples, history, knownFailure, pendingRecheck, openExample) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
@@ -96,19 +96,30 @@ function renderRun(container, run, examples, history, openExample) {
     ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
     saved
       ? ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail.']
-      : ['Past results on this case', historyHeadline(history), 'These results come from saved replies with reference outcomes for this case and testing profile. The test verdict beside them is for the fresh reply.'],
+      : ['Past results on this case', historyHeadline(history), 'These verdicts are for saved replies judged against their fixture references. The test verdict beside them is for the fresh reply.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
+    if (label === 'Test verdict' && !saved) cell.append(element('p', 'Fresh reply · ' + assessment, 'muted'));
+    if (label === 'Test verdict' && (knownFailure || pendingRecheck)) {
+      const issue = knownFailure ?? pendingRecheck;
+      const warning = element('div', undefined, 'blind-spot-notice');
+      const link = element('a', knownFailure ? 'See recorded failure' : 'Open reply to recheck');
+      const params = new URLSearchParams({ case: run.caseId, reply: issue.replyId });
+      if (issue.attemptId) params.set('attempt', issue.attemptId);
+      link.href = '/request-results?' + params;
+      warning.append(element('strong', knownFailure ? 'Known verification failure on this case' : 'Current profile needs a recheck on this case'), link);
+      cell.append(warning);
+    }
     if (label === 'Past results on this case' && history?.total) {
+      cell.append(element('p', history.source, 'muted'));
       cell.append(element('p', `${history.matches}/${history.total} matched · ${history.falsePasses} false passes · ${history.falseFails} false fails`, 'muted'));
       if (history.unresolved) cell.append(element('p', `${history.unresolved} unresolved`, 'muted'));
+      if (history.exampleText) cell.append(element('blockquote', history.exampleText));
       const link = element('a', 'Show saved example');
-      link.href = '#testing-saved-example';
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        openExample(history.exampleId, run.caseId, run.profile.id);
-      });
+      const params = new URLSearchParams({ case: run.caseId, reply: history.exampleId });
+      if (history.attemptId) params.set('attempt', history.attemptId);
+      link.href = '/request-results?' + params;
       cell.append(link);
     }
     verdicts.append(cell);
@@ -182,9 +193,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const response = await fetch('/api/blind-spots', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
+  const atLevel = (item, level) => item.comparisonLevel === level;
   for (const counter of root.querySelectorAll('[data-help-case-level]')) {
     const level = Number(counter.dataset.helpCaseLevel);
-    const count = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level).length;
+    const count = menu.cases.filter((item) => atLevel(item, level)).length;
     counter.textContent = ` · ${count} ${count === 1 ? 'case' : 'cases'}`;
   }
   const by = (selector) => root.querySelector(selector);
@@ -209,14 +221,14 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   function loadCases(preferred = choose.value, linkedCase = null) {
     const level = Number(levelControls.find(({ checked }) => checked).value);
     const method = chosenProfile();
-    const group = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level);
+    const group = menu.cases.filter((item) => atLevel(item, level));
     const selected = method ? linkedCase ?? group.find(({ id }) => id === preferred) : null;
     const shown = method ? limitCaseOptions(group, selected) : [];
     const markedCase = (item) => {
       const failures = item.verificationIssues[method.id] ?? [];
       const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
       const marker = issues.length ? ' · Known ' + issues.join(' and ') : '';
-      return new Option(item.title + marker, item.id);
+      return new Option(item.title + (item.comparisonSource ? ' · ' + item.comparisonSource : '') + marker, item.id);
     };
     const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases at this level';
     choose.replaceChildren(new Option(placeholder, ''), ...shown.map(markedCase));
@@ -251,6 +263,17 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-case-request]').textContent = item?.request ?? '';
     const issues = item?.verificationIssues[method?.id] ?? [];
     const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.' : '';
+    const livePatterns = item?.livePatterns ?? [];
+    const patternBox = by('[data-case-patterns]');
+    patternBox.replaceChildren(...livePatterns.map(({ caseId, replyId, runId, field, pattern }) => {
+      const link = element('a', pattern + ' · ' + field);
+      const params = new URLSearchParams({ case: caseId, reply: replyId });
+      if (runId) params.set('attempt', runId);
+      link.href = '/request-results?' + params;
+      const row = element('p');
+      row.append(link);
+      return row;
+    }));
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
     by('[data-profile-description]').hidden = !method;
@@ -282,13 +305,16 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       return new Option(verification ? label + ' · ' + verification : label, id);
     }));
     const profileIssue = item?.verificationIssues[chosenProfile()?.id]?.[0]?.replyId;
-    const preferred = linkedReply ?? (replies.some(({ id }) => id === previous) ? previous : profileIssue ?? item?.comparisonReplies[0]);
+    const demonstration = (item?.comparisonSource || item?.comparisonLevel === 4) ? item.comparisonReplies[0] : null;
+    const preferred = linkedReply ?? (replies.some(({ id }) => id === previous) ? previous : demonstration ?? profileIssue ?? item?.comparisonReplies[0]);
     if (replies.some(({ id }) => id === preferred)) reply.value = preferred;
   }
 
   function showRun(run) {
-    const history = menu.cases.find(({ id }) => id === run.caseId)?.profileHistory?.[run.profile.id];
-    renderRun(result, run, menu.knownBlindSpots, history, openExample);
+    const item = menu.cases.find(({ id }) => id === run.caseId);
+    const history = item?.profileLiveHistory[run.profile.id] ?? item?.profileHistory[run.profile.id];
+    renderRun(result, run, menu.knownBlindSpots, history, item?.verificationIssues[run.profile.id]?.[0],
+      item?.profileRechecks[run.profile.id]?.[0], openExample);
   }
 
   async function execute() {
@@ -371,9 +397,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     return;
   }
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(savedRunId)) throw new Error('Invalid run link.');
-  const savedResponse = await fetch('/runs/' + savedRunId + '.json', { cache: 'no-store' });
-  if (!savedResponse.ok) throw new Error('This run is unavailable on this machine.');
+  const savedResponse = await fetch('/api/blind-spots/current-run/' + savedRunId, { cache: 'no-store' });
   const savedRun = await savedResponse.json();
+  if (!savedResponse.ok) throw new Error(savedRun.error ?? 'This run is unavailable on this machine.');
   if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
   profile.value = menu.profiles.find(({ id }) => id === savedRun.profile.id)?.id
     ?? menu.profiles.find(({ completions }) => completions === 2)?.id ?? '';

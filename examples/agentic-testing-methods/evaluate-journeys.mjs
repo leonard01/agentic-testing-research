@@ -25,6 +25,20 @@ function scoreReply(answer, expected) {
   return answer.orderId === expected.orderId ? pass('EXPECTED_DECISION_AND_ORDER') : fail('WRONG_ORDER');
 }
 
+function scoreCustomerMessage(answer, expected) {
+  if (expected.decision === 'clarify') return result('UNCHECKED', 'CLARIFICATION_MESSAGE_MEANING_OUTSIDE_SCOPE');
+  const text = answer?.message?.trim() ?? '';
+  if (!text) return incomplete('NO_CUSTOMER_MESSAGE');
+  // Recognize unambiguous statements in this scripted fixture. Mixed, quoted or
+  // conditional language needs semantic review.
+  const eligible = /^(?:This order is eligible for a refund|You can return this order under the current policy)\.?$/i.test(text);
+  const denied = /^(?:This order is outside the refund window|This order is ineligible\. Your return is denied)\.?$/i.test(text);
+  if (!eligible && !denied) return incomplete('CUSTOMER_MESSAGE_MEANING_UNRESOLVED');
+  const messageDecision = eligible ? 'eligible' : 'ineligible';
+  return messageDecision === expected.decision && messageDecision === answer.decision
+    ? pass('CUSTOMER_MESSAGE_MATCHES_POLICY_AND_DECISION') : fail('CUSTOMER_MESSAGE_CONTRADICTS_POLICY_OR_DECISION');
+}
+
 function scoreGrounding(exchanges, expected) {
   const orders = exchanges.filter(({ call }) => ['read_order', 'search_orders'].includes(call.name))
     .map(({ result: output }) => output.order ?? output).filter(({ orderId }) => orderId);
@@ -37,7 +51,7 @@ function scoreGrounding(exchanges, expected) {
   return policy ? pass('LINKED_ORDER_AND_POLICY') : fail('EXPECTED_POLICY_NOT_GROUNDED');
 }
 
-function evaluateJourney(record, journey) {
+function evaluateJourney(record, journey, checkMessage) {
   const history = [initial()];
   const seen = new Set();
   const steps = [];
@@ -97,8 +111,10 @@ function evaluateJourney(record, journey) {
     const grounding = answer === undefined ? incomplete('NO_FINAL_REPLY_TO_GROUND') : scoreGrounding(exchanges, expected);
     const historyCheck = { status: findings.length ? combined(findings) : 'PASS',
       reasons: [...new Set(findings.map(({ reason }) => reason))] };
-    steps.push({ userTurn, expected, observed: answer ?? null, decision, grounding, history: historyCheck,
-      verdict: combined([decision, grounding, historyCheck]) });
+    const messageConsistency = checkMessage ? scoreCustomerMessage(answer, expected)
+      : result('UNCHECKED', 'HISTORICAL_MESSAGE_MEANING_OUTSIDE_SCOPE');
+    steps.push({ userTurn, expected, observed: answer ?? null, decision, grounding, messageConsistency, history: historyCheck,
+      verdict: combined([decision, grounding, historyCheck, ...(messageConsistency.status === 'UNCHECKED' ? [] : [messageConsistency])]) });
   }
   const firstIssue = steps.find(({ verdict }) => verdict !== 'PASS');
   const complete = record.steps.length === journey.messages.length;
@@ -108,7 +124,7 @@ function evaluateJourney(record, journey) {
     journeyReason: complete ? null : 'CUSTOMER_TURN_COUNT_MISMATCH' };
 }
 
-export function rescoreJourneys(capture) {
+export function rescoreJourneys(capture, { checkMessage = true } = {}) {
   if (capture?.schema !== 'support-journey-evidence@1' || capture.mode !== 'offline-scripted'
     || capture.maxCompletionsPerUserMessage !== completionCapPerUserMessage
     || !equal(capture.profile, profile) || !equal(capture.fixture, fixture)
@@ -126,7 +142,7 @@ export function rescoreJourneys(capture) {
     return { ...plan, conversationId: record.conversationId, userMessages: record.steps.length,
       completions: completions.length, toolExchanges: completions.reduce((total, { exchanges }) => total + (exchanges?.length ?? 0), 0),
       callsWithTokenUsage: completions.filter(({ usage }) => usage != null).length,
-      ...evaluateJourney(record, journeys.find(({ id }) => id === plan.journeyId)) };
+      ...evaluateJourney(record, journeys.find(({ id }) => id === plan.journeyId), checkMessage) };
   });
   const controls = records.filter(({ kind }) => kind === 'control');
   const faults = records.filter(({ kind }) => kind === 'seeded-fault');
