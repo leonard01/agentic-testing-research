@@ -1,6 +1,6 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
-import { reviewDetails } from './result-verification-view.mjs';
+import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function element(tag, content, className) {
@@ -69,7 +69,7 @@ function renderStep(step, run, enhanced, highlighted = false) {
   return panel;
 }
 
-function renderRun(container, run, examples, changeIssue) {
+function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
@@ -94,7 +94,7 @@ function renderRun(container, run, examples, changeIssue) {
     if (label === 'Review agent' && run.verification) cell.append(reviewDetails(run.verification));
     verdicts.append(cell);
   }
-  card.append(verdicts);
+  card.append(verdicts, reviewAnalysis(run.verification, reviewOptions));
   const steps = blindSpotResultSteps(run, explanation.rows);
   if (steps[0]?.priority < 4) card.append(renderStep(steps.shift(), run, enhanced, true));
   const summary = element('section', undefined, 'verdict-summary');
@@ -144,7 +144,7 @@ function renderRun(container, run, examples, changeIssue) {
   permalink.href = '/?' + new URLSearchParams({ run: run.id });
   const links = element('div', undefined, 'actions');
   const comparison = element('a', 'Compare testing profiles for this reply');
-  comparison.href = '/request-results?' + new URLSearchParams({ case: run.caseId, reply: run.replyId ?? run.id });
+  comparison.href = run.comparisonLink ?? '/request-results?' + new URLSearchParams({ case: run.caseId, reply: run.replyId ?? run.id });
   links.append(download, permalink, comparison);
   card.append(links);
   container.replaceChildren(card);
@@ -171,6 +171,11 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const run = by('[data-blind-run]');
   const status = by('[data-blind-status]');
   const result = by('[data-blind-result]');
+  const calibration = element('a', 'Open scripted review calibration');
+  calibration.href = menu.calibrationLink;
+  const calibrationNav = element('p');
+  calibrationNav.append(calibration);
+  result.before(calibrationNav);
   let busy = false;
 
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
@@ -243,8 +248,8 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
           + (method.completions === 3 ? ' and reviewer' : '');
-      const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 1)
-        + ' live completions, including one for independent result review' : testing;
+      const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 2)
+        + ' live completions, including two for the Review agent' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()
         + ' tokens per call · no retries';
     }
@@ -274,13 +279,16 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   }
 
   function showRun(run) {
-    renderRun(result, run, menu.knownBlindSpots, async (change) => {
-      await saveVerificationIssue(nonce, { caseId: run.caseId, replyId: run.replyId ?? run.id, profileId: run.profile.id }, change);
+    const refresh = async () => {
       const response = await fetch('/api/blind-spots/current-run/' + run.id, { cache: 'no-store' });
       const updated = await response.json();
       if (!response.ok) throw new Error(updated.error);
       showRun(updated);
-    });
+    };
+    renderRun(result, run, menu.knownBlindSpots, run.calibration ? undefined : async (change) => {
+      await saveVerificationIssue(nonce, { caseId: run.caseId, replyId: run.replyId ?? run.id, profileId: run.profile.id }, change);
+      await refresh();
+    }, { caseId: run.caseId, nonce: menu.resultReviewEnabled ? nonce : undefined, perCallLimit: menu.perCallLimit, refresh });
   }
 
   async function execute() {

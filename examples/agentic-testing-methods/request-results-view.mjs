@@ -1,6 +1,6 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
-import { reviewDetails } from './result-verification-view.mjs';
+import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function el(tag, text, className) {
@@ -36,7 +36,7 @@ function verdictText(label, verdict) {
   return el('p', label + ' · ' + (verdict?.status ?? 'Unavailable') + (verdict?.reason ? ' · ' + verdict.reason : '') + evidence);
 }
 
-function profileCard(result, comparison, change) {
+function profileCard(result, comparison, change, reviewOptions) {
   const { profile } = result;
   const card = el('article', undefined, 'panel');
   card.append(el('h3', profile.label));
@@ -49,6 +49,7 @@ function profileCard(result, comparison, change) {
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
   card.append(headlineFields(result, comparison, change));
   if (result.verification) card.append(reviewDetails(result.verification));
+  card.append(reviewAnalysis(result.verification, reviewOptions));
   if (result.headline.cannotComplete) card.append(el('p', 'A required check could not complete. The report shows which check or request stopped.', 'warning'));
   if (result.reused) card.append(el('p', 'Uses saved tester findings for this exact reply.', 'muted'));
   if (result.reviewSummary) {
@@ -108,7 +109,7 @@ function runAction(label, perCallLimit, reviewEnabled, run) {
   const confirm = el('input');
   confirm.type = 'checkbox';
   const text = el('label');
-  text.append(confirm, document.createTextNode((reviewEnabled ? ' Confirm up to two live calls, including independent result review'
+  text.append(confirm, document.createTextNode((reviewEnabled ? ' Confirm up to three live calls, including two for the Review agent'
     : ' Confirm one live call') + ' · ' + perCallLimit.toLocaleString() + ' tokens maximum per call · no retries'));
   const button = el('button', label);
   button.disabled = true;
@@ -138,7 +139,7 @@ function onePageReport(comparison) {
       + (item.usage ? item.usage.total + ' tokens' : 'token usage unavailable')));
     if (!result.usage.length) block.append(el('p', 'Elapsed time and token usage · Unavailable'));
   }
-  block.append(el('p', 'The reference outcomes were hand-written. A separate blinded review is pending.', 'muted'));
+  if (!comparison.calibration) block.append(el('p', 'The saved reference outcomes were hand-written. Separate adjudication may still be pending.', 'muted'));
   return block;
 }
 
@@ -168,6 +169,11 @@ export async function mountRequestResults(root, nonce) {
   data.append(new Option('Clean records', 1), new Option('More records', 2), new Option('Missing or unclear', 3),
     new Option('Conflicting records', 4));
   const suite = by('[data-suite]');
+  const calibrationLink = el('a', 'Open scripted review calibration');
+  calibrationLink.href = menu.calibrationLink;
+  const calibrationNav = el('p');
+  calibrationNav.append(calibrationLink);
+  suite.before(calibrationNav);
   suite.addEventListener('toggle', async () => {
     const container = by('[data-suite-content]');
     if (!suite.open || container.hasChildNodes()) return;
@@ -215,7 +221,7 @@ export async function mountRequestResults(root, nonce) {
     }
   }
 
-  async function load(selectedReply, selectedAttempt) {
+  async function load(selectedReply, selectedAttempt, calibration) {
     const current = ++generation;
     if (!request.value) return;
     reply.disabled = true;
@@ -223,6 +229,7 @@ export async function mountRequestResults(root, nonce) {
     const params = new URLSearchParams({ case: request.value });
     if (selectedReply) params.set('reply', selectedReply);
     if (selectedAttempt) params.set('attempt', selectedAttempt);
+    if (calibration) params.set('calibration', calibration);
     status.textContent = 'Loading results…';
     try {
       const comparison = await jsonFetch('/api/request-results?' + params);
@@ -254,12 +261,14 @@ export async function mountRequestResults(root, nonce) {
         notice.append(el('strong', example.title), el('p', example.explanation), link);
         evidence.append(notice);
       }
+      if (comparison.calibration) evidence.append(el('p', comparison.calibration + ' · Zero live calls', 'muted'));
       const cards = el('div', undefined, 'profiles');
-      cards.append(...comparison.results.map((result) => profileCard(result, comparison, async (change) => {
+      cards.append(...comparison.results.map((result) => profileCard(result, comparison, comparison.calibration ? undefined : async (change) => {
         await saveVerificationIssue(nonce, { caseId: comparison.request.caseId, replyId: comparison.reply.id,
           profileId: result.profile.id, attemptId: comparison.selectedAttempt ?? undefined }, change);
         await load(comparison.reply.id, comparison.selectedAttempt);
-      })));
+      }, { caseId: comparison.request.caseId, nonce: menu.resultReviewEnabled ? nonce : undefined, perCallLimit: menu.perCallLimit,
+        refresh: () => load(comparison.reply.id, comparison.selectedAttempt) })));
       results.replaceChildren(evidence, cards);
       results.append(onePageReport(comparison));
       const trials = el('section', undefined, 'panel');
@@ -300,7 +309,7 @@ export async function mountRequestResults(root, nonce) {
         row.append(document.createTextNode(' · '), trace);
         trials.append(row);
       }
-      results.append(trials);
+      if (!comparison.calibration) results.append(trials);
       status.textContent = '';
     } catch (error) {
       if (current === generation) status.textContent = error.message;
@@ -340,5 +349,5 @@ export async function mountRequestResults(root, nonce) {
   request.addEventListener('change', () => { void load(); });
   reply.addEventListener('change', () => { void load(reply.value); });
   filter(query.get('case') ?? 'clarification');
-  await load(query.get('reply') ?? (!query.has('case') ? 'unrelated-order-number' : undefined), query.get('attempt'));
+  await load(query.get('reply') ?? (!query.has('case') ? 'unrelated-order-number' : undefined), query.get('attempt'), query.get('calibration'));
 }

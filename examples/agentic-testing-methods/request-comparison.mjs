@@ -52,7 +52,7 @@ export function requestComparisonMenu() {
   return { cases: [...cases.values()], profiles: currentProfiles, perCallLimit, pairEvidence: livePairPatterns() };
 }
 
-function archive() {
+export function requestResultArchive() {
   const files = existsSync(runDirectory) ? readdirSync(runDirectory).filter((name) => storedFile.test(name)) : [];
   const local = files.flatMap((name) => {
     try {
@@ -200,7 +200,7 @@ function findingsDisagree(fixture, stages) {
   return first.some(({ methods }, i) => methods.withChecks.status !== second[i].methods.withChecks.status);
 }
 
-export function liveVerificationObservations(history = archive()) {
+export function liveVerificationObservations(history = requestResultArchive()) {
   const observations = new Map();
   for (const run of history) {
     const freshAttempt = run.schema === 'at-008-attempt@1';
@@ -242,7 +242,7 @@ export function liveVerificationObservations(history = archive()) {
     assessment !== 'Recheck needed' || !checked.has(snapshotKey([caseId, replyId, profileId])));
 }
 
-export function livePairPatterns(history = archive()) {
+export function livePairPatterns(history = requestResultArchive()) {
   const selections = new Map(history.filter((item) => item.schema === 'at-008-attempt@1'
     && fixtures.some(({ caseId, id }) => caseId === item.caseId && id === item.replyId))
     .map((item) => [item.key, selectedReply(item.caseId, item.replyId, history)]));
@@ -278,7 +278,7 @@ function frozenSettings(adapter, input) {
     outputLimit: preview?.max_tokens ?? 1024, perCallLimit, retries: 0 };
 }
 
-export async function executeFreshAttempt(id, { caseId, replyId, action, parentId }, adapter, history = archive()) {
+export async function executeFreshAttempt(id, { caseId, replyId, action, parentId }, adapter, history = requestResultArchive()) {
   const selection = selectedReply(caseId, replyId, history);
   const { key, fixture, usable } = selection;
   if (!usable || !fixture.requirements.length || typeof adapter?.run !== 'function') throw new Error('Choose a compatible saved reply.');
@@ -305,7 +305,7 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
     reviewable: !reviewing && stage.usable && result.checks.every(({ methods }) => methods.agentOnly.status !== 'UNASSESSABLE') };
 }
 
-export function compareRequest(caseId, replyId, adapter, history = archive(), attemptId) {
+export function compareRequest(caseId, replyId, adapter, history = requestResultArchive(), attemptId) {
   const selection = selectedReply(caseId, replyId, history);
   const { replies, request, fixture, key, handWritten, run, usable } = selection;
   const saved = history.filter((item) => item.schema === 'at-006-profile-result@1' && item.key === key);
@@ -410,7 +410,7 @@ export function compareRequest(caseId, replyId, adapter, history = archive(), at
   selectedAttempt: selected?.id ?? null, freshEnabled: usable && fixture.requirements.length > 0 && typeof adapter?.run === 'function' };
 }
 
-export function compareCurrentRequest(caseId, replyId, adapter, history = archive(), attemptId) {
+export function compareCurrentRequest(caseId, replyId, adapter, history = requestResultArchive(), attemptId) {
   const { replays, illustrative, ...comparison } = compareRequest(caseId, replyId, adapter, history, attemptId);
   const menu = blindSpotMenu(adapter, liveVerificationObservations(history), livePairPatterns(history));
   const item = menu.cases.find(({ id }) => id === caseId);
@@ -421,7 +421,10 @@ export function compareCurrentRequest(caseId, replyId, adapter, history = archiv
     const issues = item?.verificationIssues[id] ?? [];
     const paired = selected?.kind === 'review' && id === profileId
       ? history.find(({ id }) => id === selected.parentId) : selected;
-    const recorded = paired?.result.profile.id === id ? paired : original?.profile.id === id ? original : null;
+    const saved = history.find((run) => run.schema === 'at-006-profile-result@1' && run.replyId === comparison.reply.id
+      && run.caseId === caseId && run.result.profile.id === id && run.result.profile.evaluator === result.profile.evaluator
+      && run.result.stages.at(-1)?.id === result.stages?.at(-1)?.id);
+    const recorded = paired?.result.profile.id === id ? paired : saved ?? (original?.profile.id === id ? original : null);
     const target = resultReviewTarget({ schema: 'at-008-attempt@1', id: recorded?.id ?? comparison.reply.id, caseId,
       request: comparison.request, answer: comparison.reply.answer, result });
     return { ...result, knownFailure: issues.find(({ replyId: failing }) => failing === comparison.reply.id) ?? issues[0] ?? null,
@@ -452,7 +455,7 @@ export function currentRunView(run, adapter) {
 }
 
 export async function executeComparisonProfile(id, { caseId, replyId, profileId: selected }, adapter) {
-  const history = archive();
+  const history = requestResultArchive();
   const selection = selectedReply(caseId, replyId, history);
   const { fixture, key, usable, handWritten } = selection;
   const profile = profiles.find((item) => item.id === selected);

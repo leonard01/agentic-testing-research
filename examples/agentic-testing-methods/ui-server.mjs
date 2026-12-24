@@ -15,7 +15,8 @@ import { replayTestingProfile } from './testing-profile-replay.mjs';
 import { blindSpotMenu, completion, runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
 import { assessIndependentReview, resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { createVerificationIssueStore, issueTarget } from './verification-issues.mjs';
-import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons,
+import { calibrationComparison, calibrationLink, calibrationRequestLink, calibrationResult, calibrationRun } from './review-calibration.mjs';
+import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons, requestResultArchive,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
@@ -68,6 +69,20 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   let active = null;
   let latest = null;
   let stopping = false;
+  async function saveResultReview(run, file, target) {
+    const record = run.schema === 'at-008-attempt@1' || run.schema === 'at-006-profile-result@1' ? run.result : run;
+    const history = requestResultArchive().filter(({ caseId, id }) => caseId === run.caseId && id !== run.id)
+      .map((entry) => resultReviewTarget(entry)).filter(Boolean);
+    const issues = issueStore.records().filter(({ caseId, profileId }) => caseId === run.caseId && profileId === target.profile.id);
+    const checkpoint = (review) => {
+      record.verification = review;
+      const temporary = new URL(run.id + '.' + randomBytes(8).toString('hex') + '.review.tmp', runDirectory);
+      writeFileSync(temporary, JSON.stringify(run, null, 2), { flag: 'wx' });
+      renameSync(temporary, file);
+    };
+    return reviewResult(target, (stage) => completion(reviewAdapter, stage),
+      { history, issues, saved: record.verification, checkpoint });
+  }
   function withIssueViews(comparison) {
     const records = issueStore.records();
     return { ...comparison, results: comparison.results.map((result) => ({ ...result,
@@ -153,12 +168,18 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, { ...blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()), resultReviewEnabled });
+      json(response, 200, { ...blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()),
+        resultReviewEnabled, calibrationLink });
       return;
     }
     const currentResult = request.method === 'GET' && currentResultPath.exec(path ?? '');
     if (currentResult) {
       try {
+        const calibration = calibrationResult(currentResult[1]);
+        if (calibration) {
+          json(response, 200, calibrationRun(calibration));
+          return;
+        }
         const file = new URL(currentResult[1] + '.json', runDirectory);
         const savedRun = JSON.parse(readFileSync(file, 'utf8'));
         if (savedRun.schema !== 'at-005-case-run@1') throw new Error('This link does not contain a saved case run.');
@@ -169,7 +190,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
-      json(response, 200, { ...requestComparisonMenu(), resultReviewEnabled });
+      json(response, 200, { ...requestComparisonMenu(), resultReviewEnabled, calibrationLink: calibrationRequestLink });
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results/controls') {
@@ -190,10 +211,55 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path.startsWith('/api/request-results?')) {
       try {
         const params = new URLSearchParams(path.slice(path.indexOf('?') + 1));
+        if (params.has('calibration')) {
+          const comparison = calibrationComparison(params.get('calibration'));
+          if (!comparison) throw new Error('Choose a saved scripted calibration run.');
+          json(response, 200, comparison);
+          return;
+        }
         json(response, 200, withIssueViews(compareCurrentRequest(params.get('case'), params.get('reply') || undefined,
           classificationAdapter, undefined, params.get('attempt') || undefined)));
       } catch (error) {
         json(response, 400, { error: error.message });
+      }
+      return;
+    }
+    if (request.method === 'POST' && path === '/api/result-review/retry') {
+      if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce || !resultReviewEnabled) {
+        json(response, 403, { error: 'A configured review adapter and the local UI are required.' });
+        return;
+      }
+      let id;
+      try {
+        const body = await parseBody(request);
+        if (typeof body?.id !== 'string' || !identifier.test(body.id) || body.confirmLive !== true) {
+          throw new Error('Choose a saved run and confirm one live review call.');
+        }
+        id = body.id;
+      } catch (error) {
+        json(response, 400, { error: error.message });
+        return;
+      }
+      if (active || stopping) {
+        json(response, 409, { error: 'Wait for the current run to finish.' });
+        return;
+      }
+      active = { id, mode: 'live' };
+      try {
+        const file = new URL(id + '.json', runDirectory);
+        const run = JSON.parse(readFileSync(file, 'utf8'));
+        const target = resultReviewTarget(run);
+        const saved = (run.result ?? run).verification;
+        if (!target || saved?.key !== target.key || !saved.stage?.usable || saved.analysis?.status !== 'Incomplete') {
+          json(response, 409, { error: 'This run has no matching blind review with incomplete reliability or adequacy.' });
+          return;
+        }
+        const verification = await saveResultReview(run, file, target);
+        json(response, 200, { verification });
+      } catch {
+        json(response, 500, { error: 'The saved review could not be opened or updated.' });
+      } finally {
+        active = null;
       }
       return;
     }
@@ -300,20 +366,18 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           return;
         }
         mkdirSync(runDirectory, { recursive: true });
-        const reviewable = workflow || (profileRun && body.action !== undefined);
+        const reviewable = workflow || profileRun;
         const target = reviewable ? resultReviewTarget(result) : null;
         const resultRecord = profileRun ? result.result : result;
         if (reviewable) resultRecord.verification = assessIndependentReview(target);
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
         if (reviewable && live && resultReviewEnabled && target) {
           try {
-            resultRecord.verification = await reviewResult(target, (stage) => completion(reviewAdapter, stage));
-            const temporary = new URL(`${body.id}.review.tmp`, runDirectory);
-            writeFileSync(temporary, JSON.stringify(result, null, 2), { flag: 'wx' });
-            renameSync(temporary, file);
+            await saveResultReview(result, file, target);
           } catch {
-            resultRecord.verification = { ...assessIndependentReview(target), reason: 'The independent review could not be completed and saved.' };
-            result.saveWarning = 'The original test result was saved. Independent review is unavailable.';
+            const savedRun = JSON.parse(readFileSync(file, 'utf8'));
+            resultRecord.verification = (savedRun.result ?? savedRun).verification;
+            result.saveWarning = 'The original result was saved. Review evidence could not be fully saved.';
           }
         }
         if ((workflow || profileRun) && live && typeof classificationAdapter.saveBlindSpotRun === 'function') {
@@ -368,7 +432,8 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     const saved = request.method === 'GET' && resultPath.exec(path ?? '');
     if (saved) {
       try {
-        send(response, 200, jsonType, readFileSync(new URL(`${saved[1]}.json`, runDirectory)),
+        const calibration = calibrationResult(saved[1]);
+        send(response, 200, jsonType, calibration ? JSON.stringify(calibration, null, 2) : readFileSync(new URL(`${saved[1]}.json`, runDirectory)),
           { 'Content-Disposition': `attachment; filename="${saved[1]}.json"` });
       } catch { json(response, 404, { error: 'Saved run is unavailable' }); }
       return;

@@ -165,6 +165,13 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
   let execution;
   const started = performance.now();
   try {
+    const preview = adapter.preview?.(input, outputLimit);
+    if (preview?.model) stage.settings = { model: preview.model, temperature: preview.temperature ?? null,
+      outputLimit: preview.max_tokens ?? outputLimit, perCallLimit, retries: 0 };
+  } catch {
+    // A missing settings snapshot limits comparisons. The adapter can still run the test.
+  }
+  try {
     execution = await adapter.run({ side: 'run', input }, {
       id, experiment: role === 'subject' ? 'at-005-subject' : 'at-005-tester',
       retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(50_000),
@@ -174,7 +181,8 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
       error: 'The live adapter did not return a result for this step.' };
   }
   if (!Array.isArray(execution?.entries) || execution.entries.length > 1 || ![0, 1].includes(execution.dispatched)) {
-    return { ...stage, stop: 'invalid-adapter-result', error: 'The live adapter returned an invalid result.' };
+    return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'invalid-adapter-result',
+      error: 'The live adapter returned an invalid result.' };
   }
   const entry = execution.entries[0];
   const usage = entry?.usage;

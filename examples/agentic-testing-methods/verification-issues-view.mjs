@@ -25,7 +25,7 @@ export function issueDetails(view, context, change) {
       const params = new URLSearchParams({ case: context.caseId, reply: issue.replyId });
       if (issue.attemptId) params.set('attempt', issue.attemptId);
       const link = element('a', 'Open the failing reply');
-      link.href = '/request-results?' + params;
+      link.href = issue.reviewLink ?? '/request-results?' + params;
       entry.append(link);
       if (change && issue.canResolve) {
         const form = element('form');

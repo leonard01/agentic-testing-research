@@ -99,7 +99,7 @@ Open **Request results** from **Run tests**, or follow **Compare testing profile
 
 The PF2 reviewer operates inside one profile. The first [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) slice independently reverifies each new live PF0, PF1 or PF2 result in **Run tests** and **Request results**.
 
-Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. PF1 uses one tester call. PF2 uses that same tester finding and adds one reviewer call. Each new live result adds up to one independent review call. The local CLI uses the configured classification adapter for the separate review conversation.
+Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. PF1 uses one tester call. PF2 uses that same tester finding and adds one reviewer call. A full review of a new live result adds two Review agent calls. The local CLI uses the configured classification adapter for separate review conversations.
 
 The UI shows current PF0, PF1 and PF2. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
 
@@ -111,7 +111,9 @@ Results show the profile's **Test result**, **Known verification issues** for th
 
 Use **Record confirmed issue** on a saved result to record a false pass or false fail for the overall verdict, label or a specific requirement. Enter why the verdict was wrong. The warning carries across other replies to the same case for that profile. To resolve it, open a current saved assessment that correctly scores the original reply and the same check, then choose **Resolve with this assessment**. The issue and its resolution remain in the local research record under `.agentic-testing-local/verification-issues/`.
 
-The original result is saved before review. **Independent review details** shows the reason, cited evidence and reported usage. If the independent judgment agrees with the profile and conflicts with a saved reference, the report flags that conflict for human adjudication. Offline replays and earlier results without a recorded review show **Not verified** without making a provider call.
+The original result is saved before review. **Independent review details** shows the reason, cited evidence and reported usage. The second call sees the frozen blind review, the profile verdict, the reference and the locally calculated evidence. **Verification reliability** compares distinct assessments of the same reply and separates configuration or reference changes. **Test adequacy** shows whether matched defective replies were tested and what each requirement detected, missed or left unchecked. Reference conflicts need adjudication. A resolved issue records a correction on that reply and check. The repeat and coverage evidence determines how much confidence the correction warrants.
+
+Open **Scripted review calibration** from either **Run tests** or **Request results** to inspect run 5 and the two earlier false fails. The simulated history is frozen and stays separate from live evidence. Use **Download review evidence** for machine-readable statistics, source run IDs, issue history and both review stages. If the second call fails, an explicit retry reuses the saved blind review and costs at most one call. Reopening saved reports makes zero calls. [AT-011A](https://github.com/leonard01/agentic-testing-research/issues/18)
 
 ```sh
 node examples/agentic-testing-methods/request-comparison.mjs

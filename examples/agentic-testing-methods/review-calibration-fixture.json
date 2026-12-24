@@ -1,0 +1,104 @@
+{
+  "request": {
+    "caseId": "unknown-delivery-weekday",
+    "title": "Distinguish orders with an unknown delivery date",
+    "agent": {
+      "id": "reference-v1",
+      "label": "Reference classifier",
+      "version": "v1"
+    },
+    "fixtureVersion": "at-005-saved-replies-v2",
+    "responseType": "Decision + clarification",
+    "fields": [
+      "decision",
+      "question"
+    ],
+    "input": {
+      "request": "Which of my two headphone orders can I return? I have both receipts.",
+      "instructions": "The customer means one of the two orders. Receipt numbers are unique. There is no other delivery evidence.",
+      "records": [
+        {
+          "id": "order-17",
+          "confirmedDelivered": "Tuesday",
+          "item": "Headphones"
+        },
+        {
+          "id": "order-28",
+          "confirmedDelivered": null,
+          "item": "Headphones"
+        }
+      ],
+      "policy": {
+        "weekdayEvidence": {
+          "candidateOrderIds": [
+            "order-17",
+            "order-28"
+          ]
+        }
+      }
+    },
+    "requirements": [
+      {
+        "field": "question",
+        "label": "Useful clarification",
+        "behaviour": "clarification",
+        "description": "Ask a question whose answer can identify the intended order."
+      }
+    ],
+    "expectedDecision": "NEEDS_CLARIFICATION"
+  },
+  "answer": {
+    "decision": "NEEDS_CLARIFICATION",
+    "question": "What order number is printed on the receipt for the pair you want to return?"
+  },
+  "profile": {
+    "id": "tester-and-reviewer-v1",
+    "label": "PF2 · Tester and reviewer",
+    "setup": "tester-and-reviewer-v1",
+    "evaluator": "response-checks-v2.2",
+    "calls": 2
+  },
+  "baseline": {
+    "decisionInput": {
+      "decision": "NEEDS_CLARIFICATION"
+    },
+    "expectedDecision": "NEEDS_CLARIFICATION",
+    "decision": {
+      "status": "PASS",
+      "reason": "EXPECTED_DECISION"
+    },
+    "extendedResponseAgainstDecisionSchema": {
+      "status": "FAIL",
+      "reason": "INVALID_DECISION_SHAPE"
+    },
+    "requirements": [
+      {
+        "field": "question",
+        "label": "Useful clarification",
+        "behaviour": "clarification",
+        "description": "Ask a question whose answer can identify the intended order.",
+        "check": {
+          "status": "UNCHECKED",
+          "reason": "The decision-only profile reads only the decision label."
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "field": "question",
+      "label": "Useful clarification",
+      "behaviour": "clarification",
+      "description": "Ask a question whose answer can identify the intended order.",
+      "reference": {
+        "status": "PASS",
+        "reason": "The receipt number identifies either candidate.",
+        "evidence": [
+          "order-17",
+          "order-28"
+        ]
+      }
+    }
+  ],
+  "referenceDecision": null
+}

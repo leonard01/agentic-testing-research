@@ -85,7 +85,9 @@ The [seeded calibration controls](examples/agentic-testing-methods/at008-control
 
 ## Next experiment
 
-Build and validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) against frozen Classification evidence. Compare requirement-level judgments with whole-reply outcomes and independently adjudicated references. Include the wrong-reason control and show when evidence is insufficient to decide. Review outcomes across [configured case dimensions](https://github.com/leonard01/agentic-testing-research/issues/11) before proposing a new testing profile or agent under test. The [roadmap](ROADMAP.md) describes the decision process.
+The scripted AT-011A control holds the Classification request, reply and PF2 configuration fixed. The fifth assessment passes, the blind judgment agrees, and the receipt-number reference supports it. Two of five assessments falsely reject the same useful question. The five assessments cover one valid reply. A matched question about an unrelated purchase would test defect detection. The control demonstrates why a correct current verdict, repeat reliability and defect coverage need separate results. [AT-011A](https://github.com/leonard01/agentic-testing-research/issues/18)
+
+The recording adapter verifies two review calls, offline reopening, and a retry of the second call after a timeout. The calibration checks cover stable assessments, disputed references, repeats and changed inputs, and exercise missed warning, false alarm and abstention scoring. Live reviewer diagnoses still need comparison with independently adjudicated held-out histories before they inform decisions across case configurations. [Comparison decision workflow](https://github.com/leonard01/agentic-testing-research/issues/12)
 
 ## Later transfer experiment
 
