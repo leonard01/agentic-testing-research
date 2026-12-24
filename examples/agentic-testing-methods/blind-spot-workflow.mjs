@@ -32,7 +32,8 @@ export function blindSpotMenu(adapter) {
     id: caseId, title, request: input.request, replies: [],
     hasRequirements: requirements.length > 0,
   }]));
-  for (const reply of [...replies, ...diagnostics, ...extensions]) {
+  const replayReplies = [...replies, ...diagnostics, ...extensions];
+  for (const reply of replayReplies) {
     const item = cases.get(reply.caseId);
     item.replies.push({ id: reply.id, label: reply.split === 'diagnostic' ? 'Diagnostic · ' + reply.title
       : reply.id.replaceAll('-', ' ') });
@@ -40,8 +41,25 @@ export function blindSpotMenu(adapter) {
   const decisionExamples = blindSpotCases.filter(({ blindSpot }) => blindSpot).map(({ id, title, blindSpot }) => ({
     caseId: id, profileId: 'decision-only', replyId: blindSpot.exampleId, title, explanation: blindSpot.explanation,
   }));
-  for (const example of decisionExamples) cases.get(example.caseId).knownBlindSpot = example.explanation;
-  return { cases: [...cases.values()], profiles, knownBlindSpots: [...knownBlindSpots, ...decisionExamples],
+  for (const reply of replayReplies) {
+    if (reply.baseline.decision.status !== 'PASS' || decisionExamples.some(({ caseId }) => caseId === reply.caseId)) continue;
+    const missed = reply.checks.find(({ reference, methods }) =>
+      reference?.status === 'FAIL' && methods.decisionOnly.status === 'UNCHECKED');
+    if (missed) decisionExamples.push({ caseId: reply.caseId, profileId: 'decision-only', replyId: reply.id,
+      title: reply.title, explanation: missed.reference.reason + ' The decision-only profile leaves this requirement unchecked.' });
+  }
+  const profileExamples = knownBlindSpots.map((example) => {
+    const reply = replayReplies.find(({ id }) => id === example.replyId);
+    const wrongVerdict = reply.checks.some(({ reference, methods }) =>
+      ['PASS', 'FAIL'].includes(methods.withChecks.status) && reference?.status !== methods.withChecks.status);
+    return { ...example, caseId: reply.caseId, profileId: wrongVerdict ? profileId : 'decision-only' };
+  });
+  const examples = [...profileExamples.filter((item) => item.profileId === profileId), ...decisionExamples,
+    ...profileExamples.filter((item) => item.profileId === 'decision-only')];
+  for (const item of cases.values()) {
+    item.knownBlindSpot = examples.find(({ caseId }) => caseId === item.id)?.explanation ?? null;
+  }
+  return { cases: [...cases.values()], profiles, knownBlindSpots: examples,
     liveEnabled: typeof adapter?.run === 'function',
     perCallLimit, retries: 0 };
 }

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { createUiServer } from './ui-server.mjs';
-import { explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+import { blindSpotResultSteps, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
 import { profileId } from './testing-profile.mjs';
 import { runDirectory } from './ui-runner.mjs';
 
@@ -49,6 +49,12 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     const menu = await (await fetch(origin + '/api/blind-spots')).json();
     assert(menu.liveEnabled);
     assert.equal(menu.cases.length, 9);
+    assert.ok(menu.cases.find(({ id }) => id === 'missing-order-identifier').knownBlindSpot);
+    assert.ok(menu.cases.find(({ id }) => id === 'conflicting-delivery-records').knownBlindSpot);
+    assert.equal(menu.cases.find(({ id }) => id === 'distinct-delivery-days').knownBlindSpot, null);
+    const diagnosticLink = menu.knownBlindSpots.find(({ replyId }) => replyId === 'unrelated-order-number');
+    assert.equal(diagnosticLink.profileId, profileId);
+    assert.equal(diagnosticLink.caseId, 'clarification');
     assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
@@ -76,6 +82,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(linkedPage.status, 200);
     const coverage = await submit({ mode: 'saved', profileId: 'decision-only', replyId: 'assurance-with-evidence' });
     assert.equal(explainBlindSpotVerdict(coverage).title, 'Coverage gap demonstrated · 1 failed requirement unchecked');
+    assert.equal(blindSpotResultSteps(coverage, explainBlindSpotVerdict(coverage).rows)[0].check.field, 'reply');
     const diagnostic = await submit({ caseId: 'clarification', mode: 'saved', replyId: 'unrelated-order-number' });
     assert.equal(explainBlindSpotVerdict(diagnostic).rows[0].error, 'False pass');
     const falseFail = structuredClone(diagnostic);
@@ -98,6 +105,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(stopped.status, 'stopped');
     assert.equal(stopped.stages.length, 1);
     assert.match(stopped.stages[0].error, /per-call limit/);
+    assert.equal(blindSpotResultSteps(stopped, explainBlindSpotVerdict(stopped).rows)[0].kind, 'execution');
     assert.equal(calls.length, 4);
   } finally {
     await new Promise((resolve) => server.close(resolve));

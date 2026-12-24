@@ -54,3 +54,22 @@ export function explainBlindSpotVerdict(run) {
     explanation: run.mode === 'live' ? 'These are the profile’s judgments. An independent assessment is needed to identify a false pass or false fail.'
       : 'The requirement verdicts agree with the saved reference assessments.', rows };
 }
+
+export function blindSpotResultSteps(run, rows) {
+  const steps = [];
+  for (const stage of run.stages ?? []) {
+    if (stage.error) steps.push({ kind: 'execution', stage, priority: 0 });
+  }
+  if (run.baseline) {
+    steps.push({ kind: 'decision', priority: run.baseline.decision.status === 'PASS' ? 4 : 2 });
+  }
+  for (const check of rows) {
+    const status = check.verdict?.status;
+    let priority = 4;
+    if (check.error || (status === 'UNCHECKED' && check.reference?.status === 'FAIL')) priority = 1;
+    else if (status !== 'PASS' && status !== 'UNCHECKED') priority = 2;
+    else if (status === 'UNCHECKED') priority = 3;
+    steps.push({ kind: 'requirement', check, priority });
+  }
+  return steps.sort((left, right) => left.priority - right.priority);
+}

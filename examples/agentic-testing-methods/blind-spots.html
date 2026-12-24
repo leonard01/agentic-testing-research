@@ -29,6 +29,15 @@
     .blind-spot-notice { margin:10px 0; padding:10px 12px; background:#fff4df; border:1px solid #e5c786; border-radius:7px; }
     .blind-spot-notice strong { display:block; margin-bottom:3px; }
     .verdict-summary { background:#edf5f7; border-left:4px solid #195568; border-radius:6px; padding:12px; margin:12px 0; }
+    .result-heading { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+    .result-help { position:relative; flex:none; }
+    .result-help summary { display:grid; place-items:center; width:26px; height:26px; border:1px solid #92adb9;
+      border-radius:50%; background:white; color:#135c77; font-weight:700; list-style:none; }
+    .result-help summary::-webkit-details-marker { display:none; }
+    .result-help p { position:absolute; z-index:1; top:32px; right:0; width:min(250px,65vw); padding:10px;
+      background:white; border:1px solid #92adb9; border-radius:6px; box-shadow:0 4px 12px #19304426; }
+    .first-result-check { border-color:#c39445; background:#fff8ea; }
+    .first-result-check .muted { color:#724c18; font-weight:650; }
     .inspection-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:10px 0; }
     .inspection-panel { min-width:0; border:1px solid #d5e0e9; border-radius:8px; padding:12px; }
     article > .inspection-panel { margin-bottom:10px; }

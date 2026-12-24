@@ -1,4 +1,4 @@
-import { assessTestVerdict, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
+import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -18,6 +18,43 @@ function verdictLine(label, verdict) {
   return element('p', label + ' · ' + verdict.status + ' · ' + verdict.reason + citations);
 }
 
+function headingWithHelp(label, explanation) {
+  const row = element('div', undefined, 'result-heading');
+  const help = element('details', undefined, 'result-help');
+  const icon = element('summary', '?');
+  icon.setAttribute('aria-label', 'Help with ' + label.toLowerCase().replace(/\?$/, ''));
+  help.append(icon, element('p', explanation));
+  row.append(element('p', label, 'muted'), help);
+  return row;
+}
+
+function renderStep(step, run, enhanced, highlighted = false) {
+  const panel = element('section', undefined, 'inspection-panel' + (highlighted ? ' first-result-check' : ''));
+  if (highlighted) panel.append(element('p', 'Check to look at first', 'muted'));
+  if (step.kind === 'execution') {
+    const title = step.stage.role === 'subject' ? 'Customer service agent could not complete' : 'Testing agent could not complete';
+    panel.append(element('h3', title), element('p', step.stage.error));
+    return panel;
+  }
+  if (step.kind === 'decision') {
+    panel.append(element('h3', 'Decision label · ' + run.baseline.decision.status),
+      element('p', 'Expected ' + run.baseline.expectedDecision + ' · Received ' + (run.baseline.decisionInput?.decision ?? 'none')));
+    return panel;
+  }
+  const { check } = step;
+  const { verdict, error } = check;
+  panel.append(element('h3', check.label + ' · ' + (error ?? verdict?.status ?? 'Unresolved')),
+    element('p', check.description));
+  if (check.reference) panel.append(verdictLine('Saved reference', check.reference));
+  const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
+  if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
+  if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
+  if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
+    panel.append(verdictLine('Original tester judgment', check.methods.agentOnly));
+  }
+  return panel;
+}
+
 function renderRun(container, run, examples, openExample) {
   const card = element('article', undefined, 'panel');
   const saved = run.mode === 'saved';
@@ -26,13 +63,22 @@ function renderRun(container, run, examples, openExample) {
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
   const explanation = explainBlindSpotVerdict(run);
   const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced, Boolean(run.baseline));
+  if (!saved && headline.referenceStatus === null) {
+    card.append(element('p', 'Exploratory run · This exact reply has no reference outcome. Saved examples show confirmed false verdicts.', 'muted'));
+  }
   const verdicts = element('div', undefined, 'inspection-columns');
-  for (const [label, value] of [['Test verdict', headline.verdict], ['Verdict assessment', headline.assessment]]) {
+  const assessment = headline.assessment === 'Not established' ? 'Not independently checked' : headline.assessment;
+  for (const [label, value, help] of [
+    ['Test verdict', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
+    ['Was the verdict right?', assessment, 'We compare the test verdict with a separate assessment of this exact reply. That can confirm the verdict or expose a false pass or false fail. A fresh reply may not have a separate assessment yet.'],
+  ]) {
     const cell = element('div', undefined, 'verdict-summary');
-    cell.append(element('p', label, 'muted'), element('h3', value));
+    cell.append(headingWithHelp(label, help), element('h3', value));
     verdicts.append(cell);
   }
   card.append(verdicts);
+  const steps = blindSpotResultSteps(run, explanation.rows);
+  if (steps[0]?.priority < 4) card.append(renderStep(steps.shift(), run, enhanced, true));
   const summary = element('section', undefined, 'verdict-summary');
   summary.append(element('h3', explanation.title), element('p', explanation.explanation));
   const caseExample = examples.find(({ caseId, profileId }) => caseId === run.caseId && profileId === run.profile.id);
@@ -46,30 +92,13 @@ function renderRun(container, run, examples, openExample) {
     summary.append(link);
   }
   card.append(summary);
-  if (run.baseline) {
-    card.append(element('p', 'Decision label · ' + run.baseline.decision.status + ' · Expected '
-      + run.baseline.expectedDecision + ' · Received ' + (run.baseline.decisionInput?.decision ?? 'none')));
-  }
   const known = run.knownBlindSpot ?? (saved && caseExample?.replyId === run.replyId ? caseExample : null);
   if (known) {
     const notice = element('div', undefined, 'blind-spot-notice');
     notice.append(element('strong', known.title), element('p', known.explanation));
     card.append(notice);
   }
-  for (const check of explanation.rows) {
-    const panel = element('section', undefined, 'inspection-panel');
-    const { verdict, error } = check;
-    panel.append(element('h3', check.label + ' · ' + (error ?? verdict?.status ?? 'Unresolved')),
-      element('p', check.description));
-    if (check.reference) panel.append(verdictLine('Saved reference', check.reference));
-    const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
-    if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
-    if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
-    if (enhanced && check.methods?.agentOnly && verdict?.source !== 'testing-agent') {
-      panel.append(verdictLine('Original tester judgment', check.methods.agentOnly));
-    }
-    card.append(panel);
-  }
+  for (const step of steps) card.append(renderStep(step, run, enhanced));
   const inputs = element('div', undefined, 'inspection-columns');
   inputs.append(jsonPanel(saved ? 'Case input' : 'Request to agent under test', run.input),
     jsonPanel(saved ? 'Saved output' : 'Agent output', run.stages[0]?.outputText ?? run.answer ?? 'No reply received.'));
@@ -84,7 +113,6 @@ function renderRun(container, run, examples, openExample) {
       const usage = stage.usage ? stage.usage.input + ' input · ' + stage.usage.output + ' output · '
         + stage.usage.total + ' total tokens' : 'Token usage unavailable';
       details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage));
-      if (stage.error) card.append(element('p', role + ' · ' + stage.error, 'fail'));
       if (stage.role === 'tester') {
         const trace = element('details');
         const exchanges = element('div', undefined, 'inspection-columns');
@@ -127,7 +155,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   let busy = false;
 
   choose.append(...menu.cases.map(({ title, id, knownBlindSpot }) =>
-    new Option(title + (knownBlindSpot ? ' · Known evaluator blind spot' : ''), id)));
+    new Option(title + (knownBlindSpot ? ' · Known evaluator blind spot' : ' · Comparison case'), id)));
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
   source.options[1].disabled = !menu.liveEnabled;
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
@@ -148,8 +176,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-blind-live-plan]').hidden = !method || !live;
     by('[data-case-request]').hidden = !item;
     by('[data-case-request]').textContent = item?.request ?? '';
-    by('[data-case-known-gap]').hidden = !item?.knownBlindSpot;
-    by('[data-case-known-gap]').textContent = item?.knownBlindSpot ?? '';
+    by('[data-case-known-gap]').hidden = !item;
+    by('[data-case-known-gap]').textContent = item?.knownBlindSpot
+      ? 'Known blind spot from a saved example. A fresh reply may still pass. ' + item.knownBlindSpot
+      : 'Comparison case. No saved reply has demonstrated a blind spot for this case.';
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
