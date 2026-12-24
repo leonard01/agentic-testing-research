@@ -1,4 +1,5 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { limitCaseOptions } from './case-options.mjs';
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -204,20 +205,24 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const level = Number(levelControls.find(({ checked }) => checked).value);
     const method = chosenProfile();
     const group = menu.cases.filter(({ comparisonLevel }) => comparisonLevel === level);
-    const compatible = method ? group.filter(({ hasRequirements }) => hasRequirements || method.completions === 1) : [];
-    if (linkedCase && !compatible.some(({ id }) => id === linkedCase.id)) compatible.push(linkedCase);
-    const placeholder = !method ? 'Select a testing profile first' : compatible.length ? 'Select a case' : 'No cases for this profile';
-    choose.replaceChildren(new Option(placeholder, ''), ...compatible.map((item) => {
+    const markedCase = (item) => {
       const failures = item.verificationIssues[method.id] ?? [];
       const issues = [...new Set(failures.filter(({ replyId }) => item.comparisonReplies.includes(replyId))
         .map(({ assessment }) => assessment.toLowerCase()))];
       const marker = issues.length ? ' · Known ' + issues.join(' and ')
         : method.completions === 2 && item.historicalTesterIssue ? ' · Earlier PF1 issue' : '';
-      return new Option(item.title + marker, item.id);
-    }));
-    if (compatible.some(({ id }) => id === preferred)) choose.value = preferred;
+      return { id: item.id, label: item.title + marker, knownIssue: issues.length > 0 };
+    };
+    const compatible = method ? group.filter(({ hasRequirements }) => hasRequirements || method.completions === 1)
+      .map(markedCase).sort((left, right) => Number(right.knownIssue) - Number(left.knownIssue)) : [];
+    const selected = method && linkedCase ? markedCase(linkedCase) : compatible.find(({ id }) => id === preferred);
+    const shown = limitCaseOptions(compatible, selected);
+    const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases for this profile';
+    choose.replaceChildren(new Option(placeholder, ''), ...shown.map(({ label, id }) => new Option(label, id)));
+    if (selected) choose.value = selected.id;
     levelDescription.textContent = `${menu.complexityLevels.find(({ id }) => id === level).description} `
-      + `${group.length} ${group.length === 1 ? 'comparison case' : 'comparison cases'}.`;
+      + `${group.length} ${group.length === 1 ? 'comparison case' : 'comparison cases'}.`
+      + (compatible.length > shown.length ? ` Showing ${shown.length}.` : '');
     loadReplies();
   }
 

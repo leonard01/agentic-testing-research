@@ -1,4 +1,5 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { limitCaseOptions } from './case-options.mjs';
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -170,8 +171,10 @@ export async function mountRequestResults(root, nonce) {
     const matching = menu.cases.filter((item) => (!type.value || item.responseType === type.value)
       && (!instruction.value || item.instructionLevel === Number(instruction.value))
       && (!data.value || item.dataLevel === Number(data.value)));
-    request.replaceChildren(...matching.map(({ id, title }) => new Option(title, id)));
-    if (matching.some(({ id }) => id === preferred)) request.value = preferred;
+    const selected = matching.find(({ id }) => id === preferred);
+    const shown = limitCaseOptions(matching, selected);
+    request.replaceChildren(...shown.map(({ id, title }) => new Option(title, id)));
+    if (selected) request.value = preferred;
     request.disabled = matching.length === 0;
     if (!matching.length) {
       reply.replaceChildren();

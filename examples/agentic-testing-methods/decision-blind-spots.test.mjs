@@ -3,8 +3,17 @@ import { randomUUID } from 'node:crypto';
 import { rmSync } from 'node:fs';
 import { test } from 'node:test';
 import { replayDecisionBlindSpots } from './decision-blind-spots.mjs';
+import { limitCaseOptions } from './case-options.mjs';
 import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
+
+test('case dropdowns limit choices while keeping a linked case selectable', () => {
+  const cases = Array.from({ length: 12 }, (_, index) => ({ id: String(index) }));
+  assert.deepEqual(limitCaseOptions(cases), cases.slice(0, 10));
+  assert.deepEqual(limitCaseOptions(cases, cases[11]), [...cases.slice(0, 9), cases[11]]);
+  assert.deepEqual(limitCaseOptions(cases, cases[3]), cases.slice(0, 10));
+  assert.deepEqual(limitCaseOptions([], cases[3]), [cases[3]]);
+});
 
 test('the expanded replay separates actual checks from illustrative false passes and false fails', () => {
   const report = replayDecisionBlindSpots();
