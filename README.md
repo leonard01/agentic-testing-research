@@ -1,6 +1,8 @@
 # Agentic Testing Research
 
-**Which testing methods can we trust as an agent’s work becomes more complex, and what does that confidence cost?** This early proof of concept starts with fictional customer support and works towards a general-purpose chat service. Compare how different testing profiles judge the same reply, then inspect the evidence behind each verdict.
+**How do we know when a testing agent is good enough to assess another agent?** This early research project develops and tests ways to answer that question. We start with fictional customer support and work towards a general-purpose conversational service.
+
+The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. **A future client demo will be a separate project.** Once the methods have been tested, it can use selected, reproducible findings to explain a business risk, the testing options and the limits of the evidence.
 
 **Next priority — [build and validate the Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10).** It will examine completed tests across profiles, identify missed defects and false alarms, and recommend the next experiment. The [research roadmap](ROADMAP.md) explains how we decide between harder cases, a new testing profile and a more capable agent under test.
 
@@ -18,7 +20,9 @@
 
 The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Client-Demo-Fixes.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
-## Cases in the demo
+<a id="cases-in-the-demo"></a>
+
+## Saved Classification cases
 
 | Level | What to look for |
 | --- | --- |
@@ -47,7 +51,9 @@ PF2’s reviewer participates in one profile. The planned **Test Results Review 
 
 When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. [PF3](https://github.com/leonard01/agentic-testing-research/issues/8) is conditional. This cycle can continue beyond PF3.
 
-## Try the demo
+<a id="try-the-demo"></a>
+
+## Run the research UI
 
 From the repository root, start the UI with Node.js 24.12 or later.
 
@@ -57,15 +63,19 @@ npm run ui
 
 Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
 
-The demo runs offline without a model account. Saved examples show scripted findings or findings captured from live evaluations of fictional data. The [findings](FINDINGS.md) describe the experiments and their limits.
+The saved examples run offline without a model account. They include scripted findings and findings captured from live evaluations of fictional data. Replaying a saved judgment makes it inspectable. Only a fresh assessment can tell us whether the same error recurs.
 
 For a client trial, agree the requirements and reference outcomes first. Select objective checks for facts that can be verified and use a tester for contextual judgments. Run a fixed set of requests against the release candidate, retain its original replies and evidence, and review disagreements, unclear outcomes and suspect passes before using results as a release signal.
 
 ## Design for practical testing
 
-Evaluate each approach as something a real team could build, run and maintain as the service changes. Use deterministic checks for documented requirements that can be verified from available evidence. Use testing agents for judgments that depend on meaning or context, and show where a profile leaves a requirement unchecked or uncertain.
+For a refund request, a rule can check the delivery date against the policy. A testing agent might also need to judge whether the reply promises a refund that still needs approval. We want to know which obligations each method can check, when a tester misses a defect or rejects a valid reply, and how reliably a second review changes that outcome.
 
-A discovered failure is a research result. Keep it reproducible. Change a profile when the proposed improvement can generalise to new cases and the benefit justifies the setup, maintenance, runtime and review effort. Preserve earlier versions and compare meaningful changes on the same saved evidence. [AT-005](planning/AT-005-Evaluation-Comparison-Suite.md) defines the comparison method.
+In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-replies), the reviewer used an additional 8,815 tokens and changed none of the six requirement verdicts. That is a reason to investigate where review helps. Four replies cannot establish its general value.
+
+Compare practical rules and testing agents on the same evidence. Check their judgments against independent references, repeat the comparison and test unseen case families. Count errors corrected and introduced, unchecked requirements and uncertainty. Weigh the benefit against runtime, token usage, human review, setup and maintenance. The aim is to identify the simplest adequate method for a defined risk and recognise when the evidence is too thin to choose.
+
+The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-the-future-client-demo) explains how a person or an AI agent could verify a finding and how we will decide what belongs in the future demo.
 
 ## Explore the project
 

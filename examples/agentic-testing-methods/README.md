@@ -1,6 +1,8 @@
 # Agentic testing methods · Order-policy experiment
 
-This example investigates a framework design question: **what can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** It is the first example in Agentic Testing Research. The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.
+**What can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.
+
+These scripts and the browser UI support experiments in [Agentic Testing Research](../../README.md). Use them to replay both successful checks and missed defects. The [roadmap](../../ROADMAP.md#research-evidence-and-the-future-client-demo) describes how selected findings could later support a separate client demo project.
 
 ## Run offline
 
@@ -91,11 +93,11 @@ The **Known testing profile blind spots** section explains what each profile can
 
 ## AT-006 request results
 
-The PF2 reviewer operates inside one profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) will independently assess results across profiles and configured cases. It is the next implementation priority.
-
 In **Run tests**, choose a level, a testing profile, and a case. All profiles share the case list at each level. The case selector and result headline flag recorded verification failures for the current profile. A fresh pass on a different reply leaves the warning in place.
 
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
+
+The PF2 reviewer operates inside one profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) will independently assess results across profiles and configured cases. It is the next implementation priority.
 
 Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the call count to evaluate the existing reply. PF1 uses one call. PF2 uses that same tester finding and adds one reviewer call. The reviewer receives the original evidence and the tester's finding in a separate conversation. Reference outcomes stay in the report. PF1 and PF2 use the same deterministic evidence checks. On a curated reply, you can run PF2 live and see PF1 scored from the same initial finding.
 

@@ -44,6 +44,19 @@ Three later saved cases reproduced errors in both evaluator versions after they 
 
 In the corrected evaluator, these replays retain the tester's judgments and match the saved references. It confirms record facts separately and only replaces a judgment when the evidence settles the requirement. The earlier failures remain reproducible in the saved comparison and define the historical Level 3 grouping. These are offline regression results.
 
+## What the reviewer added on four saved replies
+
+The [bundled live assessments](examples/agentic-testing-methods/live-verification-captures.json) cover four selected replies across three Classification cases. The tester assessed six requirements. The reviewer saw the tester’s findings and returned the same verdict on all six. A missed defect could survive both stages.
+
+| Stage | Calls | Reported tokens | Sum of call times |
+| --- | ---: | ---: | ---: |
+| Initial tester | 4 | 4,882 | 27.160 s |
+| Additional PF2 review | 4 | 8,815 | 54.101 s |
+
+To check the totals offline, group the eight saved stages by `role` and sum `usage.total` and `elapsedMs`. Within each reply, match the two sets of `answer.findings` by `field` and compare `verdict`. These are the agents’ recorded judgments before deterministic checks. The times are sums across calls.
+
+The extra review changed no requirement verdict in this sample. Agreement alone cannot establish correctness or tell us how often review helps on unseen cases. Independent reference review is pending. The [later AT-008 pilot](planning/AT-008-Client-Demo-Fixes.md#verification) examined different replies and is excluded from these totals.
+
 ## How far to test a conversation
 
 The [offline conversation experiment](examples/agentic-testing-methods/README.md#multi-turn-customer-journeys) passed four scripted controls and detected three deliberately introduced faults. The one-message control and the two-message clarification journey reached the same grounded result. The same follow-up in a fresh chat correctly asked for context.
@@ -82,6 +95,8 @@ Once that transfer check works, compare specification-led, implementation-led, a
 
 ## How this page is maintained
 
-For each reviewed experiment, update the observation, identify the conditions tested, link any public reproducible example or research issue, and state what the result leaves unproven. Label scripted controls, synthetic mutations, and summaries of live observations explicitly. Keep credentials, account information, live traces, and private review records outside the repository.
+For each reviewed experiment, identify the question, conditions, versions, controls and reference status. Link the [experiment record](https://github.com/leonard01/agentic-testing-research/issues/16) or available evidence. State what the result leaves unproven and why the approach was retained, revised or dropped. Preserve failed attempts, inconclusive results and comparisons where extra review made no difference, even if later experiments succeed.
+
+Label scripted controls, synthetic mutations and summaries of live observations explicitly. Keep credentials, account information, private traces and private review records outside the repository. The [future demo selection](https://github.com/leonard01/agentic-testing-research/issues/17) has no bearing on which findings are recorded here.
 
 Research context: [methodology evaluation #28](https://github.com/leonard01/aml-agent-evaluation-lab/issues/28), [agent-agnostic adequacy #43](https://github.com/leonard01/aml-agent-evaluation-lab/issues/43), and [bounded decision profile #44](https://github.com/leonard01/aml-agent-evaluation-lab/issues/44).
