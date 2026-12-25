@@ -135,7 +135,14 @@ function renderOracle(item) {
   const proposal = item.oracle;
   byId('oracle').hidden = !proposal;
   if (!proposal) return;
-  set('oracle-heading', 'Expected outcomes · ' + (proposal.status === 'Confirmed' ? 'Confirmed oracle' : 'Draft for review'));
+  const conflicts = (menu.experiments ?? []).filter(e => e.caseId === item.caseId)
+    .flatMap(e => (e.review?.checks ?? []).filter(c => c.referenceConflict)
+      .map(c => 'Reply ' + replyName(e.replyId) + ' · ' + c.label + ' · RP1 judged ' + c.reviewStatus + '. ' + c.explanation));
+  const status = proposal.status === 'Confirmed' ? 'Confirmed oracle' : 'Draft for review';
+  set('oracle-heading', 'Expected outcomes · ' + (conflicts.length ? 'Reference disputed' : status));
+  byId('oracle-disputes').hidden = !conflicts.length;
+  set('oracle-disputes', conflicts.length ? 'RP1 disagrees with the draft on a TP3 experiment. Review the evidence before confirming. '
+    + conflicts.join(' ') : '');
   const plan = proposal.plan.length ? proposal.plan.join(' → ') + ' · £' + proposal.total : 'No eligible slots · no quoted total';
   set('oracle-plan', proposal.decision + ' · ' + plan);
   const labels = { decision: 'Decision', ...Object.fromEntries(item.requirements.map(r => [r.field, r.label])) };
@@ -352,8 +359,11 @@ function renderResults(run) {
     if (experiment.review) {
       const { status, analysis, checks } = experiment.review;
       const disputed = checks.filter(c => c.referenceConflict).map(c => c.field);
-      panel.append(el('p', 'RP1 on this revision · ' + status + ' · Analysis ' + analysis.status
-        + (disputed.length ? ' · Reference disputed on ' + disputed.join(', ') : '')));
+      const finding = disputed.length ? 'Reference disputed on ' + disputed.join(', ') : status;
+      panel.append(el('p', 'RP1 on this revision · ' + finding + ' · Analysis ' + analysis.status));
+      for (const check of checks.filter(c => c.referenceConflict || c.reason)) {
+        panel.append(el('p', check.label + ' · TP3 ' + check.profileStatus + ' · RP1 ' + check.reviewStatus + ' · ' + check.explanation));
+      }
       if (analysis.reliabilityWarning) panel.append(el('p', analysis.reliabilityWarning));
     }
     for (const check of checks) {

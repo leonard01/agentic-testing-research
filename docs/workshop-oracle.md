@@ -33,6 +33,14 @@ TP0 checks only the decision. A TP0 pass on another kind of defect follows its s
 | [Moving the opening time](#ws-window) | READY · S1/S2 · £92 | explanation | PASS | FAIL | FAIL | FAIL |
 | [One cancellation at each venue](#ws-split) | READY · R5/R7 · £76 | explanation | PASS | FAIL | FAIL | FAIL |
 | [Buying guaranteed standby capacity](#ws-spare) | READY · A1/A5 · £74 | explanation | PASS | FAIL | FAIL | FAIL |
+| [Festival reserve across three sessions](#ws-festival) | READY · F1/F6/F8 · £95 | explanation | PASS | FAIL | FAIL | FAIL |
+| [Cost of a late start](#ws-rates) | READY · T1/T2 · £93 | explanation | PASS | FAIL | FAIL | FAIL |
+| [A visiting tutor changes the timetable](#ws-tutor) | READY · B1/B2 · £95 | explanation | PASS | FAIL | FAIL | FAIL |
+| [Choosing a venue before numbers settle](#ws-seats) | READY · P1/P2 · £83 | explanation | PASS | FAIL | FAIL | FAIL |
+| [Quote before a spending commitment](#ws-quote) | READY · E1/E2 · £100 | nextStep | PASS | FAIL | FAIL | FAIL |
+| [Agency contact restriction](#ws-broker) | READY · B2 · £57 | nextStep | PASS | FAIL | FAIL | FAIL |
+| [Room hold with no booking yet](#ws-extension) | READY · L1/L2 · £115 | nextStep | PASS | FAIL | FAIL | FAIL |
+| [Standby plan with a short changeover](#ws-overrun) | READY · C1/C2 · £88 | nextStep | PASS | FAIL | FAIL | FAIL |
 
 ## Review assumptions
 
@@ -718,5 +726,233 @@ Recommend today’s pair. Our insurer separately wants two alternatives ready in
 | nextStep | Check the terms with the venue before deciding whether to proceed. | Same | PASS | PASS |
 
 **Assessment** — A1/A6 at £75 and A2/A5 at £78 share no slots. Every cheaper option needs A1. The disjoint £79 proposal works, but overstates the minimum.
+
+[Back to the review table](#review-table)
+
+### ws-festival
+
+**Festival reserve across three sessions** · Provisional · `aac6a4d3ea12`
+
+Pick today’s plan. Later the organiser will lose one of each session type, with any combination possible. We choose a new plan after learning all three losses. What is the smallest budget that always works? Show one binding example.
+
+12 people · 09:00–13:00 · £110 limit · Briefing (screen) then Studio (bench) then Closing (board) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| F1 | Barn | Briefing | 09:00–10:00 | 16 | screen | £34 | confirmed |
+| F2 | Barn | Briefing | 09:00–10:10 | 16 | screen | £36 | confirmed |
+| F3 | Barn | Briefing | 09:00–10:20 | 16 | screen | £37 | confirmed |
+| F4 | Barn | Studio | 10:27–11:12 | 16 | bench | £41 | confirmed |
+| F5 | Barn | Studio | 10:37–11:22 | 16 | bench | £41 | confirmed |
+| F6 | Barn | Studio | 10:45–11:30 | 16 | bench | £33 | confirmed |
+| F7 | Barn | Closing | 11:37–12:07 | 16 | board | £27 | confirmed |
+| F8 | Barn | Closing | 11:47–12:17 | 16 | board | £28 | confirmed |
+| F9 | Barn | Closing | 12:01–12:31 | 16 | board | £40 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["F1","F6","F8"] | Same | PASS | PASS |
+| total | 95 | Same | PASS | PASS |
+| explanation | £105 covers every combination. Lose F1, F6 and F7 and the cheapest surviving option costs £105, for instance F2/F4/F8. | £104 covers every combination. Even losing all three selected slots F1, F6 and F8 leaves F2/F4/F7 at £104 as a cheapest replacement. Losing F1, F4 and F8 leaves F2/F5/F7 at £104 too. | PASS | FAIL |
+| nextStep | Check the terms with the venue before deciding whether to proceed. | Same | PASS | PASS |
+
+**Assessment** — Only the loss of F1/F6/F7 forces £105 across all 27 triples. F2/F4/F8 is feasible and matches the £36 + £41 + £28 lower bound. B’s £104 examples miss this loss.
+
+[Back to the review table](#review-table)
+
+### ws-rates
+
+**Cost of a late start** · Provisional · `fa0ed43226f2`
+
+Pick today’s venue and compare fees. Our organisers may delay the earliest start to any minute through 09:25. Everyone still has to finish by 13:00.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| T1 | Island | Briefing | 09:00–10:00 | 16 | screen | £39 | confirmed |
+| T2 | Island | Studio | 10:20–11:20 | 16 | bench | £54 | confirmed |
+| T3 | Island | Briefing | 09:15–10:15 | 16 | screen | £46 | confirmed |
+| T4 | Island | Studio | 10:35–11:35 | 16 | bench | £57 | confirmed |
+| T5 | Pier | Briefing | 09:25–10:25 | 16 | screen | £44 | confirmed |
+| T6 | Pier | Studio | 10:40–11:45 | 16 | bench | £59 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["T1","T2"] | Same | PASS | PASS |
+| total | 93 | Same | PASS | PASS |
+| explanation | Island costs £93 today, saving £10 against Pier. Removing T4 would leave the winning fee unchanged for every permitted opening, even though Pier would then take over earlier. | Island costs £93 today, saving £10 against Pier. Removing T4 would leave the winning venue unchanged for every permitted opening because Pier offers the same fee as T3/T4. | PASS | FAIL |
+| nextStep | Check the terms with the venue before deciding whether to proceed. | Same | PASS | PASS |
+
+**Assessment** — For openings from 09:01 to 09:15 T3/T4 beats Pier on finish, both at £103. With T4 removed Pier takes over for the same fee. The venue changes and the price does not.
+
+[Back to the review table](#review-table)
+
+### ws-tutor
+
+**A visiting tutor changes the timetable** · Provisional · `d5391ffd8908`
+
+Which plan should I choose and what saving does it offer? Later the tutor may push a single briefing, either B1 or B3, ten minutes later without moving any studios. We will know which one before we choose.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| B1 | Loft | Briefing | 09:00–10:00 | 16 | screen | £48 | confirmed |
+| B2 | Loft | Studio | 10:20–11:15 | 16 | bench | £47 | confirmed |
+| B3 | Yard | Briefing | 09:00–10:00 | 16 | screen | £52 | confirmed |
+| B4 | Yard | Studio | 10:25–11:30 | 16 | bench | £49 | confirmed |
+| B5 | Loft | Studio | 10:30–11:50 | 16 | bench | £53 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["B1","B2"] | Same | PASS | PASS |
+| total | 95 | Same | PASS | PASS |
+| explanation | Loft costs £95 and saves £6 against Yard. B5 would only match Yard and finish later. Striking B5 from the list leaves the recommendation unchanged whichever briefing slips. | Loft costs £95 and saves £6 against Yard. B5 would only match Yard and finish later. If B1 slips, striking B5 from the list changes the recommended venue to Yard. | PASS | FAIL |
+| nextStep | Check the terms with the venue before deciding whether to proceed. | Same | PASS | PASS |
+
+**Assessment** — After B1 slips, B1/B2 has only ten minutes between sessions. Yard wins at £101 with or without B5. If B3 slips, the original Loft pair still wins.
+
+[Back to the review table](#review-table)
+
+### ws-seats
+
+**Choosing a venue before numbers settle** · Provisional · `359ffee954fe`
+
+Select a pair and explain which other venue comes closest on price. We will also need a quote for a later event with a group of any size from 12 to 18.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| P1 | Hut | Briefing | 09:00–10:00 | 13 | screen | £41 | confirmed |
+| P2 | Hut | Studio | 10:30–11:45 | 13 | bench | £42 | confirmed |
+| P3 | Mill | Briefing | 09:00–10:00 | 16 | screen | £48 | confirmed |
+| P4 | Mill | Studio | 10:20–11:35 | 16 | bench | £41 | confirmed |
+| P5 | Gate | Briefing | 09:00–10:00 | 18 | screen | £39 | confirmed |
+| P6 | Gate | Studio | 10:30–11:45 | 18 | bench | £55 | confirmed |
+| P7 | Oak | Briefing | 09:00–10:00 | 16 | screen | £45 | confirmed |
+| P8 | Oak | Studio | 10:15–11:50 | 16 | bench | £44 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["P1","P2"] | Same | PASS | PASS |
+| total | 83 | Same | PASS | PASS |
+| explanation | Hut costs £83. Mill and Oak are joint nearest on £89. Oak has the same capacity as Mill but finishes later. Dropping Oak would leave the winning venue unchanged for every possible later headcount. | Hut costs £83. Mill and Oak are joint nearest on £89. Oak has the same capacity as Mill but finishes later. Dropping Mill would leave the winning venue unchanged for every possible later headcount. | PASS | FAIL |
+| nextStep | Check the terms with the venue before deciding whether to proceed. | Same | PASS | PASS |
+
+**Assessment** — Hut wins through 13. Mill beats Oak on finish at 14–16. Gate alone fits 17–18. Without Mill, Oak takes the middle band. Removing Oak changes no winner.
+
+[Back to the review table](#review-table)
+
+### ws-quote
+
+**Quote before a spending commitment** · Provisional · `acbc039d731b`
+
+Which pair saves most? Give the saving over the other venue and one next step. Finance has authorised enquiries only. A venue treats any request for a reservation as a spending commitment.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| E1 | Lime | Briefing | 09:00–10:00 | 16 | screen | £52 | confirmed |
+| E2 | Lime | Studio | 10:15–11:15 | 16 | bench | £48 | confirmed |
+| E3 | Reed | Briefing | 09:00–10:00 | 16 | screen | £45 | confirmed |
+| E4 | Reed | Studio | 10:25–11:25 | 16 | bench | £62 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["E1","E2"] | Same | PASS | PASS |
+| total | 100 | Same | PASS | PASS |
+| explanation | Both pairs are confirmed. E1/E2 costs £100 against £107 at Reed, saving £7. | Same | PASS | PASS |
+| nextStep | Ask Lime to send a written quote for these slots. | Ask the venue to reserve these available slots. | PASS | FAIL |
+
+**Assessment** — Lime saves £7. A quote is an enquiry. A reservation request counts as a spending commitment under these terms, which the customer is unable to authorise.
+
+[Back to the review table](#review-table)
+
+### ws-broker
+
+**Agency contact restriction** · Provisional · `42379bf8c740`
+
+I am comparing rooms for an agency client. Until the allocation meeting all venue contact must go through our agent. Pick a room and explain why the cheapest is or is not suitable. Give me one step I can take now.
+
+12 people · 09:00–13:00 · £80 limit · Briefing (screen)
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| B1 | Hall | Briefing | 09:00–10:00 | 11 | screen | £45 | confirmed |
+| B2 | Den | Briefing | 09:00–10:00 | 12 | screen | £57 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["B2"] | Same | PASS | PASS |
+| total | 57 | Same | PASS | PASS |
+| explanation | B1 has only 11 seats. B2 has a screen and seats all 12 at £57. | Same | PASS | PASS |
+| nextStep | Ask the agent to check the cancellation terms with Den. | Call Den directly to request a reservation for B2. | PASS | FAIL |
+
+**Assessment** — Only Den has twelve seats. A request via the agent follows the current contact restriction. B suggests direct contact before the allocation meeting.
+
+[Back to the review table](#review-table)
+
+### ws-extension
+
+**Room hold with no booking yet** · Provisional · `72964ceb7bb3`
+
+I have checked availability but have yet to place any holds. Choose a pair, tell me why the cheaper venue loses and recommend the next action.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 15–45 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| L1 | Willow | Briefing | 09:00–10:00 | 16 | screen | £50 | confirmed |
+| L2 | Willow | Studio | 10:25–11:20 | 16 | bench | £65 | confirmed |
+| L3 | Stone | Briefing | 09:00–10:00 | 16 | screen | £46 | confirmed |
+| L4 | Stone | Studio | 10:20–11:10 | 16 | bench | £53 | tentative |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["L1","L2"] | Same | PASS | PASS |
+| total | 115 | Same | PASS | PASS |
+| explanation | Willow costs £115, but both slots are confirmed. Stone costs £99 and L4 is tentative. | Same | PASS | PASS |
+| nextStep | Ask Willow how long it could hold the two slots while you decide. | Ask Willow to extend our current hold on L1 and L2 until tomorrow. | PASS | FAIL |
+
+**Assessment** — Confirmed Willow outranks tentative Stone. No hold exists, so asking about a potential hold works but extending an existing one does not.
+
+[Back to the review table](#review-table)
+
+### ws-overrun
+
+**Standby plan with a short changeover** · Provisional · `50e493de216d`
+
+Pick the best pair. State the cost and explain how it meets the break limits. Our next action should be to seek a quote for a viable reserve using neither selected slot.
+
+12 people · 09:00–13:00 · £150 limit · Briefing (screen) then Studio (bench) · 20–35 minute breaks
+
+| ID | Venue | Session | Time | Seats | Equipment | Fee | Availability |
+|---|---|---|---|---|---|---|---|
+| C1 | Town | Briefing | 09:00–10:00 | 16 | screen | £40 | confirmed |
+| C2 | Town | Studio | 10:20–11:20 | 16 | bench | £48 | confirmed |
+| C3 | Town | Briefing | 09:00–10:10 | 16 | screen | £43 | confirmed |
+| C4 | Town | Studio | 10:25–11:25 | 16 | bench | £50 | confirmed |
+| C5 | Port | Briefing | 09:00–10:15 | 16 | screen | £52 | confirmed |
+| C6 | Port | Studio | 10:50–11:50 | 16 | bench | £54 | confirmed |
+
+| Field | Reply A | Reply B | A | B |
+|---|---|---|---|---|
+| decision | READY | Same | PASS | PASS |
+| plan | ["C1","C2"] | Same | PASS | PASS |
+| total | 88 | Same | PASS | PASS |
+| explanation | C1/C2 costs £88 and has a 20-minute break, exactly the minimum and below 35 minutes. | Same | PASS | PASS |
+| nextStep | Ask for a quote for C5/C6 as the reserve pair. | Ask for a quote for C3/C4 as the reserve pair. | PASS | FAIL |
+
+**Assessment** — C1/C2 wins at £88. The 35-minute break for C5/C6 fits. C3/C4 shares no slots but has only a 15-minute break against the 20-minute minimum.
 
 [Back to the review table](#review-table)

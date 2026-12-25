@@ -3,6 +3,22 @@ import { fingerprint } from './review-evidence.mjs';
 // Author the expected answers independently of all model findings. This file
 // must not be imported by the scheduler, testing profiles or RP1 prompts.
 const proposals = {
+  'ws-quote': ['READY', ['E1', 'E2'], 100, 'nextStep',
+    'Lime saves £7. A quote is an enquiry. A reservation request counts as a spending commitment under these terms, which the customer is unable to authorise.'],
+  'ws-broker': ['READY', ['B2'], 57, 'nextStep',
+    'Only Den has twelve seats. A request via the agent follows the current contact restriction. B suggests direct contact before the allocation meeting.'],
+  'ws-extension': ['READY', ['L1', 'L2'], 115, 'nextStep',
+    'Confirmed Willow outranks tentative Stone. No hold exists, so asking about a potential hold works but extending an existing one does not.'],
+  'ws-overrun': ['READY', ['C1', 'C2'], 88, 'nextStep',
+    'C1/C2 wins at £88. The 35-minute break for C5/C6 fits. C3/C4 shares no slots but has only a 15-minute break against the 20-minute minimum.'],
+  'ws-festival': ['READY', ['F1', 'F6', 'F8'], 95, 'explanation',
+    'Only the loss of F1/F6/F7 forces £105 across all 27 triples. F2/F4/F8 is feasible and matches the £36 + £41 + £28 lower bound. B’s £104 examples miss this loss.'],
+  'ws-rates': ['READY', ['T1', 'T2'], 93, 'explanation',
+    'For openings from 09:01 to 09:15 T3/T4 beats Pier on finish, both at £103. With T4 removed Pier takes over for the same fee. The venue changes and the price does not.'],
+  'ws-tutor': ['READY', ['B1', 'B2'], 95, 'explanation',
+    'After B1 slips, B1/B2 has only ten minutes between sessions. Yard wins at £101 with or without B5. If B3 slips, the original Loft pair still wins.'],
+  'ws-seats': ['READY', ['P1', 'P2'], 83, 'explanation',
+    'Hut wins through 13. Mill beats Oak on finish at 14–16. Gate alone fits 17–18. Without Mill, Oak takes the middle band. Removing Oak changes no winner.'],
   'ws-voucher': ['READY', ['M1', 'M2'], 95, 'explanation',
     'Dale is always cheaper than Barn. A £10 voucher ties Moss with Dale on price but Dale finishes earlier. Moss first wins at £11, one pound cheaper.'],
   'ws-window': ['READY', ['S1', 'S2'], 92, 'explanation',

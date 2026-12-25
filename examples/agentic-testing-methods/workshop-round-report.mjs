@@ -62,10 +62,22 @@ export async function roundReport() {
     const item = makeWorkshopCase(challengeCases.find(c => c.caseId === row.caseId));
     const reply = item.replies.find(r => r.id === row.replyId);
     const f = workshopFixture(item, reply);
-    if (fingerprint(reply.reference) !== row.referenceKey) throw new Error('Changed discovery reference.');
+    const draft = proposeOracle(item).replies.find(r => r.id === reply.id);
+    if (fingerprint(reply.reference) !== row.referenceKey || Object.entries(draft.expected)
+      .some(([field, expected]) => reply.reference[field]?.status !== expected)) {
+      throw new Error('Changed discovery reference.');
+    }
     const stage = recordedStage(row.stage, reply.id, 'tester', makeTestingRequest(f));
     const checks = evaluateSavedReply(f, stage.answer, {}, f.assessment.evaluator).checks;
-    return { reply: reply.id, differences: checks.filter(c => c.methods.withChecks.status !== c.reference.status).map(c => c.field) };
+    return { caseId: item.caseId, reply: reply.id, expected: draft.overall, differences: checks.filter(c => c.methods.withChecks.status !== c.reference.status).map(c => c.field) };
+  });
+  const discovery = challengeCases.map(({ caseId }) => {
+    const pair = cases.find(c => c.caseId === caseId);
+    const first = pair ? pair.evidence.map(row => ({ reply: row.replyId, differences: row.profiles[1].differences }))
+      : screens.filter(s => s.caseId === caseId);
+    return { caseId, replies: new Set(first.map(r => r.reply)).size,
+      initialDifferences: first.filter(r => r.differences.length).map(r => r.reply),
+      comparison: pair?.group ?? null, inMenu: Boolean(pair?.published) };
   });
   const revisions = (await recordedExperiments(runs)).filter(r => ['validation', 'matched'].includes(r.trial))
     .map(r => ({ reply: r.replyId, trial: r.trial, verdict: r.headline.verdict, differences: r.differences,
@@ -78,7 +90,7 @@ export async function roundReport() {
   const usage = { completed: calls.length, stopped: round.stops.length, missingUsage: attempts.filter(r => !r.usage).length,
     recordedTokens: attempts.reduce((s, r) => s + (r.usage?.total ?? 0), 0),
     peak: Math.max(...calls.map(r => r.usage.total)), elapsedMs: attempts.reduce((s, r) => s + (r.elapsedMs ?? 0), 0), replayCalls: 0 };
-  return { totals, targets, cases, screens, revisions, stops: round.stops, usage };
+  return { totals, targets, cases, discovery, screens, revisions, stops: round.stops, usage };
 }
 
 if (import.meta.main) {
@@ -90,9 +102,10 @@ if (import.meta.main) {
     console.table(report.cases.map(({ caseId, group, status, reviewed, published }) =>
       ({ caseId, group, oracle: status, RP1: reviewed.join(', ') || 'No paired review', published })));
     console.table(report.revisions.map(({ reply, trial, verdict, differences, projection, review }) =>
-      ({ reply, trial, verdict, differences: differences.join(', '), projection, RP1: review?.status ?? 'Not run' })));
-    if (report.screens.length) console.table(report.screens.map(({ reply, differences }) =>
-      ({ screen: reply, TP1: differences.join(', ') || 'No mismatch' })));
+      ({ reply, trial, verdict, differences: differences.join(', '), projection, RP1: review?.conflicts.length ? 'Reference disputed' : review?.status ?? 'Not run' })));
+    console.table(report.discovery.map(({ caseId, replies, initialDifferences, comparison, inMenu }) =>
+      ({ challenge: caseId, replies, TP1: initialDifferences.join(', ') || 'No mismatch',
+        comparison: comparison ?? 'Screen only', inMenu })));
     for (const row of report.cases.flatMap(c => c.evidence)) {
       for (const profile of row.profiles) if (profile.review?.reliabilityWarning) {
         console.log(row.replyId, profile.profile, profile.review.reliabilityWarning);

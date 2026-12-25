@@ -10,7 +10,7 @@ The **agent under test is the top-level research variable**. We expect roughly f
 
 Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. TP1 rejected the correct £72 guarantee. TP2 and TP3 corrected it and rejected the insufficient £71 control.
 
-Run `npm run workshops:round` for live evidence replay, gaps against the three-case target for C1–C4 and [expected outcomes for review](docs/workshop-oracle.md). Each case has a valid and a defective prepared reply. We count the pair once. Human confirmation of the reference is a separate step.
+Run `npm run workshops:round` for live evidence replay, gaps against the three-case target for C1–C4 and [expected outcomes for review](docs/workshop-oracle.md). Each case has a valid and a defective prepared reply. We count the pair once. Human confirmation of the reference is a separate step. The [live search](docs/workshop-scheduling.md#results-of-the-search) found 3 C1, 4 C2, 1 C3, 0 C4, 2 C5+ and 3 mixed cases in the menu. RP1 disputes the draft on one experimental result.
 
 Run `npm run workshops:limits` for the [earlier TP3 experiments](docs/workshop-limits.md). The original claim-check experiment projected C4 on [attendance](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a). The repeat rejected the valid reply, as did a follow-up that explicitly compared the same headcount. The active level stays C5+.
 

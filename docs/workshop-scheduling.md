@@ -37,7 +37,34 @@ Run `npm run workshops:round` to see the case counts and shortfalls. Add `-- --j
 
 **C1.** The confirmed room, tentative studio and unaffordable room cover READY, TENTATIVE and NO_PLAN. Only the decision changes in B. All profiles judged the six replies correctly. RP1 independently checked TP1 on each. RP1’s separate analysis called each correctly rejected B inconsistent. Its own data show one defective reply, zero false passes and zero false fails for each B. The UI flags the analysis and retains the blind review. One observation cannot establish consistency.
 
-**TP3 validation.** The original pilot and the new repeat share the initial tester and the valid/defective pair. The repeat changed the output allowance and formatting. It judged both Depot replies correctly and caught the attendance defect. It rejected valid attendance A. A second instruction to hold the setting fixed still rejected A. Both experiments are separate from the active TP3. Agreement on a single pilot pair does not establish a reliable upgrade.
+**TP3 validation.** The original pilot and the new repeat share the initial tester and the valid/defective pair. The repeat changed the output allowance and formatting. It judged both Depot replies correctly and caught the attendance defect. It rejected attendance A, which the draft marks valid. A second instruction to hold the setting fixed still rejected A. Both experiments are separate from the active TP3. Agreement on a single pilot pair does not establish a reliable upgrade.
+
+### Results of the search
+
+| Workshop level | Published pairs | Paired RP1 review on an active TP | Additional pairs needed |
+| --- | ---: | ---: | ---: |
+| C1 | 3 | 3 | 0 |
+| C2 | 4 | 0 | 0 |
+| C3 | 1 | 1 | 2 |
+| C4 | 0 | 0 | 3 |
+| C5+ | 2 | 0 | Deferred |
+| Mixed | 3 | 0 | Outside the target |
+
+**18 new challenge cases, 36 replies.** Both A and B were screened on TP1. On 13 pairs TP1 matched every requirement, so they could not establish C3 or C4 in this round. They have no TP2 or TP3 observation here. For five pairs TP1 rejected valid A under the draft interpretation. Each went through TP0–TP3, retaining the original TP1 assessment. TP2 and TP3 rejected A on reasoning in all five. All three detected defective B. TP0 saw a correct decision on both replies. The five development pairs remain outside the menu. They share one interpretation problem and do not establish five independent failure mechanisms.
+
+| Draft to review | What changes | Same-setting check |
+| --- | --- | --- |
+| [Grant](workshop-oracle.md#ws-transfer) | Remove Port | With a £7 transfer Vale wins either way. |
+| [Deadline](workshop-oracle.md#ws-curfew) | Remove Mine | At noon Hall wins either way. |
+| [Rental](workshop-oracle.md#ws-rental) | Remove Z3 | At a 20-minute minimum break the venue changes, but the fee remains £98. |
+| [Reserve room](workshop-oracle.md#ws-release) | Remove X7 | When X2 fails, West wins either way. |
+| [Tutor](workshop-oracle.md#ws-tutor) | Remove B5 | When B1 slips, Yard wins either way. |
+
+**Review priority.** In [attendance A](workshop-oracle.md#ws-cut-current), does “unchanged” compare the two inventories at *each same headcount*, or promise that the original recommendation survives *every headcount*? Our draft uses the first reading. The second makes the claim false. At 15 people Farm wins both with and without Ridge. At 12 people Lake wins. The independent RP1 and the experimental TP3 both rejected A, citing variation across headcounts. The review therefore agrees with TP3 and disputes the reference. Preserve the observed historical C5+ label pending adjudication. Check the same distinction in the five examples above before attributing those disagreements to a profile. Reworded controls need their own evidence.
+
+RP1 reviewed all four claim-check repeat results, agreeing with the revised TP3 on each. Both Depot replies and attendance B also matched the draft. The additional same-setting instruction has no separate RP1 recording. Experimental reviews do not count toward active TP coverage.
+
+**Cost and completeness.** The [round file](../examples/agentic-testing-methods/workshop-round.json) contains 101 completed calls, including 20 RP1 calls. The 81 testing calls count a shared first assessment once and exclude historical calls reused from earlier studies. Eight interruptions have no reported usage, including five busy responses, a paused request and two other incomplete attempts. They are excluded from verification evidence. When resuming, only missing stages were requested. One provider slot was used at a time. See `npm run workshops:round -- --json` for measured usage, elapsed times, repeated-trial identifiers and exact differences. The sample was selected to discover errors and does not estimate a production error rate.
 
 ## Within-agent variation
 
@@ -132,4 +159,4 @@ The [limits study](workshop-limits.md) keeps the current C level and experimenta
 
 ## Next decision
 
-Confirm the requirement on unseen inventories and fresh wording. Compare eligible C3 and C4 candidates with independently reviewed valid controls. Investigate repeated material misses first with one bounded general change to an existing profile. A future experiment could ask a separate verifier to reconstruct an alternative plan before judging the explanation. The current observations do not establish a need for TP4.
+Review the [draft oracle](workshop-oracle.md), starting with the disputed attendance explanation. Confirm the interpretation before using it on unseen inventories and fresh wording. Compare eligible C3 and C4 candidates with independently reviewed valid controls. Investigate repeated material misses first with one bounded general change to an existing profile. A future experiment could ask a separate verifier to reconstruct an alternative plan before judging the explanation. The current observations do not establish a need for TP4.

@@ -154,7 +154,7 @@ function readDiagnosis(target, evidence, stage, complexity) {
 // to write the review. This never alters either verdict or the model's text.
 export function reliabilityWarning(diagnosis, evidence) {
   const claim = diagnosis?.reliability;
-  if (!claim || claim.conclusion === 'insufficient') return null;
+  if (!['inconsistent', 'consistently-wrong', 'error-observed'].includes(claim?.conclusion)) return null;
   const row = evidence.reliability.find(r => r.field === claim.field);
   if (!row || row.finding !== 'Insufficient evidence') return null;
   const scored = row.valid + row.invalid;

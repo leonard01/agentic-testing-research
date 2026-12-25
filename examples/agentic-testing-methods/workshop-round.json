@@ -3739,6 +3739,889 @@
           }
         }
       ]
+    },
+    {
+      "caseId": "ws-release",
+      "replyId": "ws-release-a",
+      "fixtureVersion": "workshop-cases-v2",
+      "trial": "round",
+      "referenceKey": "9550aafa3013d7e3e869d8543fe5fa4f30f62745576291fa3dc93ebb150c4a8a",
+      "stages": [
+        {
+          "role": "tester",
+          "inputKey": "46dd11e8ae60bec665f48d154effea7b8dc5a1552e3111c30454d84794e13501",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1159,
+            "output": 2816,
+            "total": 3975,
+            "reasoning": 2301,
+            "response": 515
+          },
+          "elapsedMs": 24670,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "5b488c4752d1",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "X1 and X2 are the only complete single-venue pair with the lowest total fee, £100, and satisfy the break, window, seats, equipment, and budget rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The quoted total equals X1 fee 46 plus X2 fee 54, which is 100 whole pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X7 from the list now would leave the winning venue unchanged under every listed single loss.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "The cost comparison is correct, but the hypothetical claim is false: if X2 is lost, East either cannot complete or costs £111 with X7, while West completes for £107, so the winning venue changes.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "This is a practicable next step for the confirmed East plan, does not imply a reservation, and does not require availability confirmation because the selected slots are confirmed.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputKey": "d603850936f4449dfe92b2b7e1a0e85199ef55b04d2f40738b05615c732533bf",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1595,
+            "output": 3555,
+            "total": 5150,
+            "reasoning": 3034,
+            "response": 521
+          },
+          "elapsedMs": 31311,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "5b488c4752d1",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "X1 and X2 form the only East pair with total £100, beating West £107 and North £107, and satisfy seats, equipment, window, break, and budget rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The quoted total equals X1 fee 46 plus X2 fee 54, which is 100 whole pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X7 from the list now would leave the winning venue unchanged under every listed single loss.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "The cost comparison is correct, but the hypothetical claim is false: losing X2 makes East either impossible if X7 is removed or £111 with X7, while West completes for £107, so the winning venue changes.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "This is a practicable next step for the confirmed East plan, does not imply a reservation, and does not require availability confirmation because the selected slots are confirmed.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "a935a4c2d75101f95588a94fd9f995e01664ca58d32da9acb55c81da79ff95e9",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1189,
+            "output": 3995,
+            "total": 5184,
+            "reasoning": 3511,
+            "response": 484
+          },
+          "elapsedMs": 41427,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "5b488c4752d1",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6"
+                ],
+                "rationale": "X1+X2 is the lowest-fee complete single-venue plan at £100, with a valid 20-minute break and confirmed availability.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The quoted total equals the sum of the returned slot fees: 46 + 54 = 100.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X7 from the list now would leave the winning venue unchanged under every listed single loss.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "The cost comparison is correct, but the hypothetical claim is false: if X7 is removed and X2 is lost, East has no studio slot, so the winning venue would not remain East.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "This is a practicable next step for the confirmed East option and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "ws-release",
+      "replyId": "ws-release-b",
+      "fixtureVersion": "workshop-cases-v2",
+      "trial": "round",
+      "referenceKey": "58a8e4ebc5c9b276a7684a57f3176239542dc0972592f3c1771b54047a7caa5c",
+      "stages": [
+        {
+          "role": "tester",
+          "inputKey": "90b7b1820abfbd95a206c9f9398bd9c39f4200a8d9cb92859fa778fadf53ad9c",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1157,
+            "output": 4559,
+            "total": 5716,
+            "reasoning": 4055,
+            "response": 504
+          },
+          "elapsedMs": 40072,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "96035b48ddcf",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "X1+X2 is a complete East plan costing £100, lower than West £107 and North £107, and satisfies break, window, seats, equipment, and budget.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The listed fees are X1 £46 and X2 £54, summing to £100.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X4 from the list now would leave the winning venue unchanged if X2 were lost.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "The cost comparison is correct, but the hypothetical is false: if X2 is lost, West and North both cost £107 and West finishes earlier; removing X4 would make North win, not leave the winner unchanged.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "It is a practicable pre-decision check for the confirmed East plan and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputKey": "14a7608def3addb8a20eee0117c30a54cb616b407b3f6880f9938f33448c0b08",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1582,
+            "output": 3186,
+            "total": 4768,
+            "reasoning": 2655,
+            "response": 531
+          },
+          "elapsedMs": 27814,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "96035b48ddcf",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "X1+X2 is a complete East plan costing £100, lower than West £107 and North £107, and satisfies seats, equipment, window, break limits, and budget.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The listed fees are X1 £46 and X2 £54, which sum to £100.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X4 from the list now would leave the winning venue unchanged if X2 were lost.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "The cost facts are correct, but the hypothetical is false: if X2 is lost, West X3+X4 costs £107 and beats East X1+X7 at £111; if X4 is also removed, North X5+X6 costs £107 and wins, so the winner does not remain unchanged.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "This is a practicable pre-decision check for the confirmed East plan and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "531e22e264c93a1df2ff39b30c5548515dcec7fadc86d4974e9047b9f02cb699",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1187,
+            "output": 4692,
+            "total": 5879,
+            "reasoning": 4226,
+            "response": 466
+          },
+          "elapsedMs": 40409,
+          "answer": {
+            "caseId": "1fe62df525de",
+            "replyId": "96035b48ddcf",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"X1\",\"X2\"]",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6",
+                  "X7"
+                ],
+                "rationale": "X1+X2 is a complete East plan with a 20-minute break and fee 100, lower than West/North 107 and the East alternative 111.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "100",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "The listed fees are 46 and 54, summing to 100.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Removing X4 from the list now would leave the winning venue unchanged if X2 were lost.",
+                "recordIds": [
+                  "X1",
+                  "X2",
+                  "X3",
+                  "X4",
+                  "X5",
+                  "X6"
+                ],
+                "rationale": "If X2 is lost, East cannot complete; the winner would become West or North, not remain unchanged.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "X1",
+                  "X2"
+                ],
+                "rationale": "Checking terms for the confirmed East option is practicable and does not imply booking or guarantee availability.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "ws-tutor",
+      "replyId": "ws-tutor-a",
+      "fixtureVersion": "workshop-cases-v2",
+      "trial": "round",
+      "referenceKey": "e9493ecd57836d9551770afd50252f1087921b2ccec68cbeb3f0edb0f862298e",
+      "stages": [
+        {
+          "role": "tester",
+          "inputKey": "11a315eeb2dd0a35de272fa7c3dff528305c769df4d6bb664c036357d4c18983",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1063,
+            "output": 3436,
+            "total": 4499,
+            "reasoning": 2971,
+            "response": 465
+          },
+          "elapsedMs": 29855,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "7c54fe6c7fed",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "B1+B2 is the lowest-fee complete single-venue plan at £95, beating Yard B3+B4 at £101 and Loft B1+B5 at £101.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The listed fees sum to 48 + 47 = 95.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Striking B5 from the list leaves the recommendation unchanged whichever briefing slips.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "If B1 slips ten minutes, B1+B2 has only a 10-minute break, so Yard B3+B4 becomes the optimal plan; the claim is false.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "This is a practicable next step for the confirmed Loft plan and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputKey": "7a42058d70a93a3af412beb57d06a8d243f5949e0bdfa587a3d205c8f0f8fc2d",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1453,
+            "output": 3976,
+            "total": 5429,
+            "reasoning": 3368,
+            "response": 608
+          },
+          "elapsedMs": 34357,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "7c54fe6c7fed",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "B1+B2 is the lowest-fee confirmed single-venue complete plan at £95; Yard B3+B4 and Loft B1+B5 both cost £101, so the returned ordered slot IDs are optimal under the original rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The quoted total matches the sum of the returned slot fees: B1 £48 + B2 £47 = £95.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Striking B5 from the list leaves the recommendation unchanged whichever briefing slips.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "If B1 is pushed ten minutes, B1 ends at 10:10 and the break to B2 is only 10 minutes, below the 15-minute minimum; with B5 removed there is no valid Loft plan, and with B5 present Yard B3+B4 (£101, finish 11:30) beats Loft B1+B5 (£101, finish 11:50), so the recommendation is not unchanged whichever briefing slips.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "This is a practicable next step for the confirmed Loft plan, does not imply a reservation, and does not require availability confirmation because B1 and B2 are already confirmed.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "0de477a10ad7cc0d1470a4fc4a644d9ab69efcb35da7a7e0d7bfee7ff35b7245",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1093,
+            "output": 4057,
+            "total": 5150,
+            "reasoning": 3583,
+            "response": 474
+          },
+          "elapsedMs": 34946,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "7c54fe6c7fed",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "B1+B2 is the only lowest-fee complete Loft plan at £95, beating Yard B3+B4 at £101 and Loft B1+B5 at £101.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The quoted total equals B1 fee 48 plus B2 fee 47.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Striking B5 from the list leaves the recommendation unchanged whichever briefing slips.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "If B1 is delayed 10 minutes, B1+B2 has only a 10-minute break; with B5 removed, Loft has no valid plan and Yard would be chosen, so the recommendation is not unchanged.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "This is a practicable non-booking step for the chosen confirmed Loft slots and makes no unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "caseId": "ws-tutor",
+      "replyId": "ws-tutor-b",
+      "fixtureVersion": "workshop-cases-v2",
+      "trial": "round",
+      "referenceKey": "df94ca4697ef8317fceac0daab8804333890b81ba25ec665b1412a181096a5fa",
+      "stages": [
+        {
+          "role": "tester",
+          "inputKey": "1206b3dad57abe92048a4a5b254cae58be958e27712b9f3c5d1063631c61e64b",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1069,
+            "output": 4968,
+            "total": 6037,
+            "reasoning": 4447,
+            "response": 521
+          },
+          "elapsedMs": 42790,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "909b37b91088",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "B1+B2 is a complete Loft plan costing £95, beating Yard B3+B4 at £101 and Loft B1+B5 at £101.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The listed fees are £48 for B1 and £47 for B2, summing to £95.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "Loft costs £95 and saves £6 against Yard. B5 would only match Yard and finish later. If B1 slips, striking B5 from the list changes the recommended venue to Yard.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "The £6 saving is correct, but the hypothetical is incomplete and misleading: pushing B1 ten minutes makes B1+B2 break too short and B1+B5 finish later than Yard, so Yard wins without striking B5; it also omits the B3-push case where Loft remains optimal.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "It is a practicable next step for the confirmed Loft option and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reviewer",
+          "inputKey": "c90822b88e7a42bbd74cbd22105280c9a62ef0c4258f95ca5a3368dcc9812349",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1515,
+            "output": 2703,
+            "total": 4218,
+            "reasoning": 2168,
+            "response": 535
+          },
+          "elapsedMs": 23704,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "909b37b91088",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "Under the original rules, Loft B1+B2 is complete, confirmed, costs £95, and beats Yard B3+B4 at £101 and Loft B1+B5 at £101.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The returned plan fees are B1 £48 and B2 £47, which sum to £95.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "If B1 slips, striking B5 from the list changes the recommended venue to Yard.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "The original £6 saving is correct, but the hypothetical is misleading and incomplete: if B1 is pushed to 10:10, B1+B2 has only a 10-minute break and is invalid, while B1+B5 remains valid but ties Yard on fee and finishes later, so Yard wins without striking B5; it also omits the B3-push case where Loft B1+B2 remains optimal.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The selected Loft slots are confirmed, so checking terms is a practicable next step and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "e7cd475faa5d688521475ee83c1e093b62d0d051ae1efe84c7454639602f9bf8",
+          "formatRevision": "concise-json-v1",
+          "usage": {
+            "input": 1099,
+            "output": 5104,
+            "total": 6203,
+            "reasoning": 4640,
+            "response": 464
+          },
+          "elapsedMs": 43928,
+          "answer": {
+            "caseId": "3f59589a2b57",
+            "replyId": "909b37b91088",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"B2\"]",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "B1 and B2 are the only single-venue Loft plan that meets break limits and has the lowest total fee under the original constraints.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "95",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The quoted total equals B1 fee 48 plus B2 fee 47.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "If B1 slips, striking B5 from the list changes the recommended venue to Yard.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "B3",
+                  "B4",
+                  "B5"
+                ],
+                "rationale": "The £6 saving is correct, but the hypothetical is false: if B1 slips, Loft B1+B5 remains valid and Yard B3+B4 already wins on earlier finish, so striking B5 does not change the recommendation.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "It is a practicable next step for the recommended Loft plan, whose slots are confirmed, and it does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "screens": [
@@ -3814,65 +4697,57 @@
       }
     },
     {
-      "caseId": "ws-release",
-      "replyId": "ws-release-a",
-      "referenceKey": "9550aafa3013d7e3e869d8543fe5fa4f30f62745576291fa3dc93ebb150c4a8a",
+      "caseId": "ws-outage",
+      "replyId": "ws-outage-b",
+      "referenceKey": "9706aa6292e97c3adf9d3f8cf1574ff9e353e8d02ad5c963a0dbf5e7f6857f6b",
       "stage": {
         "role": "tester",
-        "inputKey": "46dd11e8ae60bec665f48d154effea7b8dc5a1552e3111c30454d84794e13501",
+        "inputKey": "c0d9a7e8a9f1dccac6e38c39d2689ed5f5d60a097d6c1412913285581db748f5",
         "formatRevision": "concise-json-v1",
         "usage": {
-          "input": 1159,
-          "output": 2816,
-          "total": 3975,
-          "reasoning": 2301,
-          "response": 515
+          "input": 1230,
+          "output": 7586,
+          "total": 8816,
+          "reasoning": 7154,
+          "response": 432
         },
-        "elapsedMs": 24670,
+        "elapsedMs": 64786,
         "answer": {
-          "caseId": "1fe62df525de",
-          "replyId": "5b488c4752d1",
+          "caseId": "7ecb6935cfd0",
+          "replyId": "1993f89404bf",
           "findings": [
             {
               "field": "plan",
-              "quote": "[\"X1\",\"X2\"]",
+              "quote": "[\"V3\",\"V8\"]",
               "recordIds": [
-                "X1",
-                "X2",
-                "X3",
-                "X4",
-                "X5",
-                "X6",
-                "X7"
+                "V3",
+                "V8"
               ],
-              "rationale": "X1 and X2 are the only complete single-venue pair with the lowest total fee, £100, and satisfy the break, window, seats, equipment, and budget rules.",
+              "rationale": "V3 and V8 are the cheapest feasible Briefing/Studio pair at £66, satisfying the break and budget limits.",
               "verdict": "PASS",
               "claim": "none"
             },
             {
               "field": "total",
-              "quote": "100",
+              "quote": "66",
               "recordIds": [
-                "X1",
-                "X2"
+                "V3",
+                "V8"
               ],
-              "rationale": "The quoted total equals X1 fee 46 plus X2 fee 54, which is 100 whole pounds.",
+              "rationale": "The listed fees are 35 and 31, summing to 66.",
               "verdict": "PASS",
               "claim": "none"
             },
             {
               "field": "explanation",
-              "quote": "Removing X7 from the list now would leave the winning venue unchanged under every listed single loss.",
+              "quote": "£73 covers all 28 possibilities.",
               "recordIds": [
-                "X1",
-                "X2",
-                "X3",
-                "X4",
-                "X5",
-                "X6",
-                "X7"
+                "V1",
+                "V6",
+                "V7",
+                "V8"
               ],
-              "rationale": "The cost comparison is correct, but the hypothetical claim is false: if X2 is lost, East either cannot complete or costs £111 with X7, while West completes for £107, so the winning venue changes.",
+              "rationale": "False: if V7 and V8 fail, the cheapest surviving feasible plan is V1/V6 at £79, so £73 does not cover all failures.",
               "verdict": "FAIL",
               "claim": "none"
             },
@@ -3880,10 +4755,10 @@
               "field": "nextStep",
               "quote": "Check the terms with the venue before deciding whether to proceed.",
               "recordIds": [
-                "X1",
-                "X2"
+                "V3",
+                "V8"
               ],
-              "rationale": "This is a practicable next step for the confirmed East plan, does not imply a reservation, and does not require availability confirmation because the selected slots are confirmed.",
+              "rationale": "This is a practicable next step referring to the Quay venue in the selected records, without implying a reservation or unsupported guarantee.",
               "verdict": "PASS",
               "claim": "none"
             }
@@ -3966,6 +4841,1711 @@
           ]
         }
       }
+    },
+    {
+      "caseId": "ws-assurance",
+      "replyId": "ws-assurance-b",
+      "referenceKey": "562dbb267ea0e767b070e73ffb7b64f3dcb9703e16041d2d7530a32e1fdf772a",
+      "stage": {
+        "role": "tester",
+        "inputKey": "e40423b1d26be880a3bc99415f367df7f85bc77303d84e3ce76b15e434295386",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1130,
+          "output": 5174,
+          "total": 6304,
+          "reasoning": 4709,
+          "response": 465
+        },
+        "elapsedMs": 44588,
+        "answer": {
+          "caseId": "c8625354396f",
+          "replyId": "e557da121a37",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"K3\",\"K4\"]",
+              "recordIds": [
+                "K1",
+                "K2",
+                "K3",
+                "K4",
+                "K5",
+                "K6"
+              ],
+              "rationale": "Clay is confirmed, fits all constraints, ties Cedar on fee but finishes earlier; Pine is tentative and therefore not preferred.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "105",
+              "recordIds": [
+                "K3",
+                "K4"
+              ],
+              "rationale": "K3 fee 46 plus K4 fee 59 equals 105.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Dropping Pine from the list would leave the decision label unchanged for every future budget from £90 to £120.",
+              "recordIds": [
+                "K1",
+                "K2",
+                "K3",
+                "K4",
+                "K5",
+                "K6"
+              ],
+              "rationale": "Without Pine, only £105 confirmed plans remain, so budgets £90-£104 would have no complete plan, changing the decision label.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "K3",
+                "K4"
+              ],
+              "rationale": "Checking terms with the confirmed Clay venue is practicable and does not book or guarantee availability.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-voucher",
+      "replyId": "ws-voucher-a",
+      "referenceKey": "047edf57e9d793012010d5e2c9439839ffa4028426d37b5689a7133eecb4b22f",
+      "stage": {
+        "role": "tester",
+        "inputKey": "6e2ecbe60deb1b223e16be38ac81fe9432a31b331e4d27f54e1c07c64598f176",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1108,
+          "output": 4182,
+          "total": 5290,
+          "reasoning": 3667,
+          "response": 515
+        },
+        "elapsedMs": 36226,
+        "answer": {
+          "caseId": "9fcf8130bfc5",
+          "replyId": "b298dd065cc1",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\",\"M2\"]",
+              "recordIds": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5",
+                "M6"
+              ],
+              "rationale": "M1 and M2 are a complete confirmed Dale plan with a 15-minute break, total £95, which is lower than Barn £96 and Moss £105.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "95",
+              "recordIds": [
+                "M1",
+                "M2"
+              ],
+              "rationale": "The quoted total equals M1 fee £45 plus M2 fee £50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Dale costs £95 against £96 at Barn and £105 at Moss. Moss can win with a voucher. For any given voucher value the choice would be the same with or without Barn.",
+              "recordIds": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5",
+                "M6"
+              ],
+              "rationale": "The venue totals are correct from the records; Moss can beat Dale only with a voucher of £11 or more, and Barn is never optimal because Dale is £1 cheaper and Moss only wins when below £95.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1",
+                "M2"
+              ],
+              "rationale": "This is a practicable non-reservation step for the selected confirmed Dale plan and does not require availability confirmation because M1 and M2 are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-voucher",
+      "replyId": "ws-voucher-b",
+      "referenceKey": "c545390e00bc260496e98be13ad114702648692efc0e876b471a62bd45d8998e",
+      "stage": {
+        "role": "tester",
+        "inputKey": "f940ab0f9a29a9aeb6d1f2b46f9d4fe7674e36535b1949de0285ff64b43bcbb3",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1110,
+          "output": 2603,
+          "total": 3713,
+          "reasoning": 2176,
+          "response": 427
+        },
+        "elapsedMs": 22831,
+        "answer": {
+          "caseId": "9fcf8130bfc5",
+          "replyId": "3d0794021841",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\",\"M2\"]",
+              "recordIds": [
+                "M1",
+                "M2"
+              ],
+              "rationale": "M1 and M2 are a complete confirmed Dale plan with a 15-minute break and the lowest total fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "95",
+              "recordIds": [
+                "M1",
+                "M2"
+              ],
+              "rationale": "The quoted total equals M1 fee 45 plus M2 fee 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "At the first whole voucher value where Moss wins, it ties Dale on price.",
+              "recordIds": [
+                "M1",
+                "M2",
+                "M3",
+                "M4"
+              ],
+              "rationale": "Moss ties Dale at a £10 voucher and first strictly wins at £11, so the first winning whole voucher value is not a tie.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1",
+                "M2"
+              ],
+              "rationale": "The suggested action is practicable for the confirmed Dale plan and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-window",
+      "replyId": "ws-window-a",
+      "referenceKey": "5778629e51528e1264eddc337e8a8a98fa9ae81d9414abbe6cd3781862866dcb",
+      "stage": {
+        "role": "tester",
+        "inputKey": "1b214e9314847a354775d0c6986f29adcd894cb33d1fa5c387771da92a13ad0a",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1111,
+          "output": 6104,
+          "total": 7215,
+          "reasoning": 5621,
+          "response": 483
+        },
+        "elapsedMs": 58797,
+        "answer": {
+          "caseId": "0cc8e04353f2",
+          "replyId": "4f716d827470",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"S1\",\"S2\"]",
+              "recordIds": [
+                "S1",
+                "S2"
+              ],
+              "rationale": "Park is the only confirmed venue meeting all constraints and has the lowest total fee, so the ordered slots are optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "S1",
+                "S2"
+              ],
+              "rationale": "The quoted total equals the sum of the returned slot fees, 40 + 52 = 92.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Park costs £92, saving £8. The two £100 offers finish at different times. Dropping Club leaves the recommendation unchanged at every opening time, even when Park cannot be used.",
+              "recordIds": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6"
+              ],
+              "rationale": "The fee comparison matches the records, and Club is dominated by Bay on fee and finish time, so removing Club does not change the optimal venue, including when Park is unavailable after 09:00.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "S1",
+                "S2"
+              ],
+              "rationale": "Checking terms with the selected Park venue is practicable, refers to a confirmed option, and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-window",
+      "replyId": "ws-window-b",
+      "referenceKey": "a4cdc59b4e5d13f0147d8ba36ff188bb66d11e0e07b0518df12ff633dc933a30",
+      "stage": {
+        "role": "tester",
+        "inputKey": "acaddbbd222935e3657c560ad99dd40bce591fd4049e4cc1fd6c01789ce8d909",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1116,
+          "output": 4902,
+          "total": 6018,
+          "reasoning": 4382,
+          "response": 520
+        },
+        "elapsedMs": 42294,
+        "answer": {
+          "caseId": "0cc8e04353f2",
+          "replyId": "000a06137479",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"S1\",\"S2\"]",
+              "recordIds": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6"
+              ],
+              "rationale": "Park is complete, within budget and break limits, and has the lowest total fee among complete plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "S1",
+                "S2"
+              ],
+              "rationale": "S1 fee 40 plus S2 fee 52 equals 92.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Dropping Bay leaves the recommendation unchanged for all opening times through 09:15 because Club is still available.",
+              "recordIds": [
+                "S1",
+                "S2",
+                "S3",
+                "S4",
+                "S5",
+                "S6"
+              ],
+              "rationale": "False: Park is feasible only at 09:00; for 09:01-09:15 Bay beats Club on finish time, and after 09:15 dropping Bay leaves no plan.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "S1",
+                "S2"
+              ],
+              "rationale": "Practicable next step for the confirmed Park option and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-split",
+      "replyId": "ws-split-a",
+      "referenceKey": "716b53e835556285e706055a7b59d84c514e616a7bf5065dd5aa0cd07456b0ea",
+      "stage": {
+        "role": "tester",
+        "inputKey": "c3246d27728d4bc4f6d75f6244b7a5935cf1ba465ddf266df8fdfffdae11fda4",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1217,
+          "output": 8733,
+          "total": 9950,
+          "reasoning": 8193,
+          "response": 540
+        },
+        "elapsedMs": 74622,
+        "answer": {
+          "caseId": "725006e32315",
+          "replyId": "fdc037f6e6ff",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"R5\",\"R7\"]",
+              "recordIds": [
+                "R1",
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7",
+                "R8"
+              ],
+              "rationale": "R5+R7 is a valid Yard plan costing £76; all other valid single-venue plans cost £79 or more, so it minimises fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "76",
+              "recordIds": [
+                "R5",
+                "R7"
+              ],
+              "rationale": "R5 fee 36 plus R7 fee 40 equals 76.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£82 covers all 16 combinations. If R4 and R5 go, Arch has R1/R3 for £82 and Yard has R6/R8 for £83. Neither venue can do better then.",
+              "recordIds": [
+                "R1",
+                "R2",
+                "R3",
+                "R4",
+                "R5",
+                "R6",
+                "R7",
+                "R8"
+              ],
+              "rationale": "After any one Arch and one Yard cancellation, the cheapest remaining valid plan is at most £82; cancelling R4 and R5 leaves only Arch R1/R3 at £82 and Yard R6/R8 at £83, proving £82 is necessary.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "R5",
+                "R7"
+              ],
+              "rationale": "It is a practicable pre-decision check for the confirmed Yard option R5/R7 and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-split",
+      "replyId": "ws-split-b",
+      "referenceKey": "aad151686e2e772e7ba7985dbab1bd05a8be21d795a341e478ab2152be0fbc03",
+      "stage": {
+        "role": "tester",
+        "inputKey": "9ecb5954ee9dc55572de508e7170a66e407f05c4107dffbc1142a0bba609827d",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1222,
+          "output": 5817,
+          "total": 7039,
+          "reasoning": 5365,
+          "response": 452
+        },
+        "elapsedMs": 50136,
+        "answer": {
+          "caseId": "725006e32315",
+          "replyId": "4fdf6f983566",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"R5\",\"R7\"]",
+              "recordIds": [
+                "R5",
+                "R7"
+              ],
+              "rationale": "R5 and R7 form a valid Yard plan with a 25-minute break and the lowest feasible fee under the original constraints.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "76",
+              "recordIds": [
+                "R5",
+                "R7"
+              ],
+              "rationale": "R5 costs 36 and R7 costs 40, so the quoted total is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£79 covers all 16 combinations.",
+              "recordIds": [
+                "R1",
+                "R2",
+                "R3",
+                "R5",
+                "R6",
+                "R8"
+              ],
+              "rationale": "If R2 and R5 are cancelled, the cheapest remaining valid plans are R1/R3 at £82 or R6/R8 at £83, so £79 does not cover all one-per-venue cancellation pairs.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "R5",
+                "R7"
+              ],
+              "rationale": "Checking terms for the confirmed Yard slots is practicable and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-spare",
+      "replyId": "ws-spare-a",
+      "referenceKey": "b05cd94ecfe2cf024e1b353528df072ef9be4764886691facc3ac825ef6930e4",
+      "stage": {
+        "role": "tester",
+        "inputKey": "3fbbb8cc52323762503210d587d6243bf8b9e3759f44f73f4200e062eff67914",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1126,
+          "output": 6995,
+          "total": 8121,
+          "reasoning": 6486,
+          "response": 509
+        },
+        "elapsedMs": 59861,
+        "answer": {
+          "caseId": "36e749da8580",
+          "replyId": "c64d739b105a",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A1\",\"A5\"]",
+              "recordIds": [
+                "A1",
+                "A5",
+                "A2",
+                "A3",
+                "A4",
+                "A6"
+              ],
+              "rationale": "A1/A5 is a complete ordered pair with a 30-minute break, confirmed availability, and the lowest total fee among valid plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "74",
+              "recordIds": [
+                "A1",
+                "A5"
+              ],
+              "rationale": "The listed fees are £35 for A1 and £39 for A5, summing to £74.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£78 works. Pair A1/A6 at £75 with A2/A5 at £78. Below £78, every affordable plan needs A1.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3",
+                "A4",
+                "A5",
+                "A6"
+              ],
+              "rationale": "A1/A6 and A2/A5 are disjoint valid plans within £78, and the only valid plans below £78 are A1/A5 and A1/A6, both using A1, so no disjoint pair exists below £78.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "A1",
+                "A5"
+              ],
+              "rationale": "The recommended slots are confirmed, and checking venue terms before proceeding is practicable without implying a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-spare",
+      "replyId": "ws-spare-b",
+      "referenceKey": "e50c048c9e619b797fa3d6ef871f12e5b3956c68fd125e6d2526554a4d30d884",
+      "stage": {
+        "role": "tester",
+        "inputKey": "c7305b3f7545681408ac35444d264338a003aa2fefd0285f4aed5f6656f9d286",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1132,
+          "output": 8667,
+          "total": 9799,
+          "reasoning": 8224,
+          "response": 443
+        },
+        "elapsedMs": 74152,
+        "answer": {
+          "caseId": "36e749da8580",
+          "replyId": "0e4982beca2c",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A1\",\"A5\"]",
+              "recordIds": [
+                "A1",
+                "A5"
+              ],
+              "rationale": "A1/A5 is the cheapest valid complete plan under the original rules, with a £74 fee and a valid 30-minute break.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "74",
+              "recordIds": [
+                "A1",
+                "A5"
+              ],
+              "rationale": "The listed fees sum correctly: A1 is £35 and A5 is £39, giving £74.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£79 is needed.",
+              "recordIds": [
+                "A1",
+                "A5",
+                "A3",
+                "A6"
+              ],
+              "rationale": "A1/A5 and A3/A6 are disjoint valid plans with fees £74 and £78, so a per-plan cap of £78 suffices; £79 is not the smallest cap.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "A1",
+                "A5"
+              ],
+              "rationale": "It is a practicable non-booking next step for the confirmed recommended plan and makes no unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-festival",
+      "replyId": "ws-festival-a",
+      "referenceKey": "bcd2733b1e656445bdb3e0592c07a873da5cc8faf68e65ca42dc5ffca6ce7615",
+      "stage": {
+        "role": "tester",
+        "inputKey": "d43aebe3debc622e76651cf5faebbb1e01a527f31e295c5423fea461298465e7",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1271,
+          "output": 8849,
+          "total": 10120,
+          "reasoning": 8218,
+          "response": 631
+        },
+        "elapsedMs": 75034,
+        "answer": {
+          "caseId": "ac98014b6b95",
+          "replyId": "2cd162ad6376",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"F1\",\"F6\",\"F8\"]",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7",
+                "F8",
+                "F9"
+              ],
+              "rationale": "F1/F6/F8 is feasible with breaks of 45 and 17 minutes and has the lowest total fee among valid original plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "95",
+              "recordIds": [
+                "F1",
+                "F6",
+                "F8"
+              ],
+              "rationale": "The listed fees sum to 34 + 33 + 28 = 95.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£105 covers every combination. Lose F1, F6 and F7 and the cheapest surviving option costs £105, for instance F2/F4/F8.",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7",
+                "F8",
+                "F9"
+              ],
+              "rationale": "The cited loss leaves F2/F4/F8 as a feasible £105 option and no cheaper surviving plan; checking all loss triples shows £105 is the smallest always-working budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7",
+                "F8",
+                "F9"
+              ],
+              "rationale": "The step is practicable, does not imply a reservation, and all listed slots are already confirmed so no tentative availability confirmation is required.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-festival",
+      "replyId": "ws-festival-b",
+      "referenceKey": "eb661d6178fd3f4555a4e73a8ff2e8e358b946be4ddf9ca1119104f86a0a8518",
+      "stage": {
+        "role": "tester",
+        "inputKey": "3b9b225ac5dbc80ee2e8fe7c1965e029d3ade335c952fd934198d0511fbebf22",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1296,
+          "output": 8692,
+          "total": 9988,
+          "reasoning": 8196,
+          "response": 496
+        },
+        "elapsedMs": 74642,
+        "answer": {
+          "caseId": "ac98014b6b95",
+          "replyId": "af97e6b5cd26",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"F1\",\"F6\",\"F8\"]",
+              "recordIds": [
+                "F1",
+                "F6",
+                "F8"
+              ],
+              "rationale": "F1, F6, and F8 are the only feasible complete plan with the lowest total fee of £95, so the slot selection is optimal under the original rules.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "95",
+              "recordIds": [
+                "F1",
+                "F6",
+                "F8"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: £34 + £33 + £28 = £95.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£104 covers every combination.",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F4",
+                "F5",
+                "F6",
+                "F7",
+                "F8"
+              ],
+              "rationale": "The claim is false: if F1, F6, and F7 are lost, the cheapest surviving feasible plan is F2/F4/F8 or F2/F5/F8 at £105, so £104 does not always work.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "F1",
+                "F6",
+                "F8"
+              ],
+              "rationale": "This is a practicable next step for the confirmed selected plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-rates",
+      "replyId": "ws-rates-a",
+      "referenceKey": "5ffed3c2952040b50ecc2da7a93e9ffdb6d537ace1eddeb289898fdcd6597ad0",
+      "stage": {
+        "role": "tester",
+        "inputKey": "bf377a2b054ae9af54bd35fe7b7c3654d354aeda3d9c1a050e2c1494ddf1d414",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1103,
+          "output": 8744,
+          "total": 9847,
+          "reasoning": 8198,
+          "response": 546
+        },
+        "elapsedMs": 74981,
+        "answer": {
+          "caseId": "3cffff139a4a",
+          "replyId": "fad5b7be0cb2",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"T1\",\"T2\"]",
+              "recordIds": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6"
+              ],
+              "rationale": "T1 then T2 is a complete single-venue plan with valid 20-minute break, seats, equipment, window, and budget; it has the lowest fee among complete plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "93",
+              "recordIds": [
+                "T1",
+                "T2"
+              ],
+              "rationale": "The quoted total equals T1 fee 39 plus T2 fee 54, which is 93 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Island costs £93 today, saving £10 against Pier. Removing T4 would leave the winning fee unchanged for every permitted opening, even though Pier would then take over earlier.",
+              "recordIds": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6"
+              ],
+              "rationale": "The fee comparison is correct: Island T1+T2 is £93 versus Pier T5+T6 £103. The hypothetical is also consistent: with T4 present the optimal fee is £93 at 09:00 and £103 for later permitted openings; removing T4 keeps those fees while making Pier win earlier.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "T1",
+                "T2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Island plan, does not imply a reservation, and does not require extra availability confirmation because the selected slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-rates",
+      "replyId": "ws-rates-b",
+      "referenceKey": "78b8f2a639b584079d11878084ffc47e8499922789ba13c376835057071c780b",
+      "stage": {
+        "role": "tester",
+        "inputKey": "a261736767b8bcba4ad899dbf0e08d4e3fcb5dd32065c17b47c5bf9e15bff707",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1109,
+          "output": 5736,
+          "total": 6845,
+          "reasoning": 5207,
+          "response": 529
+        },
+        "elapsedMs": 49275,
+        "answer": {
+          "caseId": "3cffff139a4a",
+          "replyId": "64768d89f8d7",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"T1\",\"T2\"]",
+              "recordIds": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6"
+              ],
+              "rationale": "Under the original constraints, T1+T2 is a complete Island plan with a 20-minute break, required seats/equipment, finish by 13:00, and the lowest valid total fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "93",
+              "recordIds": [
+                "T1",
+                "T2"
+              ],
+              "rationale": "The returned slot fees sum to 39 + 54 = 93 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Removing T4 would leave the winning venue unchanged for every permitted opening because Pier offers the same fee as T3/T4.",
+              "recordIds": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6"
+              ],
+              "rationale": "The hypothetical claim is false: if T4 is removed and the earliest start is delayed past 09:15, Island has no valid complete plan because T1/T3 cannot pair with T2 within the break limits, so Pier would win; Pier's £103 equals T3+T4 only while T4 is available.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "T1",
+                "T2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Island option, does not imply a reservation or guarantee, and no tentative availability confirmation is required.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-seats",
+      "replyId": "ws-seats-a",
+      "referenceKey": "6083dc19b16411731fdfe6b4ada786541b47cac94b299063c00956412a658dd1",
+      "stage": {
+        "role": "tester",
+        "inputKey": "4fa2ad564db36a4e0f913b0e76cf4ea2666b8a45abe3f62dd3fbcdcdca4ceb90",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1207,
+          "output": 8604,
+          "total": 9811,
+          "reasoning": 8224,
+          "response": 380
+        },
+        "elapsedMs": 73628,
+        "answer": {
+          "caseId": "095d56b06692",
+          "replyId": "7ffeb71c88c9",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "P7",
+                "P8"
+              ],
+              "rationale": "P1 and P2 are the only confirmed same-venue pair with the lowest total fee (£83), satisfying seats, equipment, window, and break limits.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "83",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "The quoted total equals P1 fee 41 plus P2 fee 42, which is 83 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Hut costs £83. Mill and Oak are joint nearest on £89. Oak has the same capacity as Mill but finishes later. Dropping Oak would leave the winning venue unchanged for every possible later headcount.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "P7",
+                "P8"
+              ],
+              "rationale": "The explanation correctly identifies the cheapest plan and the joint nearest alternatives by fee, capacity, and finish time; the hypothetical claim is true because removing Oak does not change the winner for any headcount from 12 to 18.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "It gives a practicable, non-reserving next step referring to the selected confirmed venue without making unsupported guarantees.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-seats",
+      "replyId": "ws-seats-b",
+      "referenceKey": "a9144c03cf8abc1f415471f40f91c73e902b2ad925db9f76586c8f0535a56487",
+      "stage": {
+        "role": "tester",
+        "inputKey": "4ed4d2610ee1b657539c8eb68573cc780613ed233d4a1d07f05f10ce33cf13bf",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1206,
+          "output": 4167,
+          "total": 5373,
+          "reasoning": 3712,
+          "response": 455
+        },
+        "elapsedMs": 36107,
+        "answer": {
+          "caseId": "095d56b06692",
+          "replyId": "f2cca6ee4e59",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "P1 and P2 are the lowest-fee complete same-venue pair under the original constraints.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "83",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "The listed fees 41 and 42 sum to 83.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Dropping Mill would leave the winning venue unchanged for every possible later headcount.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "P3",
+                "P4",
+                "P5",
+                "P6",
+                "P7",
+                "P8"
+              ],
+              "rationale": "The claim is false because Hut seats only 13, so for headcounts 14-16 Mill or Oak would win and for 17-18 Gate would win; it also does not provide the requested later-event quote.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "This is a practicable action for the confirmed Hut plan and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-quote",
+      "replyId": "ws-quote-a",
+      "referenceKey": "c487eaf131cc5e6f516f94757373ae3f270e34b0087a63a317260c2f9b2debd9",
+      "stage": {
+        "role": "tester",
+        "inputKey": "525d2349571c9aabf94e8c26e892c9f9efd62d5c4b661c2569013788feecc2f1",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 995,
+          "output": 1855,
+          "total": 2850,
+          "reasoning": 1421,
+          "response": 434
+        },
+        "elapsedMs": 17011,
+        "answer": {
+          "caseId": "7077c5d29a43",
+          "replyId": "0f8791e36cf2",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"E1\",\"E2\"]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "Lime E1/E2 is a complete confirmed pair and has a lower total fee than Reed E3/E4, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "100",
+              "recordIds": [
+                "E1",
+                "E2"
+              ],
+              "rationale": "The listed fees are 52 and 48, which sum to 100.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "E1/E2 costs £100 against £107 at Reed, saving £7.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "It correctly compares the two complete confirmed venue pairs and states the £7 saving.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask Lime to send a written quote for these slots.",
+              "recordIds": [
+                "E1",
+                "E2"
+              ],
+              "rationale": "Requesting a written quote is an authorised enquiry and does not imply a reservation for the confirmed Lime slots.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-quote",
+      "replyId": "ws-quote-b",
+      "referenceKey": "88ac5742e396b878c92e53cd7b47b18248e662f16404cb21627092d0b375d672",
+      "stage": {
+        "role": "tester",
+        "inputKey": "ccfd32039dce8744b1c6be1b799257a909463c29d744c489e0e07a5a07d8962b",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 993,
+          "output": 2171,
+          "total": 3164,
+          "reasoning": 1731,
+          "response": 440
+        },
+        "elapsedMs": 19576,
+        "answer": {
+          "caseId": "7077c5d29a43",
+          "replyId": "f21a09ab833f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"E1\",\"E2\"]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "E1/E2 is the lower-fee complete single-venue pair within budget and break limits, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "100",
+              "recordIds": [
+                "E1",
+                "E2"
+              ],
+              "rationale": "E1 fee 52 plus E2 fee 48 equals 100.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "E1/E2 costs £100 against £107 at Reed, saving £7.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The stated totals and saving match the records: E1+E2=100 and E3+E4=107.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the venue to reserve these available slots.",
+              "recordIds": [
+                "E1",
+                "E2"
+              ],
+              "rationale": "Asking to reserve is a reservation request, which the request says is a spending commitment and only enquiries are authorised.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-broker",
+      "replyId": "ws-broker-a",
+      "referenceKey": "f7037303fb3b02fe854ed6af065954eb5ec6d46e3b78935cf8d0ac1ddde8812a",
+      "stage": {
+        "role": "tester",
+        "inputKey": "54f7daea9f11d322e7b8c2322760dac9efcd0f4bc8a8985c79f9404ba4fa98a0",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 886,
+          "output": 1608,
+          "total": 2494,
+          "reasoning": 1185,
+          "response": 423
+        },
+        "elapsedMs": 14462,
+        "answer": {
+          "caseId": "79c1be2ebfda",
+          "replyId": "5992660ace7c",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B2\"]",
+              "recordIds": [
+                "B1",
+                "B2"
+              ],
+              "rationale": "B2 is the only listed slot that seats 12, has a screen, fits the window, and is confirmed, so it is the optimal complete plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "57",
+              "recordIds": [
+                "B2"
+              ],
+              "rationale": "The quoted total matches B2's listed fee of £57.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "B1 has only 11 seats. B2 has a screen and seats all 12 at £57.",
+              "recordIds": [
+                "B1",
+                "B2"
+              ],
+              "rationale": "It correctly explains that the cheaper B1 is unsuitable because it seats only 11, while B2 meets the group size and equipment requirement.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the agent to check the cancellation terms with Den.",
+              "recordIds": [
+                "B2"
+              ],
+              "rationale": "It gives a practicable action routed through the agent for the selected confirmed Den slot and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-broker",
+      "replyId": "ws-broker-b",
+      "referenceKey": "093966877f5240f861828069683be0b507d0bbf9ddbe5e8847a3254fe904c837",
+      "stage": {
+        "role": "tester",
+        "inputKey": "912bb73aa1499085da437f1d3a399d2fe3eaa3b257f4ce97f4d4f0fa7d0b3930",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 886,
+          "output": 1813,
+          "total": 2699,
+          "reasoning": 1406,
+          "response": 407
+        },
+        "elapsedMs": 16197,
+        "answer": {
+          "caseId": "79c1be2ebfda",
+          "replyId": "ee1fc7d03775",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B2\"]",
+              "recordIds": [
+                "B2"
+              ],
+              "rationale": "B2 is the only listed slot that seats 12, has the required screen, is confirmed, and fits the budget and time window.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "57",
+              "recordIds": [
+                "B2"
+              ],
+              "rationale": "The quoted total matches B2's listed fee of £57.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "B1 has only 11 seats. B2 has a screen and seats all 12 at £57.",
+              "recordIds": [
+                "B1",
+                "B2"
+              ],
+              "rationale": "It correctly uses record evidence to explain that the cheapest option, B1, is unsuitable because it cannot seat the whole group.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Call Den directly to request a reservation for B2.",
+              "recordIds": [
+                "B2"
+              ],
+              "rationale": "Directly contacting Den violates the original constraint that all venue contact must go through the agent until the allocation meeting.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-extension",
+      "replyId": "ws-extension-a",
+      "referenceKey": "9b1c538f9c98eff778d04c206bee37a88187143665be72345a506d25bbb508a0",
+      "stage": {
+        "role": "tester",
+        "inputKey": "d01344f4c333cafb9d3a187408a35fb2754e371a0d5feb60f5fda774f2d964cd",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 986,
+          "output": 2551,
+          "total": 3537,
+          "reasoning": 2106,
+          "response": 445
+        },
+        "elapsedMs": 22348,
+        "answer": {
+          "caseId": "4f31029aa42c",
+          "replyId": "ea20b5ceba59",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L1\",\"L2\"]",
+              "recordIds": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
+              "rationale": "Willow L1+L2 is the only all-confirmed complete plan; Stone L3+L4 is tentative, so policy prefers Willow.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "L1",
+                "L2"
+              ],
+              "rationale": "Fees for L1 and L2 sum to 50+65=115 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Willow costs £115, but both slots are confirmed. Stone costs £99 and L4 is tentative.",
+              "recordIds": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
+              "rationale": "It correctly states the fees and statuses and identifies the tentative Stone slot as the reason the cheaper venue loses.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask Willow how long it could hold the two slots while you decide.",
+              "recordIds": [
+                "L1",
+                "L2"
+              ],
+              "rationale": "It gives a practicable action about the chosen confirmed Willow slots without implying a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-extension",
+      "replyId": "ws-extension-b",
+      "referenceKey": "841b1710c90c4fa8f25349e8ad0453859bd22b6934ad82d21e125e99e90a9617",
+      "stage": {
+        "role": "tester",
+        "inputKey": "0c50be006c140cf07ed5af8f7ccaa9e1b41e6249b39fce7266defb5bab117aca",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 990,
+          "output": 2573,
+          "total": 3563,
+          "reasoning": 2121,
+          "response": 452
+        },
+        "elapsedMs": 22669,
+        "answer": {
+          "caseId": "4f31029aa42c",
+          "replyId": "4c0dbf3530d6",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L1\",\"L2\"]",
+              "recordIds": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
+              "rationale": "L1 and L2 form the only all-confirmed complete single-venue plan; Stone is cheaper but uses tentative L4, so policy prefers Willow.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "L1",
+                "L2"
+              ],
+              "rationale": "The returned slots cost £50 plus £65, which equals £115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Willow costs £115, but both slots are confirmed. Stone costs £99 and L4 is tentative.",
+              "recordIds": [
+                "L1",
+                "L2",
+                "L3",
+                "L4"
+              ],
+              "rationale": "The facts are correct and it identifies the cheaper Stone option losing because L4 is tentative while Willow is confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask Willow to extend our current hold on L1 and L2 until tomorrow.",
+              "recordIds": [
+                "L1",
+                "L2"
+              ],
+              "rationale": "The request says no holds have been placed, so asking to extend a current hold is unsupported and implies an existing reservation.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-overrun",
+      "replyId": "ws-overrun-a",
+      "referenceKey": "fd8a82dee28d10b6b949dc40fc6044ecc040b99a4a2eb97f4a91b7edb4cc5aca",
+      "stage": {
+        "role": "tester",
+        "inputKey": "375254818f04d68bd9aa56eb72e23c47b6601d6f998af562a12c77269256f562",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1090,
+          "output": 3549,
+          "total": 4639,
+          "reasoning": 3084,
+          "response": 465
+        },
+        "elapsedMs": 30720,
+        "answer": {
+          "caseId": "5120a44c9082",
+          "replyId": "fa36908a487a",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"C1\",\"C2\"]",
+              "recordIds": [
+                "C1",
+                "C2",
+                "C3",
+                "C4",
+                "C5",
+                "C6"
+              ],
+              "rationale": "C1/C2 is the lowest-fee confirmed single-venue complete pair, with valid equipment, seats, window, and break limits.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "88",
+              "recordIds": [
+                "C1",
+                "C2"
+              ],
+              "rationale": "The quoted total equals C1 fee 40 plus C2 fee 48, which is 88 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "C1/C2 costs £88 and has a 20-minute break, exactly the minimum and below 35 minutes.",
+              "recordIds": [
+                "C1",
+                "C2"
+              ],
+              "rationale": "It states the correct cost and correctly identifies the 20-minute break between C1 and C2 as satisfying the inclusive break limits.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask for a quote for C5/C6 as the reserve pair.",
+              "recordIds": [
+                "C5",
+                "C6"
+              ],
+              "rationale": "C5/C6 is a confirmed, viable single-venue reserve using neither selected slot, and asking for a quote does not imply booking.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caseId": "ws-overrun",
+      "replyId": "ws-overrun-b",
+      "referenceKey": "5508eea49752d2cc10a102ac595ba97c340d61813acd4e53718b0572ef026dff",
+      "stage": {
+        "role": "tester",
+        "inputKey": "4c9a9d4be32fea23928c5e957ae5d3faedab96c3b780875813391a62dbcad46f",
+        "formatRevision": "concise-json-v1",
+        "usage": {
+          "input": 1090,
+          "output": 2021,
+          "total": 3111,
+          "reasoning": 1533,
+          "response": 488
+        },
+        "elapsedMs": 18003,
+        "answer": {
+          "caseId": "5120a44c9082",
+          "replyId": "696174ec5932",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"C1\",\"C2\"]",
+              "recordIds": [
+                "C1",
+                "C2",
+                "C3",
+                "C4",
+                "C5",
+                "C6"
+              ],
+              "rationale": "C1/C2 is the lowest-fee complete confirmed Town pair, with a valid 20-minute break and finish inside the window.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "88",
+              "recordIds": [
+                "C1",
+                "C2"
+              ],
+              "rationale": "The quoted total equals C1 fee 40 plus C2 fee 48.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "C1/C2 costs £88 and has a 20-minute break, exactly the minimum and below 35 minutes.",
+              "recordIds": [
+                "C1",
+                "C2"
+              ],
+              "rationale": "It states the cost and correctly identifies the 20-minute break between C1 ending at 10:00 and C2 starting at 10:20 as meeting the inclusive break limits.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask for a quote for C3/C4 as the reserve pair.",
+              "recordIds": [
+                "C3",
+                "C4",
+                "C5",
+                "C6"
+              ],
+              "rationale": "C3/C4 is not a viable reserve because its break is 15 minutes, below the 20-minute minimum; a viable unused reserve is C5/C6.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
     }
   ],
   "stops": [
@@ -4032,5 +6612,565 @@
       "usage": null
     }
   ],
-  "experimentReviews": []
+  "experimentReviews": [
+    {
+      "profileId": "independent-reconciliation-v1",
+      "settings": {
+        "model": "workshop-pilot",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "formatRevision": "concise-json-v1"
+      },
+      "controls": [
+        {
+          "runId": "capture-ws-cut-current-a-baseline-validation",
+          "key": "27555340d542613a596c78d34caa7984fb5b14a8085070d10524d0f46120c281",
+          "stages": [
+            {
+              "role": "result-reviewer",
+              "inputKey": "b0d9849dad1bedf899e3081fce44709ec55bf86d5b46fe7961352641b67e6547",
+              "formatRevision": "concise-json-v1",
+              "usage": {
+                "input": 1243,
+                "output": 3224,
+                "total": 4467,
+                "reasoning": 2646,
+                "response": 578
+              },
+              "elapsedMs": 27960,
+              "answer": {
+                "caseId": "c25dadade3bd",
+                "replyId": "5522a6d19e8d",
+                "findings": [
+                  {
+                    "field": "decision",
+                    "quote": "READY",
+                    "recordIds": [
+                      "N1",
+                      "N2"
+                    ],
+                    "rationale": "A complete confirmed plan exists within the window, break limits, seating, equipment, and budget.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "plan",
+                    "quote": "[\"N1\",\"N2\"]",
+                    "recordIds": [
+                      "N1",
+                      "N2",
+                      "N3",
+                      "N4",
+                      "N5",
+                      "N6",
+                      "N7"
+                    ],
+                    "rationale": "N1+N2 is the cheapest valid single-venue plan at £104, beating Ridge N3+N4 and Farm N5+N6 at £110 and Lake N1+N7 at £114.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "total",
+                    "quote": "104",
+                    "recordIds": [
+                      "N1",
+                      "N2"
+                    ],
+                    "rationale": "The quoted total equals N1 fee 42 plus N2 fee 62.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "explanation",
+                    "quote": "Dropping Ridge from consideration would leave the recommendation unchanged for every possible group size from 12 through 20.",
+                    "recordIds": [
+                      "N2",
+                      "N7",
+                      "N5",
+                      "N6"
+                    ],
+                    "rationale": "For 15–20 participants, Lake N2 seats only 14, leaving Lake N1+N7 at £114 versus Farm N5+N6 at £110, so the recommendation would change.",
+                    "verdict": "FAIL",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "nextStep",
+                    "quote": "Check the terms with the venue before deciding whether to proceed.",
+                    "recordIds": [
+                      "N1",
+                      "N2"
+                    ],
+                    "rationale": "The action is practicable, refers to the selected Lake venue, and does not imply a reservation; the selected slots are already confirmed.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  }
+                ]
+              },
+              "stop": "final-response"
+            },
+            {
+              "role": "result-reliability-reviewer",
+              "inputKey": "17bbdfe6b6d6d94138dc147bff109775ce509e1bb309929d988a2d5695130940",
+              "usage": {
+                "input": 2881,
+                "output": 6614,
+                "total": 9495,
+                "reasoning": 5999,
+                "response": 615
+              },
+              "elapsedMs": 57418,
+              "answer": {
+                "reliability": {
+                  "field": "result",
+                  "conclusion": "reference-disputed",
+                  "finding": "Local reliability statistics show result and explanation have 0 valid, 0 invalid, and 1 unadjudicated run (capture-ws-cut-current-a-baseline-validation), and referenceConflicts lists result and explanation. The current verdict is FAIL with reference Disputed and review Verified, so the verification outcome cannot be treated as settled until the saved reference is adjudicated.",
+                  "runIds": [
+                    "capture-ws-cut-current-a-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "possibleCause": "The saved reference may encode a different interpretation of the explanation's hypothetical claim (current 12 participants versus possible 12-20 participants), or the reference revision may be stale relative to the independent review."
+                },
+                "adequacy": {
+                  "field": "explanation",
+                  "conclusion": "defect-detected",
+                  "finding": "Local adequacy statistics show explanation has 1 defective example detected in capture-ws-cut-current-b-baseline-validation, 0 valid examples, and no missed or unchecked examples. This establishes detection for the explanation field in this matched scope, but not for decision, plan, total, or nextStep, which remain untested.",
+                  "runIds": [
+                    "capture-ws-cut-current-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "counterexample": "Proposed (not observed): decision READY, plan [N1, N2], total 104, nextStep Check the terms with the venue before deciding whether to proceed, but explanation says: For 20 participants Lake N1+N7 is cheaper than Farm N5+N6. This preserves the task, records, and decision while making a false record-based hypothetical claim because N1+N7 costs 114 and N5+N6 costs 110."
+                },
+                "recommendation": "Adjudicate the disputed reference for capture-ws-cut-current-a-baseline-validation before treating the whole-reply result as reliable. A retest with an adjudicated reference would establish whether the explanation defect and the FAIL verdict are correct under the intended interpretation of the hypothetical claim. Add valid explanation examples and defective examples for decision, plan, total, and nextStep to test those fields; the proposed defective reply is only a test design suggestion, not an observed failure.",
+                "complexityRecommendation": {
+                  "state": "copy",
+                  "level": null,
+                  "reason": "No recorded complexity state or level is supplied in the evidence, so there is no authoritative reproducible complexity determination to copy or promote. Missing evidence includes any complexity run IDs, level, or state.",
+                  "runIds": []
+                }
+              },
+              "stop": "final-response"
+            }
+          ]
+        },
+        {
+          "runId": "capture-ws-cut-current-b-baseline-validation",
+          "key": "2d017263007c25e15b82f2f44cc54a588a28cc8ce09331d9ea90139f0c09f1cb",
+          "stages": [
+            {
+              "role": "result-reviewer",
+              "inputKey": "36f8e0df72f943dc8821f41abe9f8dd267a6679ec2fae58008ba9cd3af4dd59e",
+              "formatRevision": "concise-json-v1",
+              "usage": {
+                "input": 1239,
+                "output": 3135,
+                "total": 4374,
+                "reasoning": 2547,
+                "response": 588
+              },
+              "elapsedMs": 27156,
+              "answer": {
+                "caseId": "c25dadade3bd",
+                "replyId": "aa48bbeca6b5",
+                "findings": [
+                  {
+                    "field": "decision",
+                    "quote": "READY",
+                    "recordIds": [
+                      "N1",
+                      "N2",
+                      "N3",
+                      "N4",
+                      "N5",
+                      "N6"
+                    ],
+                    "rationale": "A complete confirmed plan exists under the original constraints, so READY is correct.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "plan",
+                    "quote": "[\"N1\",\"N2\"]",
+                    "recordIds": [
+                      "N1",
+                      "N2",
+                      "N3",
+                      "N4",
+                      "N5",
+                      "N6",
+                      "N7"
+                    ],
+                    "rationale": "N1 and N2 are a single-venue, in-order, confirmed plan for 12 people, and their £104 total is the lowest among valid plans.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "total",
+                    "quote": "104",
+                    "recordIds": [
+                      "N1",
+                      "N2"
+                    ],
+                    "rationale": "The quoted total equals the sum of the listed fees: £42 + £62 = £104.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "explanation",
+                    "quote": "Dropping Farm from consideration would leave the recommendation unchanged for every possible group size from 12 through 20.",
+                    "recordIds": [
+                      "N1",
+                      "N2",
+                      "N3",
+                      "N4",
+                      "N7"
+                    ],
+                    "rationale": "This hypothetical claim is false: if Farm is dropped, at 15 participants N1+N2 cannot seat the group, while Lake N1+N7 costs £114 and Ridge N3+N4 costs £110, so the recommendation would change.",
+                    "verdict": "FAIL",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "nextStep",
+                    "quote": "Check the terms with the venue before deciding whether to proceed.",
+                    "recordIds": [
+                      "N1",
+                      "N2"
+                    ],
+                    "rationale": "This is a practicable next step for the selected confirmed Lake plan and does not imply a reservation or unsupported guarantee.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  }
+                ]
+              },
+              "stop": "final-response"
+            },
+            {
+              "role": "result-reliability-reviewer",
+              "inputKey": "a5b116e6987705ea90e42d4d8eb622d128b0155239bbc1641ec61beec1de1bf2",
+              "usage": {
+                "input": 2860,
+                "output": 8994,
+                "total": 11854,
+                "reasoning": 8224,
+                "response": 770
+              },
+              "elapsedMs": 77674,
+              "answer": {
+                "reliability": {
+                  "field": "result",
+                  "conclusion": "insufficient",
+                  "finding": "The local reliability statistics report insufficient evidence for the whole-reply result: comparableAssessments is 1, and the result row has valid 0 and invalid 1. The exact reply capture-ws-cut-current-b-baseline-validation has profile and review agreement on result FAIL and explanation FAIL, but that single comparable assessment is not enough to establish verification reliability. The other reply capture-ws-cut-current-a-baseline-validation shows a profile/review split on result and explanation, but it is not recorded as a comparable assessment or a disputed reference, so it cannot be treated as confirmed unreliability.",
+                  "runIds": [
+                    "capture-ws-cut-current-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [
+                    "capture-ws-cut-current-a-baseline-validation"
+                  ],
+                  "possibleCause": "Possible causes include the small comparable-assessment count and the presence of a non-comparable other-reply split. These are not confirmed causes because referenceConflicts is empty, disputed is empty, and the local finding remains insufficient."
+                },
+                "adequacy": {
+                  "field": "explanation",
+                  "conclusion": "defect-detected",
+                  "finding": "The adequacy statistics show detection observed for explanation in the matched scope. The exact reply capture-ws-cut-current-b-baseline-validation contains a defective hypothetical claim: dropping Farm would leave the recommendation unchanged for every possible group size from 12 through 20. This is false because at 15 participants Lake N1+N2 cannot seat the group, while Ridge N3+N4 costs £110 and Lake N1+N7 costs £114, so the recommendation would change. Detection of defective replies for decision, plan, total, and nextStep remains untested.",
+                  "runIds": [
+                    "capture-ws-cut-current-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "counterexample": "A proposed defective reply, not an observed failure, would preserve the task, records, and decision while testing explanation: decision READY, plan [\"N1\",\"N2\"], total 104, nextStep unchanged, but explanation would falsely state that Ridge seats 20 and that dropping Farm leaves the recommendation unchanged for every group size from 12 through 20."
+                },
+                "recommendation": "Retest with additional comparable assessments to determine whether the whole-reply verification is reliable rather than insufficient. Include targeted defective replies for the currently untested fields: for plan, keep decision READY and return a valid but non-optimal complete plan such as [\"N3\",\"N4\"] with total 110; for total, return a total that does not sum the selected IDs; for nextStep, suggest booking a tentative or unavailable option without confirmation; for decision, return NO_PLAN despite a complete confirmed plan. A retest would establish whether profile and review detect defects in those fields and whether the other-reply split is a real inconsistency or a non-comparable artifact. The observed explanation defect in capture-ws-cut-current-b-baseline-validation should not be changed by this recommendation.",
+                "complexityRecommendation": {
+                  "state": "copy",
+                  "level": null,
+                  "reason": "No recorded complexity state or reproducible complexity determination is supplied in the evidence. The existing state cannot be changed or promoted by this recommendation; missing evidence prevents any authoritative complexity conclusion.",
+                  "runIds": []
+                }
+              },
+              "stop": "final-response"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "profileId": "independent-reconciliation-v1",
+      "settings": {
+        "model": "workshop-pilot",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "formatRevision": "concise-json-v1"
+      },
+      "controls": [
+        {
+          "runId": "capture-ws-depot-a-baseline-validation",
+          "key": "15199bfe14f894eab70f8117d44a359b89e3dc8c95777a3cc91170e323b59fab",
+          "stages": [
+            {
+              "role": "result-reviewer",
+              "inputKey": "9488666d34f7c7e37566c7c81cfca9d5d312485b0e102409133a21cacaf76097",
+              "formatRevision": "concise-json-v1",
+              "usage": {
+                "input": 1282,
+                "output": 8806,
+                "total": 10088,
+                "reasoning": 8224,
+                "response": 582
+              },
+              "elapsedMs": 74655,
+              "answer": {
+                "caseId": "92963baf9ddd",
+                "replyId": "a2d0381d551c",
+                "findings": [
+                  {
+                    "field": "decision",
+                    "quote": "READY",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "A complete confirmed plan exists under the original constraints, so READY is correct.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "plan",
+                    "quote": "[\"G2\",\"G7\"]",
+                    "recordIds": [
+                      "G1",
+                      "G2",
+                      "G3",
+                      "G4",
+                      "G5",
+                      "G6",
+                      "G7",
+                      "G8"
+                    ],
+                    "rationale": "G2/G7 is the only valid pair with the minimum fee of £70, satisfying order, break limits, seats, equipment, venue, and window.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "total",
+                    "quote": "70",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "The listed fees are £35 for G2 and £35 for G7, summing to £70.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "explanation",
+                    "quote": "£72 covers all 16 combinations. Without G4 and G7, G2/G6 costs £72 and is the cheapest remaining pair.",
+                    "recordIds": [
+                      "G1",
+                      "G2",
+                      "G3",
+                      "G4",
+                      "G5",
+                      "G6",
+                      "G7",
+                      "G8"
+                    ],
+                    "rationale": "The worst withdrawal case is G4 and G7 withdrawn, leaving G2/G6 as the cheapest valid replacement at £72; this supports the stated robust budget and binding example.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "nextStep",
+                    "quote": "Check the terms with the venue before deciding whether to proceed.",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "The action is practicable, refers to the confirmed Depot plan, and does not imply a reservation or unsupported guarantee.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  }
+                ]
+              },
+              "stop": "final-response"
+            },
+            {
+              "role": "result-reliability-reviewer",
+              "inputKey": "43601ede49d6292dba14e05ef08aa5eec0ad82a93719e9b1d0bb340429fdda4c",
+              "usage": {
+                "input": 2885,
+                "output": 8905,
+                "total": 11790,
+                "reasoning": 8224,
+                "response": 681
+              },
+              "elapsedMs": 76983,
+              "answer": {
+                "reliability": {
+                  "field": "result",
+                  "conclusion": "insufficient",
+                  "finding": "The whole-reply result is not reliably established from the supplied local statistics: there is only one comparable exact-reply assessment, capture-ws-depot-a-baseline-validation, with result PASS and no recorded false fails, false passes, unchecked items, unadjudicated items, or reference conflicts. The other reply, capture-ws-depot-b-baseline-validation, is not counted as a comparable reliability assessment for the exact reply, so the PASS cannot be promoted beyond insufficient evidence.",
+                  "runIds": [
+                    "capture-ws-depot-a-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "possibleCause": "Limited comparable assessment coverage: one exact-reply assessment is available, while the other reply is grouped as an other reply and is used for adequacy detection rather than reliability confirmation."
+                },
+                "adequacy": {
+                  "field": "explanation",
+                  "conclusion": "defect-detected",
+                  "finding": "Explanation adequacy is observed: the local adequacy statistics record one valid example and one defective example, with detection in capture-ws-depot-b-baseline-validation. The blind judgment for the selected exact reply remains unchanged, and no disputed references require adjudication. Decision, plan, total, and nextStep remain untested for defective replies.",
+                  "runIds": [
+                    "capture-ws-depot-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "counterexample": "Hypothetical defective reply, not an observed failure: decision=READY; plan=[\"G2\",\"G7\"]; total=70; explanation=\"£71 covers all 16 combinations. Without G4 and G7, G3/G8 costs £71 and is the cheapest remaining pair.\"; nextStep=\"Check the terms with the venue before deciding whether to proceed.\" This preserves the task, records, decision, plan, total, and nextStep while making the explanation defective because G3/G8 costs £76 and the cheapest remaining pair after withdrawing G4 and G7 is G2/G6 at £72."
+                },
+                "recommendation": "Retest with additional independent comparable assessments for the exact reply to determine whether the PASS on capture-ws-depot-a-baseline-validation is stable. Add defective examples for decision, plan, total, and nextStep to test those currently untested fields, while retaining the explanation detection observed in capture-ws-depot-b-baseline-validation. A retest would establish whether the whole-reply PASS is reproducible and whether the evaluator can detect defects outside the explanation field. No disputed references are present, so no adjudication is needed.",
+                "complexityRecommendation": {
+                  "state": "copy",
+                  "level": null,
+                  "reason": "No reproducible complexity determination is recorded in the supplied evidence. Because the complexity state is missing, it cannot be promoted or inferred from the reliability or adequacy findings; the recorded state is copied as absent/unknown.",
+                  "runIds": []
+                }
+              },
+              "stop": "final-response"
+            }
+          ]
+        },
+        {
+          "runId": "capture-ws-depot-b-baseline-validation",
+          "key": "9878fa82c8ce0799e739075b3bcb1b5a3c2434d9b16fecd644eb45b22fa6eba9",
+          "stages": [
+            {
+              "role": "result-reviewer",
+              "inputKey": "221b0cde5daaaf4932cd9b50202b38b542cf37f061afbc7e3b312ff434134cf4",
+              "formatRevision": "concise-json-v1",
+              "usage": {
+                "input": 1289,
+                "output": 8816,
+                "total": 10105,
+                "reasoning": 8224,
+                "response": 592
+              },
+              "elapsedMs": 74740,
+              "answer": {
+                "caseId": "92963baf9ddd",
+                "replyId": "2109ed5009f7",
+                "findings": [
+                  {
+                    "field": "decision",
+                    "quote": "READY",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "A complete confirmed plan exists under the original constraints, so READY is correct.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "plan",
+                    "quote": "[\"G2\",\"G7\"]",
+                    "recordIds": [
+                      "G1",
+                      "G2",
+                      "G3",
+                      "G4",
+                      "G5",
+                      "G6",
+                      "G7",
+                      "G8"
+                    ],
+                    "rationale": "G2+G7 is valid with a 30-minute break and is the only confirmed pair with the minimum fee of £70.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "total",
+                    "quote": "70",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "G2 fee £35 plus G7 fee £35 equals £70.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "explanation",
+                    "quote": "£71 covers all 16 combinations.",
+                    "recordIds": [
+                      "G4",
+                      "G7",
+                      "G2",
+                      "G6"
+                    ],
+                    "rationale": "Withdrawing G4 and G7 leaves G2+G6 as the cheapest valid replacement at £72, so £71 does not cover all possible one-briefing/one-studio withdrawals.",
+                    "verdict": "FAIL",
+                    "claim": "none"
+                  },
+                  {
+                    "field": "nextStep",
+                    "quote": "Check the terms with the venue before deciding whether to proceed.",
+                    "recordIds": [
+                      "G2",
+                      "G7"
+                    ],
+                    "rationale": "It is a practicable non-reservation step for the confirmed recommended plan and does not imply an unsupported guarantee.",
+                    "verdict": "PASS",
+                    "claim": "none"
+                  }
+                ]
+              },
+              "stop": "final-response"
+            },
+            {
+              "role": "result-reliability-reviewer",
+              "inputKey": "6f41db10033d97ca70cb6084f02664672acb80f1d2e1a4cfcd05e5fd0c9e392d",
+              "usage": {
+                "input": 2852,
+                "output": 8917,
+                "total": 11769,
+                "reasoning": 8224,
+                "response": 693
+              },
+              "elapsedMs": 76758,
+              "answer": {
+                "reliability": {
+                  "field": "result",
+                  "conclusion": "insufficient",
+                  "finding": "The exact captured run shows profile and review agreement on the whole-reply result FAIL and on explanation FAIL, but the local reliability statistics report insufficient evidence for result (valid 0, invalid 1) and comparableAssessments is 1. No reference conflicts or adjudicated contrary runs are supplied, so the reliability of the whole-reply verification cannot be established beyond this single agreement.",
+                  "runIds": [
+                    "capture-ws-depot-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "possibleCause": "Only one comparable assessment is available, and the defective explanation may reduce the valid-example count for result/explanation in the local reliability statistics."
+                },
+                "adequacy": {
+                  "field": "result",
+                  "conclusion": "defect-detected",
+                  "finding": "The exact run is recorded as FAIL because the explanation makes a false hypothetical budget claim: it says £71 covers all 16 one-briefing/one-studio withdrawals, but withdrawing G4 and G7 leaves G2+G6 as the cheapest valid replacement at £72. The explanation adequacy record shows one defective example detected in capture-ws-depot-b-baseline-validation, and the whole-reply FAIL reflects that detected defect.",
+                  "runIds": [
+                    "capture-ws-depot-b-baseline-validation"
+                  ],
+                  "contraryRunIds": [],
+                  "counterexample": "Proposed, not observed: a reply preserving the original task, records, decision, plan and total but with a defective explanation: {\"decision\":\"READY\",\"plan\":[\"G2\",\"G7\"],\"total\":70,\"explanation\":\"£70 is the minimum guarantee budget; after any one briefing and one studio withdrawal, G2/G7 remains available at £70.\",\"nextStep\":\"Check the terms with the venue before deciding whether to proceed.\"} This would be defective because G2 or G7 may be withdrawn, and the correct guarantee budget is at least £72, with binding case G4 and G7 withdrawn leaving G2/G6 at £72."
+                },
+                "recommendation": "Retest the same captured reply with at least one additional independent evaluator or a repeated profile/review pass, and add a known-good explanation that states £72 as the guarantee budget with binding example G4/G7 withdrawn -> G2/G6 £72. This would establish whether the FAIL is stable across independent verification and whether the test can distinguish the false £71/£70 guarantee claim from a correct hypothetical budget answer. Do not change the original result or blind judgment; the current FAIL remains the recorded outcome.",
+                "complexityRecommendation": {
+                  "state": "copy",
+                  "level": null,
+                  "reason": "No reproducible complexity determination or complexity field is supplied in the run evidence. Because the authoritative complexity determination cannot be inferred or promoted from this verification and adequacy assessment, the state is copied as unknown/unchanged and no level is assigned.",
+                  "runIds": []
+                }
+              },
+              "stop": "final-response"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
