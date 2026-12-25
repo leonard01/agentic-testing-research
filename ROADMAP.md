@@ -103,7 +103,9 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 ## Progression towards general chat
 
-The earlier [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) remains a candidate for testing conversation changes. Workshop scheduling comes first to test transfer across domains. Add state changes and recovery later, with general chat as the long-term target. Each agent has its own range of configurable cases.
+The **agent under test is the top-level research variable**. The earlier [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) suggests roughly four to six agents, with room to change the sequence as the evidence develops. The capabilities below can be combined or split. Each agent has its own range of configurable tests and a versioned evaluator for its requirements and outputs.
+
+The earlier [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) remains a candidate for testing conversation changes. Workshop scheduling comes first to test transfer across domains. Add state changes and recovery later, with general chat as the long-term target.
 
 | Stage | What the next capability adds | What to vary within it |
 | --- | --- | --- |
@@ -116,6 +118,14 @@ The earlier [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent
 | **General chat · long-term target** | Understand open-ended intent and select appropriate evidence, tools and verification methods | Changing objectives, factual research, reasoning, creative tasks, long conversations and multiple valid outcomes |
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+
+## Deliver complete research increments
+
+Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. An increment can be complete with a small first case suite.
+
+**Every testing profile and review agent must be agent-agnostic.** Supply domain rules, requirement identifiers, permitted evidence and the applicable evaluator through versioned case configurations or adapters. The testing profile coordinates how to assess the saved reply or trace. The separate Test Results Review Agent examines completed evaluation records, reference status and trial history. Both should work with a new agent under test through the shared contracts, without embedding its business rules or case IDs in their core logic.
+
+Before calling a new profile or reviewer reusable, exercise the same implementation on another agent's evidence or a distinct representative fixture. Record unsupported inputs and missing checks. Measure whether verification quality transfers separately. Retain the original suites and compare outcomes and token consumption where the same method applies.
 
 ## Illustrative research matrices
 

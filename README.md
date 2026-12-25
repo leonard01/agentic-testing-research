@@ -4,6 +4,8 @@
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
+The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
+
 **New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on six matched pairs, from one room to replanning after a cancellation. Run `npm run workshops` for the offline controls.
 
 Replay the saved workshop comparisons with `npm run workshops -- --captured`. The first two matched pairs exposed PF0 misses. PF1, PF2 and PF3 agreed with the provisional references on both pairs.
