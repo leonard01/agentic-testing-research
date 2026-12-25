@@ -161,14 +161,24 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
   const atLevel = (item, level) => item.caseComplexity.group === level;
-  for (const counter of root.querySelectorAll('[data-help-case-level]')) {
-    const level = counter.dataset.helpCaseLevel;
-    const count = menu.cases.filter((item) => atLevel(item, level)).length;
-    counter.textContent = ` · ${count} ${count === 1 ? 'case' : 'cases'}`;
-  }
   const by = (selector) => root.querySelector(selector);
   const choose = by('#blind-spot-case');
-  const levelControls = [...root.querySelectorAll('input[name="case-complexity"]')];
+  const defaultLevel = menu.complexityGroups.find(({ id }) => menu.cases.some((item) => atLevel(item, id)))?.id ?? 'unconfirmed';
+  const levelControls = menu.complexityGroups.map(({ id, label, description }) => {
+    const radio = element('input');
+    radio.type = 'radio';
+    radio.name = 'case-complexity';
+    radio.value = id;
+    radio.checked = id === defaultLevel;
+    const option = element('label');
+    option.append(radio, ' ' + label);
+    by('[data-case-complexity-options]').append(option);
+    const count = menu.cases.filter((item) => atLevel(item, id)).length;
+    const help = element('dt', label + ' · ' + count);
+    help.dataset.complexityCount = id;
+    by('[data-help-case-complexity]').append(help, element('dd', description));
+    return radio;
+  });
   const levelDescription = by('#case-level-description');
   const profile = by('#blind-spot-profile');
   const source = by('#blind-spot-source');
@@ -189,6 +199,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
   const chosenCase = () => menu.cases.find(({ id }) => id === choose.value);
   const chosenProfile = () => menu.profiles.find(({ id }) => id === profile.value);
+  const profileIssues = (item, method) => item?.caseComplexity.profiles[menu.profiles.indexOf(method)]?.issues ?? [];
 
   function loadCases(preferred = choose.value, linkedCase = null) {
     const level = levelControls.find(({ checked }) => checked).value;
@@ -197,12 +208,12 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const selected = method ? linkedCase ?? group.find(({ id }) => id === preferred) : null;
     const shown = method ? group : [];
     const markedCase = (item) => {
-      const failures = item.verificationIssues[method.id] ?? [];
+      const failures = profileIssues(item, method);
       const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
       const marker = issues.length ? ' · Known ' + issues.join(' and ') : '';
       return new Option(item.title + (item.comparisonSource ? ' · ' + item.comparisonSource : '') + marker, item.id);
     };
-    const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases at this level';
+    const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases in this group';
     choose.replaceChildren(new Option(placeholder, ''), ...shown.map(markedCase));
     if (selected) choose.value = selected.id;
     levelDescription.textContent = `${menu.complexityGroups.find(({ id }) => id === level).description} `
@@ -233,7 +244,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-blind-live-plan]').hidden = !method || !item || !live;
     by('[data-case-request]').hidden = !item;
     by('[data-case-request]').textContent = item?.request ?? '';
-    const issues = item?.verificationIssues[method?.id] ?? [];
+    const issues = profileIssues(item, method);
     const caseNote = issues.length ? 'Saved evidence shows a false verdict for this profile. A fresh run may still be correct.' : '';
     const livePatterns = item?.livePatterns ?? [];
     const patternBox = by('[data-case-patterns]');
@@ -248,7 +259,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     }));
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
-    by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item?.caseComplexity, item?.comparisonLevel));
+    by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item?.caseComplexity));
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
@@ -286,6 +297,20 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   }
 
   function showRun(run) {
+    const item = menu.cases.find(({ id }) => id === run.caseId);
+    if (item && run.caseComplexity && item.caseComplexity.group !== run.caseComplexity.group) {
+      item.caseComplexity = run.caseComplexity;
+      for (const { id, label } of menu.complexityGroups) {
+        const count = menu.cases.filter((entry) => atLevel(entry, id)).length;
+        by('[data-complexity-count="' + id + '"]').textContent = label + ' · ' + count;
+      }
+      selectGroupedCase(item);
+      loadReplies(run.replyId);
+      sync();
+    } else if (item && run.caseComplexity) {
+      item.caseComplexity = run.caseComplexity;
+      by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item.caseComplexity));
+    }
     const refresh = async () => {
       const response = await fetch('/api/blind-spots/current-run/' + run.id, { cache: 'no-store' });
       const updated = await response.json();

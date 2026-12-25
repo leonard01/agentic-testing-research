@@ -1,5 +1,7 @@
 # Derive case complexity from the lowest testing profile that reliably verifies the case
 
+The UI now groups cases by known verification issues for each current profile. This ticket records the earlier confirmation-based design. [Current complexity rules](../docs/case-complexity.md)
+
 **Open implementation ticket.** Apply the [case complexity rules](../docs/case-complexity.md) to Classification first and reuse the same decision for every later agent under test.
 
 ## Current problem

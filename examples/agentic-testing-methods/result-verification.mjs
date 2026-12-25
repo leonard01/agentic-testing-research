@@ -135,7 +135,8 @@ function readDiagnosis(target, evidence, stage, complexity) {
     || !text(adequacy.counterexample) || !text(recommendation) || !reliabilityLabels.includes(reliability.conclusion)
     || !adequacyLabels.includes(adequacy.conclusion)) return null;
   const proposed = stage.answer.complexityRecommendation;
-  const runsForComplexity = new Set(complexity?.observations.map(({ id }) => id));
+  const runsForComplexity = new Set(complexity?.observations.flatMap(({ id, runId, attemptId }) =>
+    [id, runId, attemptId].filter(Boolean)));
   const supported = proposed && complexity && proposed.state === complexity.state && proposed.level === complexity.level
     && text(proposed.reason) && Array.isArray(proposed.runIds)
     && proposed.runIds.length <= 12 && proposed.runIds.every((id) => runsForComplexity.has(id));

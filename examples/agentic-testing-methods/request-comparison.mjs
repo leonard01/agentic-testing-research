@@ -15,6 +15,7 @@ import sharedFailureCapture from './at008-shared-failure.json' with { type: 'jso
 import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
 import { challenges } from './classification-challenges.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
+import { activeVerificationIssues } from './verification-issues.mjs';
 
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
@@ -46,73 +47,30 @@ const complexity = {
   ...Object.fromEntries(challenges.map(({ caseId, levels }) => [caseId, levels])),
 };
 
-const levelProfile = (id) => ['decision-only', profileId, testerReviewerId].indexOf(id);
-const planFile = new URL('../case-complexity-plans.json', runDirectory);
-
-export function readComplexityPlans() {
-  if (!existsSync(planFile)) return [];
-  const plans = JSON.parse(readFileSync(planFile, 'utf8'));
-  if (!Array.isArray(plans)) throw new Error('case-complexity-plans.json must contain an array of confirmation plans.');
-  return plans;
-}
-
-function complexityTrial(run, selected, history) {
-  const { result } = run;
-  const number = levelProfile(result?.profile?.id);
-  if (number < 1) return null;
-  const { profile, checks, headline, stages } = result;
-  const stage = stages.at(-1);
-  const parent = number === 2 ? history.find(({ id }) => id === run.parentId) : null;
-  const soundParent = parent && parent.kind === 'tester' && parent.key === run.key
-    && parent.seriesId === run.seriesId && parent.result.profile.evaluator === profile.evaluator
-    && parent.stage.usable && parent.stage.id === stages[0]?.id
-    && snapshotKey(parent.stage.answer) === snapshotKey(stages[0]?.answer);
-  const source = result.capturedLive ? 'Captured live'
-    : run.schema === 'at-008-attempt@1' && run.source === 'Fresh live' && stage?.dispatched === 1 && !stage.reused
-      ? 'Live' : result.source ?? 'Historical';
-  const exclusion = run.key !== selected.key ? 'Frozen reply changed'
-    : !compatibleFindings(selected.fixture, profile, stages)
-      && !(stage && !stage.usable && stage.input) ? 'Prompt or evidence changed'
-      : number === 2 && !soundParent ? 'Exact PF1 parent unavailable'
-        : !run.settings?.model ? 'Frozen model settings unavailable' : null;
-  const byField = (report) => ({ decision: report.baseline?.decision.status,
-    ...Object.fromEntries(report.checks.map(({ field, verdict }) => [field, verdict?.status])) });
-  const rawChecks = Object.fromEntries(checks.map(({ field, methods }) => [field, methods.agentOnly?.status]));
-  return { id: run.id, replyId: run.replyId, replyRevision: run.key, caseId: run.caseId, attempt: run.schema === 'at-008-attempt@1',
-    profileId: 'PF' + number, evaluator: profile.evaluator, source, exclusion, callId: stage?.id,
-    finishedUtc: run.finishedUtc, stop: stage?.stop, verdict: headline.cannotComplete ? null : headline.verdict.toUpperCase(), checks: byField(result),
-    rawChecks, overrideFields: checks.filter(({ verdict }) => verdict?.source === 'deterministic').map(({ field }) => field),
-    profileRevision: snapshotKey([profile.setup, profile.evaluator, run.settings, stages.map(({ input }) => input?.instructions)]),
-    referenceDisputed: result.verification?.checks?.some(({ referenceConflict }) => referenceConflict) ?? false,
-    parent: soundParent ? { id: parent.id, callId: parent.stage.id, checks: byField(parent.result) } : null };
-}
-
-export function caseComplexityReport(caseId, history = requestResultArchive(), plans = readComplexityPlans()) {
+export function caseComplexityReport(caseId, history = requestResultArchive(), { observed, issueRecords = [] } = {}) {
   const selection = selectedReply(caseId, undefined, history);
   const { request } = selection;
-  const available = selection.replies.map(({ id }) => selectedReply(caseId, id, history));
-  const fields = ['decision', ...request.requirements.map(({ field }) => field)];
-  const replies = available.map(({ fixture, key, request: frozen }) => ({
-    id: fixture.id, revision: key, requestRevision: snapshotKey([frozen.agent, frozen.fixtureVersion, frozen.input,
-      frozen.requirements, frozen.expectedDecision]),
-  }));
-  const casePlans = plans.filter((plan) => plan.caseId === caseId);
-  const plan = casePlans.at(-1);
+  const item = observed ?? blindSpotMenu(null, liveVerificationObservations(history), livePairPatterns(history))
+    .cases.find(({ id }) => id === caseId);
   const [instructionLevel, dataLevel] = complexity[caseId] ?? [null, null];
-  const scope = { caseId, agent: request.agent, caseRevision: snapshotKey(request), fields,
+  const scope = { caseId, agent: request.agent, caseRevision: snapshotKey(request),
     requirementRevision: snapshotKey(request.requirements), inputSettings: { instructionLevel, dataLevel },
-    replies, revision: snapshotKey(request) };
-  const trials = available.flatMap((selected) => {
-    const { fixture, key } = selected;
-    const baseline = selected.usable ? scoreBlindSpotReply(fixture, fixture.answer) : null;
-    const label = { id: 'PF0-' + fixture.id, replyId: fixture.id, replyRevision: key, caseId, source: 'Deterministic',
-      profileId: 'PF0', evaluator: fixedLabelEvaluator.id, profileRevision: fixedLabelEvaluator.id, callId: key,
-      finishedUtc: plan?.frozenUtc, verdict: baseline?.decision.status, checks: { decision: baseline?.decision.status } };
-    return [label, ...history.filter(({ replyId, caseId: id }) => id === caseId && replyId === fixture.id)
-      .map((run) => complexityTrial(run, selected, history)).filter(Boolean)];
+    replies: selection.replies.map(({ id }) => ({ id, revision: selectedReply(caseId, id, history).key })) };
+
+  // The authored walkthrough is separately labelled. Its scripted findings are not live observations.
+  const demo = fixtures.find((fixture) => fixture.caseId === caseId && fixture.split === 'level-3-demo');
+  const demoResults = demo ? compareRequest(caseId, demo.id, null, history).results : [];
+  const caseProfiles = currentProfiles.map((profile, index) => {
+    const issues = [...(item?.verificationIssues[profile.id] ?? [])];
+    const demoResult = demoResults.find(({ profile: tested }) => tested.id === profile.id);
+    if (demoResult?.source === 'Scripted replay' && ['False pass', 'False fail'].includes(demoResult.headline.assessment)) {
+      issues.push({ replyId: demo.id, assessment: demoResult.headline.assessment, source: 'Scripted example' });
+    }
+    return { id: 'PF' + index, evaluator: profile.evaluator,
+      issues: activeVerificationIssues({ caseId, profileId: profile.id, evaluator: profile.evaluator }, issues, issueRecords) };
   });
-  return classifyCaseComplexity({ scope, trials, plans: casePlans, profiles: currentProfiles.map(({ id, evaluator }, i) =>
-    ({ id: 'PF' + i, evaluator, supported: id === 'decision-only' ? ['decision'] : fields })) });
+  return classifyCaseComplexity({ scope, profiles: caseProfiles,
+    hasEvidence: selection.replies.some(({ referenceStatus }) => referenceStatus) });
 }
 
 export function requestComparisonMenu() {

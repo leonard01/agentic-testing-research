@@ -74,12 +74,16 @@ export function discoveryReport() {
     const scope = { caseId: item.id ?? item.family, revision: digest(saved.map(({ input, requirements }) => [input, requirements])),
       fields: ['decision', ...saved[0].requirements.map(({ field }) => field)],
       replies: saved.map(({ id, input, answer }) => ({ id, revision: digest([input, answer]) })) };
-    const profiles = [0, 1, 2].map((index) => ({ id: 'PF' + index, evaluator: index ? evaluatorV3 : 'Decision only',
-      supported: index ? scope.fields : ['decision'] }));
-    return classifyCaseComplexity({ scope, profiles, trials: rows.filter(({ replyId }) => saved.some(({ id }) => id === replyId))
-      .map((row) => ({ id: 'Discovery trial ' + row.trial, replyId: row.replyId, profileId: 'PF2', source: 'Captured live',
-        exclusion: 'Discovery capture with provisional reference', verdict: row.pf2, checks: { [row.field]: row.pf2 },
-        rawChecks: { [row.field]: row.reviewer } })) });
+    const observations = rows.filter(({ replyId }) => saved.some(({ id }) => id === replyId));
+    const profiles = [0, 1, 2].map((index) => ({
+      id: 'PF' + index, evaluator: index ? evaluatorV3 : 'Decision only',
+      issues: observations.flatMap((row) => {
+        const verdict = ['PASS', row.pf1, row.pf2][index];
+        return decided(verdict) && verdict !== row.expected ? [{ id: 'Discovery trial ' + row.trial, replyId: row.replyId,
+          field: row.field, source: 'Saved discovery · written reference', assessment: verdict === 'PASS' ? 'False pass' : 'False fail' }] : [];
+      }),
+    }));
+    return classifyCaseComplexity({ scope, profiles, hasEvidence: observations.length > 0 });
   });
   return {
     sourceRevision: captures.sourceRevision, evaluator: captures.evaluator, replayCalls: 0,
@@ -100,7 +104,8 @@ if (import.meta.main) {
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else {
     const { rows, caseComplexity, ...summary } = report;
-    summary.complexity = { unconfirmed: caseComplexity.filter(({ state }) => state === 'Unconfirmed').length };
+    summary.complexity = Object.fromEntries([...new Set(caseComplexity.map(({ group }) => group))]
+      .map((group) => [group, caseComplexity.filter((report) => report.group === group).length]));
     console.log(JSON.stringify(summary, null, 2));
     console.table(rows.filter(r => r.result !== 'Match'), ['trial', 'replyId', 'tester', 'reviewer', 'result']);
   }

@@ -67,7 +67,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-In **Run tests → Configure run**, choose a complexity level above **Case**. The selector still shows historical groups. Follow the [case complexity rules](../../docs/case-complexity.md) when interpreting results. A Level 3 label here can come from a single PF1 error, and Level 4 can come from a shared miss. Both need further evidence to establish the minimum reliable profile.
+In **Run tests → Configure run**, choose a case complexity group. At C1, PF0 and up have no known verification issues. At C2, PF0 has an issue and PF1 and up have none. C3 starts at PF2, and the same rule applies to future profiles. [Case complexity rules](../../docs/case-complexity.md)
 
 Use the separate instruction and data settings in **Advanced setup** to change the case inputs. The [roadmap](../../ROADMAP.md#three-independent-choices) describes how these settings will extend to other agents. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 

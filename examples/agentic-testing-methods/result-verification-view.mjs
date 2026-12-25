@@ -4,47 +4,25 @@ function text(tag, content) {
   return node;
 }
 
-export function caseComplexityDetails(report, historicalLevel) {
+export function caseComplexityDetails(report) {
   const fragment = document.createDocumentFragment();
   if (!report) return fragment;
-  const verdict = report.state === 'Confirmed' ? 'Level ' + report.level + ' · ' + report.minimumProfile
-    : report.state === 'Lower bound' ? 'Level ' + report.level + ' or higher' : 'Unconfirmed';
+  const level = report.level == null ? report.state : 'C' + report.level
+    + (report.state === 'Lower bound' ? ' or higher' : ' · ' + report.minimumProfile + ' and up');
   const panel = text('details', '');
-  panel.append(text('summary', 'Case complexity · ' + verdict));
+  panel.append(text('summary', 'Case complexity · ' + level));
   for (const gap of report.gaps) panel.append(text('p', gap));
-  if (historicalLevel) panel.append(text('p', 'Historical group · Level ' + historicalLevel));
-  for (const profile of report.profiles) {
-    panel.append(text('h4', profile.id + ' · ' + profile.status), text('p', profile.evaluator
-      + (profile.requiredUnchecked.length ? ' · Cannot assess ' + profile.requiredUnchecked.join(', ') : '')));
-    for (const row of profile.rows) {
-      const line = text('p', row.replyId + ' · ' + row.complete.length + ' completed · ' + row.errors.length + ' errors · '
-        + row.unresolved.length + ' unresolved');
-      for (const id of [...row.complete, ...row.unresolved]) {
-        const evidence = report.observations.find((trial) => trial.id === id);
-        const params = new URLSearchParams({ case: report.caseId, reply: row.replyId });
-        if (evidence?.attempt) params.set('attempt', id);
-        const link = text('a', id);
-        link.href = '/request-results?' + params;
-        line.append(' · ', link);
-      }
-      panel.append(line);
-    }
-  }
-  if (report.priorPlans.length) panel.append(text('p', report.priorPlans.length + ' prior confirmation plans retained.'));
-  const prior = report.observations.filter(({ source }) => source !== 'Deterministic');
-  if (prior.length) {
-    const observations = text('details', '');
-    observations.append(text('summary', 'Saved observations'));
-    for (const trial of prior) {
-      const row = text('p', [trial.profileId, trial.source, trial.stop, trial.exclusion].filter(Boolean).join(' · ') + ' · ');
-      const params = new URLSearchParams({ case: report.caseId, reply: trial.replyId });
-      if (trial.attempt) params.set('attempt', trial.id);
-      const link = text('a', trial.replyId);
+  for (const { id, status, issues } of report.profiles) {
+    panel.append(text('h4', id + ' · ' + status));
+    for (const issue of issues) {
+      const params = new URLSearchParams({ case: report.caseId, reply: issue.replyId });
+      if (issue.attemptId) params.set('attempt', issue.attemptId);
+      const link = text('a', issue.replyId);
       link.href = '/request-results?' + params;
+      const row = text('p', [issue.assessment, issue.field, issue.source].filter(Boolean).join(' · ') + ' · ');
       row.append(link);
-      observations.append(row);
+      panel.append(row);
     }
-    panel.append(observations);
   }
   const exportLink = text('a', 'Download complexity evidence');
   exportLink.href = '/api/case-complexity?' + new URLSearchParams({ case: report.caseId });

@@ -36,18 +36,16 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 
 ## Saved Classification cases
 
-**Case complexity is determined by the lowest testing profile that reliably verifies the case.** The [case complexity rules](docs/case-complexity.md) apply to every agent under test.
+**Case complexity follows the known verification issues in the current testing profiles.** The [case complexity rules](docs/case-complexity.md) apply to every agent under test.
 
-| Confirmed level | Minimum reliable profile |
+| Level | Profiles without known issues |
 | --- | --- |
-| **1** | PF0 verifies all required behaviour. |
-| **2** | PF1 is sufficient and PF0 is inadequate. |
-| **3** | PF2 is sufficient and PF0 and PF1 are inadequate. |
-| **4** | PF3 is sufficient and PF0 through PF2 are inadequate. PF3 is still proposed. |
+| **C1** | PF0 and up. |
+| **C2** | PF1 and up. PF0 has a known issue. |
+| **C3** | PF2 and up. PF0 and PF1 have known issues. |
+| **C4** | PF3 and up. PF0 through PF2 have known issues. PF3 is still proposed. |
 
-Use **Unconfirmed** while evidence is missing. If every profile through PF2 is demonstrably insufficient, use **Level 4 or higher** until a reliable minimum is established. A PF2 regression leaves the case at Level 2 when PF1 is already the minimum reliable profile.
-
-**The current UI still groups cases by verification history.** Its Level 3 includes a single live correction and a scripted example. Its Level 4 includes a provisional shared miss. These examples leave the minimum reliable profile unconfirmed. See the [worked examples](docs/case-complexity.md#examples-from-classification) and [implementation ticket](planning/Case-Complexity-Ticket.md).
+The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C4 or higher** while PF2 is the highest available profile.
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 

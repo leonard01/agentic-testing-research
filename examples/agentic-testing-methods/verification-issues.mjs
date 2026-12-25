@@ -25,6 +25,20 @@ export function issueTarget(comparison, result) {
     evaluator: result.profile.evaluator, source: result.source, input: request.input, answer: reply.answer, snapshot, fields };
 }
 
+export function activeVerificationIssues(target, observed, records, canResolve = () => false) {
+  const relevant = records.filter((record) => record.caseId === target.caseId && record.profileId === target.profileId);
+  const manual = relevant.filter(({ resolution }) => !resolution).map((record) => ({
+    id: record.id, replyId: record.replyId, attemptId: record.attemptId, assessment: record.kind,
+    field: record.label, note: record.note, source: 'Confirmed issue', canResolve: canResolve(record),
+  }));
+  const active = observed.filter((issue) => Object.hasOwn(wrong, issue.assessment ?? '')
+    && !relevant.some((record) => (!record.resolution || record.resolution.evaluator === target.evaluator)
+      && (record.field === 'result' || record.field === issue.field) && record.replyId === issue.replyId
+      && record.kind === issue.assessment && (record.attemptId ?? null) === (issue.attemptId ?? null)));
+  return [...manual, ...active.map(({ replyId, attemptId, runId, assessment, field, source }) =>
+    ({ replyId, attemptId, runId, assessment, field, source, canResolve: false }))];
+}
+
 export function createVerificationIssueStore(directory) {
   function records() {
     if (!existsSync(directory)) return [];
@@ -52,18 +66,7 @@ export function createVerificationIssueStore(directory) {
   return {
     records,
     view(target, observed = [], all = records()) {
-      const relevant = all.filter((record) => matching(target, record));
-      const manual = relevant.filter(({ resolution }) => !resolution).map((record) => ({
-        id: record.id, replyId: record.replyId, attemptId: record.attemptId, assessment: record.kind,
-        field: record.label, note: record.note, canResolve: canResolve(target, record),
-      }));
-      const activeObserved = observed.filter((issue) => Object.hasOwn(wrong, issue.assessment ?? '')
-        && !relevant.some((record) => (!record.resolution || record.resolution.evaluator === target.evaluator)
-          && record.field === 'result' && record.replyId === issue.replyId && record.kind === issue.assessment
-          && (record.attemptId ?? null) === (issue.attemptId ?? null)));
-      const issues = [...manual, ...activeObserved.map(({ replyId, attemptId, assessment, field }) =>
-        ({ replyId, attemptId, assessment, field, canResolve: false }))];
-      return { issues, fields: target.fields };
+      return { issues: activeVerificationIssues(target, observed, all, (record) => canResolve(target, record)), fields: target.fields };
     },
     record(target, { field, kind, note }) {
       if (!Object.hasOwn(wrong, kind) || typeof note !== 'string' || !note.trim() || note.length > 600) {

@@ -55,9 +55,9 @@ Now change only the customer’s ability to recall the day, or ask for a unique 
 
 ## How to assign case complexity
 
-**Case complexity follows the lowest testing profile that reliably verifies the case.** Apply the [case complexity rules](docs/case-complexity.md) across agents, reviews, comparisons and reports. PF0 establishes Level 1, PF1 Level 2, PF2 Level 3 and a future PF3 Level 4, provided every simpler profile is demonstrably inadequate. Keep input settings as attributes of the case.
+**Case complexity follows known verification issues.** At C1, PF0 and up have no known issues. At C2, PF1 and up have no known issues and PF0 has an issue. The same pattern applies at C3, C4 and later levels. Keep input settings as attributes of the case. [Case complexity rules](docs/case-complexity.md)
 
-The Test Results Review Agent should recommend the minimum from independent references, repeated requirement-level results and matched controls. Report gaps and regressions separately. Use **Unconfirmed** if evidence is insufficient. If every profile through PF2 is demonstrably inadequate, report **Level 4 or higher**. Establishing Level 4 requires reliable PF3 results. The current UI groups are historical until the implementation catches up.
+Reserve **Unconfirmed** for cases without usable verification evidence. Keep **Mixed results** visible when a higher profile has an issue and a lower profile has none. Independent references, repeats and controls still inform research decisions about reliability and readiness.
 
 ## The decision after each experiment
 
@@ -145,7 +145,7 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 | Work | Scope |
 | --- | --- |
 | **Next — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10)** | Deliver and calibrate the first end-to-end review on Classification. |
-| [Case complexity implementation](planning/Case-Complexity-Ticket.md) | Replace historical UI grouping with the minimum reliable testing profile. Expose uncertainty, lower bounds and the evidence for each decision. |
+| [Case complexity](docs/case-complexity.md) | Keep the case group aligned with known issues in each current profile. |
 | [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |

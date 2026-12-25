@@ -17,7 +17,7 @@ import { blindSpotMenu, completion, runBlindSpotWorkflow } from './blind-spot-wo
 import { assessIndependentReview, resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { createVerificationIssueStore, issueTarget } from './verification-issues.mjs';
 import { calibrationComparison, calibrationLink, calibrationRequestLink, calibrationResult, calibrationRun } from './review-calibration.mjs';
-import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons, readComplexityPlans, requestResultArchive,
+import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons, requestResultArchive,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
@@ -70,15 +70,8 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   let active = null;
   let latest = null;
   let stopping = false;
-  function caseDecision(caseId, archive = requestResultArchive()) {
-    let plans;
-    try {
-      plans = readComplexityPlans();
-    } catch (error) {
-      const report = caseComplexityReport(caseId, archive, []);
-      return { ...report, gaps: [error.message, ...report.gaps] };
-    }
-    return caseComplexityReport(caseId, archive, plans);
+  function caseDecision(caseId, archive = requestResultArchive(), observed, issueRecords = issueStore.records()) {
+    return caseComplexityReport(caseId, archive, { observed, issueRecords });
   }
   async function saveResultReview(run, file, target) {
     const record = run.schema === 'at-008-attempt@1' || run.schema === 'at-006-profile-result@1' ? run.result : run;
@@ -182,8 +175,9 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       try {
         const history = requestResultArchive();
         const menu = blindSpotMenu(classificationAdapter, liveVerificationObservations(history), livePairPatterns(history));
-        json(response, 200, { ...menu, complexityGroups, cases: menu.cases.map((item) => ({
-          ...item, caseComplexity: caseDecision(item.id, history),
+        const issues = issueStore.records();
+        json(response, 200, { ...menu, complexityGroups: complexityGroups(menu.profiles.length), cases: menu.cases.map((item) => ({
+          ...item, caseComplexity: caseDecision(item.id, history, item, issues),
         })), resultReviewEnabled, calibrationLink });
       } catch (error) {
         json(response, 400, { error: error.message });
@@ -401,8 +395,8 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const resultRecord = profileRun ? result.result : result;
         if (reviewable) {
           resultRecord.verification = assessIndependentReview(target);
-          const { scope, plan, state, level, minimumProfile, profiles, gaps } = caseDecision(result.caseId, [result, ...requestResultArchive()]);
-          result.complexityAtAssessment = { scopeRevision: scope.revision, planFrozenUtc: plan?.frozenUtc ?? null,
+          const { scope, state, level, minimumProfile, profiles, gaps } = caseDecision(result.caseId, [result, ...requestResultArchive()]);
+          result.complexityAtAssessment = { scopeRevision: scope.caseRevision,
             state, level, minimumProfile, profiles, gaps };
         }
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
