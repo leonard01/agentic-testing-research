@@ -19,7 +19,9 @@ Reuse the Classification capability. Decide during implementation whether to cal
 - [ ] Register Customer Resolution as a separate agent under test with a defined input and response format.
 - [ ] Cover a straightforward valid plan, an eligible return with a replacement that misses the deadline, and an eligible return with an unconfirmed replacement date. Write the expected decisions and customer advice before collecting tester verdicts.
 - [ ] Include a saved reply with individually correct outcomes and incorrect combined advice. For example, it says the customer should proceed even though the replacement would miss Friday.
+- [ ] Give Customer Resolution its own versioned evaluator. Score both structured outcomes and the advice that combines them, using checks that can be reused from Classification where they apply.
 - [ ] Compare the testing profile that proved adequate for Classification with the other available profiles. Use the same saved replies and reference outcomes. Report the checks for each individual decision and for the combined advice.
+- [ ] Deliver the first agent slice, its configured cases, the profile comparison and the Test Results Review Agent's assessment together. Use the [shared testing and review contracts](../ROADMAP.md#deliver-complete-research-increments) for any new capabilities so they can be reused with another agent under test.
 
 ## Increasing complexity within Customer Resolution
 

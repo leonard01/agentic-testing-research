@@ -4,6 +4,8 @@
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
+The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
+
 **Current experiment · [Can PF3 correct the four C4 results?](docs/pf3-pilot.md)** A revision with the same three roles matched all four provisional references. A shared scoring change also corrected three of them for PF1 and PF2 offline. A different clarification instruction helped on the remaining example. Use `npm run pf3` to inspect the nine matched replies and the separate valid control without provider calls.
 
 **Earlier experiment · [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
