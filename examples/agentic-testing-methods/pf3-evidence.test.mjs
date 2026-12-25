@@ -7,7 +7,8 @@ import { enumerateRefundReference, replayEvidenceDiscovery } from './pf3-evidenc
 import { assessEvidencePF3, evidenceTrigger, makeEvidenceChallenge, runEvidencePF3 } from './pf3-evidence-revision.mjs';
 import { compatiblePF3 } from './pf3.mjs';
 import { runEvidenceStage } from './pf3-evidence-transport.mjs';
-import { makeBlindBatchReview, scoreBlindBatch } from './pf3-evidence-audit.mjs';
+import { makeBatchAuditRequest, makeBlindBatchReview, scoreBlindBatch } from './pf3-evidence-audit.mjs';
+import { completion } from './blind-spot-workflow.mjs';
 
 const { fixture, contract } = developmentCases[0];
 const withRadio = ['pouch', 'lamp', 'radio', 'strap', 'grip'];
@@ -107,4 +108,24 @@ test('the batch review is blind and preserves unresolved checks before seeing th
   }
   const stopped = scoreBlindBatch(trials, { usable: false, stop: 'timeout' });
   assert(stopped[0].checks.every(({ verdict, referenceConflict }) => verdict === 'UNASSESSABLE' && !referenceConflict));
+  const attempts = [1, 2].map((trial) => ({
+    trial, parentId: 'fresh-' + trial, replyId: fixture.id, caseId: fixture.caseId,
+    checks: [{ field: 'reply', expected: 'PASS', frozenPF3: 'FAIL' }],
+    stages: { baselinePair: [], frozenPF3: [] },
+  }));
+  const evidence = makeBatchAuditRequest(attempts, stopped);
+  assert.deepEqual(evidence.evidence.map(({ trials }) => trials), [[1, 2]]);
+  assert.equal(evidence.statistics.frozenPF3.falseFails, 2);
+});
+
+test('the 20k experiment budget is enforced without changing the normal 10k ceiling', async () => {
+  const adapter = { async run(_request, options) {
+    assert.equal(options.retries, 0);
+    assert.equal(options.maxCompletions, 1);
+    return { dispatched: 1, entries: [{ stop: 'final-response', answer: {},
+      usage: { input: 11_000, output: 100, total: 11_100 } }] };
+  } };
+  const settings = { id: 'test', role: 'evidence-challenger', input: {}, outputLimit: 2048 };
+  assert.equal((await completion(adapter, settings)).usable, false);
+  assert.equal((await completion(adapter, { ...settings, tokenLimit: 20_000, timeoutMs: 90_000 })).usable, true);
 });

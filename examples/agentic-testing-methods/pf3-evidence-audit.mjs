@@ -39,13 +39,19 @@ export function scoreBlindBatch(trials, stage) {
 }
 
 export function makeBatchAuditRequest(trials, blind) {
+  const grouped = new Map();
+  for (const { replyId, trial, checks, stages } of trials) {
+    const evidence = { replyId, checks, trigger: stages.trigger,
+      stops: [...stages.baselinePair, ...stages.frozenPF3, ...(stages.revised ?? [])]
+        .filter(({ usable }) => !usable).map(({ role, stop }) => ({ role, stop })) };
+    const key = JSON.stringify(evidence);
+    if (!grouped.has(key)) grouped.set(key, { ...evidence, trials: [] });
+    grouped.get(key).trials.push(trial);
+  }
   return { instructions: 'Audit this batch after the independent judgments have been saved. '
     + 'Separate raw tester or reviewer errors from shared scoring defects, invalid or missing evidence, disputed references, and execution stops. '
     + 'Do not alter the blind judgments. Cite the reply ID, trial and requirement and explain the customer consequence. '
-    + 'A replay or an unresolved check does not establish a repeatable profile failure. Return JSON '
+    + 'Grouped identical findings retain each trial number. A replay or an unresolved check does not establish a repeatable profile failure. Return JSON '
     + '{"findings":[{"replyId":"copy","trial":1,"field":"copy","attribution":"brief diagnosis","consequence":"brief consequence"}],"limitations":"brief"}',
-  blind, evidence: trials.map(({ replyId, trial, checks, stages }) => ({
-    replyId, trial, checks, trigger: stages.trigger, stops: [...stages.baselinePair, ...stages.frozenPF3, ...(stages.revised ?? [])]
-      .filter(({ usable }) => !usable).map(({ role, stop }) => ({ role, stop })),
-  })), statistics: compareEvidenceTrials(trials).profiles };
+  blind, evidence: [...grouped.values()], statistics: compareEvidenceTrials(trials).profiles };
 }

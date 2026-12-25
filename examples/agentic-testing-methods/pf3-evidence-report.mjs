@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import discovery from './pf3-evidence-discovery.json' with { type: 'json' };
 import { developmentCases } from './pf3-evidence-cases.mjs';
 import { summarizeTrial } from './pf3-evidence-trial.mjs';
+import { scoreTypedClaims } from './pf3-evidence-check.mjs';
 
 // Independent reference calculation. Visit full combinations with no reachability
 // pruning or shared verdict logic from the profile's dynamic-programming check.
@@ -45,8 +46,9 @@ export function readEvidenceRun(directory) {
     .sort((a, b) => a.trial - b.trial);
 }
 
-function readTransport(directory) {
+export function readEvidenceStages(directory) {
   return readdirSync(directory).filter((name) => /^call-\d+\.json$/.test(name))
+    .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
     .map((name) => JSON.parse(readFileSync(resolve(directory, name), 'utf8')));
 }
 
@@ -93,13 +95,37 @@ export function replayEvidenceDiscovery() {
   checks: summarizeTrial(fixture, { baselinePair: discovery.PF2, frozenPF3: discovery.PF3 }) };
 }
 
+export function runTypedControls() {
+  return developmentCases.map(({ fixture, contract, typedClaims }) => {
+    const started = performance.now();
+    const checks = scoreTypedClaims(fixture.input, contract, typedClaims);
+    const elapsedMs = performance.now() - started;
+    return { caseId: fixture.caseId, replyId: fixture.id, elapsedMs, modelCalls: 0, modelTokens: 0,
+      checks: checks.map((value) => ({ ...value, reference: fixture.reference[value.field].status })) };
+  });
+}
+
 if (import.meta.main) {
   const directories = process.argv.slice(2);
   const trials = directories.flatMap(readEvidenceRun);
-  const transport = [...new Map(directories.flatMap(readTransport).map((stage) => [stage.id, stage])).values()];
-  console.log(JSON.stringify({ discovery: replayEvidenceDiscovery(), live: compareEvidenceTrials(trials),
+  const transport = [...new Map(directories.flatMap(readEvidenceStages).map((stage) => [stage.id, stage])).values()];
+  const recoveries = directories.flatMap((directory) => {
+    const path = resolve(directory, 'recovery.json');
+    if (!existsSync(path)) return [];
+    const { stages, ...record } = JSON.parse(readFileSync(path, 'utf8'));
+    return [{ ...record, reconciliation: stages[2] ? cost(stages.slice(2)) : null }];
+  });
+  const blindReviews = directories.flatMap((directory) => {
+    const path = resolve(directory, 'blind-judgments.json');
+    return existsSync(path) ? [JSON.parse(readFileSync(path, 'utf8'))] : [];
+  });
+  console.log(JSON.stringify({ discovery: replayEvidenceDiscovery(), live: compareEvidenceTrials(trials), typedControls: runTypedControls(),
     transport: { ...cost(transport), retries: transport.filter(({ retryOf }) => retryOf).length,
+      reportedCompletions: transport.reduce((total, { dispatched }) => total + (dispatched ?? 0), 0),
+      unknownDispatch: transport.filter(({ dispatched }) => dispatched == null).length,
       stops: transport.filter(({ usable }) => !usable).map(({ id, role, stop, retryOf }) => ({ id, role, stop, retryOf })) },
+    recoveries, batchReview: { blindReviews, evidenceAttempts: transport.filter(({ role }) => role === 'batch-reviewer-evidence')
+      .map(({ id, stop, usage, usable, answer }) => ({ id, stop, usage, answer: usable ? answer : null })) },
     findings: trials.map(({ trial, caseId, replyId, checks, stages }) => ({
       trial, caseId, replyId, checks, trigger: stages.trigger,
       stops: Object.fromEntries(Object.entries(selectors).map(([profile, select]) =>

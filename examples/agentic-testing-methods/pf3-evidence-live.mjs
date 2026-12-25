@@ -8,9 +8,9 @@ import { completion } from './blind-spot-workflow.mjs';
 import fixtures from './pf3-evidence-fixtures.json' with { type: 'json' };
 import { developmentCases } from './pf3-evidence-cases.mjs';
 import { runEvidenceComparison, runFrozenTrial, summarizeTrial } from './pf3-evidence-trial.mjs';
-import { evidenceRevision } from './pf3-evidence-revision.mjs';
+import { assessEvidencePF3, evidenceRevision, runEvidencePF3 } from './pf3-evidence-revision.mjs';
 import { makeBatchAuditRequest, makeBlindBatchReview, scoreBlindBatch } from './pf3-evidence-audit.mjs';
-import { readEvidenceRun } from './pf3-evidence-report.mjs';
+import { readEvidenceRun, readEvidenceStages } from './pf3-evidence-report.mjs';
 import { runEvidenceStage } from './pf3-evidence-transport.mjs';
 
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -20,13 +20,15 @@ const budgets = {
   retest: { trials: 5, maxRoleCalls: 15 },
   controls: { trials: 6, maxRoleCalls: 42 },
   audit: { trials: 0, maxRoleCalls: 2 },
+  'audit-resume': { trials: 0, maxRoleCalls: 1 },
+  recover: { trials: 0, maxRoleCalls: 1 },
 };
 
 if (import.meta.main) {
   const [mode, adapterPath, privateDirectory, confirmation, baselineDirectory, ...moreDirectories] = process.argv.slice(2);
   const plan = budgets[mode];
   assert(plan && adapterPath && privateDirectory && confirmation === '--confirm-live',
-    'Usage: node pf3-evidence-live.mjs <baseline|retest|controls|audit> <local adapter> <private output directory> --confirm-live [source run directories]');
+    'Usage: node pf3-evidence-live.mjs <baseline|retest|controls|audit|audit-resume|recover> <local adapter> <private output directory> --confirm-live [source run directories]');
   const output = pathToFileURL(resolve(privateDirectory) + '/');
   assert(!existsSync(output), 'Use a new output directory for this experiment.');
   const adapter = (await import(pathToFileURL(resolve(adapterPath)).href)).default;
@@ -55,11 +57,16 @@ if (import.meta.main) {
   const startedUtc = new Date().toISOString();
   mkdirSync(output, { recursive: true });
   const save = (name, value) => writeFileSync(new URL(name + '.json', output), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
-  const audited = mode === 'audit' ? [baselineDirectory, ...moreDirectories].filter(Boolean).flatMap(readEvidenceRun) : [];
+  const auditMode = mode === 'audit' || mode === 'audit-resume';
+  const auditInputs = mode === 'audit-resume' ? moreDirectories : [baselineDirectory, ...moreDirectories].filter(Boolean);
+  const audited = auditMode ? auditInputs.flatMap(readEvidenceRun) : [];
+  const truncated = mode === 'recover' && readEvidenceRun(baselineDirectory).find(({ replyId, stages }) =>
+    replyId === fixture.id && stages.revised?.[1]?.usable && stages.revised[2]?.stop === 'length');
   const inputs = mode === 'controls' ? developmentCases.slice(1)
-    : mode === 'audit' ? developmentCases.filter(({ fixture }) => audited.some(({ replyId }) => replyId === fixture.id))
+    : auditMode ? developmentCases.filter(({ fixture }) => audited.some(({ replyId }) => replyId === fixture.id))
       : [developmentCases[0]];
-  if (mode === 'audit') assert(inputs.length, 'Supply saved development run directories for the batch review.');
+  if (auditMode) assert(inputs.length, 'Supply saved development run directories for the batch review.');
+  else if (mode === 'recover') assert(truncated, 'Supply a matched retest with a truncated reconciliation to recover.');
   else assert.equal(mode === 'controls' ? inputs.length : 5, plan.trials);
   if (mode === 'retest') {
     const prior = readBaseline('manifest').settings;
@@ -92,6 +99,29 @@ if (import.meta.main) {
     const blind = scoreBlindBatch(audited, blindStage);
     save('blind-judgments', blind);
     if (blindStage.usable) await invoke('batch-reviewer-evidence', makeBatchAuditRequest(audited, blind));
+  }
+  if (mode === 'audit-resume') {
+    assert(baselineDirectory, 'Supply the earlier batch review directory first.');
+    const earlier = readEvidenceStages(baselineDirectory);
+    const stage = earlier.findLast(({ role, usable }) => role === 'batch-reviewer-blind' && usable);
+    const previous = earlier.findLast(({ role }) => role === 'batch-reviewer-evidence');
+    assert(stage && previous && !previous.usable);
+    assert.deepEqual(stage.input, makeBlindBatchReview(audited));
+    const blind = scoreBlindBatch(audited, stage);
+    assert.deepEqual(blind, readBaseline('blind-judgments'));
+    save('reused-blind', { stageId: stage.id, blind, previousEvidenceCall: previous.id });
+    await invoke('batch-reviewer-evidence', makeBatchAuditRequest(audited, blind));
+  }
+  if (mode === 'recover') {
+    const { contract } = developmentCases[0];
+    const [first, challenge, stopped] = truncated.stages.revised;
+    const stages = await runEvidencePF3(fixture, contract, first, (role, input) => {
+      assert.equal(role, 'evidence-reconciler');
+      assert.deepEqual(input, stopped.input, 'Recovery must submit the exact original reconciliation request.');
+      return invoke(role, input);
+    }, { challenge });
+    save('recovery', { replyId: fixture.id, trial: truncated.trial, parentId: first.id, recoveredFrom: stopped.id, stages,
+      result: assessEvidencePF3(fixture, contract, stages), additionalIndependentTrials: 0 });
   }
   for (let trial = 1; trial <= plan.trials; trial++) {
     const input = mode === 'controls' ? inputs[trial - 1] : inputs[0];
