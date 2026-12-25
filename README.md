@@ -92,6 +92,8 @@ For a refund request, a rule can check the delivery date against the policy. A t
 
 **Token consumption is an evaluation metric.** How many model tokens does the testing process use, and what improvement do those tokens buy? We measure the total per case and suite, including repeat assessments and internal review, and report the agent under test and the separate Test Results Review Agent as distinct costs. We set a token budget before comparing profiles on the same evidence and assess whether extra tokens correct meaningful errors, introduce new ones, or leave the result unchanged.
 
+**Execution time is a relative comparison.** The selector shows the [pilot estimates](docs/pf3-pilot.md). A result shows the measured percentage change for that reply when the comparison is available. Expand **Measured time** for the original timings. The POC uses a beta model and runs tests one at a time, so these percentages describe this experiment. Timing has no effect on scoring or case complexity.
+
 In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-replies), the reviewer used an additional 8,815 tokens and changed none of the six requirement verdicts. That is a reason to investigate where review helps. Four replies cannot establish its general value.
 
 Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.

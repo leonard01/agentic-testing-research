@@ -16,6 +16,7 @@ import sharedFailureCapture from './at008-shared-failure.json' with { type: 'jso
 import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
 import { challenges } from './classification-challenges.mjs';
 import { pf3Id, pf3Profile, compatiblePF3, assessPF3, runPF3, pf3Cost } from './pf3.mjs';
+import { profileTiming } from './profile-timing.mjs';
 import { replayPF3, replayPF3Control } from './pf3-replay.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { activeVerificationIssues } from './verification-issues.mjs';
@@ -386,6 +387,12 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
   const stage = stages.at(-1);
   const profile = reconciling ? pf3Profile : profiles.find((item) => item.id === (reviewing ? testerReviewerId : profileId));
   const result = report(profile, selection, stages, reviewing);
+  if (reconciling) {
+    const paired = currentAttempts(selection, history)
+      .filter(item => item.kind === 'review' && item.parentId === parentId && item.seriesId === seriesId)
+      .sort((a, b) => b.finishedUtc.localeCompare(a.finishedUtc))[0];
+    result.timing = profileTiming(result, paired?.result);
+  }
   return { schema: 'at-008-attempt@1', id, caseId, replyId, key, seriesId, pairId: parent?.id ?? id,
     parentId: parent?.id ?? null, kind: reconciling ? 'pf3' : reviewing ? 'review' : 'tester', source: 'Fresh live',
     request: selection.request, answer: fixture.answer, reference: { revision: snapshotKey(fixture.reference), outcome: fixture.reference },
@@ -495,7 +502,8 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
     ? { verdict: 'Fail', assessment: 'False fail',
       explanation: 'Applying the single-field schema to the entire extended reply rejects the extra fields. The saved reference accepts this reply. The decision-only profile actually scores the extracted label.' }
     : null;
-  const replayStages = results.find(({ profile }) => profile.id === testerReviewerId)?.stages
+  const pairedPF2 = results.find(({ profile }) => profile.id === testerReviewerId);
+  const replayStages = pairedPF2?.stages
     ?? results.find(({ profile }) => profile.id === profileId)?.stages;
   const replays = replayStages?.length && [evaluatorV2, evaluatorV3].map((evaluator) => {
     const profile = profiles.find(({ id }) => id === (replayStages.length === 2 ? testerReviewerId : profileId));
@@ -504,7 +512,8 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
   return { request, replies, reply: { id: fixture.id, answer: fixture.answer,
     source: handWritten ? 'Curated example' : 'Fresh live reply',
     referenceStatus: results[0].headline.referenceStatus },
-  results, knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
+  results: results.map(result => ({ ...result, timing: profileTiming(result, pairedPF2) })),
+  knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
     ({ id, kind, pairId, parentId, finishedUtc, reviewable, stop: stage.stop, stageId: stage.id, headline: result.headline })),
   selectedAttempt: selected?.id ?? null, freshEnabled: usable && fixture.requirements.length > 0 && typeof adapter?.run === 'function' };
 }

@@ -7,7 +7,10 @@ import { compareCurrentRequest, executeFreshAttempt, livePairPatterns } from './
 import { pf3Id } from './pf3.mjs';
 import { runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
-import { tokenChange } from './profile-token-view.mjs';
+import { measuredTimeLabel, tokenChange } from './profile-token-view.mjs';
+import { elapsedTotal, profileTiming } from './profile-timing.mjs';
+import { readFileSync, rmSync } from 'node:fs';
+import { runDirectory } from './ui-runner.mjs';
 import { resultReviewTarget } from './result-verification.mjs';
 
 const pick = { caseId: 'clarification-and-review', replyId: 'useful-question-guaranteed-refund' };
@@ -139,6 +142,7 @@ test('profile estimates use standalone totals for the same completed replies, in
   const profiles = Object.values(tokenEstimates.profiles);
   assert.equal(tokenEstimates.replies, 9);
   assert.deepEqual(profiles.map(row => row.average), [0, 1303, 3161, 3655]);
+  assert.deepEqual(profiles.map(row => row.timeChangePercent), [null, null, 150.7, 17.3]);
   assert.deepEqual(profiles.map(tokenChange), ['No model', 'Baseline', '+142.6% vs PF1', '+15.6% vs PF2']);
 });
 
@@ -155,6 +159,75 @@ test('both profile menus provide the same estimates without a live adapter', asy
     assert.deepEqual(profiles.map(({ id }) => tokenEstimates.profiles[id].name), ['PF0', 'PF1', 'PF2', 'PF3']);
   }
   assert.equal((await fetch(origin + '/profile-token-view.mjs')).status, 200);
+});
+
+test('measured times use the original calls for this exact trial and include reconciliation', async () => {
+  const adapter = makeAdapter(['PASS', 'PASS'], ['PASS', 'FAIL'], ['FAIL'], ['PASS', 'FAIL']);
+  const { pf1, pf3 } = await branch(adapter);
+  const pf2 = await executeFreshAttempt(randomUUID(), { ...pick, action: 'review-pf1', parentId: pf1.id }, adapter, [pf1]);
+  const first = pf1.stage;
+  first.elapsedMs = 100;
+  const [a, reviewer] = pf2.result.stages;
+  const [b, independent, reconciliation] = pf3.result.stages;
+  a.elapsedMs = b.elapsedMs = 100;
+  reviewer.elapsedMs = 300;
+  independent.elapsedMs = 120;
+  reconciliation.elapsedMs = 80;
+  const view = compareCurrentRequest(pick.caseId, pick.replyId, adapter, [pf1, pf2, pf3], pf3.id);
+  const [zero, one, two, three] = view.results;
+  assert.equal(zero.timing, null);
+  assert.equal(measuredTimeLabel(one.timing), 'Baseline');
+  assert.equal(measuredTimeLabel(two.timing), '+300% vs PF1');
+  assert.deepEqual(three.timing, { elapsedMs: 300, comparedTo: 'PF2', baselineMs: 400, changePercent: -25 });
+  assert.equal(measuredTimeLabel(three.timing), '-25% vs PF2');
+  const subject = { role: 'subject', elapsedMs: 90000 };
+  const live = { ...three, stages: [subject, first, independent, reconciliation] };
+  assert.deepEqual(profileTiming(live, two), three.timing);
+  const unrelated = structuredClone(two);
+  unrelated.stages[0].id = randomUUID();
+  assert.equal(profileTiming(three, unrelated).changePercent, null);
+  assert.equal(profileTiming(three, { ...two, status: 'stopped' }).changePercent, null);
+  assert.equal(profileTiming(three).changePercent, null);
+  assert.equal(adapter.calls.length, 4);
+});
+
+test('incomplete, scripted and missing timing evidence cannot turn into speedups', () => {
+  for (const elapsedMs of [undefined, null, 0, -1, NaN, Infinity]) {
+    assert.equal(elapsedTotal([{ elapsedMs: 110 }, { elapsedMs }]), null);
+  }
+  const row = { calls: 2, reportedTokens: 100, unknownUsage: 0, elapsedMs: 1000 };
+  const { profiles } = profileTokenEstimates({ replies: 1, pf1: row, pf2: { ...row, elapsedMs: null }, pf3: row });
+  assert.ok(Object.values(profiles).every(p => p.timeChangePercent === null));
+  assert.equal(profiles[pf3Id].changePercent, 0);
+  const control = compareCurrentRequest('unknown-delivery-weekday', 'weekday-unknown-b', null);
+  assert.equal(measuredTimeLabel(control.results[2].timing), 'Unavailable');
+  assert.equal(measuredTimeLabel(control.results[3].timing), 'No matched PF2 time');
+});
+
+test('saved run, reopened run and request results show the same measured percentage without provider calls', async t => {
+  const server = createUiServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const id = randomUUID();
+  t.after(() => {
+    rmSync(new URL(id + '.json', runDirectory), { force: true });
+    return new Promise(resolve => server.close(resolve));
+  });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const page = await (await fetch(origin + '/')).text();
+  const nonce = page.match(/name="ui-session" content="([^"]+)"/)[1];
+  const response = await fetch(origin + '/api/blind-spots/run', { method: 'POST',
+    headers: { Origin: origin, 'X-UI-Session': nonce, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, caseId: 'exchange-clock', replyId: 'exchange-a', profileId: pf3Id, mode: 'saved' }) });
+  const run = await response.json();
+  assert.equal(response.status, 201, run.error);
+  const reopened = await (await fetch(origin + '/api/blind-spots/current-run/' + id)).json();
+  const artifact = JSON.parse(readFileSync(new URL(id + '.json', runDirectory), 'utf8'));
+  assert.deepEqual(artifact.timing, run.timing);
+  const view = await (await fetch(origin + '/api/request-results?case=exchange-clock&reply=exchange-a')).json();
+  assert.deepEqual(run.timing, { elapsedMs: 15455, comparedTo: 'PF2', baselineMs: 24510, changePercent: -36.9 });
+  assert.deepEqual(reopened.timing, run.timing);
+  assert.deepEqual(view.results[3].timing, run.timing);
 });
 
 test('token comparisons preserve missing usage, zero baselines and decreases', () => {

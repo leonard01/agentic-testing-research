@@ -67,7 +67,10 @@
     .token-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:8px; }
     .token-indicator { background:#f1f5f8; color:#415d71; border:1px solid transparent; border-radius:6px;
       padding:6px 2px; text-align:center; font-size:13px; line-height:1.5; font-variant-numeric:tabular-nums; }
-    .token-indicator strong { display:block; color:#195568; font-weight:650; }
+    .token-indicator span { display:block; }
+    .token-indicator strong { color:#195568; font-weight:650; }
+    .measured-time { margin:6px 0; font-size:14px; }
+    .measured-time summary { color:#195568; font-weight:600; }
     .token-indicator[aria-current=true] { background:#e6f4f3; border-color:#2f867e; }
     @media(max-width:1000px) and (min-width:701px), (max-width:510px) {
       .token-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }

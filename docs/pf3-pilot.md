@@ -8,12 +8,18 @@ From the repository root, run `npm run pf3` or `npm run pf3 -- --json`. Both rep
 
 The pilot uses fictional authored replies and live model assessments. There are **nine distinct paired replies in five families**, each with one scored requirement beyond the decision label. A separate tenth reply supplies the valid clarification control. The original PF1 finding is the same for PF2 and both PF3 revisions on each paired reply. The [replay](../examples/agentic-testing-methods/pf3-replay.mjs) verifies the reference, parent input and answer, and subsequent requests. Duplicate replays, scripted controls and interrupted attempts do not count as fresh observations.
 
-| Workflow | Matches with original scoring | Matches with revised scoring | Standalone calls | Tokens | Sum of stage times |
+| Workflow | Matches with original scoring | Matches with revised scoring | Standalone calls | Tokens | Execution time change |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| PF1 | 4/9 | 7/9 | 9 | 11,724 | 73.1 s |
-| PF2 | 5/9 | 8/9 | 18 | 28,448 | 183.2 s |
-| PF3 revision 1 | 5/9 | 8/9 | 19 | 29,403 | 190.4 s |
-| PF3 revision 2 | 6/9 | 9/9 | 20 | 32,892 | 214.9 s |
+| PF1 | 4/9 | 7/9 | 9 | 11,724 | Baseline |
+| PF2 | 5/9 | 8/9 | 18 | 28,448 | +150.7% vs PF1 |
+| PF3 revision 1 | 5/9 | 8/9 | 19 | 29,403 | +3.9% vs PF2 |
+| PF3 revision 2 | 6/9 | 9/9 | 20 | 32,892 | +17.3% vs PF2 |
+
+**Execution time** compares the sum of testing call durations on the same nine replies. Calculate `100 × (current total − comparison total) / comparison total` before rounding. Both PF3 revisions use PF2 as the comparison. Count each workflow’s original tester once, even when reused, and include any reconciliation. Exclude the agent under test, separate results review, gaps between calls and replay overhead.
+
+The UI shows the pilot estimate before selection. **Measured time** uses the saved calls for one reply. PF2 compares with its own first tester. PF3 requires a completed PF2 review of the same first assessment. For example, revised PF3 took 36.9% less time on `exchange-a` and 205.1% more on `weekday-unknown-a`. Expand the measurement or inspect the JSON report for the underlying milliseconds. Missing or zero durations, incomplete trials and scripted examples cannot establish a percentage.
+
+These beta-model trials ran one test at a time. The percentage describes relative execution time under those conditions. It does not predict production latency or batch throughput, and it has no effect on verdicts, scoring or case complexity.
 
 These are standalone costs for the completed stages. Reusing PF1 reduces revised PF3 to 11 additional calls and 21,168 tokens. Revised PF3 costs 4,444 tokens more than PF2 across the nine replies (15.6%). That bought one additional match on known material. No budget or benefit threshold was agreed for a held-out comparison.
 

@@ -1,5 +1,5 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
-import { tokenBasis, tokenIndicator } from './profile-token-view.mjs';
+import { timingDetails, tokenBasis, tokenIndicator } from './profile-token-view.mjs';
 import { limitCaseOptions } from './case-options.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
@@ -47,6 +47,7 @@ function profileCard(result, comparison, estimate, change, reviewOptions) {
     card.append(headlineFields(result, comparison));
     return card;
   }
+  if (result.timing) card.append(timingDetails(result.timing));
   card.append(el('p', result.source ?? (result.capturedLive ? 'Captured live' : 'Scripted replay'), 'muted'));
   if (result.capturedLive) card.append(el('p', 'The original findings are bundled. The request is reconstructed. This replay makes zero live calls.', 'muted'));
   card.append(headlineFields(result, comparison, change));
@@ -168,6 +169,7 @@ function onePageReport(comparison) {
       continue;
     }
     block.append(headlineFields(result, comparison), el('p', 'Source · ' + result.source));
+    if (result.timing) block.append(timingDetails(result.timing));
     if (result.verification) block.append(reviewDetails(result.verification));
     for (const [status, title] of [['FAIL', 'Failed requirements'], ['UNCHECKED', 'Unchecked requirements']]) {
       const labels = result.checks.filter(({ verdict }) => verdict.status === status).map(({ label }) => label);

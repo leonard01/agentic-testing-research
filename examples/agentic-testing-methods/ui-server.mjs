@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
 import { pf3Report } from './pf3-report.mjs';
+import { profileTiming } from './profile-timing.mjs';
+import { testerReviewerId } from './tester-reviewer.mjs';
 import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -97,7 +99,9 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   function withRunIssues(run) {
     const comparison = compareCurrentRequest(run.caseId, run.replyId ?? run.id, classificationAdapter);
     const result = comparison.results.find(({ profile }) => profile.id === run.profile.id);
-    return { ...run, caseComplexity: caseDecision(run.caseId), issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues) };
+    const pairedPF2 = comparison.results.find(({ profile }) => profile.id === testerReviewerId);
+    return { ...run, timing: profileTiming(run, pairedPF2), caseComplexity: caseDecision(run.caseId),
+      issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues) };
   }
   const server = createServer(async (request, response) => {
     const host = `127.0.0.1:${server.address()?.port}`;
@@ -382,6 +386,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
               ? compareRequest(body.caseId, body.replyId, classificationAdapter).results.find(
                 ({ profile }) => profile.id === body.profileId) : undefined;
             result = await runBlindSpotWorkflow(body.id, body, classificationAdapter, savedComparison);
+            result.timing = savedComparison?.timing ?? profileTiming(result);
           }
           else if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
           else if (single) result = await runSingleClassification(body.id, body.config, { live, adapter: classificationAdapter });
@@ -396,6 +401,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const target = reviewable ? resultReviewTarget(result) : null;
         const resultRecord = profileRun ? result.result : result;
         if (reviewable) {
+          if (profileRun) resultRecord.timing ??= profileTiming(resultRecord);
           resultRecord.verification = assessIndependentReview(target);
           const { scope, state, level, minimumProfile, profiles, gaps } = caseDecision(result.caseId, [result, ...requestResultArchive()]);
           result.complexityAtAssessment = { scopeRevision: scope.caseRevision,

@@ -3,11 +3,12 @@ import { testerReviewerId } from './tester-reviewer.mjs';
 import { assessPF3, pf3Id } from './pf3.mjs';
 import { comparisonAdditions } from './testing-profile-fixtures.mjs';
 import { profileId } from './testing-profile.mjs';
+import { elapsedTotal, percentChange, profileTiming } from './profile-timing.mjs';
 
 function cost(stages) {
   const totals = stages.map(s => s.usage?.total).filter(Number.isSafeInteger);
   return { calls: stages.length, reportedTokens: totals.reduce((sum, n) => sum + n, 0),
-    unknownUsage: stages.length - totals.length, elapsedMs: stages.reduce((sum, s) => sum + s.elapsedMs, 0) };
+    unknownUsage: stages.length - totals.length, elapsedMs: elapsedTotal(stages) };
 }
 
 // Compare standalone costs on the same replies. A reused PF1 stage counts once
@@ -15,14 +16,16 @@ function cost(stages) {
 export function profileTokenEstimates({ replies, pf1, pf2, pf3 }) {
   const total = row => replies > 0 && row?.unknownUsage === 0 && row.calls >= replies
     && Number.isSafeInteger(row.reportedTokens) && row.reportedTokens >= 0 ? row.reportedTokens : null;
-  const profiles = { 'decision-only': { name: 'PF0', average: 0, comparedTo: null, changePercent: null } };
+  const profiles = { 'decision-only': { name: 'PF0', average: 0, comparedTo: null,
+    changePercent: null, timeChangePercent: null } };
   let previous = null;
   for (const [id, name, row] of [[profileId, 'PF1', pf1], [testerReviewerId, 'PF2', pf2], [pf3Id, 'PF3', pf3]]) {
     const tokens = total(row);
-    const change = tokens !== null && previous?.tokens > 0 ? (tokens - previous.tokens) * 100 / previous.tokens : null;
+    const time = replies > 0 && row?.calls >= replies && row.elapsedMs > 0 ? row.elapsedMs : null;
     profiles[id] = { name, average: tokens === null ? null : Math.round(tokens / replies),
-      comparedTo: previous?.name ?? null, changePercent: change === null ? null : Number(change.toFixed(1)) };
-    previous = { name, tokens };
+      comparedTo: previous?.name ?? null, changePercent: percentChange(tokens, previous?.tokens),
+      timeChangePercent: percentChange(time, previous?.time) };
+    previous = { name, tokens, time };
   }
   return { replies, profiles };
 }
@@ -55,6 +58,8 @@ export function pf3Report() {
       pf3.push(...result.stages);
     }
     return { caseId, replyId, interrupted: result.earlierAttempts.length,
+      timing: { pf1: profileTiming({ profile: { id: profileId }, stages: [first] }),
+        pf2: profileTiming(parent.result), pf3: profileTiming(result, parent.result) },
       requirements: result.checks.map((c, i) => ({
         field: c.field, expected: c.reference.status,
         initial: c.independent[0].status, pf1: parent.result.checks[i].initialVerdict.status,
