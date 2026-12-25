@@ -1,6 +1,6 @@
 # Research roadmap
 
-**Next implementation — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10).** Start with saved Classification evidence. The first deliverable is a reproducible assessment of which requirements the testing profiles verified, where they were wrong and whether the evidence supports a decision. Validate that assessment before using it to steer the research.
+**Next research step · validate the simpler fixes.** The [PF3 development pilot](docs/pf3-pilot.md) covers the existing four C4 cases. Recheck the [shared scoring change](https://github.com/leonard01/agentic-testing-research/issues/21) on PF1 and PF2. Independently review the clarification requirement, then try the same general instruction with the cheaper profiles. Validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) against saved errors before relying on its recommendations.
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
@@ -74,7 +74,9 @@ Reserve **Unconfirmed** for cases without usable verification evidence. Keep **M
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
 
-There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without PF3. A single agent can also motivate several new profiles.
+There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without adopting PF3. A single agent can also motivate several new profiles.
+
+Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. The first iterations take priority. Comparing alternative arrangements of a fixed number of testers and assessors can follow later.
 
 ### What the comparison must show
 
@@ -93,7 +95,7 @@ Compare that baseline, one tester, repeated independent tester assessments and a
 
 **When does token consumption become too high?** Agree a token ceiling per case or suite and a minimum useful improvement before running the comparison. Show the profile's total and the extra tokens for each added stage. Judge that increase against the verified errors corrected, new errors introduced and unresolved results. A profile can exceed the operating budget, or it can stay within budget and add too little value to justify its extra tokens.
 
-For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8), agree the error, escalation and cost limits before opening the held-out cases. Compare improved PF1, PF2 and proposed PF3 on the same replies and independent references. Keep track of how much work each profile takes to update as rules and cases change.
+For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8), agree the error, escalation and cost limits before opening the held-out cases. Compare improved PF1, PF2 and PF3 on the same replies with independent references and identical scoring rules. Keep track of how much work each profile takes to update as rules and cases change.
 
 Prefer the simplest method that meets the agreed criteria for this configuration range. If review makes no useful difference, keep that finding. If it helps only when records conflict, test that narrower use on unseen cases before recommending it. Reassess the conclusion when the agent, data, policy or testing method changes.
 
@@ -126,7 +128,7 @@ The matrices suggest which input attributes and profiles to investigate. Use the
 
 ### Potential Test Results Review Agent profiles
 
-PF2's internal reviewer participates in an individual test. The Test Results Review Agent examines completed results across cases, runs and profiles. The matrix shows possible configurations for that separate role.
+The matrix shows possible configurations for the separate Test Results Review Agent. The [planned batch workflow](#batch-review-in-the-follow-on-research-project) applies across these configurations.
 
 ![Illustrative matrix showing possible configurations for the Test Results Review Agent](docs/images/test-results-review-agent-profiles.png)
 
@@ -140,6 +142,14 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 
 **Decide what can transfer later.** For each candidate, [review the evidence for handover](https://github.com/leonard01/agentic-testing-research/issues/17). Support comparative claims with independent references, valid controls, fresh repetitions and results on unseen families. Include counterexamples and limits. A scripted illustration may explain a mechanism if clearly labelled. Keep a one-off observation such as the T08 miss in discovery until confirmed. Neither a new profile nor a particular agent milestone is a prerequisite for the future project.
 
+### Batch review in the follow-on research project
+
+The current POC can invoke the Test Results Review Agent for an individual live result. The follow-on research project will implement batch-only review for real-world use.
+
+1. Run each test with its selected profile and save the verdict and requirement evidence. PF2’s internal reviewer and PF3’s conditional reconciler remain part of the individual test.
+2. Invoke the separate Test Results Review Agent or agents only after a batch completes. A standalone test will not trigger this review. Examine patterns across the batch and link each finding to the relevant tests, requirements and saved judgments. Preserve the original verdicts.
+3. Report review calls and tokens separately for the whole batch, alongside the number of tests reviewed. A batch review may take multiple model calls. The POC’s per-result call count cannot predict the cost of a batch.
+
 ## Work and dependencies
 
 | Work | Scope |
@@ -150,7 +160,7 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
-| [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Conditional experiment. The proposal uses a blind second assessment and one reconciliation round. The working trigger is three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. It remains a proposed experiment. |
+| [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | A blind second assessment and one conditional reconciliation are available for development. The trigger for a held-out comparison remains three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. The pilot does not meet it. |
 | [Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) and [simulated actions](https://github.com/leonard01/agentic-testing-research/issues/14) | Add capability when the previous range has been reviewed. Ticket numbers reflect creation order. |
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |

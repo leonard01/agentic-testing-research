@@ -1,9 +1,10 @@
+import { testerReviewerId } from './tester-reviewer.mjs';
 import { challenges } from './classification-challenges.mjs';
 import { bundledComparisons, caseComplexityReport } from './request-comparison.mjs';
 
 // Use only the saved pairs. Extra trials in a local UI must not change this experiment.
 export function challengeReport() {
-  const saved = bundledComparisons();
+  const saved = bundledComparisons().filter(r => r.result.profile.id === testerReviewerId);
   const rows = [];
   const totals = () => ({ valid: 0, invalid: 0, falseFails: 0, falsePasses: 0, modelErrors: 0,
     errorsIntroducedByChecks: 0, originalCalls: 0, tokens: 0, elapsedMs: 0 });

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { scoreBlindSpotReply } from './decision-blind-spots.mjs';
+import { checkDeliveryAge } from './delivery-age-check.mjs';
 import { fixedLabelEvaluator } from './evaluate.mjs';
 import { savedReplies, sourceFixtureVersion, suiteVersion } from './testing-profile-fixtures.mjs';
 
@@ -9,6 +10,7 @@ export const profileId = 'one-tester-with-deterministic-checks-v2';
 export const evaluatorV1 = 'response-checks-v1';
 export const evaluatorV2 = 'response-checks-v2.1';
 export const evaluatorV3 = 'response-checks-v2.2';
+export const evaluatorV4 = 'response-checks-v2.3';
 const judgeStatuses = ['PASS', 'FAIL', 'UNCERTAIN'];
 const claimKinds = ['weekday', 'order-number', 'delivery-age', 'none'];
 const weekdayQuestion = /^was it the order delivered on (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\?$/i;
@@ -163,7 +165,7 @@ export function evaluateSavedReply(fixture, response, execution = {}, evaluatorV
     const replyText = typeof answer?.[field] === 'string' ? answer[field] : '';
     const original = baseline.requirements.find((item) => item.field === field).check;
     const methods = { decisionOnly: original };
-    let verifiedFact;
+    let verifiedFact, deliveryCheck;
     if (!validEnvelope || !validFinding(finding, replyText, input.records)) {
       const issue = !validEnvelope ? 'The output contract or saved reply identity did not match.' : matching.length !== 1
         ? 'Expected exactly one finding for this requirement.' : 'The finding contains an invalid quote, citation or schema value.';
@@ -175,7 +177,11 @@ export function evaluateSavedReply(fixture, response, execution = {}, evaluatorV
       } else {
         const { verdict, fact } = currentEvidence(requirement, finding, replyText, input);
         verifiedFact = fact;
-        const contradiction = evaluatorVersion === evaluatorV3 ? deliveryContradiction(requirement, replyText, input) : null;
+        if (evaluatorVersion === evaluatorV4 && requirement.behaviour === 'delivery-evidence') {
+          deliveryCheck = checkDeliveryAge(replyText, input);
+        }
+        const contradiction = evaluatorVersion === evaluatorV3
+          ? deliveryContradiction(requirement, replyText, input) : deliveryCheck?.verdict;
         methods.withChecks = contradiction ?? verdict ?? methods.agentOnly;
       }
     }
@@ -183,7 +189,8 @@ export function evaluateSavedReply(fixture, response, execution = {}, evaluatorV
     if (hasReply && !replyText.trim()) {
       methods.withChecks = result('FAIL', 'validation', `The reply is missing a non-empty text value for the required ${field} field.`);
     }
-    return { ...requirement, reference: reference?.[field] ?? null, finding, methods, ...(verifiedFact ? { verifiedFact } : {}) };
+    return { ...requirement, reference: reference?.[field] ?? null, finding, methods, ...(verifiedFact ? { verifiedFact } : {}),
+      ...(deliveryCheck ? { deliveryCheck } : {}) };
   });
   return { id, caseId, title, split, request, response, execution, baseline, checks };
 }

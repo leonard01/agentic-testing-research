@@ -1,5 +1,6 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
+import { timingDetails, tokenBasis, tokenIndicator } from './profile-token-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function element(tag, content, className) {
@@ -35,6 +36,7 @@ function renderStep(step, run, enhanced, highlighted = false) {
   if (highlighted) panel.append(element('p', 'Check to look at first', 'muted'));
   if (step.kind === 'execution') {
     const title = { subject: 'Customer service agent could not complete', tester: 'Tester could not complete',
+      independent: 'Independent assessment could not complete', reconciler: 'Reconciliation could not complete',
       reviewer: 'Reviewer could not complete' }[step.stage.role];
     panel.append(element('h3', title), element('p', step.stage.error));
     return panel;
@@ -52,13 +54,19 @@ function renderStep(step, run, enhanced, highlighted = false) {
   const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
   if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
   if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
+  if (enhanced && check.deliveryCheck) {
+    panel.append(element('p', check.deliveryCheck.reason), jsonPanel('Delivery evidence', check.deliveryCheck));
+  }
   if (enhanced && check.verifiedFact) {
     panel.append(verdictLine('Fact verified from the records', check.verifiedFact));
     if (verdict?.source === 'testing-agent') {
       panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
     }
   }
-  if (check.reviewAction) {
+  if (check.independent) {
+    check.independent.forEach((value, i) => panel.append(verdictLine('Tester ' + (i + 1), value)));
+    if (check.review) panel.append(verdictLine('Reconciliation', check.review));
+  } else if (check.reviewAction) {
     panel.append(verdictLine('Initial profile check (PF1)', check.initialVerdict));
     if (check.initialFinding) panel.append(element('blockquote', check.initialFinding.quote),
       verdictLine('Tester', { status: check.initialFinding.verdict, reason: check.initialFinding.rationale,
@@ -76,6 +84,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
+  if (run.timing) card.append(timingDetails(run.timing));
   card.append(caseComplexityDetails(run.caseComplexity));
   const prior = run.complexityAtAssessment;
   if (prior && (prior.state !== run.caseComplexity?.state || prior.level !== run.caseComplexity?.level)) {
@@ -124,11 +133,11 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
     const details = element('details');
     details.append(element('summary', run.capturedLive ? 'Saved live completions and token usage' : 'Live completions and token usage'));
     for (const stage of run.stages) {
-      const role = { subject: 'Agent under test', tester: 'Tester', reviewer: 'Reviewer' }[stage.role];
+      const role = { subject: 'Agent under test', tester: 'Tester', independent: 'Independent assessor', reconciler: 'Reconciliation', reviewer: 'Reviewer' }[stage.role];
       const usage = stage.usage ? stage.usage.input + ' input · ' + stage.usage.output + ' output · '
         + stage.usage.total + ' total tokens' : 'Token usage unavailable';
       details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage
-        + (stage.elapsedMs === undefined ? '' : ' · ' + stage.elapsedMs + ' ms')));
+        + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
       if (stage.role !== 'subject') {
         const trace = element('details');
         const exchanges = element('div', undefined, 'inspection-columns');
@@ -195,6 +204,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   let busy = false;
 
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
+  const estimates = by('[data-token-grid]');
+  estimates.before(tokenBasis(menu.tokenEstimates));
+  for (const { id } of menu.profiles) {
+    const estimate = menu.tokenEstimates.profiles[id];
+    if (!estimate) continue;
+    const indicator = tokenIndicator(estimate, true);
+    indicator.dataset.profile = id;
+    estimates.append(indicator);
+  }
   source.options[1].disabled = !menu.liveEnabled;
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
   const chosenCase = () => menu.cases.find(({ id }) => id === choose.value);
@@ -260,12 +278,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
     by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item?.caseComplexity));
+    for (const indicator of estimates.children) {
+      indicator.setAttribute('aria-current', String(indicator.dataset.profile === profile.value));
+    }
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {
       const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
-          + (method.completions === 3 ? ' and reviewer' : '');
+          + (method.completions === 4 ? ', independent assessor and optional reconciliation' : method.completions === 3 ? ' and reviewer' : '');
       const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 2)
         + ' live completions, including two for the Review agent' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()

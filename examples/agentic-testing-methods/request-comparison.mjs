@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { blindSpotMenu, completion, liveAgent, requestSnapshot } from './blind-spot-workflow.mjs';
@@ -14,6 +15,9 @@ import liveCaptures from './live-verification-captures.json' with { type: 'json'
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
 import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
 import { challenges } from './classification-challenges.mjs';
+import { pf3Id, pf3Profile, compatiblePF3, assessPF3, runPF3, pf3Cost } from './pf3.mjs';
+import { profileTiming } from './profile-timing.mjs';
+import { replayPF3, replayPF3Control } from './pf3-replay.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { activeVerificationIssues } from './verification-issues.mjs';
 
@@ -26,8 +30,9 @@ const profiles = [
   { id: independentId, label: 'Two independent testers', setup: 'two-independent-testers-v1', evaluator: evaluatorV2, calls: 2 },
   { id: reviewId, label: 'Two testers with review', setup: 'review-on-disagreement-v1', evaluator: evaluatorV2, calls: 3 },
   { id: testerReviewerId, label: 'PF2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV3, calls: 2 },
+  pf3Profile,
 ];
-const currentProfiles = profiles.filter(({ id }) => ['decision-only', profileId, testerReviewerId].includes(id));
+const currentProfiles = profiles.filter(({ id }) => ['decision-only', profileId, testerReviewerId, pf3Id].includes(id));
 const displayedCases = [...savedReplies, ...comparisonAdditions];
 const fixtures = [...displayedCases, orderNumberDiagnosticFixture()];
 const curatedAgent = { id: 'reference-v1', label: 'Reference classifier', version: 'v1' };
@@ -102,7 +107,7 @@ export function requestResultArchive() {
 }
 
 export function bundledComparisons() {
-  return [...liveCaptures, sharedFailureCapture, ...challengeCaptures].flatMap(({ stages, profile, ...capture }) => {
+  const archived = [...liveCaptures, sharedFailureCapture, ...challengeCaptures].flatMap(({ stages, profile, ...capture }) => {
     const selection = selectedReply(capture.caseId, capture.replyId, []);
     if (capture.key !== selection.key || ![evaluatorV2, evaluatorV3].includes(profile.evaluator) || profile.setup !== testerReviewerId) return [];
     const [tester, reviewer] = stages;
@@ -115,6 +120,33 @@ export function bundledComparisons() {
     ];
     return [{ ...capture, result: { ...report(profile, selection, replay, true), source: 'Captured live', capturedLive: true } }];
   });
+  const pilots = archived.flatMap(parent => {
+    const { key, caseId, replyId } = parent;
+    const selection = selectedReply(caseId, replyId, []);
+    const first = parent.result.stages[0];
+    const original = replayPF3(selection.fixture, first, 1);
+    const attempts = replayPF3(selection.fixture, first);
+    if (!attempts.length) return [];
+    const stages = attempts.at(-1);
+    return [{ id: 'pf3-' + replyId, key, caseId, replyId, schema: 'at-006-profile-result@1',
+      result: { ...report(pf3Profile, selection, stages, true), capturedLive: true, source: 'Captured live',
+        // Hold the scoring rule constant for the workflow comparison. Keep the active
+        // PF1 and PF2 baselines, including their original scoring errors, intact.
+        rescored: assessTesterReview(selection.fixture, ...parent.result.stages, pf3Profile.evaluator).checks,
+        previousPF3: original.length ? report({ ...pf3Profile, setup: pf3Id, evaluator: evaluatorV3 },
+          selection, original.at(-1), true) : null,
+        earlierAttempts: original.slice(0, -1).map(trial => trial.slice(1)) } }];
+  });
+  const controls = comparisonAdditions.flatMap(fixture => {
+    const stages = replayPF3Control(fixture);
+    if (!stages) return [];
+    const { caseId, id: replyId } = fixture;
+    const selection = selectedReply(caseId, replyId, []);
+    return [{ id: 'pf3-' + replyId, key: selection.key, caseId, replyId, schema: 'at-006-profile-result@1',
+      result: { ...report(pf3Profile, selection, stages, true), capturedLive: true, source: 'Captured live',
+        controlOnly: true } }];
+  });
+  return [...archived, ...pilots, ...controls];
 }
 
 function selectedReply(caseId, replyId, history) {
@@ -179,7 +211,9 @@ function report(profile, selection, stages, reused = false) {
   const testerReview = profile.id === testerReviewerId;
   let rows = fixture.requirements.map((item) => ({ ...item, reference: fixture.reference?.[item.field] ?? null,
     methods: { decisionOnly: { status: 'UNCHECKED', reason: 'This profile checks the decision label only.' } } }));
-  if (testerReview) {
+  if (profile.id === pf3Id) {
+    rows = assessPF3(fixture, stages, profile.evaluator).checks;
+  } else if (testerReview) {
     rows = assessTesterReview(fixture, stages[0], stages[1], profile.evaluator).checks;
   } else if (!labelOnly) {
     rows = assess(fixture, stages[0], profile.evaluator).checks;
@@ -199,6 +233,7 @@ function report(profile, selection, stages, reused = false) {
   const source = labelOnly ? 'Deterministic' : stages.every(({ stop }) => stop === 'scripted-response')
     ? 'Scripted replay' : 'Fresh live';
   return { profile, state: 'complete', headline, ...(reviewSummary ? { reviewSummary } : {}),
+    ...(profile.id === pf3Id ? { cost: pf3Cost(stages) } : {}),
     baseline, checks, stages, reused, source, referenceDecision: fixture.reference?.decision ?? null,
     dispatched: stages.reduce((total, item) => total + (item.dispatched ?? 0), 0),
     usage: stages.map(({ role, usage, elapsedMs, reused }) => ({ role, usage, elapsedMs: elapsedMs ?? null, reused })) };
@@ -216,6 +251,7 @@ function initialTesterStage(selection, saved) {
 }
 
 function compatibleFindings(fixture, profile, stages) {
+  if (profile.id === pf3Id) return compatiblePF3(fixture, stages);
   if (!stages[0]?.input || snapshotKey(stages[0].input) !== snapshotKey(makeTestingRequest(fixture))) return false;
   if (profile.id !== testerReviewerId || !stages[1]) return true;
   return Boolean(stages[1].input)
@@ -328,8 +364,9 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
   const selection = selectedReply(caseId, replyId, history);
   const { key, fixture, usable } = selection;
   if (!usable || !fixture.requirements.length || typeof adapter?.run !== 'function') throw new Error('Choose a compatible saved reply.');
-  if (!['fresh-pf1', 'review-pf1'].includes(action)) throw new Error('Choose a fresh PF1 assessment or an existing PF1 finding.');
-  const reviewing = action === 'review-pf1';
+  if (!['fresh-pf1', 'review-pf1', 'pf3-pf1'].includes(action)) throw new Error('Choose a fresh PF1 assessment or an existing PF1 finding.');
+  const reconciling = action === 'pf3-pf1';
+  const reviewing = reconciling || action === 'review-pf1';
   const input = makeTestingRequest(fixture);
   const settings = frozenSettings(adapter, input);
   const seriesId = snapshotKey({ key, input, settings, review: makeReviewerRequest(fixture, null).instructions, evaluator: evaluatorV3 });
@@ -337,15 +374,27 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
     && item.id === parentId && item.key === key) : null;
   if (reviewing && (!parent?.stage.usable || !parent.reviewable)) throw new Error('Choose a saved, usable fresh PF1 finding for this reply.');
   if (reviewing && parent.seriesId !== seriesId) throw new Error('The prompt, case or model configuration changed. Start a fresh PF1 series.');
-  const stageInput = reviewing ? makeReviewerRequest(fixture, parent.stage.answer) : input;
-  if (snapshotKey(frozenSettings(adapter, stageInput)) !== snapshotKey(settings)) throw new Error('The tester and reviewer must use the frozen model settings.');
-  const role = reviewing ? 'reviewer' : 'tester';
-  const stage = await completion(adapter, { id: randomUUID(), role, input: stageInput, outputLimit: 1024 });
-  const tester = reviewing ? { ...parent.stage, reused: true, dispatched: 0 } : stage;
-  const profile = profiles.find(({ id }) => id === (reviewing ? testerReviewerId : profileId));
-  const result = report(profile, selection, reviewing ? [tester, stage] : [stage], reviewing);
+  if (parent && (!compatibleFindings(fixture, parent.result.profile, [parent.stage])
+    || !isDeepStrictEqual(parent.result.stages[0], parent.stage)
+    || snapshotKey(parent.settings) !== snapshotKey(settings))) throw new Error('The original PF1 finding or settings changed.');
+  const invoke = (role, stageInput) => {
+    if (snapshotKey(frozenSettings(adapter, stageInput)) !== snapshotKey(settings)) throw new Error('The tester and reviewer must use the frozen model settings.');
+    return completion(adapter, { id: randomUUID(), role, input: stageInput, outputLimit: 1024 });
+  };
+  const tester = reviewing ? { ...parent.stage, reused: true, dispatched: 0 } : await invoke('tester', input);
+  const stages = reconciling ? await runPF3(fixture, tester, invoke)
+    : reviewing ? [tester, await invoke('reviewer', makeReviewerRequest(fixture, tester.answer))] : [tester];
+  const stage = stages.at(-1);
+  const profile = reconciling ? pf3Profile : profiles.find((item) => item.id === (reviewing ? testerReviewerId : profileId));
+  const result = report(profile, selection, stages, reviewing);
+  if (reconciling) {
+    const paired = currentAttempts(selection, history)
+      .filter(item => item.kind === 'review' && item.parentId === parentId && item.seriesId === seriesId)
+      .sort((a, b) => b.finishedUtc.localeCompare(a.finishedUtc))[0];
+    result.timing = profileTiming(result, paired?.result);
+  }
   return { schema: 'at-008-attempt@1', id, caseId, replyId, key, seriesId, pairId: parent?.id ?? id,
-    parentId: parent?.id ?? null, kind: role === 'reviewer' ? 'review' : 'tester', source: 'Fresh live',
+    parentId: parent?.id ?? null, kind: reconciling ? 'pf3' : reviewing ? 'review' : 'tester', source: 'Fresh live',
     request: selection.request, answer: fixture.answer, reference: { revision: snapshotKey(fixture.reference), outcome: fixture.reference },
     settings, finishedUtc: new Date().toISOString(), stage, tester, result,
     reviewable: !reviewing && stage.usable && result.checks.every(({ methods }) => methods.agentOnly.status !== 'UNASSESSABLE') };
@@ -357,7 +406,8 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
   const saved = history.filter((item) => item.schema === 'at-006-profile-result@1' && item.key === key);
   const attempts = currentAttempts(selection, history)
     .sort((a, b) => b.finishedUtc.localeCompare(a.finishedUtc));
-  const selected = attempts.find(({ id }) => id === attemptId);
+  const selected = attemptId ? attempts.find(({ id }) => id === attemptId)
+    : attempts.find(item => item.kind === 'pf3');
   const chosenStage = selected?.tester;
   const recorded = (id) => {
     const profile = profiles.find((item) => item.id === id);
@@ -374,14 +424,24 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
       if (selected.kind === 'tester') return selected.result;
       return attempts.find(({ id }) => id === selected.parentId)?.result ?? report(profile, selection, [chosenStage], true);
     }
-    if (selected && profile.id === testerReviewerId) {
-      return selected.kind === 'review' ? selected.result
-        : { profile, state: 'unrun', reason: 'Select a review of this exact PF1 finding or run one below.' };
+    if (selected && [testerReviewerId, pf3Id].includes(profile.id)) {
+      const linked = selected.result.profile.id === profile.id ? selected
+        : attempts.find(item => item.result.profile.id === profile.id && item.parentId === selected.pairId);
+      return linked?.result ?? { profile, state: 'unrun', reason: 'Select a review of this exact PF1 finding or run one below.' };
+    }
+    if (profile.id === pf3Id) {
+      const bundled = recorded(pf3Id);
+      if (bundled && compatiblePF3(fixture, bundled.stages)) return bundled;
+      if (!fixture.requirements.length || !usable) return { profile, state: 'unsupported', reason: 'A scorable reply with requirements is needed.' };
+      const liveStages = run?.profile.id === pf3Id && run.stages.filter(s => s.role !== 'subject');
+      if (liveStages && compatibleFindings(fixture, profile, liveStages)) return report(profile, selection, liveStages, true);
+      return { profile, state: 'unrun', reason: 'Select a fresh PF1 finding and run PF3 to assess this reply independently.' };
     }
     const existing = recorded(profile.id);
     if (existing && (![profileId, testerReviewerId].includes(profile.id)
       || compatibleFindings(fixture, profile, existing.stages))) return existing;
     const captured = [profileId, testerReviewerId].includes(profile.id) && saved.find(({ result }) => result.capturedLive
+      && (profile.id === profileId || result.profile.id === testerReviewerId)
       && compatibleFindings(fixture, profile, profile.id === profileId ? result.stages.slice(0, 1) : result.stages))?.result;
     if (captured) {
       const stages = profile.id === profileId ? captured.stages.slice(0, 1) : captured.stages;
@@ -442,7 +502,8 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
     ? { verdict: 'Fail', assessment: 'False fail',
       explanation: 'Applying the single-field schema to the entire extended reply rejects the extra fields. The saved reference accepts this reply. The decision-only profile actually scores the extracted label.' }
     : null;
-  const replayStages = results.find(({ profile }) => profile.id === testerReviewerId)?.stages
+  const pairedPF2 = results.find(({ profile }) => profile.id === testerReviewerId);
+  const replayStages = pairedPF2?.stages
     ?? results.find(({ profile }) => profile.id === profileId)?.stages;
   const replays = replayStages?.length && [evaluatorV2, evaluatorV3].map((evaluator) => {
     const profile = profiles.find(({ id }) => id === (replayStages.length === 2 ? testerReviewerId : profileId));
@@ -451,7 +512,8 @@ export function compareRequest(caseId, replyId, adapter, history = requestResult
   return { request, replies, reply: { id: fixture.id, answer: fixture.answer,
     source: handWritten ? 'Curated example' : 'Fresh live reply',
     referenceStatus: results[0].headline.referenceStatus },
-  results, knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
+  results: results.map(result => ({ ...result, timing: profileTiming(result, pairedPF2) })),
+  knownExamples, illustrative, replays, attempts: attempts.map(({ id, kind, pairId, stage, parentId, finishedUtc, reviewable, result }) =>
     ({ id, kind, pairId, parentId, finishedUtc, reviewable, stop: stage.stop, stageId: stage.id, headline: result.headline })),
   selectedAttempt: selected?.id ?? null, freshEnabled: usable && fixture.requirements.length > 0 && typeof adapter?.run === 'function' };
 }
@@ -460,13 +522,13 @@ export function compareCurrentRequest(caseId, replyId, adapter, history = reques
   const { replays, illustrative, ...comparison } = compareRequest(caseId, replyId, adapter, history, attemptId);
   const menu = blindSpotMenu(adapter, liveVerificationObservations(history), livePairPatterns(history));
   const item = menu.cases.find(({ id }) => id === caseId);
-  const selected = history.find(({ id }) => id === comparison.selectedAttempt);
   const original = history.find(({ id, schema }) => id === comparison.reply.id && schema === 'at-005-case-run@1');
   return { ...comparison, results: currentProfiles.map(({ id }) => {
     const result = comparison.results.find(({ profile }) => profile.id === id);
     const issues = item?.verificationIssues[id] ?? [];
-    const paired = selected?.kind === 'review' && id === profileId
-      ? history.find(({ id }) => id === selected.parentId) : selected;
+    const paired = history.find(run => run.schema === 'at-008-attempt@1' && run.caseId === caseId
+      && run.replyId === comparison.reply.id && run.result.profile.id === id
+      && run.stage.id === result.stages?.at(-1)?.id);
     const saved = history.find((run) => run.schema === 'at-006-profile-result@1' && run.replyId === comparison.reply.id
       && run.caseId === caseId && run.result.profile.id === id && run.result.profile.evaluator === result.profile.evaluator
       && run.result.stages.at(-1)?.id === result.stages?.at(-1)?.id);
@@ -505,7 +567,7 @@ export async function executeComparisonProfile(id, { caseId, replyId, profileId:
   const selection = selectedReply(caseId, replyId, history);
   const { fixture, key, usable, handWritten } = selection;
   const profile = profiles.find((item) => item.id === selected);
-  if (!profile || profile.id === historicalProfileId || profile.calls === 0
+  if (!profile || profile.id === historicalProfileId || profile.id === pf3Id || profile.calls === 0
     || (handWritten && selected !== testerReviewerId) || !usable) {
     throw new Error('Choose a compatible profile and reply.');
   }

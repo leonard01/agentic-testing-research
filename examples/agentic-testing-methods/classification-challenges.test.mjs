@@ -3,6 +3,8 @@ import test from 'node:test';
 import { challengeFixtures, challenges } from './classification-challenges.mjs';
 import { challengeReport } from './classification-challenge-report.mjs';
 import { bundledComparisons, compareCurrentRequest, livePairPatterns } from './request-comparison.mjs';
+import { pf3Id } from './pf3.mjs';
+import { testerReviewerId } from './tester-reviewer.mjs';
 import { evaluatorV3, makeTestingRequest } from './testing-profile.mjs';
 
 test('every Classification probe has matched valid and defective variants and frozen live evidence', () => {
@@ -17,7 +19,7 @@ test('every Classification probe has matched valid and defective variants and fr
     const field = a.requirements[0].field;
     assert.deepEqual(variants.map(f => f.reference[field].status).sort(), ['FAIL', 'PASS']);
     for (const f of variants) {
-      const records = archive.filter(r => r.caseId === caseId && r.replyId === f.id);
+      const records = archive.filter(r => r.caseId === caseId && r.replyId === f.id && r.result.profile.id === testerReviewerId);
       assert.equal(records.length, 1, f.id);
       const { stages, profile, dispatched } = records[0].result;
       assert.equal(profile.evaluator, evaluatorV3);
@@ -75,7 +77,7 @@ test('archive replay leaves the matched control intact and cannot increase the c
   assert.equal(patterns.patterns.filter(p => p.replyId === 'calendar-a').length, 1);
   assert.equal(patterns.patterns.filter(p => p.replyId === 'exchange-b').length, 1);
   for (const result of compareCurrentRequest('exchange-clock', 'exchange-a', null, archive).results.slice(1)) {
-    assert.equal(result.knownFailure.replyId, 'exchange-b');
+    assert.equal(result.knownFailure?.replyId, result.profile.id === pf3Id ? undefined : 'exchange-b');
     assert.equal(result.headline.assessment, 'Matches reviewed outcome');
     assert.equal(result.source, 'Captured live');
     assert.equal(result.dispatched, 0);
