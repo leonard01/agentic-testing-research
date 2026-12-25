@@ -44,3 +44,13 @@ Instruction settings, data ambiguity, conversation depth and other [case attribu
 Reassess when the case, requirements, reference, profile or evaluator changes. If an improved PF1 now meets the criteria while PF0 remains inadequate, a case previously at Level 3 becomes Level 2. Keep the previous classification, versions, evidence and reason for the change in history. A single later pass cannot erase a verification issue.
 
 When changing the UI, reports, exports, case generation or review logic, check that all of them use the same definition, display uncertainty and preserve prior results. Include regression checks for a single correction, a shared miss, a reviewer regression, a scoring defect and a change of minimum after a revision.
+
+## Record a confirmation plan
+
+Use **Download complexity evidence** in Run tests or Request results to see the scope revision, reply revisions, trial identifiers and verifier revisions. The local UI reads an optional `.agentic-testing-local/case-complexity-plans.json` next to the runs directory. Keep that file local. It contains an array of plans in revision order. Append a plan when the contract or acceptable criteria change. The latest entry for that case is used in the current view. Earlier plans and decisions saved with completed assessments remain available.
+
+Each plan records the `caseId`, `scopeRevision`, `frozenUtc`, `profileRevisions` keyed by `PF0`, `PF1` and `PF2`, and `criteria`. Set `minTrialsPerReply`, `minFailuresToRuleOut`, `maxErrorsPerReply` and `maxUnresolvedPerReply` before collecting confirmation results. The deterministic PF0 assessment uses one unique replay per frozen control. PF1 and PF2 use independent calls and PF2 requires distinct, linked PF1 parents.
+
+Add `controls` with `replyId`, the exported reply `revision`, `judgments` keyed by `decision` and every required field, and an `adjudication` object with `status` set to `Independent` and an `evidence` reference to the adjudication record. Provide a matched valid and defective reply for each required check. The confirmation plan stays outside subject and tester prompts.
+
+The archived discovery and demonstration cases have no qualifying confirmation plan. Their saved findings remain available, and their current complexity is **Unconfirmed**.

@@ -113,10 +113,12 @@
           <fieldset class="case-levels" aria-describedby="case-level-description">
             <legend>Complexity level</legend>
             <div class="case-level-options">
+              <label><input type="radio" name="case-complexity" value="unconfirmed" checked> Unconfirmed</label>
               <label><input type="radio" name="case-complexity" value="1"> Level 1</label>
-              <label><input type="radio" name="case-complexity" value="2" checked> Level 2</label>
+              <label><input type="radio" name="case-complexity" value="2"> Level 2</label>
               <label><input type="radio" name="case-complexity" value="3"> Level 3</label>
               <label><input type="radio" name="case-complexity" value="4"> Level 4</label>
+              <label><input type="radio" name="case-complexity" value="lower-bound"> Level 4 or higher</label>
             </div>
             <p class="muted" id="case-level-description" role="status"></p>
           </fieldset>
@@ -131,6 +133,7 @@
           <select id="blind-spot-case" disabled><option value="">Select a testing profile first</option></select>
           <p class="muted" data-case-request hidden></p>
           <p class="muted" data-case-known-gap hidden></p>
+          <div data-case-complexity></div>
           <div class="muted" data-case-patterns></div>
         </div>
         <div>
@@ -176,13 +179,17 @@
         <h3>Case levels</h3>
         <dl>
           <dt>Level 1<span data-help-case-level="1"></span></dt>
-          <dd>Baseline cases with no confirmed verification failures in the current profiles.</dd>
+          <dd>PF0 reliably verifies the required checks and matched controls.</dd>
           <dt>Level 2<span data-help-case-level="2"></span></dt>
-          <dd>Cases with a known false verdict, such as PF0 accepting the right label when the reply cites the wrong order.</dd>
+          <dd>PF1 reliably verifies the case and PF0 falls short.</dd>
           <dt>Level 3<span data-help-case-level="3"></span></dt>
-          <dd>PF1 gives a wrong verdict. The scripted refund example demonstrates PF2 catching a missed guarantee. A repeatable live improvement requires two independent pairs that correct the same error without introducing a new one.</dd>
+          <dd>PF2 reliably verifies the case and corrects a repeated PF1 error in at least two independent clean pairs on the same reply.</dd>
           <dt>Level 4<span data-help-case-level="4"></span></dt>
-          <dd>PF0, PF1, and PF2 all give a wrong verdict on the same reply. The unknown-delivery-date example has a captured live pair for PF1 and PF2.</dd>
+          <dd>PF3 reliably verifies the case and all simpler profiles fall short. PF3 is proposed.</dd>
+          <dt>Level 4 or higher<span data-help-case-level="lower-bound"></span></dt>
+          <dd>PF0 through PF2 are demonstrably insufficient. The reliable minimum is still unknown.</dd>
+          <dt>Unconfirmed<span data-help-case-level="unconfirmed"></span></dt>
+          <dd>The evidence does not yet establish the minimum. These cases are available to run.</dd>
         </dl>
         <p>Every profile shows the same case list at each level. A case’s failure label reflects results from the selected profile.</p>
       </section>

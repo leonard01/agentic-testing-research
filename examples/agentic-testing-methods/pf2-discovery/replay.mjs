@@ -4,6 +4,7 @@ import { discoveryCases, discoveryFixtures } from './fixtures.mjs';
 import captures from './observations.json' with { type: 'json' };
 import { evaluatorV3, evaluateSavedReply, makeTestingRequest } from '../testing-profile.mjs';
 import { assessTesterReview, makeReviewerRequest } from '../tester-reviewer.mjs';
+import { classifyCaseComplexity } from '../case-complexity.mjs';
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fixtures = new Map(discoveryFixtures.map(f => [f.id, f]));
@@ -68,6 +69,18 @@ export function discoveryReport() {
   const complete = new Set(rows.filter(r => r.complete).map(r => r.replyId));
   const stages = trials.flatMap(t => t.stages);
   const groups = [...new Set(trials.map(t => t.transportTimeoutMs))];
+  const caseComplexity = discoveryCases.map((item) => {
+    const saved = discoveryFixtures.filter((fixture) => item.variants.some(({ id }) => fixture.id === id));
+    const scope = { caseId: item.id ?? item.family, revision: digest(saved.map(({ input, requirements }) => [input, requirements])),
+      fields: ['decision', ...saved[0].requirements.map(({ field }) => field)],
+      replies: saved.map(({ id, input, answer }) => ({ id, revision: digest([input, answer]) })) };
+    const profiles = [0, 1, 2].map((index) => ({ id: 'PF' + index, evaluator: index ? evaluatorV3 : 'Decision only',
+      supported: index ? scope.fields : ['decision'] }));
+    return classifyCaseComplexity({ scope, profiles, trials: rows.filter(({ replyId }) => saved.some(({ id }) => id === replyId))
+      .map((row) => ({ id: 'Discovery trial ' + row.trial, replyId: row.replyId, profileId: 'PF2', source: 'Captured live',
+        exclusion: 'Discovery capture with provisional reference', verdict: row.pf2, checks: { [row.field]: row.pf2 },
+        rawChecks: { [row.field]: row.reviewer } })) });
+  });
   return {
     sourceRevision: captures.sourceRevision, evaluator: captures.evaluator, replayCalls: 0,
     cases: discoveryCases.length, replies: discoveryFixtures.length,
@@ -78,7 +91,7 @@ export function discoveryReport() {
       const matches = t => t.transportTimeoutMs === transportTimeoutMs;
       return { transportTimeoutMs, ...summarize(rows.filter(matches), trials.filter(matches).flatMap(t => t.stages)) };
     }),
-    total: summarize(rows, stages), rows,
+    total: summarize(rows, stages), rows, caseComplexity,
   };
 }
 
@@ -86,7 +99,8 @@ if (import.meta.main) {
   const report = discoveryReport();
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
   else {
-    const { rows, ...summary } = report;
+    const { rows, caseComplexity, ...summary } = report;
+    summary.complexity = { unconfirmed: caseComplexity.filter(({ state }) => state === 'Unconfirmed').length };
     console.log(JSON.stringify(summary, null, 2));
     console.table(rows.filter(r => r.result !== 'Match'), ['trial', 'replyId', 'tester', 'reviewer', 'result']);
   }

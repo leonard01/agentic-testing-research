@@ -1,6 +1,6 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { limitCaseOptions } from './case-options.mjs';
-import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
+import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function el(tag, text, className) {
@@ -200,8 +200,11 @@ export async function mountRequestResults(root, nonce) {
     if (!suite.open || container.hasChildNodes()) return;
     container.textContent = 'Loading the scripted replay summary…';
     try {
-      const { summary, examples } = await jsonFetch('/api/request-results/summary');
+      const { summary, examples, caseComplexity } = await jsonFetch('/api/request-results/summary');
       container.replaceChildren(el('p', 'Saved replies and scripted tester findings · Zero live calls', 'muted'));
+      const classifications = details('Case complexity evidence');
+      for (const report of caseComplexity) classifications.append(el('h3', report.caseId.replaceAll('-', ' ')), caseComplexityDetails(report));
+      container.append(classifications);
       for (const profile of menu.profiles) {
         const values = summary[profile.id];
         const block = details(profile.label, el('p', values.completed + '/' + values.replies + ' replies scored · '
@@ -265,6 +268,7 @@ export async function mountRequestResults(root, nonce) {
       const evidence = el('section', undefined, 'panel');
       evidence.append(el('h2', comparison.request.title), el('p', input.request), el('p', agent.label + ' · ' + agent.id
         + ' · ' + agent.version + ' · ' + responseType, 'muted'));
+      evidence.append(caseComplexityDetails(comparison.caseComplexity));
       const pair = el('div', undefined, 'request-evidence');
       pair.append(details('Instructions, policy and records', el('pre', JSON.stringify(input, null, 2))),
         el('div'));

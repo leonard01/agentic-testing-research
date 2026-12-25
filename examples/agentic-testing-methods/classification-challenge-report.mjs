@@ -1,5 +1,5 @@
 import { challenges } from './classification-challenges.mjs';
-import { bundledComparisons } from './request-comparison.mjs';
+import { bundledComparisons, caseComplexityReport } from './request-comparison.mjs';
 
 // Use only the saved pairs. Extra trials in a local UI must not change this experiment.
 export function challengeReport() {
@@ -46,7 +46,8 @@ export function challengeReport() {
     }
   }
   return { mode: 'Captured live assessments of authored replies', replayCalls: 0,
-    cases: challenges.length, replies: rows.length, pf1: tester, pf2IncrementalReview: reviewer, rows };
+    cases: challenges.length, replies: rows.length, pf1: tester, pf2IncrementalReview: reviewer, rows,
+    caseComplexity: challenges.map(({ caseId }) => caseComplexityReport(caseId, saved, [])) };
 }
 
 if (import.meta.main) console.log(JSON.stringify(challengeReport(), null, 2));
