@@ -2,11 +2,29 @@ import { bundledComparisons } from './request-comparison.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
 import { assessPF3, pf3Id } from './pf3.mjs';
 import { comparisonAdditions } from './testing-profile-fixtures.mjs';
+import { profileId } from './testing-profile.mjs';
 
 function cost(stages) {
   const totals = stages.map(s => s.usage?.total).filter(Number.isSafeInteger);
   return { calls: stages.length, reportedTokens: totals.reduce((sum, n) => sum + n, 0),
     unknownUsage: stages.length - totals.length, elapsedMs: stages.reduce((sum, s) => sum + s.elapsedMs, 0) };
+}
+
+// Compare standalone costs on the same replies. A reused PF1 stage counts once
+// in each workflow. Calculate changes before rounding the per-reply averages.
+export function profileTokenEstimates({ replies, pf1, pf2, pf3 }) {
+  const total = row => replies > 0 && row?.unknownUsage === 0 && row.calls >= replies
+    && Number.isSafeInteger(row.reportedTokens) && row.reportedTokens >= 0 ? row.reportedTokens : null;
+  const profiles = { 'decision-only': { name: 'PF0', average: 0, comparedTo: null, changePercent: null } };
+  let previous = null;
+  for (const [id, name, row] of [[profileId, 'PF1', pf1], [testerReviewerId, 'PF2', pf2], [pf3Id, 'PF3', pf3]]) {
+    const tokens = total(row);
+    const change = tokens !== null && previous?.tokens > 0 ? (tokens - previous.tokens) * 100 / previous.tokens : null;
+    profiles[id] = { name, average: tokens === null ? null : Math.round(tokens / replies),
+      comparedTo: previous?.name ?? null, changePercent: change === null ? null : Number(change.toFixed(1)) };
+    previous = { name, tokens };
+  }
+  return { replies, profiles };
 }
 
 export function pf3Report() {
@@ -50,8 +68,9 @@ export function pf3Report() {
       tokens: { first: first.usage?.total, review: parent.result.stages[1].usage?.total,
         independent: second.usage?.total, reconciliation: resolution?.usage?.total } };
   });
-  return { replayCalls: 0, rows, controls, matched: { replies: pf1.length, pf1: cost(pf1), pf2: cost(pf2),
-    originalPF3: cost(original), pf3: cost(pf3) }, newCalls: cost([...extra, ...interrupted]), interrupted: cost(interrupted) };
+  const matched = { replies: pf1.length, pf1: cost(pf1), pf2: cost(pf2), originalPF3: cost(original), pf3: cost(pf3) };
+  return { replayCalls: 0, rows, controls, matched, tokenEstimates: profileTokenEstimates(matched),
+    newCalls: cost([...extra, ...interrupted]), interrupted: cost(interrupted) };
 }
 
 if (import.meta.main) {
@@ -63,6 +82,7 @@ if (import.meta.main) {
       rescoredPF1: c.rescoredPF1, rescoredPF2: c.rescoredPF2, rescoredOriginalPF3: c.rescoredOriginalPF3,
       revisedPF3: c.pf3,
     }))));
+    console.table(Object.values(report.tokenEstimates.profiles));
     console.log({ controls: report.controls, matched: report.matched, newCalls: report.newCalls, replayCalls: report.replayCalls });
   }
 }

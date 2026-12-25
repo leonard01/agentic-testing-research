@@ -62,6 +62,16 @@
     .run-fields label { display:block; font-weight:600; }
     .run-fields select { font:inherit; color:inherit; width:100%; padding:7px; margin:5px 0 11px;
       background:white; border:1px solid #a7bac9; border-radius:6px; }
+    .token-basis { margin:0 0 6px; }
+    .token-basis p { margin-top:6px; }
+    .token-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-bottom:8px; }
+    .token-indicator { background:#f1f5f8; color:#415d71; border:1px solid transparent; border-radius:6px;
+      padding:6px 2px; text-align:center; font-size:13px; line-height:1.5; font-variant-numeric:tabular-nums; }
+    .token-indicator strong { display:block; color:#195568; font-weight:650; }
+    .token-indicator[aria-current=true] { background:#e6f4f3; border-color:#2f867e; }
+    @media(max-width:1000px) and (min-width:701px), (max-width:510px) {
+      .token-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
     .case-levels { margin:0 0 10px; }
     .case-level-options { display:flex; flex-wrap:wrap; gap:8px 16px; margin:4px 0; }
     .case-level-options label { display:inline-flex; align-items:center; gap:4px; font-weight:500; }
@@ -119,6 +129,7 @@
         <div>
           <label for="blind-spot-profile">Testing profile</label>
           <select id="blind-spot-profile" disabled><option value="">Select a testing profile</option></select>
+          <div class="token-grid" data-token-grid></div>
           <p class="muted" data-profile-description hidden></p>
         </div>
         <div>

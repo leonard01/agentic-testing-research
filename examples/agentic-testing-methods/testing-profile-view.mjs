@@ -1,5 +1,6 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
+import { tokenBasis, tokenIndicator } from './profile-token-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function element(tag, content, className) {
@@ -202,6 +203,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   let busy = false;
 
   profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
+  const estimates = by('[data-token-grid]');
+  estimates.before(tokenBasis(menu.tokenEstimates));
+  for (const { id } of menu.profiles) {
+    const estimate = menu.tokenEstimates.profiles[id];
+    if (!estimate) continue;
+    const indicator = tokenIndicator(estimate, true);
+    indicator.dataset.profile = id;
+    estimates.append(indicator);
+  }
   source.options[1].disabled = !menu.liveEnabled;
   by('[data-live-unavailable]').hidden = menu.liveEnabled;
   const chosenCase = () => menu.cases.find(({ id }) => id === choose.value);
@@ -267,6 +277,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
     by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item?.caseComplexity));
+    for (const indicator of estimates.children) {
+      indicator.setAttribute('aria-current', String(indicator.dataset.profile === profile.value));
+    }
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {

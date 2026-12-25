@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { createUiServer } from './ui-server.mjs';
 import test from 'node:test';
 import { compareCurrentRequest, executeFreshAttempt, livePairPatterns } from './request-comparison.mjs';
 import { pf3Id } from './pf3.mjs';
 import { runBlindSpotWorkflow } from './blind-spot-workflow.mjs';
-import { pf3Report } from './pf3-report.mjs';
+import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
+import { tokenChange } from './profile-token-view.mjs';
 import { resultReviewTarget } from './result-verification.mjs';
 
 const pick = { caseId: 'clarification-and-review', replyId: 'useful-question-guaranteed-refund' };
@@ -129,6 +132,44 @@ test('both PF3 paths share a profile revision and the result review agent can co
   const paths = await Promise.all([branch(makeAdapter(['PASS','FAIL'], ['PASS','FAIL'])),
     branch(makeAdapter(['PASS','PASS'], ['PASS','FAIL'], ['FAIL']))]);
   assert.equal(resultReviewTarget(paths[0].pf3).configuration, resultReviewTarget(paths[1].pf3).configuration);
+});
+
+test('profile estimates use standalone totals for the same completed replies, including conditional calls', () => {
+  const { tokenEstimates } = pf3Report();
+  const profiles = Object.values(tokenEstimates.profiles);
+  assert.equal(tokenEstimates.replies, 9);
+  assert.deepEqual(profiles.map(row => row.average), [0, 1303, 3161, 3655]);
+  assert.deepEqual(profiles.map(tokenChange), ['No model', 'Baseline', '+142.6% vs PF1', '+15.6% vs PF2']);
+});
+
+test('both profile menus provide the same estimates without a live adapter', async t => {
+  const server = createUiServer();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const expected = pf3Report().tokenEstimates;
+  for (const path of ['/api/blind-spots', '/api/request-results']) {
+    const { profiles, tokenEstimates } = await (await fetch(origin + path)).json();
+    assert.deepEqual(tokenEstimates, expected);
+    assert.deepEqual(profiles.map(({ id }) => tokenEstimates.profiles[id].name), ['PF0', 'PF1', 'PF2', 'PF3']);
+  }
+  assert.equal((await fetch(origin + '/profile-token-view.mjs')).status, 200);
+});
+
+test('token comparisons preserve missing usage, zero baselines and decreases', () => {
+  const cost = (reportedTokens, unknownUsage = 0) => ({ reportedTokens, unknownUsage, calls: 10 });
+  const estimates = (pf1, pf2, pf3, replies = 3) =>
+    Object.values(profileTokenEstimates({ replies, pf1, pf2, pf3 }).profiles);
+  const incomplete = estimates(cost(90), cost(140, 1), cost(200));
+  assert.equal(incomplete[2].average, null);
+  assert.equal(tokenChange(incomplete[2]), 'No estimate');
+  assert.equal(tokenChange(incomplete[3]), 'No comparison');
+  const zero = estimates(cost(0), cost(101), cost(85));
+  assert.equal(zero[2].changePercent, null);
+  assert.equal(tokenChange(zero[3]), '-15.8% vs PF2');
+  const empty = estimates(cost(0), cost(0), cost(0), 0);
+  assert.ok(empty.slice(1).every(row => row.average === null && row.changePercent === null));
 });
 
 test('PF3 pilot replays the original PF1 stage, separates overrides and counts incremental usage', () => {

@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { pf3Report } from './pf3-report.mjs';
 import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ const classificationPage = readFileSync(new URL('./classification.html', import.
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
-  'verification-issues-view.mjs'].map((name) =>
+  'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -62,6 +63,7 @@ async function parseBody(request) {
 
 export function createUiServer({ adapter, classificationAdapter, reviewAdapter, execute = executeUiRun, instanceToken,
   issueStore = createVerificationIssueStore(new URL('../verification-issues/', runDirectory)) } = {}) {
+  const { tokenEstimates } = pf3Report();
   const allowLive = typeof adapter?.complete === 'function';
   const allowLiveClassification = typeof classificationAdapter?.compare === 'function';
   const resultReviewEnabled = typeof reviewAdapter?.run === 'function';
@@ -176,7 +178,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const history = requestResultArchive();
         const menu = blindSpotMenu(classificationAdapter, liveVerificationObservations(history), livePairPatterns(history));
         const issues = issueStore.records();
-        json(response, 200, { ...menu, complexityGroups: complexityGroups(menu.profiles.length), cases: menu.cases.map((item) => ({
+        json(response, 200, { ...menu, tokenEstimates, complexityGroups: complexityGroups(menu.profiles.length), cases: menu.cases.map((item) => ({
           ...item, caseComplexity: caseDecision(item.id, history, item, issues),
         })), resultReviewEnabled, calibrationLink });
       } catch (error) {
@@ -211,7 +213,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results') {
-      json(response, 200, { ...requestComparisonMenu(), resultReviewEnabled, calibrationLink: calibrationRequestLink });
+      json(response, 200, { ...requestComparisonMenu(), tokenEstimates, resultReviewEnabled, calibrationLink: calibrationRequestLink });
       return;
     }
     if (request.method === 'GET' && path === '/api/request-results/controls') {

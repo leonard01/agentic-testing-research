@@ -1,4 +1,5 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { tokenBasis, tokenIndicator } from './profile-token-view.mjs';
 import { limitCaseOptions } from './case-options.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
@@ -36,10 +37,11 @@ function verdictText(label, verdict) {
   return el('p', label + ' · ' + (verdict?.status ?? 'Unavailable') + (verdict?.reason ? ' · ' + verdict.reason : '') + evidence);
 }
 
-function profileCard(result, comparison, change, reviewOptions) {
+function profileCard(result, comparison, estimate, change, reviewOptions) {
   const { profile } = result;
   const card = el('article', undefined, 'panel');
   card.append(el('h3', profile.label));
+  if (estimate) card.append(tokenIndicator(estimate));
   if (result.state !== 'complete') card.append(el('p', (result.state === 'unsupported' ? 'Unsupported' : 'Unrun') + ' · ' + result.reason));
   if (result.state !== 'complete') {
     card.append(headlineFields(result, comparison));
@@ -334,13 +336,14 @@ export async function mountRequestResults(root, nonce) {
       }
       if (comparison.calibration) evidence.append(el('p', comparison.calibration + ' · Zero live calls', 'muted'));
       const cards = el('div', undefined, 'profiles');
-      cards.append(...comparison.results.map((result) => profileCard(result, comparison, comparison.calibration ? undefined : async (change) => {
+      cards.append(...comparison.results.map((result) => profileCard(result, comparison,
+        menu.tokenEstimates.profiles[result.profile.id], comparison.calibration ? undefined : async (change) => {
         await saveVerificationIssue(nonce, { caseId: comparison.request.caseId, replyId: comparison.reply.id,
           profileId: result.profile.id, attemptId: comparison.selectedAttempt ?? undefined }, change);
         await load(comparison.reply.id, comparison.selectedAttempt);
       }, { caseId: comparison.request.caseId, nonce: menu.resultReviewEnabled ? nonce : undefined, perCallLimit: menu.perCallLimit,
         refresh: () => load(comparison.reply.id, comparison.selectedAttempt) })));
-      results.replaceChildren(evidence, cards);
+      results.replaceChildren(evidence, tokenBasis(menu.tokenEstimates), cards);
       results.append(onePageReport(comparison));
       const trials = el('section', undefined, 'panel');
       trials.append(el('h2', 'Paired assessments'),
