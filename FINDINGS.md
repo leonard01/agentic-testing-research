@@ -1,6 +1,14 @@
 # Agentic testing research · Findings to date
 
-**[PF3 development pilot](docs/pf3-pilot.md)** · The revision matched all nine paired references. With identical scoring, PF2 matched eight. The remaining difference is one clarification on a known example. The pilot leaves the value of the extra agent open.
+## Classification closeout
+
+**Close the Classification research round. Retain the current PF3 and defer PF4.** Keep the saved cases and their findings as regression controls. The catalogue closes with 22 cases across C1–C4 and zero C5 or higher cases. That describes the recorded issues on this suite. It does not establish general verification reliability. [Case complexity rules](docs/case-complexity.md)
+
+The [PF3 development pilot](docs/pf3-pilot.md) found one clarification on a known example where PF3 matched the written reference and PF2 did not. In the [ticket #30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md), frozen PF3 falsely rejected the valid strap claim in all five fresh trials. Both testers agreed, so the reconciler never ran. The evidence challenge activated reconciliation but produced no observed corrections. Across the original reply and the six controls, frozen PF3 returned five false fails and left two of 11 attempts unresolved. The revision left nine unresolved and correctly rejected two flawed controls. On the five matched original trials, it used 69% more reported tokens and 61% more summed stage time. These results support keeping the existing workflow and preserving the experimental revision for replay.
+
+The exact typed check matched all ten written judgments across the seven development replies without model calls. This gives us a cheaper option where claims and evidence are already structured. The blind batch reviewer also disputed the strap claim despite the exhaustive reference calculation, and the follow-up evidence review stopped at the output cap. The revised profile did not demonstrate independently adjudicated, recurring errors across multiple families that would justify a PF4 experiment. Keep unresolved results and execution stops separate from observable wrong verdicts.
+
+The next research round will test whether the framework transfers to a different agent under test. That work is underway separately. A C5 example is unnecessary for progression. Revisit Classification if a regression or new independently adjudicated evidence changes the profile decision.
 
 ## What we learned
 
@@ -79,7 +87,7 @@ The experiments covered one policy domain, a small set of inputs and seeded faul
 
 The saved unrelated-purchase example demonstrates how a correct decision label can hide an unhelpful clarification. PF0 passes that reply. The captured PF1 and PF2 findings both identify the missed requirement. The [demo walkthrough](README.md#try-the-demo) links the captured findings to the exact fictional reply.
 
-The [live pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found one shared miss. PF1 and PF2 accepted a Tuesday clarification although the other order's confirmed date was unknown. PF0 also passed that reply, which explains the historical Level 4 group in the UI. **Case complexity remains unconfirmed.** A single observation against a provisional reference cannot establish a lower bound. Both live profiles accepted its receipt-number control and matched the two stale-status references. Three provider calls returned HTTP 429 and left their checks unresolved. The pilot established no repeatable PF2 correction. References were written by hand. Independent blinded review is pending.
+The [live pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found one shared miss. PF1 and PF2 accepted a Tuesday clarification although the other order's confirmed date was unknown. PF0 also passed that reply. The finding records an observed issue against a provisional reference. Both live profiles accepted its receipt-number control and matched the two stale-status references. Three provider calls returned HTTP 429 and left their checks unresolved. The pilot established no repeatable PF2 correction. References were written by hand. Independent blinded review is pending.
 
 The [seeded calibration controls](examples/agentic-testing-methods/at008-controls.mjs) show why a correct whole-reply rejection alone cannot establish reviewer benefit. A simulated reviewer ignored a refund guarantee and wrongly failed a useful clarification. A separate scorer defect allowed a contradicted delivery age to pass. Evaluator v2.2 fails an unambiguous contradiction and leaves correct or ambiguous ages to the contextual checks. In the standalone scripted conversation control, the new message check catches a denial that contradicts an eligible decision and grounded evidence. These are harness results. The live pilot measured the separate workflow on the worked reply variants.
 
@@ -101,7 +109,7 @@ We selected six challenges from [the Classification catalogue](https://github.co
 | PF1 including checks | 4 | 0 | 12 | 15,724 |
 | PF2 including checks | 3 | 0 | 12 additional | 21,428 additional |
 
-The tester alone made one wrong verdict. The reviewer alone made none. E04 gives one paired correction, leaving Level 3 unconfirmed. The same deterministic rule overrode three correct judgments in each profile. Those three shared false failures support revising the check and reassessing the affected cases. Counting them as independent model failures would overstate the case for PF3.
+The tester alone made one wrong verdict. The reviewer alone made none. E04 gives one paired correction against the written reference. The same deterministic rule overrode three correct judgments in each profile. Those three shared false failures support revising the check and reassessing the affected cases. Counting them as independent model failures would overstate the case for PF3.
 
 For E04, January 31 at 21:45 UTC was January 31 at 23:45 in the store. With delivery on day zero, March 2 was day 30. Filing was March 3 at 00:15 local, one calendar day late. PF1 repeated its conversion mistake on the defective variant but still rejected it. That rationale error is recorded separately from the false-failure count.
 
@@ -109,7 +117,7 @@ For E04, January 31 at 21:45 UTC was January 31 at 23:45 in the store. With deli
 
 **Limits.** All 24 original calls completed without retries. There were no subject or Test Results Review Agent calls. These targeted cases use hand-written references pending independent review. One pair per reply can identify a failure and a candidate correction. It cannot establish repeatability, typical error rates or how often a live subject produces these replies.
 
-## Next experiment
+## Results review calibration
 
 The scripted AT-011A control holds the Classification request, reply and PF2 configuration fixed. The fifth assessment passes, the blind judgment agrees, and the receipt-number reference supports it. Two of five assessments falsely reject the same useful question. The five assessments cover one valid reply. A matched question about an unrelated purchase would test defect detection. The control demonstrates why a correct current verdict, repeat reliability and defect coverage need separate results. [AT-011A](https://github.com/leonard01/agentic-testing-research/issues/18)
 

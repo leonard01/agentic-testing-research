@@ -34,7 +34,7 @@ Frozen PF3 matched all four non-refund controls. The revised workflow correctly 
 
 Across the five original and six control attempts, frozen PF3 produced five false fails and left two replies unresolved. The revision produced no false passes or false fails and left nine replies unresolved. It activated reconciliation eight times and produced no observed correction. The baseline, retest and controls used 50 distinct completions and reported 223,854 tokens in total. This includes the shared PF1 calls once and excludes the separate results review and one output-budget recovery.
 
-**Decision:** retain the current PF3. The evidence challenge turns a known false fail into an abstention on the refund example and introduces abstentions on valid controls. Keep the exact typed check for the settings it can validate. The current evidence leaves progression and a PF4 experiment pending independent adjudication and an agreed held-out test.
+**Decision:** retain the current PF3 and close the Classification round. The evidence challenge leaves a known false fail unresolved on the refund example and introduces abstentions on valid controls. Keep the exact typed check for the settings it can validate. The next agent under test is a separate transfer experiment. Reconsider PF4 only if independent adjudication and an agreed held-out test provide new evidence. [Classification closeout](../../FINDINGS.md#classification-closeout)
 
 ## Separate results review and recovery
 
