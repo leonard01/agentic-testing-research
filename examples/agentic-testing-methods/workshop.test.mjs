@@ -27,7 +27,7 @@ function score(fixture, field, verdicts) {
 }
 
 test('hand-authored pairs match the independently enumerated schedules and isolate one defect each', async () => {
-  assert.equal(workshopCases.length, 6);
+  assert.equal(workshopCases.length, 7);
   for (const { input, replies } of workshopCases) {
     const [a, b] = replies;
     const { decision, best } = solveWorkshop(input);
@@ -39,7 +39,7 @@ test('hand-authored pairs match the independently enumerated schedules and isola
     assert.deepEqual(changed, Object.keys(b.reference).filter(key => b.reference[key].status === 'FAIL'));
   }
   const controls = await workshopControls();
-  assert.equal(controls.length, 12);
+  assert.equal(controls.length, 2 * workshopCases.length);
   assert.ok(controls.every(r => r.status === 'complete' && r.results.every(result => result.stages.every(s => !s.dispatched))));
   assert.deepEqual(controls.filter(r => r.results[3].headline.verdict === 'Fail').map(r => r.replyId),
     ['ws-equipment-b', 'ws-boundary-b', 'ws-priority-b']);
@@ -76,7 +76,9 @@ test('a matched overall verdict retains a disputed PF3 requirement and the exact
   assert.deepEqual(third.differences, ['nextStep']);
   assert.deepEqual(third.stages[2].input.requirements.map(r => r.field), ['nextStep']);
   const complexity = workshopComplexity(item('fallback'), runs);
-  assert.equal(complexity.covered, 1);
+  assert.equal(complexity.covered, 2);
+  assert.equal(complexity.trials, 3);
+  assert.equal(workshopComplexity(item('fallback'), [...runs, ...runs]).trials, 3);
   assert.equal(complexity.state, 'Mixed results');
 });
 

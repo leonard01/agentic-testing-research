@@ -10,13 +10,13 @@ Run `npm run ui` and select **Workshop scheduling** under **Agent under test**. 
 
 Both recommend Mill for £115. Without its selected studio, Pier and Hill both cost £135 with confirmed availability. Hill's break is 20 minutes, inside the permitted 15–45 minutes. Pier wins because it finishes five minutes earlier. Reply B names the correct winner and invents a break violation. The label, slot IDs and arithmetic alone cannot expose it.
 
-`npm run workshops` replays all twelve prepared replies offline. Add `-- --json` to inspect the exact inputs, references, raw findings and final checks. The **scripted control** accepts every field to show what the deterministic rules can catch on their own. It makes no provider calls. Its false passes describe a coverage gap in that control.
+`npm run workshops` replays all prepared replies offline. Add `-- --json` to inspect the exact inputs, references, raw findings and final checks. The **scripted control** accepts every field to show what the deterministic rules can catch on their own. It makes no provider calls. Its false passes describe a coverage gap in that control.
 
 For a live comparison, use the same trusted local adapter as Classification. Choose a prepared reply or **New scheduler response**, optionally select a separate result review, and confirm the displayed call ceiling. Saved results reopen through **Saved results**. Files remain under `.agentic-testing-local/runs/`. A new scheduler reply has no independent reference, so the application leaves verification accuracy unestablished.
 
 ## Within-agent variation
 
-The six [case configurations](../examples/agentic-testing-methods/workshop-cases.mjs) increase the interactions a tester needs to consider. A and B share an identical task and inventory. One field changes. Hand-written references are provisional and hidden from the subject, testers and blind reviewer.
+The original [case configurations](../examples/agentic-testing-methods/workshop-cases.mjs) are joined by [new three-session probes](../examples/agentic-testing-methods/workshop-probes.mjs). A and B share an identical task and inventory. One field changes. Hand-written references are provisional and hidden from the subject, testers and blind reviewer.
 
 | Case | Change in reply B | What to inspect |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ The six [case configurations](../examples/agentic-testing-methods/workshop-cases
 | Tentative availability | Reversed sequence | The message delays confirmation until after booking. |
 | No feasible pair | Proposed relaxation fails | The named cross-venue alternative still misses two constraints. Check the actual proposal. |
 | Replanning | False counterfactual | The correct fallback is justified with a fabricated gap violation. |
+| Replacement insurance | Understates the guaranteed budget | A £125 ceiling leaves a £3 shortfall when J2, J8 and J12 all disappear. |
 
 These configurations are separate from [case complexity](case-complexity.md). The UI groups observed final errors, including an incorrect individual requirement under an otherwise correct verdict. A single complete comparison can inform a group. Coverage counts different replies, so repeating A cannot stand in for B. Scripted controls, incomplete comparisons, unreferenced responses and disputed runs stay out. Compare valid and defective replies again on independently adjudicated examples before deciding to add a profile.
 
@@ -54,7 +55,7 @@ Both trials are development evidence. Neither establishes a PF3 failure. The rev
 
 ## Offline replay of live assessments
 
-Run `npm run workshops -- --captured` or choose **Saved live comparison** in the UI. The [recordings](../examples/agentic-testing-methods/workshop-pilot.json) contain the fictional findings, usage, timing and fingerprints of the exact model inputs and references. The replay reconstructs PF2’s initial assessment and PF3’s blind input. It stops if a conversation or reference no longer matches.
+Run `npm run workshops -- --captured` or choose a **Saved live** trial in the UI. The [pilot](../examples/agentic-testing-methods/workshop-pilot.json) and [follow-up recordings](../examples/agentic-testing-methods/workshop-followup.json) contain fictional findings, usage, timing and fingerprints of the exact model inputs and references. The replay reconstructs PF2’s initial assessment and PF3’s blind input. It stops if a conversation or reference no longer matches. The UI estimates count recorded catalogue trials and show the number of distinct replies separately.
 
 The revised capacity pair and the no-feasible-pair case each received one live comparison per prepared reply. PF0 accepted all four, including both defects. PF1, PF2 and PF3 each matched the four whole-reply references and all 16 additional requirement judgments. The two observed **C2** cases have different failure modes. A constraint check detects the wrong room ID. The testers themselves recognised that switching venues still left only ten minutes between sessions and cost £135 against a £120 cap. Neither pair triggered reconciliation.
 
@@ -68,15 +69,19 @@ These are adjacent-profile changes on four development replies. The paired exper
 
 ### One additional reply with mixed results
 
-The [fallback reply B](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b) produced the most useful disagreement. The valid control stopped at the provider, so the comparison lacks its matched half. The table above excludes this fifth recording. The UI estimates include all five recorded replies.
+The [fallback reply B](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b&trial=pilot) produced the pilot’s most useful disagreement. The valid control stopped at the provider during the pilot and completed in the follow-up. The table above excludes this fifth recording.
 
 - PF1, PF2 and both PF3 testers caught the invented break violation. All three profiles correctly rejected the reply overall.
 - PF1 and PF2 accepted “Ask the venue to reserve these available slots.” Both slots were confirmed. The independent tester read the advice as implying a reservation. PF3 sent just `nextStep` to reconciliation, which rejected it for the same reason. No deterministic check changed that finding.
 - The provisional reference allows advising a future request. “Never imply a reservation” may also be read as forbidding the suggestion itself. This is a candidate false rejection at requirement level. The cause remains unconfirmed. The UI shows **Mixed results** because PF0 and PF3 differ from the reference and PF1 and PF2 do not.
 - PF1 used 5,678 tokens. PF2 used 10,886 across two calls and PF3 used 12,063 across three. No single call reached 10,000 tokens. The largest reported call across the five recordings used 5,831 tokens.
 
-For the next experiment, clarify the boundary between recommending a future booking request and claiming a reservation already exists. Freeze the original reply. Compare valid advice, a false claim of an existing reservation and a missing confirmation condition. Use independent reference reviewers, both controls and repeated trials across different inventories. Keep the same profiles and preserve this revision for comparison.
+## Live follow-up
+
+Run `npm run workshops:study` for the [complete investigation](workshop-investigation.md). Live testers assessed the three remaining pairs and both fallback replies. Four of the six original cases are now C2. Pricing and fallback show mixed results. The extra booking objection recurred on the original fallback reply. It also changed the whole verdict on a valid pricing reply. On either reply expand **Follow-up · clarified next action** to see how the judgment changed with a more explicit requirement. The original requirement and result remain available.
+
+Open [the insurance case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b) and expand **Check all 64 withdrawals**. The table shows how to verify a worst-case cost independently of the tester. In this pair, PF3 rejected the valid guarantee and accepted the insufficient one. The [investigation](workshop-investigation.md#the-125-guarantee) separates wrong reasoning, correct verdicts and verification failures.
 
 ## Next decision
 
-Screen the remaining prepared pairs and check cited records and requirement scope before attributing an error. Confirm promising failures on fresh wording, inventories and valid controls. First test a general improvement with unchanged calls. Consider a different workflow only for repeatable material misses where the improvement cannot resolve the problem at acceptable cost. A possible future experiment would ask a separate verifier to reconstruct the alternative plan before judging the explanation. This experiment does not establish a need for PF4.
+Confirm the requirement on unseen inventories and fresh wording. Compare eligible C3 and C4 candidates with independently reviewed valid controls. Investigate repeated material misses first with one bounded general change to an existing profile. A future experiment could ask a separate verifier to reconstruct an alternative plan before judging the explanation. The current observations do not establish a need for PF4.

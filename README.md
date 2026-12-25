@@ -6,9 +6,9 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
-**New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on six matched pairs, from one room to replanning after a cancellation. Run `npm run workshops` for the offline controls.
+**New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
 
-Replay the saved workshop comparisons with `npm run workshops -- --captured`. The first two matched pairs exposed PF0 misses. PF1, PF2 and PF3 agreed with the provisional references on both pairs.
+Run `npm run workshops:study` to replay the [live investigation](docs/workshop-investigation.md) offline. The six original pairs produced four C2 cases and two mixed results. In a new [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), PF3 accepted £125 and rejected the correct £128. Inspect the one event that defeats the cheaper guarantee. Every current profile had an issue somewhere on this pair.
 
 **[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing PF3. PF4 remains deferred.
 
@@ -20,7 +20,7 @@ Replay the saved workshop comparisons with `npm run workshops -- --captured`. Th
 
 **Classification** receives a customer request, instructions, refund policy, and order records. It returns a structured decision such as `ELIGIBLE`, `INELIGIBLE`, `NEEDS_CLARIFICATION`, or `MANUAL_REVIEW`. Depending on the case, it also asks a clarifying question, cites evidence, or explains what still needs approval. The cases use fictional data.
 
-**Workshop scheduling** plans one or two linked sessions from a fixed inventory. It returns a decision, ordered slots, fee total, explanation and next action. The evaluator checks feasibility and optimality, including exact ties. The testing agents assess whether the explanation follows from the records and whether the advice is actionable. It cannot book rooms.
+**Workshop scheduling** plans linked sessions from a fixed inventory. It returns a decision, ordered slots, fee total, explanation and next action. The evaluator checks feasibility and optimality, including exact ties. The testing agents assess whether the explanation follows from the records and whether the advice is actionable. It cannot book rooms.
 
 ## Testing profiles
 
@@ -88,7 +88,7 @@ From the repository root, start the UI with Node.js 24.12 or later.
 npm run ui
 ```
 
-Select **Workshop scheduling** under **Agent under test** or open the [fallback case](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b). The recorded comparison shows a PF3 disagreement about the next action despite a correct overall rejection. Expand the evidence to inspect the two judgments and the reconciliation.
+Select **Workshop scheduling** under **Agent under test**. Open the [fallback case](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b&trial=follow-up) to see a requirement error hidden by a correct overall rejection. Compare the [valid pricing reply](http://127.0.0.1:4188/workshops?case=ws-priority&reply=ws-priority-a) where the same objection changed the verdict. Expand **Follow-up · clarified next action** to inspect the separate trial.
 
 Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
 

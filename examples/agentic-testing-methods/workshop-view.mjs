@@ -98,7 +98,7 @@ function renderResults(run) {
         detail.open = true;
       }
       if (verdict.source !== 'testing-agent') detail.append(el('p', 'Final · ' + verdict.status + ' · ' + verdict.reason));
-      return cell(verdict.status, expected, verdict.source === 'deterministic' ? 'Rule · raw ' + raw.status : check.disagreement ? 'Reconciled' : '');
+      return cell(verdict.status, expected, verdict.source === 'deterministic' ? 'Rule · raw ' + raw.status : check.disagreement ? (check.independent ? 'Reconciled' : 'Reviewed') : '');
     });
     if (field !== 'decision') byId('findings').append(detail);
     return [label, expected ?? '—', ...cells];
@@ -109,6 +109,32 @@ function renderResults(run) {
   table('matrix', ['Requirement', 'Reference', 'PF0', 'PF1', 'PF2', 'PF3'], rows);
   set('reference', Object.values(reference ?? {}).find(r => r.status === 'FAIL')?.reason ?? reference?.decision.reason ?? '');
   if (!live && !captured) return;
+  const audit = captured && menu.replacements.find(r => r.caseId === run.caseId);
+  if (audit) {
+    const evidence = el('details', '');
+    const grid = el('div', '');
+    grid.id = 'replacements';
+    evidence.append(el('summary', 'Check all ' + audit.scenarios.length + ' withdrawals · reference evidence'),
+      el('p', 'The largest minimum replacement cost is £' + audit.ceiling + '. This separate calculation was withheld from testers and does not affect their scores.'),
+      grid);
+    byId('findings').append(evidence);
+    const rows = audit.scenarios.toSorted((a, b) => b.cost - a.cost);
+    table('replacements', ['Withdrawn', 'Best replacement', 'Cost'], rows.map(s =>
+      [s.lost.join(', '), s.plan.join(' → '), '£' + s.cost]));
+  }
+  const rerun = captured && menu.wording.find(r => r.replyId === run.replyId);
+  if (rerun) {
+    const compare = el('details', '');
+    const rule = rerun.request.requirements.find(r => r.field === 'nextStep');
+    const status = r => r.results.slice(1).map(p => p.checks.find(c => c.field === rule.field).verdict.status);
+    const names = ['PF1', 'PF2', 'PF3'];
+    compare.append(el('summary', 'Follow-up · clarified next action'),
+      el('p', 'Same reply and inventory. Only the wording of the requirement changed. This separate trial does not change the original case group.'),
+      el('p', rule.description),
+      el('p', names.map((name, i) => name + ' ' + status(run)[i] + ' → ' + status(rerun)[i]).join(' · ')),
+      el('pre', json(rerun)));
+    byId('findings').append(compare);
+  }
   table('costs', ['Profile', 'Calls', 'Tokens', 'Elapsed'], results.map(({ cost, timing }, i) => ['PF' + i,
     cost.standalone.calls ?? '—', (cost.standalone.tokens ?? '—') + change(cost.changePercent),
     timing?.elapsedMs ? timing.elapsedMs + ' ms' + change(timing.changePercent) : '—']));
@@ -131,27 +157,33 @@ function resetConsent() {
   set('budget', 'Up to ' + max + ' calls · ' + menu.perCallLimit.toLocaleString() + ' tokens per call · no retries');
 }
 
-function showReply() {
+function showReply(requestedSource) {
   progress('');
   resetConsent();
   byId('history').value = '';
   const item = selected();
   const id = byId('reply').value;
-  history.replaceState(null, '', '/workshops?case=' + item.caseId + '&reply=' + id);
-  const capture = menu.captures.find(r => r.replyId === id);
-  byId('recordings').hidden = !capture;
-  if (capture && byId('source-choice').value === 'captured') renderResults(capture);
+  const captures = menu.captures.filter(r => r.replyId === id);
+  const sources = byId('source-choice');
+  sources.replaceChildren(...captures.map(r => new Option('Saved live · ' + r.trial, r.trial)),
+    new Option('Scripted acceptance control', 'offline'));
+  if ([...sources.options].some(o => o.value === requestedSource)) sources.value = requestedSource;
+  const capture = captures.find(r => r.trial === sources.value);
+  history.replaceState(null, '', '/workshops?case=' + item.caseId + '&reply=' + id
+    + (captures.length ? '&trial=' + sources.value : ''));
+  byId('recordings').hidden = !captures.length;
+  if (capture) renderResults(capture);
   else if (id === 'fresh') {
     renderTask(item);
     byId('response').hidden = true;
   } else renderResults(menu.controls.find(r => r.replyId === id));
 }
 
-function showCase(reply) {
+function showCase(reply, trial) {
   const item = selected();
   const c = item.complexity;
   set('complexity', 'Case complexity · ' + (c.state === 'Observed' ? 'C' + c.level : c.state === 'Lower bound' ? 'C' + c.level + ' or higher' : c.state));
-  set('coverage', c.covered + ' of ' + c.required + ' replies with complete live comparisons.');
+  set('coverage', c.covered + ' of ' + c.required + ' replies with complete live comparisons. ' + c.trials + ' distinct trials.');
   set('issues', json(c.observations));
   byId('reply').replaceChildren(...item.replies.map((r, i) => new Option(i ? 'B · Modified reply' : 'A · Matched control', r.id)));
   if (menu.liveEnabled || reply === 'fresh') byId('reply').add(new Option('New scheduler response', 'fresh'));
@@ -161,7 +193,7 @@ function showCase(reply) {
   byId('saved').hidden = !saved.length;
   byId('history').replaceChildren(new Option('Select live run', ''), ...saved.map(r =>
     new Option(r.startedUtc.slice(0, 19).replace('T', ' ') + ' UTC · ' + r.status, r.id)));
-  showReply();
+  showReply(trial);
 }
 
 function busy(value) {
@@ -183,8 +215,8 @@ async function displaySaved(id, run) {
 
 byId('agent').onchange = event => location.assign(event.target.value);
 byId('scenario').onchange = () => showCase();
-byId('reply').onchange = showReply;
-byId('source-choice').onchange = showReply;
+byId('reply').onchange = () => showReply();
+byId('source-choice').onchange = event => showReply(event.target.value);
 byId('review').onchange = resetConsent;
 byId('consent').onchange = event => { byId('run').disabled = !event.target.checked; };
 byId('history').onchange = async event => {
@@ -211,7 +243,8 @@ try {
   const query = new URLSearchParams(location.search);
   byId('scenario').replaceChildren(...menu.cases.map(c => new Option(c.title, c.caseId)));
   if (menu.cases.some(c => c.caseId === query.get('case'))) byId('scenario').value = query.get('case');
-  set('sample', menu.estimates.replies + ' recorded workshop replies. Changes compare with the previous profile. PF0 makes no model calls.');
+  set('sample', menu.estimates.replies + ' recorded trials on ' + new Set(menu.captures.map(r => r.replyId)).size
+    + ' distinct replies. Changes compare with the previous profile. PF0 makes no model calls.');
   for (const { name, average, changePercent, timeChangePercent } of Object.values(menu.estimates.profiles).slice(1)) {
     const line = el('p', name + ' · ≈' + average.toLocaleString() + ' tokens' + change(changePercent));
     line.append(el('small', name === 'PF1' ? 'Time baseline' : 'Elapsed time' + change(timeChangePercent)));
@@ -221,6 +254,6 @@ try {
   byId('offline').hidden = menu.liveEnabled;
   byId('review').add(new Option('Off', ''));
   if (menu.resultReviewEnabled) for (const p of menu.profiles.slice(1)) byId('review').add(new Option(p.label, p.id));
-  showCase(query.get('reply'));
+  showCase(query.get('reply'), query.get('trial'));
   if (query.has('run')) await displaySaved(query.get('run'));
 } catch (e) { progress(e.message); }

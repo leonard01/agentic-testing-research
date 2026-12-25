@@ -1,6 +1,6 @@
 # Research roadmap
 
-**Current research step · transfer PF0–PF3 to [Workshop scheduling](docs/workshop-scheduling.md).** Test whether a verifier can recognise the correct fallback venue and still catch a false reason for choosing it. Run matched controls, distinguish scoring defects from profile failures and check whether any misses recur across families before adding a profile.
+**Current research step · [Workshop scheduling](docs/workshop-investigation.md).** Confirm the booking advice boundary on fresh controls. The 64-event insurance case exposed errors in every profile across its two replies. Vary the number of losses covered, check the reasoning behind correct verdicts and repeat on new inventories. Compare a bounded general change at the same profile level with a deterministic check on structured claims before considering PF4.
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The evidence challenge remains a separate experiment. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 

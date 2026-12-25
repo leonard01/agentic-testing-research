@@ -2,6 +2,8 @@
 
 Choose **Classification** or **Workshop scheduling** in Run tests. For scheduling, start with [the workshop experiment](../../docs/workshop-scheduling.md) or run `npm run workshops` from the repository root. Add `-- --json` for the scripted calls, raw and final findings, and references. No provider is needed for these controls.
 
+Run `npm run workshops -- --captured` for the original and follow-up trials on the prepared pairs. Run `npm run workshops:study` for the [full investigation](../../docs/workshop-investigation.md), including discovery screens, the separate booking wording test and the independent result review. Both commands replay recorded findings offline. Add `-- --json` for machine-readable results.
+
 ## Order-policy experiment
 
 **What can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.

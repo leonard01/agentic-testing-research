@@ -1,3 +1,4 @@
+import { probes } from './workshop-probes.mjs';
 import { workshopAssessment, workshopPolicy, workshopRequirements, solveWorkshop } from './workshop-scheduling.mjs';
 
 const briefing = { name: 'Briefing', equipment: 'screen' };
@@ -103,7 +104,7 @@ const designs = [
   },
 ];
 
-export const workshopCases = designs.map(({ caseId, title, constraints, request, records, valid, reason, change, defect }) => {
+export function makeWorkshopCase({ caseId, title, constraints, request, records, valid, reason, change, defect }) {
   const input = { request, constraints: { ...defaults, ...constraints }, records, policy: workshopPolicy };
   const fields = ['decision', ...workshopRequirements.map(r => r.field)];
   const expectedDecision = solveWorkshop(input).decision;
@@ -113,7 +114,12 @@ export const workshopCases = designs.map(({ caseId, title, constraints, request,
       ? { status: 'FAIL', reason: defect } : { status: 'PASS', reason }])),
   }));
   return { caseId, title, input, expectedDecision, requirements: workshopRequirements, replies };
-});
+}
+
+// Only independently checkable, paired discovery cases enter the menu.
+// Unfinished screens and disputed references remain available in the study.
+const added = ['ws-premium'];
+export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId))].map(makeWorkshopCase);
 
 export function workshopFixture(item, reply) {
   const { replies, ...task } = item;

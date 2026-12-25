@@ -12,7 +12,11 @@ Revisit Classification if a regression or new independently adjudicated evidence
 
 ## Workshop scheduling transfer
 
-[Workshop scheduling](docs/workshop-scheduling.md) uses the same PF0–PF3 workflows with a different task and evaluator. On two matched pairs, PF1 through PF3 agreed with the provisional references. PF0 missed the undersized room and the invalid proposed workaround. On a fifth reply, PF3 caught the false explanation but also rejected advice that PF1, PF2 and the provisional reference allowed. The matched control stopped at the provider. Check the scope of the next-action requirement and repeat the pair before drawing conclusions about PF3. Run `npm run workshops -- --captured` to inspect the five saved comparisons offline.
+[Workshop scheduling](docs/workshop-scheduling.md) reuses PF0–PF3 on a different task and evaluator. All six prepared pairs now have complete live comparisons. Four cases show C2. The other two show mixed results against provisional references. PF3 twice caught the invented break violation in the same reply and also rejected its valid advice to ask for a booking. On a different, valid pricing reply the same objection reversed the verdict. The independent result reviewer accepted the advice. Its analysis of reliability did not complete.
+
+In a separate experiment, clarifying who may request a booking resolved both disagreements. All three testers still detected the invented break violation and a false claim that a reservation had been made. Check the requirement on fresh controls before changing the profiles. See the [investigation](docs/workshop-investigation.md) or run `npm run workshops:study` offline.
+
+A separate [insurance case](docs/workshop-investigation.md#the-125-guarantee) exposed a material PF3 error. The £125 guarantee covers 63 of 64 events. PF3 accepted it and rejected the valid £128 answer. PF2 rejected both and gave an invalid reason even for the correct verdict. Every current profile had an issue somewhere on this pair, producing the observed lower bound **C5 or higher**. Test a general way to verify claims about all alternatives and compare it with an explicit calculation before increasing profile complexity.
 
 ## What we learned
 
