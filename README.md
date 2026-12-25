@@ -4,7 +4,9 @@
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
-**Current experiment — [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
+**Current experiment · [Can PF3 correct the four C4 results?](docs/pf3-pilot.md)** A revision with the same three roles matched all four provisional references. A shared scoring change also corrected three of them for PF1 and PF2 offline. A different clarification instruction helped on the remaining example. Use `npm run pf3` to inspect the nine matched replies and the separate valid control without provider calls.
+
+**Earlier experiment · [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
 **[20 additional Classification cases](examples/agentic-testing-methods/pf2-discovery/README.md)** pair a valid reply with a flawed one. PF1 and PF2 matched the provisional references on 39 of 40 replies. One stopped before review. Run `npm run discovery` to inspect this separate experiment offline.
 
@@ -19,6 +21,7 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 | **PF0 · Decision only** | A deterministic evaluator checks the decision label against the case. |
 | **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
 | [**PF2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | An internal reviewer checks the tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
+| [**PF3 · Independent assessment and reconciliation**](docs/pf3-pilot.md) | Two testers assess the same evidence separately. Only disputes go to a third agent for one reconciliation round. This is a development profile. |
 
 The **Test Results Review Agent** works separately from the testing profiles. It examines completed results across cases and runs to assess verification reliability and test adequacy.
 
@@ -43,9 +46,9 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 | **C1** | PF0 and up. |
 | **C2** | PF1 and up. PF0 has a known issue. |
 | **C3** | PF2 and up. PF0 and PF1 have known issues. |
-| **C4** | PF3 and up. PF0 through PF2 have known issues. PF3 is still proposed. |
+| **C4** | PF3 and up. PF0 through PF2 have known issues. |
 
-The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C4 or higher** while PF2 is the highest available profile.
+The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while PF3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
@@ -57,13 +60,13 @@ The Instruction and Data controls in **Advanced setup** describe inputs chosen b
 | --- | --- |
 | **Agent under test** | Classification makes one decision. The planned [Customer Resolution agent](planning/AT-010-Customer-Resolution-Agent.md) combines eligibility and replacement timing to advise a customer. |
 | **Case configuration within that agent** | Keep Classification fixed. Start with a clear match, introduce a second order, then make a delivery date unknown. Later agents will have their own configurable dimensions, such as authorization or conversation history. |
-| **Testing profile** | Give PF0, PF1, PF2 and any future applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
+| **Testing profile** | Give all applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
 
 A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings even when improved profiles change the minimum needed to verify a case.
 
 PF2’s reviewer participates in one profile. The separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) assesses individual results, reliability and test adequacy. Its recommendations still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
 
-When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. [PF3](https://github.com/leonard01/agentic-testing-research/issues/8) is conditional. This cycle can continue beyond PF3.
+When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. The [decision to adopt PF3](https://github.com/leonard01/agentic-testing-research/issues/8) remains open. This cycle can continue beyond PF3.
 
 <a id="try-the-demo"></a>
 
@@ -91,7 +94,7 @@ In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-re
 
 Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.
 
-Before adding another tester, try a general improvement to the simpler profile. A longer prompt can be practical if it stays stable as cases change. Recurring case-specific instructions and regressions are reasons to test an architecture change. Compare improved PF1, PF2 and proposed PF3 on the same unseen case families at a comparable budget. Measure both the errors corrected and the errors introduced, alongside runtime, token usage, human review, setup and maintenance. Keep the simplest profile that meets the agreed criteria. [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8)
+Try one general improvement to the simpler profile and retest the same requirements and matched controls. Reject fixes that depend on an example’s identity, distinctive wording or expected result. Compare improved PF1, PF2 and PF3 on unseen families at comparable budgets. Count errors corrected and introduced, runtime, token consumption, human review and maintenance. Keep the simplest profile that meets the [agreed criteria](https://github.com/leonard01/agentic-testing-research/issues/8).
 
 The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-follow-on-work) explains how to verify a finding and decide what can inform follow-on research.
 

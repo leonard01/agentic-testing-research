@@ -10,7 +10,18 @@ A case is **C1** when PF0 and every current higher profile have no known verific
 | C4 | PF0 through PF2 | PF3 |
 | C5 | PF0 through PF3 | PF4 |
 
-The pattern continues as profiles are added. While PF2 is the highest current profile, cases with issues across PF0, PF1 and PF2 appear as **C4 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
+Issues across PF0 through PF3 currently appear as **C5 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
+
+## Before adding complexity
+
+The UI records observed issues immediately. Treat a higher group as a reason to investigate. Before recommending a higher profile for a family, use this checkpoint.
+
+1. Inspect the exact reply, task, evidence and requirement. Check the reference independently. Separate a tester error from a scoring override, missing input or failed execution. Fix shared defects at their source and compare every affected profile with the same rule.
+2. Try one bounded revision at the existing level. Keep the roles and call ceiling fixed. State the general behaviour it addresses before editing. A fix must work when IDs, names, numbers, wording and record order change. Never use a fixture identifier, expected answer, exception list or distinctive phrase as a shortcut.
+3. Replay the original failures with valid and defective controls. Rerun any changed prompts. Check fresh examples from other families, report regressions, unresolved outcomes, tokens and maintenance, and retain both revisions. A single success is insufficient to close a confirmed issue.
+4. Stop after this pass and review the trade-off. Continue tuning only with a new general hypothesis and a bounded budget. If the next fix needs exceptions, exceeds the budget or causes a regression, reject it. Consider a more complex workflow only when repeatable material failures warrant it. If evidence is thin, gather evidence first.
+
+Use the [PF3 pilot](pf3-pilot.md) as a worked example. The same checkpoint applies to future profiles and the separate Test Results Review Agent.
 
 ## How to read the evidence
 
@@ -24,6 +35,6 @@ The pattern continues as profiles are added. While PF2 is the highest current pr
 - **C1** includes the day-30 decision-only boundary case.
 - **C2** includes the unrelated-purchase clarification case. PF0 has a known false pass.
 - **C3** includes the local filing cutoff case. The saved evidence shows PF0 and PF1 errors and no known PF2 issue. The scripted refund example also has a scripted PF1 error.
-- **C4 or higher** includes the unknown-delivery-weekday case. All three current profiles have a recorded issue against the written reference.
+- **C4** includes the unknown weekday, signed amendment, replacement delivery and corrected support note under the current profile versions. In offline replay, changing only the scoring rule removes the last three errors from both simpler profiles. Their baseline issues remain visible while verification is pending.
 
 Run tests, Request results, the Review agent and exports use the same grouping rule. Open **Case complexity** for the per-profile issues and an evidence download.

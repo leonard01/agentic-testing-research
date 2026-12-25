@@ -99,11 +99,15 @@ In **Run tests**, choose a level, a testing profile, and a case. All profiles sh
 
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
-The PF2 reviewer operates inside one profile. The first [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) slice independently reverifies each new live PF0, PF1 or PF2 result in **Run tests** and **Request results**.
+The PF2 reviewer operates inside one profile. The first [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) slice independently reverifies each new live PF0 through PF3 result in **Run tests** and **Request results**.
+
+For **PF3**, open **Request results** and expand **PF3 development results**. Compare a saved reply or run PF1 once and select the same parent finding for PF2 and PF3. PF3 sends only the original evidence to a new assessor. If verdicts differ, a third agent receives just the disputed requirements and both findings. Unresolved results remain visible. The two additional roles use at most two calls beyond PF1. The separate Test Results Review Agent has its own cost.
+
+Run `npm run pf3` from the repository root for the [development comparison](../../docs/pf3-pilot.md). Expand the PF3 report to see the earlier revision and the same scoring rule applied offline to the PF1 and PF2 findings.
 
 Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. PF1 uses one tester call. PF2 uses that same tester finding and adds one reviewer call. A full review of a new live result adds two Review agent calls. The local CLI uses the configured classification adapter for separate review conversations.
 
-The UI shows current PF0, PF1 and PF2. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
+The UI shows current PF0 through PF3. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
 
 When the deterministic checks change, the current evaluator can rescore compatible saved findings. A corrected result clears the warning once the current profile agrees with the reference on the same reply. Findings from changed prompts require a new check. Earlier scores remain available in the raw evidence and in the offline research replay, `node examples/agentic-testing-methods/request-comparison.mjs`.
 

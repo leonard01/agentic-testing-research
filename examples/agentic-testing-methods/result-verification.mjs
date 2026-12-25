@@ -37,7 +37,8 @@ export function resultReviewTarget(record, id = record.id) {
   const source = record.calibration ? 'Scripted calibration' : report.source ?? record.source ?? record.mode;
   const settings = stages.map((stage) => stage.settings ?? record.settings ?? null);
   const configuration = profile.id === pf3Id
-    ? fingerprint([profile.id, profile.evaluator, pf3Instructions(fixture), settings[0], record.calibration ?? null])
+    ? fingerprint([profile.id, profile.setup, profile.evaluator, pf3Instructions({ ...fixture, requirements: checks }),
+      settings[0], record.calibration ?? null])
     : fingerprint([profile.id, profile.evaluator,
       stages.map(({ role, input }) => [role, input?.instructions]), settings, record.calibration ?? null]);
   const design = fingerprint([record.caseId, request?.agent, request?.fixtureVersion, input,

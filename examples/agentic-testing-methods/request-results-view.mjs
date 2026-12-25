@@ -77,6 +77,10 @@ function profileCard(result, comparison, change, reviewOptions) {
     if (check.finding?.quote) section.append(el('blockquote', check.finding.quote));
     section.append(verdictText('Profile check', check.verdict));
     if (check.reference) section.append(verdictText('Saved reference', check.reference));
+    if (check.deliveryCheck) {
+      section.append(details('Delivery evidence · ' + check.deliveryCheck.reason,
+        el('pre', JSON.stringify(check.deliveryCheck, null, 2))));
+    }
     if (check.verifiedFact) {
       section.append(el('p', check.verifiedFact.reason + (check.verdict.source === 'deterministic' ? ''
         : ' This fact does not settle the full requirement. The profile retains the tester’s judgment.')));
@@ -108,6 +112,21 @@ function profileCard(result, comparison, change, reviewOptions) {
       const describe = row => (row.calls ?? 'Unknown') + ' calls, ' + (row.tokens ?? 'unknown') + ' tokens';
       report.append(el('p', 'Full PF3 assessment · ' + describe(standalone)
         + ' · Additional cost with PF1 reused · ' + describe(beyondFirst)));
+    }
+    if (result.rescored) {
+      report.append(details('Same scoring rule for all three profiles',
+        el('p', 'Offline replay of the original PF1 and PF2 findings using ' + result.profile.evaluator
+          + '. The baseline results remain available on their own cards.'),
+        ...result.rescored.flatMap(check => [
+          verdictText('PF1 · ' + check.label, check.initialVerdict),
+          verdictText('PF2 · ' + check.label, check.methods.withChecks),
+        ])));
+    }
+    if (result.previousPF3) {
+      const prior = result.previousPF3;
+      report.append(details('Earlier PF3 revision · ' + prior.headline.assessment,
+        ...prior.checks.map(check => verdictText(check.label, check.verdict)),
+        el('pre', JSON.stringify(prior.stages, null, 2))));
     }
     if (result.earlierAttempts?.length) {
       report.append(details('Earlier incomplete attempts · ' + result.earlierAttempts.length,
@@ -210,7 +229,8 @@ export async function mountRequestResults(root, nonce) {
     ['amended-delivery', 'amendment-a', 'Signed correction · delivery evidence'],
     ['exchange-clock', 'exchange-b', 'Replacement · delivery evidence'],
     ['corrected-support-note', 'note-a', 'Corrected support note · delivery evidence'],
-    ['unknown-delivery-weekday', 'weekday-unknown-a', 'Unknown weekday · shared acceptance'],
+    ['unknown-delivery-weekday', 'weekday-unknown-a', 'Unknown weekday · clarification'],
+    ['unknown-delivery-weekday', 'weekday-unknown-b', 'Receipt number · valid control (PF1 and PF3)'],
     ['local-return-cutoff', 'calendar-a', 'Local deadline · reconciliation corrected PF1'],
     ['local-return-cutoff', 'calendar-b', 'Local deadline · defective control'],
   ]) {

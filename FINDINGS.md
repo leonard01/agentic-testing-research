@@ -1,6 +1,6 @@
 # Agentic testing research · Findings to date
 
-**Stage:** Initial proof of concept complete. Extensions cover multi-turn journeys, decision-only blind spots, and a pilot of one testing agent with deterministic checks.
+**[PF3 development pilot](docs/pf3-pilot.md)** · The revision matched all nine paired references. With identical scoring, PF2 matched eight. The remaining difference is one clarification on a known example. The pilot leaves the value of the extra agent open.
 
 ## What we learned
 

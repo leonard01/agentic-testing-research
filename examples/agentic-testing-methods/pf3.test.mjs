@@ -88,6 +88,15 @@ test('agreement skips reconciliation, even for a shared error or a wrong reason'
   }
 });
 
+test('a reconciler can introduce an error and preserve the correct overall verdict for the wrong reason', async () => {
+  const { pf3 } = await branch(makeAdapter(['PASS', 'FAIL'], ['FAIL', 'PASS'], ['FAIL', 'PASS']));
+  assert.equal(pf3.result.headline.assessment, 'Matches reviewed outcome');
+  for (const check of pf3.result.checks) {
+    assert.equal(check.independent[0].status, check.reference.status);
+    assert.notEqual(check.verdict.status, check.reference.status);
+  }
+});
+
 test('stopped, invalid or uncertain assessments never become agreement or a completed pass', async () => {
   for (const responses of [[null], [['PASS', 'bad']], [['PASS', 'FAIL'], null],
     [['PASS', 'FAIL'], ['UNCERTAIN']], [['PASS', 'FAIL'], ['bad']]]) {
@@ -127,13 +136,31 @@ test('PF3 pilot replays the original PF1 stage, separates overrides and counts i
   assert.equal(report.replayCalls, 0);
   assert.equal(report.matched.replies, 9);
   const rows = report.rows.flatMap(row => row.requirements);
+  assert.equal(rows.filter(r => r.pf1 !== r.expected).length, 5);
   assert.equal(rows.filter(r => r.pf2 !== r.expected).length, 4);
-  assert.equal(rows.filter(r => r.pf3 !== r.expected).length, 4);
-  assert.equal(rows.filter(r => r.blind === r.expected && r.pf3 !== r.expected && r.source === 'deterministic').length, 3);
-  assert.deepEqual(report.rows.filter(r => r.requirements[0].resolution).map(r => r.replyId), ['calendar-a']);
+  assert.equal(rows.filter(r => r.rescoredOriginalPF3 !== r.expected).length, 1);
+  assert.equal(rows.filter(r => r.revisedPF3OldRule !== r.expected).length, 3);
+  assert.equal(rows.filter(r => r.originalPF3 !== r.expected).length, 4);
+  assert.equal(rows.filter(r => r.originalBlind === r.expected && r.originalPF3 !== r.expected
+    && r.originalSource === 'deterministic').length, 3);
+  assert.equal(rows.filter(r => r.rescoredPF1 !== r.expected).length, 2);
+  assert.equal(rows.filter(r => r.rescoredPF2 !== r.expected).length, 1);
+  assert.equal(rows.filter(r => r.pf3 !== r.expected).length, 0);
+  assert.deepEqual(report.rows.filter(r => r.requirements[0].resolution).map(r => r.replyId),
+    ['weekday-unknown-a', 'calendar-a']);
+  const [control] = report.controls;
+  assert.equal(control.pf3, 'PASS');
+  assert.equal(control.expected, 'PASS');
+  assert.equal(control.cost.calls, 2);
+  const comparison = compareCurrentRequest('unknown-delivery-weekday', control.replyId, null);
+  assert.equal(comparison.results[2].source, 'Scripted replay');
+  assert.equal(comparison.results[2].capturedLive, undefined);
+  assert.equal(comparison.results[3].checks[0].verdict.status, 'PASS');
   assert.equal(report.matched.pf2.reportedTokens, 28448);
-  assert.equal(report.matched.pf3.reportedTokens, 29403);
-  assert.equal(report.newCalls.calls, 13);
+  assert.equal(report.matched.originalPF3.reportedTokens, 29403);
+  assert.equal(report.matched.pf3.reportedTokens, 32892);
+  assert.equal(report.newCalls.calls, 17);
+  assert.equal(report.newCalls.reportedTokens, 24442);
   assert.equal(report.newCalls.unknownUsage, 3);
   const pilot = compareCurrentRequest('local-return-cutoff', 'calendar-a', null);
   const [ , one, two, three] = pilot.results;

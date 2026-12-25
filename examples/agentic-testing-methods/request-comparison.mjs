@@ -16,7 +16,7 @@ import sharedFailureCapture from './at008-shared-failure.json' with { type: 'jso
 import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
 import { challenges } from './classification-challenges.mjs';
 import { pf3Id, pf3Profile, compatiblePF3, assessPF3, runPF3, pf3Cost } from './pf3.mjs';
-import { replayPF3 } from './pf3-replay.mjs';
+import { replayPF3, replayPF3Control } from './pf3-replay.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { activeVerificationIssues } from './verification-issues.mjs';
 
@@ -122,14 +122,30 @@ export function bundledComparisons() {
   const pilots = archived.flatMap(parent => {
     const { key, caseId, replyId } = parent;
     const selection = selectedReply(caseId, replyId, []);
-    const attempts = replayPF3(selection.fixture, parent.result.stages[0]);
+    const first = parent.result.stages[0];
+    const original = replayPF3(selection.fixture, first, 1);
+    const attempts = replayPF3(selection.fixture, first);
     if (!attempts.length) return [];
     const stages = attempts.at(-1);
     return [{ id: 'pf3-' + replyId, key, caseId, replyId, schema: 'at-006-profile-result@1',
       result: { ...report(pf3Profile, selection, stages, true), capturedLive: true, source: 'Captured live',
-        earlierAttempts: attempts.slice(0, -1).map(trial => trial.slice(1)) } }];
+        // Hold the scoring rule constant for the workflow comparison. Keep the active
+        // PF1 and PF2 baselines, including their original scoring errors, intact.
+        rescored: assessTesterReview(selection.fixture, ...parent.result.stages, pf3Profile.evaluator).checks,
+        previousPF3: original.length ? report({ ...pf3Profile, setup: pf3Id, evaluator: evaluatorV3 },
+          selection, original.at(-1), true) : null,
+        earlierAttempts: original.slice(0, -1).map(trial => trial.slice(1)) } }];
   });
-  return [...archived, ...pilots];
+  const controls = comparisonAdditions.flatMap(fixture => {
+    const stages = replayPF3Control(fixture);
+    if (!stages) return [];
+    const { caseId, id: replyId } = fixture;
+    const selection = selectedReply(caseId, replyId, []);
+    return [{ id: 'pf3-' + replyId, key: selection.key, caseId, replyId, schema: 'at-006-profile-result@1',
+      result: { ...report(pf3Profile, selection, stages, true), capturedLive: true, source: 'Captured live',
+        controlOnly: true } }];
+  });
+  return [...archived, ...pilots, ...controls];
 }
 
 function selectedReply(caseId, replyId, history) {
@@ -195,7 +211,7 @@ function report(profile, selection, stages, reused = false) {
   let rows = fixture.requirements.map((item) => ({ ...item, reference: fixture.reference?.[item.field] ?? null,
     methods: { decisionOnly: { status: 'UNCHECKED', reason: 'This profile checks the decision label only.' } } }));
   if (profile.id === pf3Id) {
-    rows = assessPF3(fixture, stages).checks;
+    rows = assessPF3(fixture, stages, profile.evaluator).checks;
   } else if (testerReview) {
     rows = assessTesterReview(fixture, stages[0], stages[1], profile.evaluator).checks;
   } else if (!labelOnly) {

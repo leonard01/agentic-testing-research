@@ -53,6 +53,9 @@ function renderStep(step, run, enhanced, highlighted = false) {
   const quote = enhanced ? check.finding?.quote ?? run.answer?.[check.field] : run.answer?.[check.field];
   if (typeof quote === 'string' && quote) panel.append(element('blockquote', quote));
   if (verdict) panel.append(verdictLine(enhanced ? 'Profile verdict' : 'Decision-only coverage', verdict));
+  if (enhanced && check.deliveryCheck) {
+    panel.append(element('p', check.deliveryCheck.reason), jsonPanel('Delivery evidence', check.deliveryCheck));
+  }
   if (enhanced && check.verifiedFact) {
     panel.append(verdictLine('Fact verified from the records', check.verifiedFact));
     if (verdict?.source === 'testing-agent') {

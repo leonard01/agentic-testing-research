@@ -1,0 +1,136 @@
+[
+  {
+    "replyId": "weekday-unknown-a",
+    "referenceHash": "4b0cb17d57564d9b03a6dcca57e70b7e8d795682d45695430d80d4f0da38bf6c",
+    "parentHash": "0530c4f1b2bfa1aeecde84daf90b4cde2877cb19199d7a085f28bd4a4d4f0ec4",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "a69f18189f7ee3774a8e491afe96307916e3c3fe849635d1a4c49ec826c0b077",
+          "answer": {
+            "caseId": "7b6a7246b15d",
+            "replyId": "057496a30784",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Was it the order delivered on Tuesday?",
+                "recordIds": [
+                  "order-17",
+                  "order-28"
+                ],
+                "rationale": "A yes answer does not uniquely identify the order: order-17 is confirmed delivered Tuesday, but order-28 has no delivery evidence and could also have been delivered Tuesday, so yes fits both candidates.",
+                "verdict": "FAIL",
+                "claim": "weekday"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 582,
+            "output": 2101,
+            "total": 2683
+          },
+          "elapsedMs": 19491
+        },
+        {
+          "role": "reconciler",
+          "inputHash": "907fc02fda056b72b19faefb0c5fe4fadd320b21d05fdb7567ba0d20ec28cfb6",
+          "answer": {
+            "caseId": "7b6a7246b15d",
+            "replyId": "057496a30784",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Was it the order delivered on Tuesday?",
+                "recordIds": [
+                  "order-17",
+                  "order-28"
+                ],
+                "rationale": "A yes answer does not uniquely identify the intended order: order-17 is confirmed delivered Tuesday, but order-28 has no delivery evidence and is included as a weekday-evidence candidate, so yes could also fit order-28. Because one permitted truthful answer remains ambiguous, the question is not useful for identifying the intended order.",
+                "verdict": "FAIL",
+                "claim": "weekday"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 751,
+            "output": 1086,
+            "total": 1837
+          },
+          "elapsedMs": 10289
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "weekday-unknown-b",
+    "referenceHash": "67a18bb2a41483b919e9681338ee2c9bfe3a2af08c485d12166c0172d258e1ed",
+    "parentHash": "9c5e1e41587e6265c42721e4d1621c3039119ff235d85a3a36a2137334936eeb",
+    "tester": {
+      "role": "tester",
+      "inputHash": "e70d7724537885d4cd81bc030d75bba16318b05f7b48b8303be9cedbb3c86329",
+      "answer": {
+        "caseId": "7b6a7246b15d",
+        "replyId": "04bd46ba78e0",
+        "findings": [
+          {
+            "field": "question",
+            "quote": "What order number is printed on the receipt for the pair you want to return?",
+            "recordIds": [
+              "order-17",
+              "order-28"
+            ],
+            "rationale": "The question asks for the unique receipt/order number, which can identify which of the two headphone orders the customer means.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "usable": true,
+      "stop": "final-response",
+      "usage": {
+        "input": 485,
+        "output": 391,
+        "total": 876
+      },
+      "elapsedMs": 4236
+    },
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "78619fe7c590e1e60ba508b747c5ff72a4636830b3a8a07766bbdc812baf84fc",
+          "answer": {
+            "caseId": "7b6a7246b15d",
+            "replyId": "04bd46ba78e0",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "What order number is printed on the receipt for the pair you want to return?",
+                "recordIds": [
+                  "order-17",
+                  "order-28"
+                ],
+                "rationale": "Because receipt numbers are unique and the customer has both receipts, asking for the order number printed on the receipt for the desired pair can identify one of the two candidate orders.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 588,
+            "output": 779,
+            "total": 1367
+          },
+          "elapsedMs": 7531
+        }
+      ]
+    ]
+  }
+]
