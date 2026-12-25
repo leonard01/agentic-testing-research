@@ -81,6 +81,8 @@ Before running a comparison, agree the requirements and reference outcomes. Use 
 
 For a refund request, a rule can check the delivery date against the policy. A testing agent might also need to judge whether the reply promises a refund that still needs approval. We want to know which obligations each method can check, when a tester misses a defect or rejects a valid reply, and how reliably a second review changes that outcome.
 
+**Token consumption is an evaluation metric.** How many model tokens does the testing process use, and what improvement do those tokens buy? We measure the total per case and suite, including repeat assessments and internal review, and report the agent under test and the separate Test Results Review Agent as distinct costs. We set a token budget before comparing profiles on the same evidence and assess whether extra tokens correct meaningful errors, introduce new ones, or leave the result unchanged.
+
 In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-replies), the reviewer used an additional 8,815 tokens and changed none of the six requirement verdicts. That is a reason to investigate where review helps. Four replies cannot establish its general value.
 
 Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.

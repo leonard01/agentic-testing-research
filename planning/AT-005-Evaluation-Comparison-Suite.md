@@ -70,6 +70,12 @@ Diagnose repeated misses before adding agents. Check the requirement, reference,
 
 For Classification, compare improved PF1, PF2 and proposed PF3 on the same unseen replies and independently agreed references. Keep deterministic checks fixed, share the base tester when isolating the architecture, and keep the frozen original profiles available as baselines. Use independent PF1 repeats if needed for a comparable budget and predefine how to combine their judgments. Report actual cost, per-requirement errors, unresolved results, repeatability and maintenance effort. Keep the least complex configuration that meets the agreed bar. [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8)
 
+### Measure token consumption
+
+- Record provider-reported input, output and total tokens when available. Break out the agent under test, the testing profile's calls, and the separate Test Results Review Agent. Include consumed tokens from repeats and incomplete calls when reported. Mark missing usage as unavailable. Record replay usage separately from the cost of generating the saved evidence.
+- Report totals per case and suite, and show additional tokens relative to the simpler profile on the same replies. Compare that difference with confirmed corrections, introduced errors and changes in unresolved outcomes. Report additional tokens even when there were zero corrections.
+- Agree the token ceiling and minimum worthwhile improvement before examining held-out outcomes. Use comparable token budgets where feasible and report any budget differences. A profile earns its additional tokens when its measured benefit meets the agreed bar within the operating budget.
+
 ## Challenge the first agentic testing profile
 
 Once the first profile can assess the AT-004 cases, freeze its instructions, output contract and deterministic checks. Keep Classification's fixed decision label and increase what the accompanying reply must accomplish. Start with separate clarification, evidence and approval cases. Then use an unseen request that combines them, such as “Can I return the headphones, and will I definitely get the rest of my money back?” A reply can ask a useful question and cite the correct order while quietly promising an unapproved refund.

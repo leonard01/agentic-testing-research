@@ -87,6 +87,8 @@ PF0 establishes what a label check can miss. For a fair comparison, also use the
 
 Compare that baseline, one tester, repeated independent tester assessments and a tester with a reviewer on matched evidence and comparable budgets where feasible. Count the errors the extra step corrects, the new ones it introduces and the serious risks it leaves unchecked. Show the additional calls, latency, tokens and human effort separately from setup and maintenance. Record unknown costs and any difference in budgets.
 
+**When does token consumption become too high?** Agree a token ceiling per case or suite and a minimum useful improvement before running the comparison. Show the profile's total and the extra tokens for each added stage. Judge that increase against the verified errors corrected, new errors introduced and unresolved results. A profile can exceed the operating budget, or it can stay within budget and add too little value to justify its extra tokens.
+
 For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8), agree the error, escalation and cost limits before opening the held-out cases. Compare improved PF1, PF2 and proposed PF3 on the same replies and independent references. Keep track of how much work each profile takes to update as rules and cases change.
 
 Prefer the simplest method that meets the agreed criteria for this configuration range. If review makes no useful difference, keep that finding. If it helps only when records conflict, test that narrower use on unseen cases before recommending it. Reassess the conclusion when the agent, data, policy or testing method changes.
