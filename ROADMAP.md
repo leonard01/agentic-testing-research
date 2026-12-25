@@ -123,6 +123,15 @@ For general chat, part of the experiment is deciding what a satisfactory answer 
 
 Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. An increment can be complete with a small first case suite.
 
+### Establish verification results for each new agent under test
+
+Include a saved verification baseline with the first implementation of every agent under test. Establish it again for materially changed requirements, evidence, scoring or testing configurations. Old trials remain available with their original versions.
+
+1. For each complexity configuration, prepare a valid reply and a matched defective reply. Independently specify the expected decision, each requirement, the overall verdict and the evidence behind them before testing.
+2. Assess the same frozen replies with every applicable testing profile (TP). Keep the reference hidden from each tester. Preserve shared call IDs, blind inputs, disagreements, raw findings, deterministic checks, final verdicts and usage.
+3. Record the separate review profile (RP) result against the exact test result reviewed. Keep unreviewed, disputed and incomplete judgments visible. Investigate misses, false alarms, and correct verdicts hiding wrong individual checks.
+4. Publish reproducible coverage by case, reply, testing profile and revision. Separate distinct replies from repeat runs and live judgments from scripted controls. Record token consumption and elapsed time separately from accuracy. A missing baseline stays unconfirmed. A completed baseline can contain verification failures.
+
 **Every testing profile and review agent must be agent-agnostic.** Supply domain rules, requirement identifiers, permitted evidence and the applicable evaluator through versioned case configurations or adapters. The testing profile coordinates how to assess the saved reply or trace. The separate Test Results Review Agent examines completed evaluation records, reference status and trial history. Both should work with a new agent under test through the shared contracts, without embedding its business rules or case IDs in their core logic.
 
 Before calling a new profile or reviewer reusable, exercise the same implementation on another agent's evidence or a distinct representative fixture. Record unsupported inputs and missing checks. Measure whether verification quality transfers separately. Retain the original suites and compare outcomes and token consumption where the same method applies.

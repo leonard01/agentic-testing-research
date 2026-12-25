@@ -1,6 +1,7 @@
+import { profileLabel, usageText } from './profile-usage.mjs';
 function text(tag, content) {
   const node = document.createElement(tag);
-  node.textContent = content;
+  node.textContent = typeof content === 'string' ? profileLabel(content) : content;
   return node;
 }
 
@@ -8,12 +9,12 @@ export function caseComplexityDetails(report) {
   const fragment = document.createDocumentFragment();
   if (!report) return fragment;
   const level = report.level == null ? report.state : 'C' + report.level
-    + (report.state === 'Lower bound' ? ' or higher' : ' · ' + report.minimumProfile + ' and up');
+    + (report.state === 'Lower bound' ? ' or higher' : ' · ' + profileLabel(report.minimumProfile) + ' and up');
   const panel = text('details', '');
   panel.append(text('summary', 'Case complexity · ' + level));
   for (const gap of report.gaps) panel.append(text('p', gap));
   for (const { id, status, issues } of report.profiles) {
-    panel.append(text('h4', id + ' · ' + status));
+    panel.append(text('h4', profileLabel(id) + ' · ' + status));
     for (const issue of issues) {
       const params = new URLSearchParams({ case: report.caseId, reply: issue.replyId });
       if (issue.attemptId) params.set('attempt', issue.attemptId);
@@ -35,11 +36,10 @@ export function caseComplexityDetails(report) {
 export function reviewDetails(verification) {
   if (!verification) return null;
   const details = document.createElement('details');
-  details.append(text('summary', 'Independent review details'), text('p', verification.reason));
+  details.append(text('summary', 'RP1 · Independent review details'), text('p', verification.reason));
   const stage = verification.stage;
   if (stage) {
-    const usage = stage.usage ? stage.usage.input + ' input / ' + stage.usage.output + ' output / ' + stage.usage.total + ' total tokens'
-      : 'token usage unavailable';
+    const usage = usageText(stage.usage);
     details.append(text('p', 'Blind review · ' + stage.id + ' · ' + stage.stop + ' · ' + usage
       + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
   }
@@ -121,8 +121,7 @@ export function reviewAnalysis(verification, { caseId, nonce, perCallLimit, refr
   for (const issue of evidence.issues) history.append(text('p', [issue.kind, issue.field, issue.note,
     issue.resolution ? 'Resolved on original reply' : 'Open'].filter(Boolean).join(' · ')));
   for (const stage of analysis.attempts) history.append(text('p', 'Reliability and adequacy call · ' + stage.id + ' · ' + stage.stop
-    + ' · ' + (stage.usage ? stage.usage.input + ' input / ' + stage.usage.output + ' output / ' + stage.usage.total + ' total tokens'
-      : 'token usage unavailable') + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
+    + ' · ' + (usageText(stage.usage)) + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
   section.append(history);
   const id = trials[0]?.id;
   if (id) {

@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=24.12" },
   "scripts": {
+    "verification:baseline": "node examples/agentic-testing-methods/baseline-report.mjs",
     "workshops": "node examples/agentic-testing-methods/workshop-run.mjs",
     "workshops:study": "node examples/agentic-testing-methods/workshop-study.mjs",
     "workshops:limits": "node examples/agentic-testing-methods/workshop-limits.mjs",

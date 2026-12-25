@@ -5,9 +5,9 @@ import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming } from './profile-timing.mjs';
 
 export const pairedProfiles = [
-  { id: 'decision-only', label: 'PF0 · Decision only', calls: 0 },
-  { id: profileId, label: 'PF1 · One tester', calls: 1 },
-  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', calls: 2 },
+  { id: 'decision-only', label: 'TP0 · Decision only', calls: 0 },
+  { id: profileId, label: 'TP1 · One tester', calls: 1 },
+  { id: testerReviewerId, label: 'TP2 · Tester and reviewer', calls: 2 },
   pf3Profile,
 ];
 

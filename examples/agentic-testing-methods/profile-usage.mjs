@@ -1,3 +1,30 @@
+// Keep archived profile IDs, timing keys and signed evidence intact.
+export const profileLabel = label => label?.replace(/\bPF(?=\d)/g, 'TP');
+export const warningThreshold = 100_000;
+const valid = n => Number.isSafeInteger(n) && n >= 0;
+
+// Output already includes reasoning. Retain the original counts for old recordings and totals.
+export function usageBreakdown(usage) {
+  if (!usage) return null;
+  const { input, output, total } = usage;
+  const reasoning = usage.reasoning ?? usage.completion_tokens_details?.reasoning_tokens;
+  if (valid(reasoning) && valid(output) && reasoning <= output) {
+    return { input, output, total, reasoning, response: output - reasoning };
+  }
+  return { input, output, total };
+}
+
+export function usageText(raw) {
+  const usage = usageBreakdown(raw);
+  if (!usage) return 'Token usage unavailable';
+  const number = n => valid(n) ? n.toLocaleString('en-US') : 'unknown';
+  const split = valid(usage.reasoning)
+    ? number(usage.reasoning) + ' reasoning · ' + number(usage.response) + ' response'
+    : number(usage.output) + ' combined output · split unavailable';
+  return number(usage.input) + ' input · ' + split + ' · ' + number(usage.total) + ' total tokens'
+    + (usage.total >= warningThreshold ? ' · ' + number(warningThreshold) + '+ token alert' : '');
+}
+
 // Shared by the runner and the UI. A profile owns every stage it needs.
 // The execution ledger counts a shared provider call only once, by call ID.
 export function callPlan(indices, fresh, review) {
@@ -17,15 +44,16 @@ function sum(values) {
 
 function measure(stages, recorded) {
   const calls = stages.map(s => recorded && s.reused ? 1 : s.dispatched);
+  const usage = stages.map(s => usageBreakdown(s.usage));
+  const tokens = key => sum(usage.map((u, i) => calls[i] === 0 ? 0 : u?.[key]));
   return {
     calls: sum(calls),
-    tokens: sum(stages.map((s, i) => calls[i] === 0 ? 0 : s.usage?.total)),
-    elapsedMs: sum(stages.map(s => s.elapsedMs)),
+    tokens: tokens('total'), input: tokens('input'), reasoning: tokens('reasoning'), response: tokens('response'),
+    elapsedMs: sum(stages.map((s, i) => calls[i] === 0 ? 0 : s.elapsedMs)),
   };
 }
 
-export function executionCosts(run) {
-  const recorded = run.mode === 'captured';
+function stagesForRun(run) {
   const all = run.results.flatMap(r => r.stages);
   const unique = new Map();
   for (const s of all) {
@@ -37,6 +65,17 @@ export function executionCosts(run) {
   const reviews = run.results.flatMap(r => r.verification
     ? [r.verification.stage, ...(r.verification.analysis?.attempts ?? [])].filter(Boolean) : []);
   const subject = run.subject ? [run.subject] : [];
+  return { subject, tests, reviews, all };
+}
+
+export function executionStages(run) {
+  const { subject, tests, reviews } = stagesForRun(run);
+  return [...subject, ...tests, ...reviews];
+}
+
+export function executionCosts(run) {
+  const recorded = run.mode === 'captured';
+  const { subject, tests, reviews, all } = stagesForRun(run);
   const testing = measure(tests, recorded);
   const standalone = measure(all, true);
   const savedTokens = Number.isFinite(standalone.tokens) && Number.isFinite(testing.tokens)

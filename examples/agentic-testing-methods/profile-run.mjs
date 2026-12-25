@@ -1,3 +1,4 @@
+import { profileTimeoutMs } from './profile-policy.mjs';
 import { completion } from './blind-spot-workflow.mjs';
 import { reviewResult, resultReviewTarget } from './result-verification.mjs';
 import { executionCosts } from './profile-usage.mjs';
@@ -9,7 +10,7 @@ function reviewTarget(run, profileId, assessment) {
 }
 
 // Result review stays separate from PF2 and PF3, and from their costs.
-export async function reviewProfileRun(run, profileId, adapter, history, checkpoint, { timeoutMs = 50_000, assessment, complexity, issues } = {}) {
+export async function reviewProfileRun(run, profileId, adapter, history, checkpoint, { timeoutMs = profileTimeoutMs, assessment, complexity, issues } = {}) {
   const target = reviewTarget(run, profileId, assessment);
   if (!target || run.mode !== 'live') return;
   const previous = history.filter(r => r.caseId === run.caseId && r.id !== run.id);

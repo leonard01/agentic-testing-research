@@ -27,10 +27,10 @@ test('case-first replay and live runs honor profile call counts and preserve fre
         assert.match(input.instructions, /decision, question, evidence, reply/);
         assert(!Object.hasOwn(input, 'expectedDecision') && !Object.hasOwn(input, 'reference'));
         return { dispatched: 1, entries: [{ answer: actualReply, stop: 'final-response',
-          usage: subjectUsable ? usage : { input: 10_000, output: 60, total: 10_060 } }] };
+          usage: subjectUsable ? usage : { input: 32_768, output: 60, total: 32_828 } }] };
       }
       assert.equal(options.experiment, 'at-005-tester');
-      assert.equal(options.outputLimit, 1024);
+      assert.equal(options.outputLimit, 2048);
       assert.deepEqual(input.reply, actualReply);
       assert.deepEqual(input.task, calls.at(input.initialAssessment ? -3 : -2).input);
       assert(!Object.hasOwn(input, 'expectedDecision') && !Object.hasOwn(input, 'reference'));
@@ -96,7 +96,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(history[profileId].falsePasses, 0);
     assert.equal(history[profileId].matches, 4);
     assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2, 3, 4]);
-    assert.equal(menu.perCallLimit, 10_000);
+    assert.equal(menu.perCallLimit, 32_768);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
       files.push(new URL(id + '.json', runDirectory));
       const response = await fetch(origin + '/api/blind-spots/run', {

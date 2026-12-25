@@ -1,3 +1,4 @@
+import { profileLabel } from './profile-usage.mjs';
 const signed = value => (value > 0 ? '+' : '') + value + '%';
 
 export function tokenChange({ name, comparedTo, changePercent, average }) {
@@ -15,7 +16,7 @@ export function tokenIndicator(estimate, compact = false) {
   const tokens = average === null ? '—' : average === 0 ? '0' : '≈' + average.toLocaleString('en-US');
   const row = (tag, text) => {
     const part = document.createElement(tag);
-    part.textContent = text;
+    part.textContent = profileLabel(text);
     node.append(part);
   };
   if (compact) {
@@ -40,7 +41,7 @@ export function tokenBasis({ replies }) {
   const heading = document.createElement('summary');
   heading.textContent = 'Token and time estimates · ' + replies + ' matched pilot ' + (replies === 1 ? 'reply' : 'replies');
   const body = document.createElement('p');
-  body.textContent = 'The pilot compares standalone totals on the same replies. PF1 is the first model-based profile. '
+  body.textContent = 'The pilot compares standalone totals on the same replies. TP1 is the first model-based profile. '
     + 'Time is the sum of the sequential testing calls, including the shared tester and any reconciliation. '
     + 'The agent under test and separate results review are excluded. A positive time change means longer, a negative one means faster. '
     + 'These beta-model trials ran one test at a time. Timing is descriptive and has no effect on verdicts or complexity. '
@@ -60,7 +61,7 @@ export function timingDetails(timing) {
   const node = document.createElement('details');
   node.className = 'measured-time';
   const label = document.createElement('summary');
-  label.textContent = 'Measured time · ' + measuredTimeLabel(timing);
+  label.textContent = 'Measured time · ' + profileLabel(measuredTimeLabel(timing));
   const info = document.createElement('p');
   info.className = 'muted';
   const { elapsedMs, baselineMs, comparedTo } = timing;
@@ -68,8 +69,8 @@ export function timingDetails(timing) {
   info.textContent = elapsedMs === null
     ? 'A complete live assessment with recorded testing times is required. Scripted examples have no measured time.'
     : 'Original testing calls · ' + ms(elapsedMs)
-      + (baselineMs !== null ? ' compared with ' + ms(baselineMs) + ' for ' + comparedTo + '.'
-        : comparedTo ? '. A complete ' + comparedTo + ' timing for the same initial assessment is required.' : '.')
+      + (baselineMs !== null ? ' compared with ' + ms(baselineMs) + ' for ' + profileLabel(comparedTo) + '.'
+        : comparedTo ? '. A complete ' + profileLabel(comparedTo) + ' timing for the same initial assessment is required.' : '.')
       + ' Includes reused stages. Excludes the subject, separate results review and replay overhead. Timing does not affect scoring.';
   node.append(label, info);
   return node;

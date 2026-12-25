@@ -291,6 +291,6 @@ test('Run tests supports a fresh PF3 reply and explicitly reports missing saved 
   const fresh = await runBlindSpotWorkflow(randomUUID(), { caseId:'clarification', mode:'live', profileId:pf3Id }, adapter);
   assert.deepEqual(fresh.stages.map(s=>s.role), ['subject','tester','independent']);
   assert.equal(fresh.checks[0].verdict.status, 'PASS');
-  await assert.rejects(runBlindSpotWorkflow(randomUUID(), { ...pick, profileId:pf3Id, mode:'saved' }, adapter), /No saved PF3/);
+  await assert.rejects(runBlindSpotWorkflow(randomUUID(), { ...pick, profileId:pf3Id, mode:'saved' }, adapter), /No saved TP3/);
   assert.equal(adapter.calls.length,3);
 });

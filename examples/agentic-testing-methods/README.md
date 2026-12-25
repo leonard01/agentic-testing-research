@@ -4,7 +4,7 @@ Choose **Classification** or **Workshop scheduling** in Run tests. For schedulin
 
 Run `npm run workshops -- --captured` for the original and follow-up trials on the prepared pairs. Run `npm run workshops:study` for the [full investigation](../../docs/workshop-investigation.md), including discovery screens, the separate booking wording test and the independent result review. Both commands replay recorded findings offline. Add `-- --json` for machine-readable results.
 
-Use `npm run workshops:limits` for the [next scheduling round](../../docs/workshop-limits.md). It replays the active PF3 and two experimental conditions on the same first assessments, keeping coverage, costs and incomplete trials separate. The saved evidence is sufficient for offline replay.
+Use `npm run workshops:limits` for the [next scheduling round](../../docs/workshop-limits.md). It replays the active TP3 and two experimental conditions on the same first assessments, keeping coverage, costs and incomplete trials separate. The saved evidence is sufficient for offline replay.
 
 ## Order-policy experiment
 
@@ -75,7 +75,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-In **Run tests → Configure run**, choose a case complexity group. At C1, PF0 and up have no known verification issues. At C2, PF0 has an issue and PF1 and up have none. C3 starts at PF2, and the same rule applies to future profiles. [Case complexity rules](../../docs/case-complexity.md)
+In **Run tests → Configure run**, choose a case complexity group. At C1, TP0 and up have no known verification issues. At C2, TP0 has an issue and TP1 and up have none. C3 starts at TP2, and the same rule applies to future profiles. [Case complexity rules](../../docs/case-complexity.md)
 
 Use the separate instruction and data settings in **Advanced setup** to change the case inputs. The [roadmap](../../ROADMAP.md#three-independent-choices) describes how these settings will extend to other agents. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 
@@ -87,7 +87,7 @@ Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduc
 
 In **Run tests**, choose a **Case**, then a **Testing profile**. Select **Saved reply · offline** to compare a saved reply with its fixture reference. The replay sends zero live requests.
 
-With a live adapter configured, select **Fresh reply · live** and confirm the displayed call count. **Decision only** uses one completion for the agent under test. **One testing agent with deterministic checks** sends the fresh reply to the tester in a second completion. If the first reply is unavailable or its usage fails validation, the tester is skipped. Each call has a 10,000-token limit and zero retries. The downloadable result shows both roles, their requests and responses, checklist verdicts, and reported usage. Fresh replies have no hand-written reference judgment.
+With a live adapter configured, select **Fresh reply · live** and confirm the displayed call count. **Decision only** uses one completion for the agent under test. **One testing agent with deterministic checks** sends the fresh reply to the tester in a second completion. If the first reply is unavailable or its usage fails validation, the tester is skipped. Live profile calls now allow 32,768 tokens and 150 seconds per call, with zero retries. The runner records usage for every call and flags reported usage at 100,000 tokens per call. The downloadable result shows both roles, their requests and responses, checklist verdicts, and reported usage. Fresh replies have no hand-written reference judgment.
 
 The result leads with what the selected profile assessed. An unchecked requirement with a failed saved reference demonstrates a coverage gap. A false pass or false fail requires a profile verdict that disagrees with the reference for the same reply. **Link to this run** reopens the saved result on the same machine without rerunning it.
 
@@ -107,21 +107,23 @@ In **Run tests**, choose a level, a testing profile, and a case. All profiles sh
 
 Open **Request results** from **Run tests**, or follow **Compare testing profiles for this reply** after a run. Choose the request and exact reply. Use the independent response type, instruction complexity and data complexity filters to narrow the request list. The page shows the recorded agent profile, instructions and records alongside the original reply. Each profile leads with **Test verdict** and **Verdict assessment**. The report identifies each checked or unchecked requirement and its reference evidence when available.
 
-The PF2 reviewer operates inside one profile. In this POC, when live review is enabled, the separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) can independently recheck individual live results from PF0 through PF3 in **Run tests** and **Request results**.
+For the testing workflow, the local adapter receives `tokenLimit`, `outputLimit` and `timeoutMs`. It must honor these options for live profile calls. The answer allowance is 2,048 tokens for assessments, results reviews and Workshop replies. Classification subject replies retain 512. Report `usage.input`, `usage.output` (including reasoning), `usage.total` and, when available, `usage.reasoning`. The UI derives response tokens from combined output. The advanced fixed demos retain their original limits.
 
-For **PF3**, open **Request results** and expand **PF3 development results**. Compare a saved reply or run PF1 once and select the same parent finding for PF2 and PF3. PF3 sends only the original evidence to a new assessor. If verdicts differ, a third agent receives just the disputed requirements and both findings. Unresolved results remain visible. The two additional roles use at most two calls beyond PF1. The separate Test Results Review Agent has its own cost.
+The TP2 reviewer operates inside one profile. In this POC, when live review is enabled, the separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) can independently recheck individual live results from TP0 through TP3 in **Run tests** and **Request results**.
 
-Run `npm run pf3` from the repository root for the [development comparison](../../docs/pf3-pilot.md). Expand the PF3 report to see the earlier revision and the same scoring rule applied offline to the PF1 and PF2 findings.
+For **TP3**, open **Request results** and expand **TP3 development results**. Compare a saved reply or run TP1 once and select the same parent finding for TP2 and TP3. TP3 sends only the original evidence to a new assessor. If verdicts differ, a third agent receives just the disputed requirements and both findings. Unresolved results remain visible. The two additional roles use at most two calls beyond TP1. The separate Test Results Review Agent has its own cost.
 
-Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. PF1 uses one tester call. PF2 uses that same tester finding and adds one reviewer call. In this POC, a full review of one new live result adds two calls when enabled. The local CLI uses the configured classification adapter for separate review conversations.
+Run `npm run pf3` from the repository root for the [development comparison](../../docs/pf3-pilot.md). Expand the TP3 report to see the earlier revision and the same scoring rule applied offline to the TP1 and TP2 findings.
 
-The UI shows current PF0 through PF3. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
+Saved replies replay compatible profiles without live requests. A fresh reply keeps its own results alongside the curated replies. With a live adapter, confirm the displayed call count to evaluate an existing reply. TP1 uses one tester call. TP2 uses that same tester finding and adds one reviewer call. In this POC, a full review of one new live result adds two calls when enabled. The local CLI uses the configured classification adapter for separate review conversations.
+
+The UI shows testing profiles TP0 through TP3 and the separate RP1 review profile. The earlier PF labels remain in historical records. RP1 defaults to on where available and checks one selected testing result. Research artifacts retain earlier revisions and exploratory setups, with findings, timing and token records bound to the exact request and reply.
 
 When the deterministic checks change, the current evaluator can rescore compatible saved findings. A corrected result clears the warning once the current profile agrees with the reference on the same reply. Findings from changed prompts require a new check. Earlier scores remain available in the raw evidence and in the offline research replay, `node examples/agentic-testing-methods/request-comparison.mjs`.
 
 ## AT-011 independent reverification
 
-**Planned for the follow-on research project.** The [batch review workflow](../../ROADMAP.md#batch-review-in-the-follow-on-research-project) will invoke the separate review agents only for completed batches of tests. PF2’s internal reviewer and PF3’s conditional reconciler will continue to work on individual replies. The steps below describe the current POC.
+**Planned for the follow-on research project.** The [batch review workflow](../../ROADMAP.md#batch-review-in-the-follow-on-research-project) will invoke the separate review agents only for completed batches of tests. TP2’s internal reviewer and TP3’s conditional reconciler will continue to work on individual replies. The steps below describe the current POC.
 
 Results show the profile's **Test result**, **Known verification issues** for the case, and the **Review agent** status. The independent reviewer assesses the exact reply, instructions, policy, records and requirements without receiving the profile's conclusions or a reference verdict. The harness compares the decision and each requirement with the original profile result. **Verified** means those judgments agree. A matching overall verdict does not verify a missed requirement or an incorrect reason.
 

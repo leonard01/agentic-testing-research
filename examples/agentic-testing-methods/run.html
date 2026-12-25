@@ -170,7 +170,7 @@
           <select id="blind-spot-reply"></select>
         </div>
       </div>
-      <label data-optional-review hidden><input type="checkbox" data-include-review> Review the selected profile’s result separately (up to two extra calls)</label>
+      <label data-optional-review hidden><input type="checkbox" data-include-review checked autocomplete="off"> RP1 · Independently review the selected testing profile (up to two extra calls)</label>
       <label class="blind-spot-notice" data-blind-live-plan hidden>
         <input type="checkbox" data-blind-confirm> <span data-blind-budget></span>
       </label>
@@ -190,24 +190,24 @@
       <section>
         <h3>Testing profiles</h3>
         <dl>
-          <dt>PF0 · Decision only</dt>
+          <dt>TP0 · Decision only</dt>
           <dd>Checks the structured decision against the expected label.</dd>
-          <dt>PF1 · One tester</dt>
+          <dt>TP1 · One tester</dt>
           <dd>Adds a testing agent that checks the meaning of the reply against the requirements and records. Deterministic checks validate its findings and verify supported facts.</dd>
-          <dt>PF2 · Tester and reviewer</dt>
+          <dt>TP2 · Tester and reviewer</dt>
           <dd>Adds a second agent that reviews the tester’s findings in a separate conversation. The same deterministic checks apply to the reviewed findings.</dd>
-          <dt>PF3 · Independent assessment and reconciliation</dt>
-          <dd>A second assessor checks the same evidence without seeing PF1’s findings. One extra call considers only disputed requirements. Unresolved disputes stay visible.</dd>
+          <dt>TP3 · Independent assessment and reconciliation</dt>
+          <dd>A second assessor checks the same evidence without seeing TP1’s findings. One extra call considers only disputed requirements. Unresolved disputes stay visible.</dd>
         </dl>
       </section>
       <section>
         <h3>Case levels</h3>
         <dl data-help-case-complexity></dl>
-        <p>C4 starts at PF3 and the pattern continues as profiles are added. The levels reflect known issues in the current profiles. Counts and sources remain available in the evidence.</p>
+        <p>C4 starts at TP3 and the pattern continues as profiles are added. The levels reflect known issues in the current profiles. Counts and sources remain available in the evidence.</p>
       </section>
       <section>
         <h3>What we’ve found</h3>
-        <p>In <a href="/request-results">the opening demo</a>, PF0 accepts a question about an unrelated purchase. Two captured live profiles catch the problem against a hand-written reference. A separate blinded review is pending. In the repeat pilot, both profiles accepted a Tuesday clarification when the other order's delivery day was unknown. That is one observed shared error.</p>
+        <p>In <a href="/request-results">the opening demo</a>, TP0 accepts a question about an unrelated purchase. Two captured live profiles catch the problem against a hand-written reference. A separate blinded review is pending. In the repeat pilot, both profiles accepted a Tuesday clarification when the other order's delivery day was unknown. That is one observed shared error.</p>
       </section>
     </dialog>
     <div data-blind-result id="testing-saved-example"></div>

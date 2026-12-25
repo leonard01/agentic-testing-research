@@ -53,7 +53,7 @@ test('reverification keeps a known Level 4 miss separate from the original pass'
 test('independent agreement on a wrong-reason block still requires agreement on each check', () => {
   const caseId = 'clarification-and-review';
   const comparison = compareCurrentRequest(caseId, 'useful-question-guaranteed-refund', null, []);
-  const result = structuredClone(comparison.results.find(({ profile }) => profile.label.startsWith('PF2')));
+  const result = structuredClone(comparison.results.find(({ profile }) => profile.label.startsWith('TP2')));
   result.headline = { verdict: 'Fail', assessment: 'Matches reviewed outcome', cannotComplete: false, referenceStatus: 'FAIL' };
   result.checks.find(({ field }) => field === 'question').verdict.status = 'FAIL';
   result.checks.find(({ field }) => field === 'reply').verdict.status = 'PASS';
@@ -71,7 +71,7 @@ test('independent agreement on a wrong-reason block still requires agreement on 
 
 test('a correct saved result can be verified by both checks and a stopped review stays unverified', () => {
   const comparison = compareCurrentRequest(caseId, 'weekday-unknown-b', null, []);
-  const result = comparison.results.find(({ profile }) => profile.label.startsWith('PF1'));
+  const result = comparison.results.find(({ profile }) => profile.label.startsWith('TP1'));
   const target = resultReviewTarget({ id: 'good', caseId, schema: 'at-008-attempt@1',
     request: comparison.request, answer: comparison.reply.answer, result });
   const input = makeIndependentReviewRequest(target);
@@ -136,7 +136,7 @@ test('the result is saved before independent review, and fresh passes can have s
     const reopened = await (await fetch(origin + '/api/blind-spots/current-run/' + id)).json();
     assert.equal(reopened.verification.status, 'Verified');
     const comparison = await (await fetch(origin + '/api/request-results?case=' + caseId + '&reply=' + id)).json();
-    const assessment = comparison.results.find(({ profile }) => profile.label.startsWith('PF1'));
+    const assessment = comparison.results.find(({ profile }) => profile.label.startsWith('TP1'));
     assert.equal(assessment.headline.verdict, 'Pass');
     assert.equal(assessment.headline.assessment, 'Not established');
     assert.equal(assessment.verification.status, 'Verified');
@@ -163,7 +163,7 @@ test('the result is saved before independent review, and fresh passes can have s
   }
 });
 
-test('five frozen PF2 trials use exactly two calls and retain both false fails with no defective reply tested', async () => {
+test('five frozen TP2 trials use exactly two calls and retain both false fails with no defective reply tested', async () => {
   const records = calibrationRecords();
   const targets = records.map((entry) => resultReviewTarget(entry));
   const current = targets[4];

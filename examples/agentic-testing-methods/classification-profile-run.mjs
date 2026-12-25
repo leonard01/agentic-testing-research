@@ -6,7 +6,7 @@ import { savedReplies, comparisonAdditions } from './testing-profile-fixtures.mj
 import { orderNumberDiagnosticFixture } from './testing-profile-replay.mjs';
 import { compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
 import { executionCosts } from './profile-usage.mjs';
-import { perCallLimit } from './ui-runner.mjs';
+import { perCallLimit, pilotPerCallLimit, profileOutputLimit } from './profile-policy.mjs';
 
 export const classificationSchema = 'classification-profiles@1';
 const fixtures = [...savedReplies, ...comparisonAdditions, orderNumberDiagnosticFixture()];
@@ -25,7 +25,7 @@ export function classificationOptions({ caseId, replyId, profileIds, reviewProfi
   const selection = selectedProfiles(profileIds, reviewProfile);
   const fixture = fixtures.find(f => f.caseId === caseId && (replyId === 'fresh' || f.id === replyId));
   if (!fixture || (!fixture.requirements.length && selection.some(p => p.calls))) {
-    throw new Error('Choose a matching classification reply. Decision-only cases support PF0 alone.');
+    throw new Error('Choose a matching classification reply. Decision-only cases support TP0 alone.');
   }
   return fixture;
 }
@@ -34,7 +34,8 @@ async function assess(id, fixture, mode, subject, invoke, profileIds) {
   const request = requestSnapshot(fixture, subject ? liveAgent : curatedAgent);
   const results = subject && !subject.usable ? [] : await compareProfiles(fixture, invoke, profileIds);
   const run = { schema: classificationSchema, id, mode, caseId: fixture.caseId, replyId: fixture.id,
-    subject, request, answer: fixture.answer, reference: fixture.reference, perCallLimit, retries: 0,
+    subject, request, answer: fixture.answer, reference: fixture.reference,
+    perCallLimit: mode === 'captured' ? pilotPerCallLimit : perCallLimit, retries: 0,
     profileIds: selectedProfiles(profileIds).map(p => p.id), results,
     status: !results.length || results.some(r => r.headline.cannotComplete) ? 'incomplete' : 'complete' };
   run.usage = executionCosts(run);
@@ -45,7 +46,7 @@ export async function runClassificationProfiles(id, options, adapter) {
   const source = classificationOptions(options);
   const startedUtc = new Date().toISOString();
   const invoke = (role, input) => completion(adapter, { id: randomUUID(), role, input,
-    outputLimit: role === 'subject' ? 512 : 1024 });
+    outputLimit: role === 'subject' ? 512 : profileOutputLimit });
   const subject = options.replyId === 'fresh' ? await invoke('subject', blindSpotInput(source)) : null;
   const fixture = subject ? { ...source, id: subject.id, input: subject.input, answer: subject.answer,
     reference: null, split: 'fresh' } : source;

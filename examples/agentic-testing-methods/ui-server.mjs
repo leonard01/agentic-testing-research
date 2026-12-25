@@ -1,3 +1,5 @@
+import { verificationBaseline } from './verification-baseline.mjs';
+import { perCallLimit as profileLimit, profileOutputLimit } from './profile-policy.mjs';
 import { classificationSchema, classificationCases, classificationOptions, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { reviewProfileRun } from './profile-run.mjs';
 import { execFile } from 'node:child_process';
@@ -6,7 +8,7 @@ import { workshopCases } from './workshop-cases.mjs';
 import { replayWording, replacementAudit } from './workshop-study.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
 import { pairedProfiles } from './paired-profiles.mjs';
-import { workshopSchema, workshopControls, replayWorkshops, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
+import { workshopSchema, workshopControls, replayWorkshops, workshopCapturesWithReviews, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
 import { profileTiming } from './profile-timing.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
@@ -153,13 +155,15 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const { cases } = blindSpotMenu(classificationAdapter, liveVerificationObservations(archive), livePairPatterns(archive));
         const issues = issueStore.records();
         const history = archive.filter(r => r.schema === classificationSchema);
+        const captures = await classificationCaptures(archive);
         json(response, 200, {
           cases: classificationCases().map(item => ({ ...item,
             complexity: caseDecision(item.caseId, archive, cases.find(c => c.id === item.caseId), issues) })),
-          estimates: tokenEstimates, captures: await classificationCaptures(archive),
+          estimates: tokenEstimates, captures, baseline: verificationBaseline(classificationCases(), captures),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) =>
             ({ id, caseId, replyId, status, startedUtc, profileIds })).sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          profiles: pairedProfiles, perCallLimit, resultReviewEnabled, liveEnabled: typeof classificationAdapter?.run === 'function',
+          profiles: pairedProfiles, complexityGroups: complexityGroups(pairedProfiles.length),
+          perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled, liveEnabled: typeof classificationAdapter?.run === 'function',
         });
       } catch {
         json(response, 500, { error: 'Could not load classification profile evidence.' });
@@ -169,7 +173,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path === '/api/workshops') {
       try {
         const history = localRuns([workshopSchema]);
-        const captures = await replayWorkshops();
+        const captures = await workshopCapturesWithReviews();
         const totals = i => captures.reduce((sum, run) => {
           const { calls, tokens, elapsedMs } = run.results[i].cost.standalone;
           return { calls: sum.calls + calls, reportedTokens: sum.reportedTokens + tokens,
@@ -177,12 +181,13 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         }, { calls: 0, reportedTokens: 0, elapsedMs: 0 });
         json(response, 200, {
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
-          captures, wording: await replayWording(), replacements: replacementAudit(),
+          captures, baseline: verificationBaseline(workshopCases, captures), wording: await replayWording(), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
           cases: workshopCases.map(item => ({ ...item, complexity: workshopComplexity(item, [...captures, ...history]) })),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          controls: await workshopControls(), profiles: pairedProfiles, perCallLimit, resultReviewEnabled,
+          controls: await workshopControls(), profiles: pairedProfiles, complexityGroups: complexityGroups(pairedProfiles.length),
+          perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled,
           liveEnabled: typeof classificationAdapter?.run === 'function',
         });
       } catch {

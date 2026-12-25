@@ -10,7 +10,8 @@ import { evaluatorV1, evaluatorV2, evaluatorV3, evaluateSavedReply, historicalPr
 import { comparisonAdditions, savedReplies } from './testing-profile-fixtures.mjs';
 import { orderNumberDiagnosticFixture, scriptedTestingReply } from './testing-profile-replay.mjs';
 import { assessTesterReview, bothPairedVerdictsWrong, makeReviewerRequest, pairedPatterns, summarizeRequirementReview, testerReviewerId } from './tester-reviewer.mjs';
-import { perCallLimit, runDirectory } from './ui-runner.mjs';
+import { perCallLimit, profileOutputLimit, formatRevision, formatAssessment, matchesAssessment } from './profile-policy.mjs';
+import { runDirectory } from './ui-runner.mjs';
 import { currentResultVerification, resultReviewTarget } from './result-verification.mjs';
 import liveCaptures from './live-verification-captures.json' with { type: 'json' };
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
@@ -25,12 +26,12 @@ import { activeVerificationIssues } from './verification-issues.mjs';
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
 const profiles = [
-  { id: 'decision-only', label: 'PF0 · Decision only', setup: 'none', evaluator: fixedLabelEvaluator.id, calls: 0 },
+  { id: 'decision-only', label: 'TP0 · Decision only', setup: 'none', evaluator: fixedLabelEvaluator.id, calls: 0 },
   { id: historicalProfileId, label: 'One tester · v1 (saved replay)', setup: 'one-tester-v1', evaluator: evaluatorV1, calls: 1 },
-  { id: profileId, label: 'PF1 · One tester', setup: 'one-tester-v1', evaluator: evaluatorV3, calls: 1 },
+  { id: profileId, label: 'TP1 · One tester', setup: 'one-tester-v1', evaluator: evaluatorV3, calls: 1 },
   { id: independentId, label: 'Two independent testers', setup: 'two-independent-testers-v1', evaluator: evaluatorV2, calls: 2 },
   { id: reviewId, label: 'Two testers with review', setup: 'review-on-disagreement-v1', evaluator: evaluatorV2, calls: 3 },
-  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV3, calls: 2 },
+  { id: testerReviewerId, label: 'TP2 · Tester and reviewer', setup: testerReviewerId, evaluator: evaluatorV3, calls: 2 },
   pf3Profile,
 ];
 const currentProfiles = profiles.filter(({ id }) => ['decision-only', profileId, testerReviewerId, pf3Id].includes(id));
@@ -246,21 +247,20 @@ function report(profile, selection, stages, reused = false) {
 
 function initialTesterStage(selection, saved) {
   const { run, fixture } = selection;
-  const expected = snapshotKey(makeTestingRequest(fixture));
+  const expected = makeTestingRequest(fixture);
   const candidates = [
     ...saved.filter(({ result }) => [profileId, testerReviewerId, historicalProfileId].includes(result.profile.id))
       .map(({ result }) => result.stages[0]),
     run?.stages?.find(({ role }) => role === 'tester'),
   ];
-  return candidates.find((stage) => stage?.usable && snapshotKey(stage.input) === expected) ?? null;
+  return candidates.find((stage) => stage?.usable && matchesAssessment(stage, expected)) ?? null;
 }
 
 function compatibleFindings(fixture, profile, stages) {
   if (profile.id === pf3Id) return compatiblePF3(fixture, stages);
-  if (!stages[0]?.input || snapshotKey(stages[0].input) !== snapshotKey(makeTestingRequest(fixture))) return false;
+  if (!matchesAssessment(stages[0], makeTestingRequest(fixture))) return false;
   if (profile.id !== testerReviewerId || !stages[1]) return true;
-  return Boolean(stages[1].input)
-    && snapshotKey(stages[1].input) === snapshotKey(makeReviewerRequest(fixture, stages[0].answer));
+  return matchesAssessment(stages[1], makeReviewerRequest(fixture, stages[0].answer));
 }
 
 function currentAttempts(selection, history) {
@@ -383,9 +383,9 @@ export function livePairPatterns(history = requestResultArchive()) {
 }
 
 function frozenSettings(adapter, input) {
-  const preview = adapter.preview?.(input, 1024);
+  const preview = adapter.preview?.(formatAssessment(input), profileOutputLimit);
   return { model: preview?.model ?? null, temperature: preview?.temperature ?? null,
-    outputLimit: preview?.max_tokens ?? 1024, perCallLimit, retries: 0 };
+    formatRevision, outputLimit: preview?.max_tokens ?? profileOutputLimit, perCallLimit, retries: 0 };
 }
 
 export async function executeFreshAttempt(id, { caseId, replyId, action, parentId }, adapter, history = requestResultArchive()) {
@@ -407,7 +407,7 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
     || snapshotKey(parent.settings) !== snapshotKey(settings))) throw new Error('The original PF1 finding or settings changed.');
   const invoke = (role, stageInput) => {
     if (snapshotKey(frozenSettings(adapter, stageInput)) !== snapshotKey(settings)) throw new Error('The tester and reviewer must use the frozen model settings.');
-    return completion(adapter, { id: randomUUID(), role, input: stageInput, outputLimit: 1024 });
+    return completion(adapter, { id: randomUUID(), role, input: stageInput });
   };
   const tester = reviewing ? { ...parent.stage, reused: true, dispatched: 0 } : await invoke('tester', input);
   const stages = reconciling ? await runPF3(fixture, tester, invoke)
@@ -605,7 +605,7 @@ export async function executeComparisonProfile(id, { caseId, replyId, profileId:
     && item.key === key && item.result.profile.id === independentId)?.result.stages : null;
   const stages = cachedPair ? [...cachedPair] : [];
   const testRequest = makeTestingRequest(fixture);
-  const invoke = (role, input) => completion(adapter, { id: randomUUID(), role, input, outputLimit: 1024 });
+  const invoke = (role, input) => completion(adapter, { id: randomUUID(), role, input });
   if (selected === testerReviewerId) {
     const saved = history.filter((item) => item.schema === 'at-006-profile-result@1' && item.key === key);
     const initial = initialTesterStage(selection, saved);

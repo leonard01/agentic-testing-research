@@ -32,6 +32,21 @@
     .modes label { flex:1; text-align:center; padding:8px 3px; font-size:14px; border:1px solid transparent; border-radius:6px; cursor:pointer }
     .modes label:has(:checked) { background:white; border-color:#267b7b; color:#105661 }
     .modes input { margin:0 4px 0 0 }
+    .case-level-options { display:flex; flex-wrap:wrap; gap:6px 12px; margin:5px 0 }
+    .case-level-options label { display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:500; cursor:pointer }
+    .case-level-options label:has(:checked) { font-weight:650; color:#105661 }
+    .case-level-options label:has(:disabled) { color:#6a7986; cursor:default }
+    .case-level-options input { margin:0 }
+    #case-level-description { margin-bottom:0 }
+    #case-issues { margin:-4px 0 12px; overflow-wrap:anywhere }
+    #case-issues.flag { padding:8px 10px; border-left:3px solid #ca782a; border-radius:4px }
+    #case-issues.flag a { color:inherit }
+    #levels { margin-top:5px }
+    #strategy { margin-top:-6px }
+    #sample { margin-top:8px }
+    #live { margin-top:12px }
+    .case-levels { margin-top:10px }
+    #scenario optgroup { font-weight:650 }
     .choice { display:flex; padding:6px 0; gap:6px; align-items:baseline; cursor:pointer }
     .choice small { font-weight:400 }
     fieldset { border:0; margin:0 0 10px; padding:0 }
@@ -78,8 +93,19 @@
           <label><input type="radio" name="mode" value="compare">Comparison</label></div>
         <small id="mode-help"></small>
       </fieldset>
-      <label for="scenario">Case</label><select id="scenario"></select>
-      <label for="reply">Reply to assess</label><select id="reply"></select>
+      <div id="single"><label for="profile">Testing profile</label><select id="profile"></select></div>
+      <fieldset id="multi" hidden><legend>Profiles to compare</legend><div id="profiles"></div></fieldset>
+      <p class="muted" id="strategy"></p>
+      <fieldset class="case-levels" aria-describedby="case-level-description">
+        <legend>Complexity level</legend>
+        <div id="levels" class="case-level-options" data-case-complexity-options></div>
+        <p class="muted" id="case-level-description" role="status"></p>
+      </fieldset>
+      <label for="scenario">Case</label><select id="scenario" aria-describedby="case-issues"></select>
+      <div id="case-issues" role="status" class="muted"></div>
+      <label for="reply">Where does the reply come from?</label>
+      <select id="reply" autocomplete="off" aria-describedby="reply-help"></select>
+      <p id="reply-help" class="muted"></p>
       <div id="recordings" hidden><label for="source-choice">Offline evidence</label>
         <select id="source-choice"></select></div>
       <strong id="complexity"></strong><p id="coverage" class="muted"></p>
@@ -87,12 +113,14 @@
     </section>
     <section class="panel">
       <h2 id="setup">Single test</h2>
-      <div id="single"><label for="profile">Testing profile</label><select id="profile"></select></div>
-      <fieldset id="multi" hidden><legend>Profiles to compare</legend><div id="profiles"></div></fieldset>
-      <p class="muted" id="strategy"></p>
       <details><summary>Profile estimates</summary><p class="muted" id="sample"></p><div id="estimates"></div></details>
       <div id="live" hidden>
-        <label for="review">Review Agent · result to verify</label><select id="review"></select>
+        <label for="review-profile">Review profile</label>
+        <select id="review-profile" autocomplete="off" aria-describedby="review-help">
+          <option value="rp1" selected>RP1 · Independent review</option>
+          <option value="">Off</option>
+        </select>
+        <div id="review-target" hidden><label for="review">Testing result for RP1 to verify</label><select id="review"></select></div>
         <small id="review-help"></small>
         <div class="note"><strong id="budget"></strong><small id="breakdown"></small></div>
         <label><input type="checkbox" id="consent" autocomplete="off"> Use my configured provider</label>
@@ -116,6 +144,9 @@
       <h2 id="case-title">Case history</h2>
       <p id="case-note"></p><div class="scroll" id="issues"></div>
       <small id="history-help"></small>
+      <details><summary>Saved verification baseline</summary>
+        <p id="baseline-note"></p><div id="baseline-links"></div>
+      </details>
     </section>
     <section class="panel">
       <div class="tag">Request · read only</div>
@@ -137,6 +168,10 @@
         <div class="scroll" id="costs"></div>
         <h2 style="margin-top:20px" id="ledger-title">Execution summary</h2>
         <div id="ledger"></div><p id="extra" class="muted"></p>
+        <h3>Tokens per call</h3>
+        <p id="token-alert" role="status" class="flag" hidden></p>
+        <div class="scroll" id="tokens"></div>
+        <small id="token-help"></small>
       </section>
       <details><summary>Full evidence</summary><a id="download" hidden>Open saved JSON</a><pre id="evidence"></pre></details>
     </section>

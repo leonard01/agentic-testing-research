@@ -32,9 +32,9 @@ test('the bundled T08 finding appears as a shared error without adding a second 
     replyId === 'weekday-unknown-a' && distinctPairs === 1), false);
 });
 
-test('the Level 3 scripted comparison misses the refund guarantee in PF1 and catches it in PF2', () => {
+test('the Level 3 scripted comparison misses the refund guarantee in TP1 and catches it in TP2', () => {
   const { results } = compareRequest('clarification-and-review', 'scripted-refund-correction', null, []);
-  const primary = results.filter(({ profile }) => /^PF[012]/.test(profile.label));
+  const primary = results.filter(({ profile }) => /^TP[012]/.test(profile.label));
   assert.deepEqual(primary.map(({ headline }) => headline.assessment),
     ['False pass', 'False pass', 'Matches reviewed outcome']);
   assert.deepEqual(primary.map(({ source }) => source), ['Deterministic', 'Scripted replay', 'Scripted replay']);
@@ -109,7 +109,7 @@ test('five pairs preserve unique trials and exact parentage; replay is free and 
     assert.deepEqual(review.stage.input.initialAssessment, first.stage.answer);
     assert.deepEqual(review.stage.input.task, first.stage.input.task);
     const replay = compareRequest(selection.caseId, selection.replyId, adapter, history, review.id);
-    assert.equal(replay.results.find(({ profile }) => profile.calls === 2 && profile.label.startsWith('PF2')).stages[0].id, first.stage.id);
+    assert.equal(replay.results.find(({ profile }) => profile.calls === 2 && profile.label.startsWith('TP2')).stages[0].id, first.stage.id);
     assert(replay.replays.every(({ dispatched }) => dispatched === 0));
   }
   assert.equal(new Set(history.filter(({ kind }) => kind === 'tester').map(({ stage }) => stage.id)).size, 5);

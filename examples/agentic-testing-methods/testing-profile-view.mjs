@@ -1,4 +1,4 @@
-import { executionCosts } from './profile-usage.mjs';
+import { executionCosts, usageText, profileLabel } from './profile-usage.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { timingDetails, tokenBasis, tokenIndicator } from './profile-token-view.mjs';
@@ -68,7 +68,7 @@ function renderStep(step, run, enhanced, highlighted = false) {
     check.independent.forEach((value, i) => panel.append(verdictLine('Tester ' + (i + 1), value)));
     if (check.review) panel.append(verdictLine('Reconciliation', check.review));
   } else if (check.reviewAction) {
-    panel.append(verdictLine('Initial profile check (PF1)', check.initialVerdict));
+    panel.append(verdictLine('Initial profile check (TP1)', check.initialVerdict));
     if (check.initialFinding) panel.append(element('blockquote', check.initialFinding.quote),
       verdictLine('Tester', { status: check.initialFinding.verdict, reason: check.initialFinding.rationale,
         evidence: check.initialFinding.recordIds }));
@@ -84,7 +84,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const saved = run.mode === 'saved';
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
-    element('p', run.title + ' · ' + run.profile.label, 'muted'));
+    element('p', run.title + ' · ' + profileLabel(run.profile.label), 'muted'));
 
   const prior = run.complexityAtAssessment;
   if (prior && (prior.state !== run.caseComplexity?.state || prior.level !== run.caseComplexity?.level)) {
@@ -101,13 +101,13 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   for (const [label, value, help] of [
     ['Test result', headline.cannotComplete ? 'Incomplete' : headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail means a check found a problem. Incomplete means a required check could not finish.'],
     ['Known verification issues', issueHeadline(run.issueView), 'Confirmed false passes or false fails for this profile on the case. A pass on another reply does not resolve them.'],
-    ['Review agent', run.verification?.checks?.some(c => c.referenceConflict) ? 'Reference disputed'
+    ['RP1 · Review Agent', run.verification?.checks?.some(c => c.referenceConflict) ? 'Reference disputed'
       : run.verification?.stage ? run.verification.status : 'Not run', 'A separate agent makes its own judgment. Verified means its conclusions agree with the profile at the decision and requirement levels.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
     if (label === 'Known verification issues') cell.append(issueDetails(run.issueView, { caseId: run.caseId }, changeIssue));
-    if (label === 'Review agent' && run.verification) cell.append(reviewDetails(run.verification));
+    if (label === 'RP1 · Review Agent' && run.verification) cell.append(reviewDetails(run.verification));
     verdicts.append(cell);
   }
   card.append(verdicts);
@@ -148,8 +148,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
     details.append(element('summary', run.capturedLive ? 'Saved live completions and token usage' : 'Live completions and token usage'));
     for (const stage of run.stages) {
       const role = { subject: 'Agent under test', tester: 'Tester', independent: 'Independent assessor', reconciler: 'Reconciliation', reviewer: 'Reviewer' }[stage.role];
-      const usage = stage.usage ? stage.usage.input + ' input · ' + stage.usage.output + ' output · '
-        + stage.usage.total + ' total tokens' : 'Token usage unavailable';
+      const usage = usageText(stage.usage);
       details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage
         + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
       if (stage.role !== 'subject') {
@@ -199,7 +198,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const count = menu.cases.filter((item) => atLevel(item, id)).length;
     const help = element('dt', label + ' · ' + count);
     help.dataset.complexityCount = id;
-    by('[data-help-case-complexity]').append(help, element('dd', description));
+    by('[data-help-case-complexity]').append(help, element('dd', profileLabel(description)));
     return radio;
   });
   const levelDescription = by('#case-level-description');
@@ -208,6 +207,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const reply = by('#blind-spot-reply');
   const confirm = by('[data-blind-confirm]');
   const includeReview = by('[data-include-review]');
+  includeReview.checked = menu.resultReviewEnabled;
   by('#execution-mode').addEventListener('change', event => {
     if (event.target.value === 'compare') {
       const params = new URLSearchParams({ mode: 'compare' });
@@ -228,7 +228,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   result.before(calibrationNav);
   let busy = false;
 
-  profile.append(...menu.profiles.map(({ label, id }) => new Option(label, id)));
+  profile.append(...menu.profiles.map(({ label, id }) => new Option(profileLabel(label), id)));
   const estimates = by('[data-token-grid]');
   estimates.before(tokenBasis(menu.tokenEstimates));
   for (const { id } of menu.profiles) {
@@ -259,7 +259,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases in this group';
     choose.replaceChildren(new Option(placeholder, ''), ...shown.map(markedCase));
     if (selected) choose.value = selected.id;
-    levelDescription.textContent = `${menu.complexityGroups.find(({ id }) => id === level).description} `
+    levelDescription.textContent = `${profileLabel(menu.complexityGroups.find(({ id }) => id === level).description)} `
       + `${group.length} ${group.length === 1 ? 'comparison case' : 'comparison cases'}.`
       + (method && group.length > shown.length ? ` Showing ${shown.length}.` : '');
     loadReplies();
@@ -295,7 +295,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const livePatterns = item?.livePatterns ?? [];
     const patternBox = by('[data-case-patterns]');
     patternBox.replaceChildren(...livePatterns.map(({ caseId, replyId, runId, field, pattern }) => {
-      const link = element('a', pattern + ' · ' + field);
+      const link = element('a', profileLabel(pattern) + ' · ' + field);
       const params = new URLSearchParams({ case: caseId, reply: replyId });
       if (runId) params.set('attempt', runId);
       link.href = '/request-results?' + params;
@@ -310,15 +310,15 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       indicator.setAttribute('aria-current', String(indicator.dataset.profile === profile.value));
     }
     by('[data-profile-description]').hidden = !method;
-    by('[data-profile-description]').textContent = method?.description ?? '';
+    by('[data-profile-description]').textContent = profileLabel(method?.description) ?? '';
     if (live && method) {
       const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
           + (method.completions === 4 ? ', independent assessor and optional reconciliation' : method.completions === 3 ? ' and reviewer' : '');
       const count = menu.resultReviewEnabled && includeReview.checked ? 'up to ' + (method.completions + 2)
-        + ' live completions, including two for the Review agent' : testing;
+        + ' live completions, including two for RP1' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()
-        + ' tokens per call · no retries';
+        + ' total tokens per call · 2,048 per assessment response · no retries';
     }
     run.textContent = live ? 'Run live case' : 'Replay saved reply';
     run.disabled = busy || !item || !method || (live ? !menu.liveEnabled || !confirm.checked : !reply.value);

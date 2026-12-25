@@ -1,3 +1,4 @@
+import { profileOutputLimit } from './profile-policy.mjs';
 import { pf3Id, pf3Instructions } from './pf3.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { assessTestVerdict, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
@@ -157,7 +158,7 @@ export async function reviewResult(target, invoke, { history = [], issues = [], 
     const id = randomUUID();
     const started = performance.now();
     try {
-      return await invoke({ id, role, outputLimit: 1024, input });
+      return await invoke({ id, role, outputLimit: profileOutputLimit, input });
     } catch {
       return { id, role, input, usable: false, elapsedMs: Math.round(performance.now() - started),
         usage: null, stop: 'adapter-error', error: 'The reviewer did not return a result.' };

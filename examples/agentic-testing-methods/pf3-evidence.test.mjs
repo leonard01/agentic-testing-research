@@ -118,7 +118,7 @@ test('the batch review is blind and preserves unresolved checks before seeing th
   assert.equal(evidence.statistics.frozenPF3.falseFails, 2);
 });
 
-test('the 20k experiment budget is enforced without changing the normal 10k ceiling', async () => {
+test('an explicit 20k experiment budget is independent of the live profile ceiling', async () => {
   const adapter = { async run(_request, options) {
     assert.equal(options.retries, 0);
     assert.equal(options.maxCompletions, 1);
@@ -126,6 +126,9 @@ test('the 20k experiment budget is enforced without changing the normal 10k ceil
       usage: { input: 11_000, output: 100, total: 11_100 } }] };
   } };
   const settings = { id: 'test', role: 'evidence-challenger', input: {}, outputLimit: 2048 };
-  assert.equal((await completion(adapter, settings)).usable, false);
+  const standard = await completion(adapter, settings);
+  assert.equal(standard.usable, true);
+  assert.equal(standard.usageWarning, undefined);
+  assert.equal((await completion(adapter, { ...settings, tokenLimit: 10_000 })).usable, false);
   assert.equal((await completion(adapter, { ...settings, tokenLimit: 20_000, timeoutMs: 90_000 })).usable, true);
 });

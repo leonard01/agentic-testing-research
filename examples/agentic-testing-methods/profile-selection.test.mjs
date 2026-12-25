@@ -1,3 +1,8 @@
+import { caseIssueLabels } from './verification-issues-view.mjs';
+import { completion } from './blind-spot-workflow.mjs';
+import { matchesAssessment } from './profile-policy.mjs';
+import { profileLabel, usageBreakdown, usageText } from './profile-usage.mjs';
+import { makeTestingRequest } from './testing-profile.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -133,6 +138,10 @@ test('UI validates profile and review selection, saves separate costs and keeps 
     if (res.status === 201) t.after(() => rmSync(new URL(id + '.json', runDirectory), { force: true }));
     return res;
   };
+  assert.ok(html.indexOf('id="profile"') < html.indexOf('id="scenario"'));
+  assert.ok(html.includes('data-case-complexity-options'));
+  const workshops = await (await fetch(origin + '/api/workshops')).json();
+  assert.ok(workshops.complexityGroups.some(g => g.id === 'lower-bound'));
   assert.equal((await post({ profileIds: [ids[1]], reviewProfile: ids[2] })).status, 400);
   assert.equal((await post({ profileIds: [ids[0]], replyId: 'fresh', confirmLive: false })).status, 403);
   assert.equal((await post({ profileIds: [ids[0]], confirmLive: false })).status, 201);
@@ -146,6 +155,7 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.equal(fresh.usage.total.tokens, 400);
   assert.deepEqual(await (await fetch(origin + '/runs/' + fresh.id + '.json')).json(), fresh);
   const menu = await (await fetch(origin + '/api/profiles')).json();
+  assert.deepEqual(menu.complexityGroups, workshops.complexityGroups);
   const item = menu.cases.find(c => c.caseId === 'clarification');
   const run = await (await post({ caseId: item.caseId, replyId: item.replies[0].id,
     profileIds: [ids[2], ids[3]] }, 'profiles')).json();
@@ -157,4 +167,71 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.ok(!adapter.calls[6].initialAssessment);
   assert.ok(!adapter.calls[6].reference);
   assert.equal(adapter.calls.length, 7);
+});
+
+test('live assessment preserves the exact prompt, raises limits and counts reasoning once', async () => {
+  const original = makeTestingRequest(fixture);
+  const adapter = { preview: (_input, n) => ({ model: 'test', max_tokens: n }),
+    async run({ input }, options) {
+      assert.equal(options.outputLimit, 2048);
+      assert.equal(options.timeoutMs, 150000);
+      assert.equal(options.tokenLimit, 32768);
+      assert.equal(options.retries, 0);
+      assert.match(input.instructions, /only the requested JSON/);
+      assert.deepEqual(input.reply, original.reply);
+      assert.ok(!input.initialAssessment);
+      return { dispatched: 1, entries: [{ stop: 'final-response', answer: answer(input), noticeCode: 'reasoning_budget_reached',
+        usage: { input: 1307, output: 8752, total: 10059, completion_tokens_details: { reasoning_tokens: 8224 } } }] };
+    } };
+  const stage = await completion(adapter, { id: randomUUID(), role: 'independent', input: original });
+  assert.equal(stage.usable, true);
+  assert.equal(stage.usageWarning, undefined);
+  assert.equal(stage.reasoningLimitReached, true);
+  assert.equal(stage.settings.outputLimit, 2048);
+  assert.equal(stage.settings.perCallLimit, 32768);
+  assert.deepEqual(stage.usage, { input: 1307, output: 8752, reasoning: 8224, response: 528, total: 10059 });
+  assert.match(usageText(stage.usage), /8,224 reasoning · 528 response/);
+  assert.ok(matchesAssessment(stage, original));
+  assert.ok(matchesAssessment({ input: original }, original));
+  assert.ok(!matchesAssessment({ ...stage, input: original }, original));
+  assert.ok(!matchesAssessment({ ...stage, formatRevision: 'future' }, original));
+  const reused = { ...stage, reused: true, dispatched: 0 };
+  const cost = executionCosts({ mode: 'live', results: [{ stages: [stage] }, { stages: [reused] }] });
+  assert.equal(cost.testing.reasoning, 8224);
+  assert.equal(cost.testing.response, 528);
+  assert.equal(cost.testing.tokens, 10059);
+  assert.equal(cost.standalone.tokens, 20118);
+});
+
+test('the 100k warning is inclusive and independent of both length stops and the total ceiling', async () => {
+  const check = (total, stop = 'final-response') => completion({ run: async () => ({ dispatched: 1, entries: [{
+    answer: {}, stop, usage: { input: total - 1, output: 1, total } }] }) },
+  { id: randomUUID(), role: 'independent', input: makeTestingRequest(fixture) });
+  assert.ok(!(await check(99999)).usageWarning);
+  const over = await check(100000);
+  assert.ok(over.usageWarning);
+  assert.equal(over.usage.total, 100000);
+  assert.match(usageText(over.usage), /100,000\+ token alert/);
+  assert.ok((await check(32768)).usable);
+  assert.ok(!(await check(32769)).usable);
+  assert.ok(!(await check(6407, 'length')).usable);
+  assert.equal(usageBreakdown({ input: 5, output: 4, reasoning: 6, total: 9 }).response, undefined);
+  assert.match(usageText({ input: 5, output: 4, total: 9 }), /split unavailable/);
+  assert.equal(usageBreakdown({ input: 5, output: 4, reasoning: 0, total: 9 }).response, 4);
+  assert.equal(profileLabel('PF3 · previous evidence'), 'TP3 · previous evidence');
+});
+
+test('the case selector shows only selected profiles, keeping the exact reply for each direction', async () => {
+  const runs = await replayWorkshops();
+  const history = workshopComplexity(depot, runs);
+  assert.deepEqual(caseIssueLabels(history, [1]), [{ profile: 'TP1', label: 'Known false fail',
+    byVerdict: [{ label: 'Known false fail', replies: ['ws-depot-a'] }] }]);
+  assert.deepEqual(caseIssueLabels(history, [2, 3]), []);
+  assert.deepEqual(caseIssueLabels(history, [0, 1, 2, 3]).map(row => row.profile), ['TP0', 'TP1']);
+  const mixed = workshopComplexity(workshopCases.find(c => c.caseId === 'ws-premium'), runs);
+  const [tp3] = caseIssueLabels(mixed, [3]);
+  assert.equal(tp3.label, 'Known false pass and false fail');
+  assert.deepEqual(tp3.byVerdict.find(i => i.label === 'Known false pass').replies, ['ws-premium-b']);
+  assert.deepEqual(tp3.byVerdict.find(i => i.label === 'Known false fail').replies, ['ws-premium-a']);
+  assert.deepEqual(caseIssueLabels({ profiles: history.profiles }, [1]), caseIssueLabels(history, [1]));
 });

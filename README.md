@@ -6,19 +6,19 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
-**New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
+**New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare TP0–TP3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
 
-Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. PF1 rejected the correct £72 guarantee. PF2 and PF3 corrected it and rejected the insufficient £71 control.
+Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. TP1 rejected the correct £72 guarantee. TP2 and TP3 corrected it and rejected the insufficient £71 control.
 
-Run `npm run workshops:limits` to compare [two PF3 experiments](docs/workshop-limits.md). On the [attendance case](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a), PF1, PF2 and current PF3 all rejected a valid reply. A change to PF3’s instructions corrected it and retained the rejection of the faulty control. That projects to C4 for this pair. The same revision left three other replies unresolved.
+Run `npm run workshops:limits` to compare [two TP3 experiments](docs/workshop-limits.md). On the [attendance case](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a), TP1, TP2 and current TP3 all rejected a valid reply. A change to TP3’s instructions corrected it and retained the rejection of the faulty control. That projects to C4 for this pair. The same revision left three other replies unresolved.
 
-Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), PF3 accepted £125 and rejected the correct £128. Expand the recorded PF3 experiments to compare the effect of changing instructions or supplying feasible plans.
+Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), TP3 accepted £125 and rejected the correct £128. Expand the recorded TP3 experiments to compare the effect of changing instructions or supplying feasible plans.
 
-**[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing PF3. PF4 remains deferred.
+**[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing TP3. TP4 remains deferred.
 
-**Earlier experiment · [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
+**Earlier experiment · [challenge TP1 and TP2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, TP1 rejected four valid responses. TP2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
-**[20 additional Classification cases](examples/agentic-testing-methods/pf2-discovery/README.md)** pair a valid reply with a flawed one. PF1 and PF2 matched the provisional references on 39 of 40 replies. One stopped before review. Run `npm run discovery` to inspect this separate experiment offline.
+**[20 additional Classification cases](examples/agentic-testing-methods/pf2-discovery/README.md)** pair a valid reply with a flawed one. TP1 and TP2 matched the provisional references on 39 of 40 replies. One stopped before review. Run `npm run discovery` to inspect this separate experiment offline.
 
 ## Agent under test
 
@@ -28,16 +28,26 @@ Run `npm run workshops:study` for the [earlier investigation](docs/workshop-inve
 
 ## Testing profiles
 
+The UI uses **TP** for testing profiles and **RP** for results review profiles. Earlier reports and filenames use PF0–PF3 for the same testing workflows. Their IDs and recorded findings are preserved.
+
 | Profile | How it assesses an existing reply |
 | --- | --- |
-| **PF0 · Decision only** | A deterministic evaluator checks the decision label against the case. |
-| **PF1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
-| [**PF2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | An internal reviewer checks the tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
-| [**PF3 · Independent assessment and reconciliation**](docs/pf3-pilot.md) | Two testers assess the same evidence separately. Only disputes go to a third agent for one reconciliation round. This is a development profile. |
+| **TP0 · Decision only** | A deterministic evaluator checks the decision label against the case. |
+| **TP1 · One tester** | One testing agent assesses requirements such as whether the clarification can identify an order or whether the reply uses the right record. Deterministic checks validate its findings and verify supported objective claims. |
+| [**TP2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | An internal reviewer checks the tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
+| [**TP3 · Independent assessment and reconciliation**](docs/pf3-pilot.md) | Two testers assess the same evidence separately. Only disputes go to a third agent for one reconciliation round. This is a development profile. |
 
-The **Test Results Review Agent** checks how reliably the testing profiles verify replies and whether the tests cover the relevant risks. This POC can review individual live results so researchers can inspect each judgment.
+The **RP1 · Test Results Review Agent** checks how reliably the testing profiles verify replies and whether the tests cover the relevant risks. This POC can review individual live results so researchers can inspect each judgment.
 
-**The follow-on research project will implement [batch-only results review](ROADMAP.md#batch-review-in-the-follow-on-research-project).** In real-world use, the separate review agents will run only after a batch of tests completes. An individual test will still execute its full testing profile, including PF2’s internal review or PF3’s reconciliation when needed.
+**The follow-on research project will implement [batch-only results review](ROADMAP.md#batch-review-in-the-follow-on-research-project).** In real-world use, the separate review agents will run only after a batch of tests completes. An individual test will still execute its full testing profile, including TP2’s internal review or TP3’s reconciliation when needed.
+
+### Verification baseline for each agent under test
+
+Run `npm run verification:baseline` for the saved comparisons. Add `-- --json` for individual trial IDs, revisions, field errors, separate RP1 findings and missing replies. The report replays the bundled live evidence offline. In the UI, expand **Saved verification baseline** under **Case history** to open individual trials.
+
+[Each new agent](ROADMAP.md#establish-verification-results-for-each-new-agent-under-test) needs prepared valid and defective replies, prewritten references, the same replies tested across applicable testing profiles, and independent review evidence tied to the exact results. Record missing reviews and disputes explicitly. A completed trial can expose a false pass or false fail. A generated reply with no reference cannot establish verification accuracy.
+
+[Workshop](docs/workshop-scheduling.md#recorded-verification-baseline) has ten prepared pairs assessed by TP0–TP3, including one pair with separate RP1 evidence for TP3. Classification has four complete pairs plus one other reply in the four-profile archive. Its earlier partial comparisons and local runs remain separate. These figures describe the saved configurations. Re-establish the baseline after material changes to the agent, requirements, scoring or testing setup.
 
 ### Illustrative research matrices
 
@@ -47,7 +57,7 @@ These diagrams show possible research directions. The symbols represent planning
 - [Agent progression by testing profile](docs/images/agent-progression-by-testing-profile.png)
 - [Potential Test Results Review Agent profiles](docs/images/test-results-review-agent-profiles.png)
 
-The bundled live findings show PF1 and PF2 catching the unrelated-purchase clarification that PF0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
+The bundled live findings show TP1 and TP2 catching the unrelated-purchase clarification that TP0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
 <a id="cases-in-the-demo"></a>
 
@@ -57,12 +67,12 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 
 | Level | Profiles without known issues |
 | --- | --- |
-| **C1** | PF0 and up. |
-| **C2** | PF1 and up. PF0 has a known issue. |
-| **C3** | PF2 and up. PF0 and PF1 have known issues. |
-| **C4** | PF3 and up. PF0 through PF2 have known issues. |
+| **C1** | TP0 and up. |
+| **C2** | TP1 and up. TP0 has a known issue. |
+| **C3** | TP2 and up. TP0 and TP1 have known issues. |
+| **C4** | TP3 and up. TP0 through TP2 have known issues. |
 
-The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while PF3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
+The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while TP3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
 
 In **Run tests**, select Classification, then choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
@@ -78,9 +88,9 @@ The Instruction and Data controls in **Advanced setup** describe inputs chosen b
 
 A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings even when improved profiles change the minimum needed to verify a case.
 
-The [review agent’s recommendations](https://github.com/leonard01/agentic-testing-research/issues/18) still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
+The [review agent’s recommendations](https://github.com/leonard01/agentic-testing-research/issues/18) still need validation against independently assessed histories. The saved Classification challenge pairs measure TP1 and TP2 alone.
 
-When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. The [decision to adopt PF3](https://github.com/leonard01/agentic-testing-research/issues/8) remains open. This cycle can continue beyond PF3.
+When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. The [decision to adopt TP3](https://github.com/leonard01/agentic-testing-research/issues/8) remains open. This cycle can continue beyond TP3.
 
 <a id="try-the-demo"></a>
 
@@ -92,13 +102,15 @@ From the repository root, start the UI with Node.js 24.12 or later.
 npm run ui
 ```
 
-**Single test** runs one selected profile. **Compare testing profiles** opens [Classification](http://127.0.0.1:4188/profiles?mode=compare) with a choice of profiles. [Workshop scheduling](http://127.0.0.1:4188/workshops) offers the same two modes. A comparison uses one reply for every selected profile. A prepared reply skips the agent under test. A fresh reply adds one model call and has no preassigned reference. The optional Test Results Review Agent checks a selected result separately.
+**Single test** runs one selected profile. **Compare testing profiles** opens [Classification](http://127.0.0.1:4188/profiles?mode=compare) with a choice of profiles. [Workshop scheduling](http://127.0.0.1:4188/workshops) offers the same two modes. A comparison uses one reply for every selected profile. A prepared reply skips the agent under test. A fresh reply adds one model call and has no preassigned reference. With a live adapter, Workshop starts on **Generate a new scheduler reply**. **RP1** is on by default for eligible testing profiles. In comparisons choose the testing result it should review, or switch it off. Starting a new model call still requires explicit confirmation.
+
+Choose the **testing profile** first, then use the **Complexity level** radio buttons to narrow the list. **All** includes every level. The case dropdown groups cases by the selected profiles’ known verification issues. In comparison mode each warning names the affected TP. The message below the dropdown identifies the reply behind each false pass or false fail. Changing TP updates the warnings and leaves the evidence-based case level unchanged.
 
 Read the three headline results together. **Test result** judges this reply. **Known verification issues** reports the profile’s errors across the case, including other replies. **Review Agent** reports independent agreement on this result. “None recorded” makes no reliability claim. “Not run” means there was no independent check. Select a trial in Workshop case history to inspect the actual findings behind a level.
 
 Select **Workshop scheduling** under **Agent under test**. Open the [fallback case](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b&trial=follow-up) to see a requirement error hidden by a correct overall rejection. Compare the [valid pricing reply](http://127.0.0.1:4188/workshops?case=ws-priority&reply=ws-priority-a) where the same objection changed the verdict. Expand **Follow-up · clarified next action** to inspect the separate trial.
 
-Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
+Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. TP0 passes the clarification label even though the question asks about an unrelated purchase. TP1 and TP2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
 
 The saved examples run offline without a model account. They include scripted findings and findings captured from live evaluations of fictional data. Replaying a saved judgment makes it inspectable. Only a fresh assessment can tell us whether the same error recurs.
 
@@ -108,9 +120,11 @@ Before running a comparison, agree the requirements and reference outcomes. Use 
 
 For a refund request, a rule can check the delivery date against the policy. A testing agent might also need to judge whether the reply promises a refund that still needs approval. We want to know which obligations each method can check, when a tester misses a defect or rejects a valid reply, and how reliably a second review changes that outcome.
 
+**Live profile calls** allow 32,768 total tokens per call, including input, reasoning and answer. Usage is recorded for every call. A separate notification threshold of 100,000 reported tokens per call does not raise the execution limit. Testing and review calls request 2,048 answer tokens and allow 150 seconds. When providers report reasoning within total output, the response column subtracts it once. Older calls without these details display combined output.
+
 **Token consumption is an evaluation metric.** How many model tokens does the testing process use, and what improvement do those tokens buy? We measure the total per case and suite, including repeat assessments and internal review, and report the agent under test and the separate Test Results Review Agent as distinct costs. We set a token budget before comparing profiles on the same evidence and assess whether extra tokens correct meaningful errors, introduce new ones, or leave the result unchanged.
 
-**Standalone and actual use answer different questions.** A profile receives the full tokens and time of its initial tester, even if PF1, PF2 and PF3 share the same call. The execution summary counts that call once. Savings compare the combined standalone test tokens with the unique test calls. For [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a), those figures are 33,594 and 22,316 tokens. Sharing saved 11,278 tokens (33.6%). Total run usage also includes the subject and separate result review. A replay displays original costs and makes zero new calls.
+**Standalone and actual use answer different questions.** A profile receives the full tokens and time of its initial tester, even if TP1, TP2 and TP3 share the same call. The execution summary counts that call once. Savings compare the combined standalone test tokens with the unique test calls. For [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a), those figures are 33,594 and 22,316 tokens. Sharing saved 11,278 tokens (33.6%). Total run usage also includes the subject and separate result review. A replay displays original costs and makes zero new calls.
 
 **Execution time is a relative comparison.** The selector shows the [pilot estimates](docs/pf3-pilot.md). A result shows the measured percentage change for that reply when the comparison is available. Expand **Measured time** for the original timings. The POC uses a beta model and runs tests one at a time, so these percentages describe this experiment. Timing has no effect on scoring or case complexity.
 
@@ -118,7 +132,7 @@ In [four saved comparisons](FINDINGS.md#what-the-reviewer-added-on-four-saved-re
 
 Agree what counts as good enough before comparing profiles. Define the critical requirements, acceptable false verdicts and unresolved outcomes, when a human must review the result, and the cost a team can sustain. Fix gaps in the requirements, evidence or deterministic checks at their source.
 
-Try one general improvement to the simpler profile and retest the same requirements and matched controls. Reject fixes that depend on an example’s identity, distinctive wording or expected result. Compare improved PF1, PF2 and PF3 on unseen families at comparable budgets. Count errors corrected and introduced, runtime, token consumption, human review and maintenance. Keep the simplest profile that meets the [agreed criteria](https://github.com/leonard01/agentic-testing-research/issues/8).
+Try one general improvement to the simpler profile and retest the same requirements and matched controls. Reject fixes that depend on an example’s identity, distinctive wording or expected result. Compare improved TP1, TP2 and TP3 on unseen families at comparable budgets. Count errors corrected and introduced, runtime, token consumption, human review and maintenance. Keep the simplest profile that meets the [agreed criteria](https://github.com/leonard01/agentic-testing-research/issues/8).
 
 The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes the experiments. The [roadmap](ROADMAP.md#research-evidence-and-follow-on-work) explains how to verify a finding and decide what can inform follow-on research.
 

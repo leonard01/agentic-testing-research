@@ -8,21 +8,23 @@ import { comparisonAdditions, savedReplies, suiteVersion } from './testing-profi
 import { orderNumberDiagnosticFixture, replayTestingProfile } from './testing-profile-replay.mjs';
 import { assessTesterReview, makeReviewerRequest, testerReviewerId } from './tester-reviewer.mjs';
 import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
-import { perCallLimit, stopForUsage } from './ui-runner.mjs';
+import { perCallLimit, profileOutputLimit, profileTimeoutMs, formatAssessment, formatRevision } from './profile-policy.mjs';
+import { usageBreakdown, warningThreshold } from './profile-usage.mjs';
+import { stopForUsage } from './ui-runner.mjs';
 
 const profiles = [
-  { id: 'decision-only', label: 'PF0 · Decision only', description: 'Check the decision label.', completions: 1 },
-  { id: profileId, label: 'PF1 · One tester', evaluator: evaluatorV3,
+  { id: 'decision-only', label: 'TP0 · Decision only', description: 'Check the decision label.', completions: 1 },
+  { id: profileId, label: 'TP1 · One tester', evaluator: evaluatorV3,
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
-  { id: testerReviewerId, label: 'PF2 · Tester and reviewer', evaluator: evaluatorV3,
+  { id: testerReviewerId, label: 'TP2 · Tester and reviewer', evaluator: evaluatorV3,
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
   { ...pf3Profile, completions: 4,
-    description: 'Two independent testers and one optional reconciliation. For a saved reply, first run PF3 under Request results.' },
+    description: 'Two independent testers and one optional reconciliation. For a saved reply, first run TP3 under Request results.' },
 ];
 const complexityLevels = [
   { id: 1, description: 'Baseline cases with no observed verification failure in the current profiles.' },
-  { id: 2, description: 'Cases that expose a gap in PF0. PF1 can assess the reply requirements that PF0 leaves unchecked.' },
-  { id: 3, description: 'Cases where PF1 gives a wrong verdict. The scripted refund example shows PF2 correcting it.' },
+  { id: 2, description: 'Cases that expose a gap in TP0. TP1 can assess the reply requirements that TP0 leaves unchecked.' },
+  { id: 3, description: 'Cases where TP1 gives a wrong verdict. The scripted refund example shows TP2 correcting it.' },
   { id: 4, description: 'All three current profiles give a wrong verdict on the same saved reply.' },
 ];
 const casesWithReplies = [...savedReplies, ...comparisonAdditions];
@@ -163,21 +165,24 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
     perCallLimit, retries: 0 };
 }
 
-export async function completion(adapter, { id, role, input, outputLimit, tokenLimit = perCallLimit, timeoutMs = 50_000 }) {
-  const stage = { id, role, input, dispatched: null, answer: null, outputText: null, usage: null };
+export async function completion(adapter, { id, role, input, outputLimit = profileOutputLimit, tokenLimit = perCallLimit, timeoutMs = profileTimeoutMs }) {
+  const assessment = ['tester', 'tester-b', 'reviewer', 'independent', 'reconciler', 'result-reviewer'].includes(role)
+    && Array.isArray(input.requirements);
+  if (assessment) input = formatAssessment(input);
+  const stage = { id, role, input, ...(assessment ? { formatRevision } : {}), dispatched: null, answer: null, outputText: null, usage: null };
   let execution;
   const started = performance.now();
   try {
     const preview = adapter.preview?.(input, outputLimit);
     if (preview?.model) stage.settings = { model: preview.model, temperature: preview.temperature ?? null,
-      outputLimit: preview.max_tokens ?? outputLimit, perCallLimit: tokenLimit, retries: 0 };
+      ...(assessment ? { formatRevision } : {}), outputLimit: preview.max_tokens ?? outputLimit, perCallLimit: tokenLimit, retries: 0 };
   } catch {
     // A missing settings snapshot limits comparisons. The adapter can still run the test.
   }
   try {
     execution = await adapter.run({ side: 'run', input }, {
       id, experiment: role === 'subject' ? 'at-005-subject' : 'at-005-tester',
-      retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(timeoutMs),
+      retries: 0, maxCompletions: 1, outputLimit, tokenLimit, timeoutMs, signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'adapter-error',
@@ -188,7 +193,7 @@ export async function completion(adapter, { id, role, input, outputLimit, tokenL
       error: 'The live adapter returned an invalid result.' };
   }
   const entry = execution.entries[0];
-  const usage = entry?.usage;
+  const usage = usageBreakdown(entry?.usage);
   const counts = Object.fromEntries(['input', 'output', 'total'].map((key) =>
     [key, Number.isSafeInteger(usage?.[key]) && usage[key] >= 0 ? usage[key] : null]));
   const error = execution.error ?? (execution.dispatched === 1 && entry?.stop === 'final-response'
@@ -198,6 +203,8 @@ export async function completion(adapter, { id, role, input, outputLimit, tokenL
     answer: answer ?? null, outputText: entry?.outputText ?? null,
     ...(entry?.stop === 'provider-error' ? { transportStop: entry.stop } : {}),
     ...(Number.isInteger(entry?.httpStatus) ? { httpStatus: entry.httpStatus } : {}),
+    ...(entry?.noticeCode === 'reasoning_budget_reached' ? { reasoningLimitReached: true } : {}),
+    ...(counts.total >= warningThreshold ? { usageWarning: true } : {}),
     usage: usage ?? null, stop: entry?.stop === 'timeout' ? 'timeout' : error ? 'stopped' : entry?.stop ?? 'not-started', error,
     usable: execution.dispatched === 1 && !error && entry?.stop === 'final-response'
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };
@@ -219,7 +226,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
     const liveReplay = savedComparison?.stages?.some(({ stop }) => stop === 'final-response');
     if (profile.id === pf3Id && !savedComparison?.checks) {
-      throw new Error('No saved PF3 assessment for this reply. Run PF1 and PF3 in Request results first.');
+      throw new Error('No saved TP3 assessment for this reply. Run TP1 and TP3 in Request results first.');
     }
     let checks = savedComparison?.checks ?? reply.checks;
     if (profile.id === testerReviewerId && !savedComparison?.checks) {
@@ -246,17 +253,17 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     reference: null, split: 'fresh' };
   let assessment = null;
   if (subject.usable && profile.id !== 'decision-only') {
-    const tester = await completion(adapter, { id: randomUUID(), role: 'tester', input: makeTestingRequest(fixture), outputLimit: 1024 });
+    const tester = await completion(adapter, { id: randomUUID(), role: 'tester', input: makeTestingRequest(fixture) });
     result.stages.push(tester);
     if (profile.id === pf3Id) {
       const stages = await runPF3(fixture, tester, (role, request) =>
-        completion(adapter, { id: randomUUID(), role, input: request, outputLimit: 1024 }));
+        completion(adapter, { id: randomUUID(), role, input: request }));
       result.stages.push(...stages.slice(1));
       result.cost = pf3Cost(stages);
       assessment = assessPF3(fixture, stages);
     } else if (profile.id === testerReviewerId) {
       const reviewer = tester.usable ? await completion(adapter, { id: randomUUID(), role: 'reviewer',
-        input: makeReviewerRequest(fixture, tester.answer), outputLimit: 1024 }) : null;
+        input: makeReviewerRequest(fixture, tester.answer) }) : null;
       if (reviewer) result.stages.push(reviewer);
       assessment = assessTesterReview(fixture, tester, reviewer, evaluatorV3);
     } else {

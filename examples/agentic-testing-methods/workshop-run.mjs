@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import reviews from './baseline-reviews.json' with { type: 'json' };
+import { replayControlReviews } from './baseline-review.mjs';
 import captures from './workshop-pilot.json' with { type: 'json' };
 import followup from './workshop-followup.json' with { type: 'json' };
 import limits from './workshop-limits.json' with { type: 'json' };
 import { fingerprint } from './review-evidence.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { completion } from './blind-spot-workflow.mjs';
-import { perCallLimit, stopForUsage } from './ui-runner.mjs';
+import { perCallLimit, pilotPerCallLimit, profileTimeoutMs, matchesAssessment } from './profile-policy.mjs';
+import { stopForUsage } from './ui-runner.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { compatiblePF3 } from './pf3.mjs';
 import { makeReviewerRequest } from './tester-reviewer.mjs';
@@ -40,12 +43,12 @@ export function workshopOptions({ caseId, replyId, mode, reviewProfile, profileI
   return { item, saved };
 }
 
-export async function runWorkshop(id, options, adapter, { timeoutMs = 50_000 } = {}) {
+export async function runWorkshop(id, options, adapter, { timeoutMs = profileTimeoutMs } = {}) {
   const { item, saved } = workshopOptions(options);
   const startedUtc = new Date().toISOString();
   const { mode } = options;
   const invoke = mode === 'offline' ? scripted : (role, input) =>
-    completion(adapter, { id: randomUUID(), role, input, outputLimit: 1024, timeoutMs });
+    completion(adapter, { id: randomUUID(), role, input, timeoutMs });
   const subject = saved ? null : await invoke('subject', workshopRequest(item.input));
   const reply = saved ?? { id: subject.id, answer: subject.answer };
   const run = await compareWorkshop(id, item, reply, mode, subject, invoke, options.profileIds);
@@ -56,7 +59,8 @@ export async function runWorkshop(id, options, adapter, { timeoutMs = 50_000 } =
 
 export async function compareWorkshop(id, item, reply, mode, subject, invoke, profileIds) {
   const fixture = workshopFixture(item, reply);
-  const run = { schema: workshopSchema, id, mode, perCallLimit, retries: 0, caseId: item.caseId, replyId: reply.id, subject, answer: reply.answer,
+  const run = { schema: workshopSchema, id, mode, perCallLimit: mode === 'captured' ? pilotPerCallLimit : perCallLimit,
+    retries: 0, caseId: item.caseId, replyId: reply.id, subject, answer: reply.answer,
     request: { agent: workshopAgent, fixtureVersion, title: item.title, input: item.input,
       requirements: item.requirements, expectedDecision: item.expectedDecision },
     reference: reply.reference ?? null, results: [] };
@@ -69,7 +73,7 @@ export async function compareWorkshop(id, item, reply, mode, subject, invoke, pr
 
 export function recordedStage(stage, id, role, input) {
   if (stage?.role !== role || stage.inputKey !== fingerprint(input)) throw new Error('Workshop assessment input changed.');
-  if (!stage.usage || stopForUsage(stage.usage) || !(stage.elapsedMs > 0)) throw new Error('Invalid captured usage.');
+  if (!stage.usage || stopForUsage(stage.usage, pilotPerCallLimit) || !(stage.elapsedMs > 0)) throw new Error('Invalid captured usage.');
   return { id: id + '-' + role, role, input, answer: stage.answer, usage: stage.usage, elapsedMs: stage.elapsedMs,
     stop: 'final-response', usable: true, dispatched: 0, reused: true };
 }
@@ -91,6 +95,12 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     run.trial = trial ?? 'pilot';
     return run;
   }));
+}
+
+export async function workshopCapturesWithReviews() {
+  const runs = await replayWorkshops();
+  await replayControlReviews(runs, reviews, workshopAssessment);
+  return runs;
 }
 
 // Group only current, paired, labelled comparisons. Missing control coverage stays visible.
@@ -127,8 +137,8 @@ export function workshopComplexity(item, history) {
       for (const result of run.results) {
         const index = profiles.findIndex(p => p.id === result.profile.id);
         const [first, second] = result.stages;
-        if (index < 0 || (index && (!first?.usable || !isDeepStrictEqual(first.input, makeTestingRequest(fixture))))
-            || (index === 2 && !isDeepStrictEqual(second?.input, makeReviewerRequest(fixture, first.answer)))
+        if (index < 0 || (index && (!first?.usable || !matchesAssessment(first, makeTestingRequest(fixture))))
+            || (index === 2 && !matchesAssessment(second, makeReviewerRequest(fixture, first.answer)))
             || (index === 3 && (result.profile.setup !== pairedProfiles[3].setup || !compatiblePF3(fixture, result.stages)))) continue;
         recordIssues(result, index);
       }
@@ -141,7 +151,7 @@ export function workshopComplexity(item, history) {
     if (!first?.usable || !first.id || (run.mode === 'live' ? first.dispatched !== 1 : !first.reused) || run.subject
       || ![two, three].every(result => result.stages[0]?.id === first.id
         && isDeepStrictEqual(result.stages[0]?.answer, first.answer))
-      || !isDeepStrictEqual(two.stages[1]?.input, makeReviewerRequest(fixture, first.answer))
+      || !matchesAssessment(two.stages[1], makeReviewerRequest(fixture, first.answer))
       || !compatiblePF3(fixture, three.stages) || three.profile.setup !== pairedProfiles[3].setup) continue;
     if (run.mode === 'live' && captured.has(fingerprint([first.input, first.answer, first.usage, first.elapsedMs]))) continue;
     if (trials.has(first.id)) continue;
@@ -181,7 +191,7 @@ if (import.meta.main) {
   else {
     console.log(process.argv.includes('--captured') ? 'Captured live judgments · no new model calls' : 'Scripted acceptance control · no model calls · no C levels inferred');
     console.table(controls.map(({ replyId, results, trial }) => ({ replyId, trial: trial ?? 'script', reference: results[0].headline.referenceStatus,
-      ...Object.fromEntries(results.map((r, i) => ['PF' + i, r.headline.verdict])),
+      ...Object.fromEntries(results.map((r, i) => ['TP' + i, r.headline.verdict])),
       requirementDifferences: results.flatMap((r, i) => r.differences.map(f => 'PF' + i + ' ' + f)).join(', ') })));
   }
 }
