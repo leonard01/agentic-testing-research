@@ -23,7 +23,9 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 | [**PF2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | An internal reviewer checks the tester's finding in a separate conversation using the same evidence. The same deterministic checks then apply to the reviewed finding. |
 | [**PF3 · Independent assessment and reconciliation**](docs/pf3-pilot.md) | Two testers assess the same evidence separately. Only disputes go to a third agent for one reconciliation round. This is a development profile. |
 
-The **Test Results Review Agent** works separately from the testing profiles. It examines completed results across cases and runs to assess verification reliability and test adequacy.
+The **Test Results Review Agent** checks how reliably the testing profiles verify replies and whether the tests cover the relevant risks. This POC can review individual live results so researchers can inspect each judgment.
+
+**The follow-on research project will implement [batch-only results review](ROADMAP.md#batch-review-in-the-follow-on-research-project).** In real-world use, the separate review agents will run only after a batch of tests completes. An individual test will still execute its full testing profile, including PF2’s internal review or PF3’s reconciliation when needed.
 
 ### Illustrative research matrices
 
@@ -64,7 +66,7 @@ The Instruction and Data controls in **Advanced setup** describe inputs chosen b
 
 A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings even when improved profiles change the minimum needed to verify a case.
 
-PF2’s reviewer participates in one profile. The separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) assesses individual results, reliability and test adequacy. Its recommendations still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
+The [review agent’s recommendations](https://github.com/leonard01/agentic-testing-research/issues/18) still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
 
 When meaningful combinations remain, extend the cases for the current agent. Where material verification failures persist, test a targeted improvement or propose another profile. When the evidence supports an existing profile across the agreed range, introduce a more capable agent, create a fresh suite and compare all applicable profiles again. The [decision to adopt PF3](https://github.com/leonard01/agentic-testing-research/issues/8) remains open. This cycle can continue beyond PF3.
 

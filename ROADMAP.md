@@ -128,7 +128,7 @@ The matrices suggest which input attributes and profiles to investigate. Use the
 
 ### Potential Test Results Review Agent profiles
 
-PF2's internal reviewer participates in an individual test. The Test Results Review Agent examines completed results across cases, runs and profiles. The matrix shows possible configurations for that separate role.
+The matrix shows possible configurations for the separate Test Results Review Agent. The [planned batch workflow](#batch-review-in-the-follow-on-research-project) applies across these configurations.
 
 ![Illustrative matrix showing possible configurations for the Test Results Review Agent](docs/images/test-results-review-agent-profiles.png)
 
@@ -141,6 +141,14 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 **Make the evidence checkable.** The planned [offline check](https://github.com/leonard01/agentic-testing-research/issues/16) will recalculate published results from shareable records and identify missing or inconsistent evidence. Reproducing a total, independently establishing the correct answer and observing the same behaviour on fresh trials are three separate claims.
 
 **Decide what can transfer later.** For each candidate, [review the evidence for handover](https://github.com/leonard01/agentic-testing-research/issues/17). Support comparative claims with independent references, valid controls, fresh repetitions and results on unseen families. Include counterexamples and limits. A scripted illustration may explain a mechanism if clearly labelled. Keep a one-off observation such as the T08 miss in discovery until confirmed. Neither a new profile nor a particular agent milestone is a prerequisite for the future project.
+
+### Batch review in the follow-on research project
+
+The current POC can invoke the Test Results Review Agent for an individual live result. The follow-on research project will implement batch-only review for real-world use.
+
+1. Run each test with its selected profile and save the verdict and requirement evidence. PF2’s internal reviewer and PF3’s conditional reconciler remain part of the individual test.
+2. Invoke the separate Test Results Review Agent or agents only after a batch completes. A standalone test will not trigger this review. Examine patterns across the batch and link each finding to the relevant tests, requirements and saved judgments. Preserve the original verdicts.
+3. Report review calls and tokens separately for the whole batch, alongside the number of tests reviewed. A batch review may take multiple model calls. The POC’s per-result call count cannot predict the cost of a batch.
 
 ## Work and dependencies
 

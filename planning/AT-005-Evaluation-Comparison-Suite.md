@@ -73,6 +73,7 @@ For Classification, compare improved PF1, PF2 and proposed PF3 on the same unsee
 ### Measure token consumption
 
 - Record provider-reported input, output and total tokens when available. Break out the agent under test, the testing profile's calls, and the separate Test Results Review Agent. Include consumed tokens from repeats and incomplete calls when reported. Mark missing usage as unavailable. Record replay usage separately from the cost of generating the saved evidence.
+- For [batch review in the follow-on research project](../ROADMAP.md#batch-review-in-the-follow-on-research-project), record the separate review agents’ combined cost once per batch. If reporting an average per test, show the batch total and number of tests reviewed. Keep that average separate from the measured testing profile cost of an individual reply.
 - Report totals per case and suite, and show additional tokens relative to the simpler profile on the same replies. Compare that difference with confirmed corrections, introduced errors and changes in unresolved outcomes. Report additional tokens even when there were zero corrections.
 - Agree the token ceiling and minimum worthwhile improvement before examining held-out outcomes. Use comparable token budgets where feasible and report any budget differences. A profile earns its additional tokens when its measured benefit meets the agreed bar within the operating budget.
 
