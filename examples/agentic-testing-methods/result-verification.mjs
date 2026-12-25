@@ -150,6 +150,20 @@ function readDiagnosis(target, evidence, stage, complexity) {
   return { reliability, adequacy, recommendation, ...(supported ? { complexityRecommendation: proposed } : {}) };
 }
 
+// Compare the reliability claim with the exact-reply statistics already used
+// to write the review. This never alters either verdict or the model's text.
+export function reliabilityWarning(diagnosis, evidence) {
+  const claim = diagnosis?.reliability;
+  if (!claim || claim.conclusion === 'insufficient') return null;
+  const row = evidence.reliability.find(r => r.field === claim.field);
+  if (!row || row.finding !== 'Insufficient evidence') return null;
+  const scored = row.valid + row.invalid;
+  return 'RP1 reliability needs review. The ' + row.field + ' finding was “' + claim.conclusion
+    + '”. The evidence contains ' + scored + (scored === 1 ? ' scored assessment' : ' scored assessments') + ' with a reference, '
+    + row.falsePasses.length + ' false passes and ' + row.falseFails.length
+    + ' false fails. This is insufficient to establish reliability. A correctly rejected defect is an agreement.';
+}
+
 export async function reviewResult(target, invoke, { history = [], issues = [], complexity, saved, checkpoint = () => {} } = {}) {
   if (!target || !invoke) return assessIndependentReview(target);
   const existing = currentResultVerification(target, saved);
@@ -176,6 +190,7 @@ export async function reviewResult(target, invoke, { history = [], issues = [], 
   const diagnosis = readDiagnosis(target, evidence, stage, pending.analysis.caseComplexity);
   const analysis = { ...pending.analysis, attempts: [...pending.analysis.attempts, stage],
     status: diagnosis ? 'Complete' : 'Incomplete', diagnosis,
+    reliabilityWarning: reliabilityWarning(diagnosis, evidence),
     reason: diagnosis ? null : stage.error ?? 'The reliability and adequacy response could not be validated.' };
   const reviewed = { ...blind, analysis };
   await checkpoint(reviewed);

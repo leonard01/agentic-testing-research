@@ -37,6 +37,11 @@ export function reviewDetails(verification) {
   if (!verification) return null;
   const details = document.createElement('details');
   details.append(text('summary', 'RP1 · Independent review details'), text('p', verification.reason));
+  if (verification.analysis?.reliabilityWarning) {
+    const notice = text('p', verification.analysis.reliabilityWarning);
+    notice.className = 'flag';
+    details.append(notice);
+  }
   const stage = verification.stage;
   if (stage) {
     const usage = usageText(stage.usage);

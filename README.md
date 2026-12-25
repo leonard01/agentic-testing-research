@@ -10,7 +10,9 @@ The **agent under test is the top-level research variable**. We expect roughly f
 
 Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. TP1 rejected the correct £72 guarantee. TP2 and TP3 corrected it and rejected the insufficient £71 control.
 
-Run `npm run workshops:limits` to compare [two TP3 experiments](docs/workshop-limits.md). On the [attendance case](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a), TP1, TP2 and current TP3 all rejected a valid reply. A change to TP3’s instructions corrected it and retained the rejection of the faulty control. That projects to C4 for this pair. The same revision left three other replies unresolved.
+Run `npm run workshops:round` for live evidence replay, gaps against the three-case target for C1–C4 and [expected outcomes for review](docs/workshop-oracle.md). Each case has a valid and a defective prepared reply. We count the pair once. Human confirmation of the reference is a separate step.
+
+Run `npm run workshops:limits` for the [earlier TP3 experiments](docs/workshop-limits.md). The original claim-check experiment projected C4 on [attendance](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a). The repeat rejected the valid reply, as did a follow-up that explicitly compared the same headcount. The active level stays C5+.
 
 Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), TP3 accepted £125 and rejected the correct £128. Expand the recorded TP3 experiments to compare the effect of changing instructions or supplying feasible plans.
 
@@ -47,7 +49,7 @@ Run `npm run verification:baseline` for the saved comparisons. Add `-- --json` f
 
 [Each new agent](ROADMAP.md#establish-verification-results-for-each-new-agent-under-test) needs prepared valid and defective replies, prewritten references, the same replies tested across applicable testing profiles, and independent review evidence tied to the exact results. Record missing reviews and disputes explicitly. A completed trial can expose a false pass or false fail. A generated reply with no reference cannot establish verification accuracy.
 
-[Workshop](docs/workshop-scheduling.md#recorded-verification-baseline) has ten prepared pairs assessed by TP0–TP3, including one pair with separate RP1 evidence for TP3. Classification has four complete pairs plus one other reply in the four-profile archive. Its earlier partial comparisons and local runs remain separate. These figures describe the saved configurations. Re-establish the baseline after material changes to the agent, requirements, scoring or testing setup.
+[Workshop](docs/workshop-scheduling.md#recorded-verification-baseline) has complete TP0–TP3 comparisons on the published pairs. Separate RP1 evidence covers TP1 on the three C1 pairs and TP3 on Depot. See the [current round](docs/workshop-scheduling.md#verification-round) for coverage and open questions. Classification has four complete pairs plus one other reply in the four-profile archive. Its earlier partial comparisons and local runs remain separate. These figures describe the saved configurations. Re-establish the baseline after material changes to the agent, requirements, scoring or testing setup.
 
 ### Illustrative research matrices
 

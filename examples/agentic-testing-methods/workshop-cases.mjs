@@ -1,3 +1,4 @@
+import { decisionCases, challengeCases } from './workshop-round.mjs';
 import { probes } from './workshop-probes.mjs';
 import { workshopAssessment, workshopPolicy, workshopRequirements, solveWorkshop } from './workshop-scheduling.mjs';
 
@@ -119,7 +120,9 @@ export function makeWorkshopCase({ caseId, title, constraints, request, records,
 // Only independently checkable, paired discovery cases enter the menu.
 // Unfinished screens and disputed references remain available in the study.
 const added = ['ws-premium', 'ws-closure', 'ws-cut-current', 'ws-depot'];
-export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId))].map(makeWorkshopCase);
+const enrolled = [];
+export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId)),
+  ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase);
 
 export function workshopFixture(item, reply) {
   const { replies, ...task } = item;

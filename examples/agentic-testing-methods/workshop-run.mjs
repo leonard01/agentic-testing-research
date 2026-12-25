@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import round from './workshop-round.json' with { type: 'json' };
 import reviews from './baseline-reviews.json' with { type: 'json' };
 import { replayControlReviews } from './baseline-review.mjs';
 import captures from './workshop-pilot.json' with { type: 'json' };
@@ -7,7 +8,7 @@ import limits from './workshop-limits.json' with { type: 'json' };
 import { fingerprint } from './review-evidence.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { completion } from './blind-spot-workflow.mjs';
-import { perCallLimit, pilotPerCallLimit, profileTimeoutMs, matchesAssessment } from './profile-policy.mjs';
+import { perCallLimit, pilotPerCallLimit, profileTimeoutMs, formatAssessment, formatRevision, matchesAssessment } from './profile-policy.mjs';
 import { stopForUsage } from './ui-runner.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { compatiblePF3 } from './pf3.mjs';
@@ -72,15 +73,21 @@ export async function compareWorkshop(id, item, reply, mode, subject, invoke, pr
 }
 
 export function recordedStage(stage, id, role, input) {
+  const current = stage?.formatRevision === formatRevision;
+  if (stage?.formatRevision !== undefined && !current) throw new Error('Unknown workshop prompt revision.');
+  if (current) input = formatAssessment(input);
   if (stage?.role !== role || stage.inputKey !== fingerprint(input)) throw new Error('Workshop assessment input changed.');
-  if (!stage.usage || stopForUsage(stage.usage, pilotPerCallLimit) || !(stage.elapsedMs > 0)) throw new Error('Invalid captured usage.');
-  return { id: id + '-' + role, role, input, answer: stage.answer, usage: stage.usage, elapsedMs: stage.elapsedMs,
+  if (!stage.usage || stopForUsage(stage.usage, current ? perCallLimit : pilotPerCallLimit) || !(stage.elapsedMs > 0)) throw new Error('Invalid captured usage.');
+  if (current && (!Number.isSafeInteger(stage.usage.reasoning) || stage.usage.reasoning < 0
+    || !Number.isSafeInteger(stage.usage.response) || stage.usage.response < 0
+    || stage.usage.reasoning + stage.usage.response !== stage.usage.output)) throw new Error('Invalid captured token split.');
+  return { id: id + '-' + role, role, input, ...(current ? { formatRevision } : {}), answer: stage.answer, usage: stage.usage, elapsedMs: stage.elapsedMs,
     stop: 'final-response', usable: true, dispatched: 0, reused: true };
 }
 
 const catalogue = [...captures, ...followup.comparisons,
   ...followup.discovery.filter(d => workshopCases.some(item => item.caseId === d.caseId)),
-  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId))];
+  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId)), ...round.trials];
 
 // Rebuild every conversation before using the sanitised findings. A replay makes zero new calls.
 export async function replayWorkshops(archive = catalogue, resolve) {
@@ -92,6 +99,10 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     const run = await compareWorkshop(id, item, saved, 'captured', null,
       (role, input) => recordedStage(stages[index++], id, role, input));
     if (index !== stages.length || run.status !== 'complete') throw new Error('Invalid workshop recording.');
+    if (trial === 'round') {
+      if (stages.some(s => s.formatRevision !== formatRevision)) throw new Error('Expected the current response format.');
+      run.perCallLimit = perCallLimit;
+    }
     run.trial = trial ?? 'pilot';
     return run;
   }));
@@ -100,6 +111,8 @@ export async function replayWorkshops(archive = catalogue, resolve) {
 export async function workshopCapturesWithReviews() {
   const runs = await replayWorkshops();
   await replayControlReviews(runs, reviews, workshopAssessment);
+  await replayControlReviews(runs, round.reviews, workshopAssessment, pair =>
+    workshopComplexity(workshopCases.find(c => c.caseId === pair[0].caseId), pair));
   return runs;
 }
 
@@ -121,9 +134,10 @@ export function workshopComplexity(item, history) {
       || run.request.fixtureVersion !== fixtureVersion || !isDeepStrictEqual(run.request.input, item.input)
       || !isDeepStrictEqual(run.request.requirements, item.requirements) || !isDeepStrictEqual(run.answer, reply.answer)
       || !isDeepStrictEqual(run.reference, reply.reference) || run.subject
-      || run.results.some(({ profile, headline, verification }) => headline.cannotComplete
+      || run.results.some(({ profile, headline, verification, baselineReview }) => headline.cannotComplete
         || (profile.id !== profiles[0].id && profile.evaluator !== scope.evaluator)
-        || verification?.checks?.some(row => row.referenceConflict))) continue;
+        || verification?.checks?.some(row => row.referenceConflict)
+        || baselineReview?.checks?.some(row => row.referenceConflict))) continue;
     const recordIssues = (result, index) => {
       const issue = (field, assessment) => historyByProfile[index].push({ id: run.id, replyId: reply.id, field, assessment });
       if (['False pass', 'False fail'].includes(result.headline.assessment)) issue('result', result.headline.assessment);

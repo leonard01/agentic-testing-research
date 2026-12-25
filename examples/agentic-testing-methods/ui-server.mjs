@@ -1,3 +1,4 @@
+import { proposeOracle } from './workshop-oracle.mjs';
 import { verificationBaseline } from './verification-baseline.mjs';
 import { perCallLimit as profileLimit, profileOutputLimit } from './profile-policy.mjs';
 import { classificationSchema, classificationCases, classificationOptions, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
@@ -183,7 +184,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
           captures, baseline: verificationBaseline(workshopCases, captures), wording: await replayWording(), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
-          cases: workshopCases.map(item => ({ ...item, complexity: workshopComplexity(item, [...captures, ...history]) })),
+          cases: workshopCases.map(item => ({ ...item, oracle: proposeOracle(item), complexity: workshopComplexity(item, [...captures, ...history]) })),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
           controls: await workshopControls(), profiles: pairedProfiles, complexityGroups: complexityGroups(pairedProfiles.length),

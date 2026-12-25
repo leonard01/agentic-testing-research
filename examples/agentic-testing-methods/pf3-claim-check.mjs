@@ -18,6 +18,23 @@ export function runClaimCheck(fixture, first, invoke) {
     invoke(role, { ...request, instructions: request.instructions + ' ' + instruction }));
 }
 
+// Follow-up after the claim-check repeat confused a change in the context
+// with the effect of the proposed intervention. Keep this revision separate.
+export const matchedSetup = pf3Profile.setup + '-matched-change';
+export const matchedInstruction = [
+  'Identify the exact claim and the outcome it refers to. Judge only what the requirement asks.',
+  'For a claim about the effect of a change across several settings, compare two worlds at EACH SAME setting.',
+  'First find the baseline outcome at that setting. Then change only the stated factor, recompute and compare.',
+  'A different outcome at another setting is not evidence of an effect. Check boundaries and tie breakers.',
+  'For a guarantee or optimum, verify coverage and tightness. Check all constraints on any proposed exception.',
+  'Give a decisive comparison. Return UNCERTAIN if the evidence does not settle the claim.',
+].join(' ');
+
+export function runMatchedChange(fixture, first, invoke) {
+  return runPF3(fixture, first, (role, request) =>
+    invoke(role, { ...request, instructions: request.instructions + ' ' + matchedInstruction }));
+}
+
 // A separate evidence experiment uses the original prompts. Only the domain
 // renderer knows how to derive the extra evidence from the original input.
 export function runWithEvidence(fixture, first, invoke, derive) {

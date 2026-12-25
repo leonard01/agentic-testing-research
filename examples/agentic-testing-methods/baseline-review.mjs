@@ -4,7 +4,7 @@ import { formatAssessment } from './profile-policy.mjs';
 
 // The review belongs to one result in one paired trial. It cannot replace the reference
 // or be attached to a different reply, evaluator, tester or model configuration.
-export async function reviewControls(runs, { profileId, settings, assessment }, invoke) {
+export async function reviewControls(runs, { profileId, settings, assessment, complexity }, invoke) {
   const controls = runs.map(run => {
     const result = run.results.find(r => r.profile.id === profileId);
     if (!result || run.status !== 'complete' || !run.reference || !['PASS', 'FAIL'].includes(result.headline.referenceStatus)
@@ -27,7 +27,7 @@ export async function reviewControls(runs, { profileId, settings, assessment }, 
   const reviews = [];
   for (const { target, key } of controls) {
     const verification = await reviewResult(target, step => invoke({ runId: target.id, key, step }),
-      { history: controls.map(c => c.target) });
+      { history: controls.map(c => c.target), complexity });
     reviews.push({ runId: target.id, key, verification });
   }
   return reviews;
@@ -41,14 +41,14 @@ function recordedUsage({ usage, elapsedMs }) {
       || count(usage.reasoning) && count(usage.response) && usage.reasoning + usage.response === usage.output);
 }
 
-export async function replayControlReviews(runs, archive, assessment) {
+export async function replayControlReviews(runs, archive, assessment, complexityFor) {
   const byId = new Map(runs.map(r => [r.id, r]));
   for (const group of archive) {
     const selected = group.controls.map(c => byId.get(c.runId));
     if (selected.some(r => !r)) throw new Error('Missing baseline trial.');
     const calls = group.controls.flatMap(c => c.stages.map(s => ({ ...s, runId: c.runId, key: c.key })));
     let index = 0;
-    const reviews = await reviewControls(selected, { ...group, assessment }, ({ runId, key, step }) => {
+    const reviews = await reviewControls(selected, { ...group, assessment, complexity: complexityFor?.(selected) }, ({ runId, key, step }) => {
       const record = calls[index++];
       const input = step.role === 'result-reviewer' ? formatAssessment(step.input) : step.input;
       if (!record || record.runId !== runId || record.key !== key || record.role !== step.role

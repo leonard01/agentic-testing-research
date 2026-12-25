@@ -18,7 +18,7 @@ Choose a **Testing profile** before selecting a case. **Complexity level** filte
 
 ## Recorded verification baseline
 
-Run `npm run verification:baseline` to rebuild the baseline without provider calls. The bundled live comparisons cover 20 distinct replies across ten cases, including 21 trials because one reply was tested twice. The references remain provisional. This is a record of the original testing configurations. The increased answer allowance and concise format have yet to be evaluated across those pairs.
+Run `npm run verification:baseline` for current coverage without provider calls. The original ten cases have 20 replies and 21 trials because one reply was tested twice. Those original recordings retain their historical settings. New pairs use the 2,048-token answer allowance and concise format. Both sets retain their own usage and elapsed time. The [proposed oracle](workshop-oracle.md) contains the requests, data, exact reply differences and expected judgments. It remains provisional pending human review.
 
 The [separate review recording](../examples/agentic-testing-methods/baseline-reviews.json) covers TP3 on the Depot pair. RP1 first checked each reply blind, then assessed reliability and coverage using the two saved TP3 results. The recording’s `settings` describe the original tester. RP1 used the newer 2,048-token response allowance. Its four calls are shown in the review details and excluded from the original TP comparison costs.
 
@@ -28,6 +28,16 @@ The [separate review recording](../examples/agentic-testing-methods/baseline-rev
 | [B · £71 guarantee](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-b&trial=baseline) | Fail | False pass | Fail | Fail | Fail | Verified |
 
 RP1 agreed with the five TP3 checks on both replies. It found insufficient evidence for repeatability. Only the explanation varies here, so this pair cannot demonstrate detection of a wrong plan, decision, total or next step. Other pairs without a linked review stay marked as unreviewed in this baseline.
+
+## Verification round
+
+Run `npm run workshops:round` to see the case counts and shortfalls. Add `-- --json` for the trial IDs, expected and observed verdicts, mismatched requirements, standalone cost, RP1 and projections. [Captured findings](../examples/agentic-testing-methods/workshop-round.json) are bound to their actual prompts, profile configuration and reference. Replay sends no requests. The provider handles one active call. A busy response or interrupted call yields no verification finding.
+
+**Counting rule.** Aim for three distinct cases at each level from C1 to C4. Keep two C5+ cases in the menu while the higher profile is deferred. Count one case per task and inventory, with valid A and defective B both assessed on the same profile ladder. Additional trials, alternate instructions, individual replies and one-tester screens cannot fill a gap. Preserve development observations separately. A conflict over the underlying reference requires adjudication. A live comparison against a draft can establish an observed level, but confirmation requires review of the exact oracle revision.
+
+**C1.** The confirmed room, tentative studio and unaffordable room cover READY, TENTATIVE and NO_PLAN. Only the decision changes in B. All profiles judged the six replies correctly. RP1 independently checked TP1 on each. RP1’s separate analysis called each correctly rejected B inconsistent. Its own data show one defective reply, zero false passes and zero false fails for each B. The UI flags the analysis and retains the blind review. One observation cannot establish consistency.
+
+**TP3 validation.** The original pilot and the new repeat share the initial tester and the valid/defective pair. The repeat changed the output allowance and formatting. It judged both Depot replies correctly and caught the attendance defect. It rejected valid attendance A. A second instruction to hold the setting fixed still rejected A. Both experiments are separate from the active TP3. Agreement on a single pilot pair does not establish a reliable upgrade.
 
 ## Within-agent variation
 

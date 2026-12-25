@@ -1,12 +1,16 @@
 import { isDeepStrictEqual } from 'node:util';
+import round from './workshop-round.json' with { type: 'json' };
 import archive from './workshop-limits.json' with { type: 'json' };
 import earlier from './workshop-followup.json' with { type: 'json' };
+import { replayControlReviews } from './baseline-review.mjs';
+import { workshopAssessment } from './workshop-scheduling.mjs';
 import { fingerprint } from './review-evidence.mjs';
 import { workshopCases, makeWorkshopCase, workshopFixture } from './workshop-cases.mjs';
 import { probes } from './workshop-probes.mjs';
 import { fixtureVersion, recordedStage, replayWorkshops, workshopComplexity } from './workshop-run.mjs';
+import { matchesAssessment, formatRevision } from './profile-policy.mjs';
 import { makeTestingRequest, evaluateSavedReply } from './testing-profile.mjs';
-import { runClaimCheck, runWithEvidence, challengeSetup, evidenceSetup } from './pf3-claim-check.mjs';
+import { runClaimCheck, runWithEvidence, runMatchedChange, challengeSetup, evidenceSetup, matchedSetup } from './pf3-claim-check.mjs';
 import { workshopPlanTable } from './workshop-scheduling.mjs';
 import { assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
@@ -15,7 +19,7 @@ import { compareProfiles } from './paired-profiles.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 
 function subject(row) {
-  const item = makeWorkshopCase(probes.find(p => p.caseId === row.caseId));
+  const item = workshopCases.find(c => c.caseId === row.caseId) ?? makeWorkshopCase(probes.find(p => p.caseId === row.caseId));
   const reply = item.replies.find(r => r.id === row.replyId);
   if (!reply || row.fixtureVersion !== fixtureVersion || row.referenceKey !== fingerprint(reply.reference)) {
     throw new Error('Changed workshop research reference.');
@@ -40,13 +44,16 @@ export async function replayClaimChecks(runs, records = archive.candidate) {
     const baseline = runs.find(r => r.caseId === row.caseId && r.replyId === row.replyId);
     const first = baseline?.results[1].stages[0];
     const table = row.setup === evidenceSetup && row.trial === 'derived-evidence';
-    if ((!table && (row.setup !== challengeSetup || row.trial !== 'claim-check'))
+    const matched = row.setup === matchedSetup && row.trial === 'matched';
+    const validation = row.setup === challengeSetup && row.trial === 'validation';
+    if ((!table && !matched && !validation && (row.setup !== challengeSetup || row.trial !== 'claim-check'))
+      || ((matched || validation) && row.stages.some(stage => stage.formatRevision !== formatRevision))
       || !first?.usable || row.initialKey !== fingerprint(first.answer)
-      || !isDeepStrictEqual(first.input, makeTestingRequest(fixture))) throw new Error('PF3 comparison is unpaired.');
+      || !matchesAssessment(first, makeTestingRequest(fixture))) throw new Error('PF3 comparison is unpaired.');
     let index = 0;
-    const invoke = (role, input) => restore(row.stages[index++], row.replyId + '-variant', role, input);
+    const invoke = (role, input) => restore(row.stages[index++], row.replyId + '-' + row.trial, role, input);
     const stages = table ? await runWithEvidence(fixture, first, invoke, workshopPlanTable)
-      : await runClaimCheck(fixture, first, invoke);
+      : matched ? await runMatchedChange(fixture, first, invoke) : await runClaimCheck(fixture, first, invoke);
     if (index !== row.stages.length) throw new Error('Unexpected PF3 revision stages.');
     const original = baseline.results[3];
     const { checks } = assessPF3(fixture, stages, fixture.assessment.evaluator);
@@ -55,7 +62,7 @@ export async function replayClaimChecks(runs, records = archive.candidate) {
       && c.verdict.status !== c.reference.status).map(c => c.field);
     const before = original.cost.standalone;
     const after = pf3Cost(stages).standalone;
-    return { caseId: row.caseId, replyId: row.replyId, setup: row.setup,
+    return { caseId: row.caseId, replyId: row.replyId, setup: row.setup, trial: row.trial,
       original: { headline: original.headline, differences: original.differences, cost: before },
       headline, differences, checks, stages, cost: after,
       tokenChange: headline.cannotComplete ? null : percentChange(after.tokens, before.tokens),
@@ -100,16 +107,42 @@ export function projectedGroup(item, observed, revisions, setup = challengeSetup
   return groupLabel(classifyCaseComplexity({ scope: observed.scope, profiles }));
 }
 
+// RP1 must see the experimental checks, never the active verdict by proxy.
+// Preserve the original TP1 settings and give each revision its own identity.
+export function reviewableRevisions(runs, experiments) {
+  return experiments.filter(row => !row.headline.cannotComplete).map(row => {
+    const base = runs.find(run => run.replyId === row.replyId && run.results[1].stages[0] === row.stages[0]);
+    if (!base) throw new Error('Missing original first assessment.');
+    const { baseline, referenceDecision, profile } = base.results[3];
+    const stages = row.stages.map((stage, i) => ({ ...stage, settings: {
+      model: 'workshop-pilot', temperature: 0, retries: 0,
+      ...(i === 0 ? { outputLimit: 1024, perCallLimit: 10000 }
+        : { outputLimit: 2048, perCallLimit: 32768, formatRevision: stage.formatRevision }),
+    } }));
+    const result = { baseline, referenceDecision, profile: { ...profile, setup: row.setup },
+      stages, headline: row.headline, differences: row.differences, checks: row.checks };
+    return { id: base.id + '-' + row.trial, replyId: base.replyId, caseId: base.caseId, trial: row.trial,
+      mode: 'captured', status: 'complete', request: base.request, answer: base.answer, reference: base.reference,
+      results: [result] };
+  });
+}
+
 export async function recordedExperiments(runs) {
   const revisions = await replayClaimChecks(runs);
   const table = await replayClaimChecks(runs, archive.table);
+  const repeat = await replayClaimChecks(runs, round.validation);
+  const matched = await replayClaimChecks(runs, round.matched);
+  const trials = reviewableRevisions(runs, [...repeat, ...matched]);
+  await replayControlReviews(trials, round.experimentReviews, workshopAssessment);
   const groups = new Map();
-  return [...revisions, ...table].map(row => {
+  const series = { 'claim-check': revisions, 'derived-evidence': table, validation: repeat, matched };
+  return Object.values(series).flat().map(row => {
     const item = workshopCases.find(c => c.caseId === row.caseId);
     if (!groups.has(item.caseId)) groups.set(item.caseId, workshopComplexity(item, runs));
     const withTable = row.setup === evidenceSetup;
-    return { ...row, withTable,
-      projection: projectedGroup(item, groups.get(item.caseId), withTable ? table : revisions, row.setup) };
+    const review = trials.find(t => t.replyId === row.replyId && t.trial === row.trial)?.results[0].baselineReview;
+    return { ...row, withTable, review,
+      projection: projectedGroup(item, groups.get(item.caseId), series[row.trial], row.setup) };
   });
 }
 

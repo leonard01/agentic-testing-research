@@ -98,9 +98,9 @@ function renderOverview(run) {
     const history = { text: issueHeadline({ issues }), style: issues.length ? 'flag' : 'neutral',
       sub: replies.length ? replies.join(' · ') : 'Across this case' };
     const review = { text: conflict ? 'Reference disputed' : v?.status ?? 'Not run',
-      sub: conflict ? 'Needs adjudication' : r.baselineReview ? 'Separate baseline review' : v?.status === 'Verified' ? 'Agrees with profile'
+      sub: conflict ? 'Needs adjudication' : v?.analysis?.reliabilityWarning ? 'Reliability claim disputed' : r.baselineReview ? 'Separate baseline review' : v?.status === 'Verified' ? 'Agrees with profile'
         : v ? v.reason : run.reviewProfile === r.profile.id ? 'Unavailable' : undefined,
-      style: conflict || v?.status === 'Not verified' ? 'flag' : v?.status === 'Verified' ? 'ok' : 'neutral' };
+      style: conflict || v?.analysis?.reliabilityWarning || v?.status === 'Not verified' ? 'flag' : v?.status === 'Verified' ? 'ok' : 'neutral' };
     return [...(results.length > 1 ? [code(r.profile)] : []), test, history, review];
   });
   if (rows.length) table('headlines', [...(rows.length > 1 ? ['Profile'] : []),
@@ -131,7 +131,25 @@ function evidenceLink(issue) {
   return location.pathname + '?' + params;
 }
 
+function renderOracle(item) {
+  const proposal = item.oracle;
+  byId('oracle').hidden = !proposal;
+  if (!proposal) return;
+  set('oracle-heading', 'Expected outcomes · ' + (proposal.status === 'Confirmed' ? 'Confirmed oracle' : 'Draft for review'));
+  const plan = proposal.plan.length ? proposal.plan.join(' → ') + ' · £' + proposal.total : 'No eligible slots · no quoted total';
+  set('oracle-plan', proposal.decision + ' · ' + plan);
+  const labels = { decision: 'Decision', ...Object.fromEntries(item.requirements.map(r => [r.field, r.label])) };
+  table('oracle-table', ['Reply', 'Expected defect', 'Overall', ...Object.keys(proposal.replies[0].profiles)],
+    proposal.replies.map(r => [replyName(r.id), Object.entries(r.expected)
+      .filter(([, status]) => status === 'FAIL').map(([field]) => labels[field]).join(', ') || 'None',
+    r.overall, ...Object.values(r.profiles)]));
+  set('oracle-reason', proposal.reason);
+  set('oracle-scope', 'Every other requirement should pass. TP0 checks only the decision, so a correct label can hide a defect. '
+    + 'The other TPs check all requirements. These are expectations for the prepared replies. Revision ' + proposal.revision.slice(0, 12) + '.');
+}
+
 function renderHistory(item, level) {
+  renderOracle(item);
   const c = item.complexity;
   set('case-title', 'Case history · ' + level);
   set('case-name', item.title);
@@ -197,7 +215,8 @@ function renderTokens(run) {
     + high.map(s => (roles[s.role] ?? s.role) + ' ' + count(s.usage.total)).join(' · ') : '');
   table('tokens', ['Call', 'Input', 'Reasoning', 'Response', 'Total'], calls.map(stage => {
     const usage = usageBreakdown(stage.usage);
-    const status = stage.stop === 'length' ? 'Output truncated' : stage.stop === 'final-response' ? '' : stage.stop;
+    const status = stage.httpStatus === 429 ? 'Provider busy or rate limited (HTTP 429)'
+      : stage.stop === 'length' ? 'Output truncated' : stage.stop === 'final-response' ? '' : stage.stop;
     const notes = [stage.reused && run.mode === 'live' && !stage.dispatched ? 'Reused · no new charge' : '', status, stage.reasoningLimitReached ? 'Reasoning cap reached' : ''].filter(Boolean);
     return [{ text: roles[stage.role] ?? stage.role, sub: notes.join(' · ') }, n(usage?.input), n(usage?.reasoning), n(usage?.response),
       { text: n(usage?.total), sub: usage?.output != null && usage.reasoning == null ? count(usage.output) + ' combined output' : '' }];
@@ -270,6 +289,9 @@ function renderResults(run) {
   byId('usage').hidden = !live && !captured;
   renderOverview(run);
   renderCosts(run);
+  if (live && executionStages(run).some(stage => stage.httpStatus === 429)) {
+    set('note', 'The provider declined a call (HTTP 429). Another run may be using the model. Wait for the slot to clear before starting a new test. This interruption provides no verification verdict for that call.');
+  }
   if (!results.length) {
     set('reference', subject?.error || subject?.stop || 'No assessment.');
     return;
@@ -317,14 +339,23 @@ function renderResults(run) {
     const verdict = headline.cannotComplete ? 'Unresolved' : headline.verdict;
     const display = el('div', '');
     const { withTable, projection } = experiment;
-    display.id = withTable ? 'plan-table' : 'claim-check';
-    const label = withTable ? 'Feasible plans' : 'Revised instructions';
+    display.id = 'experiment-' + experiment.trial;
+    const label = { 'derived-evidence': 'Feasible plans', 'claim-check': 'Revised instructions',
+      validation: 'Repeat with current response settings', matched: 'Compare at the same setting' }[experiment.trial];
     panel.append(el('summary', 'TP3 experiment · ' + label + ' · ' + original.headline.verdict + ' → ' + verdict),
       el('p', 'Projected level for this recorded pair · ' + projection + '. The active case level is unchanged.'),
       el('p', withTable
         ? 'Original instructions. The blind tester and reconciler also see an unranked list of feasible plans at the original terms.'
+        : experiment.trial === 'matched' ? 'Compare the effect of one change with everything else held fixed at each setting.'
         : 'Same first tester. The blind tester and reconciler check the scope of claims and look for valid exceptions.'),
       display);
+    if (experiment.review) {
+      const { status, analysis, checks } = experiment.review;
+      const disputed = checks.filter(c => c.referenceConflict).map(c => c.field);
+      panel.append(el('p', 'RP1 on this revision · ' + status + ' · Analysis ' + analysis.status
+        + (disputed.length ? ' · Reference disputed on ' + disputed.join(', ') : '')));
+      if (analysis.reliabilityWarning) panel.append(el('p', analysis.reliabilityWarning));
+    }
     for (const check of checks) {
       if (check.field !== 'explanation' && !check.disagreement) continue;
       panel.append(el('p', check.field + ' · Blind assessment · ' + check.independent[1].reason));

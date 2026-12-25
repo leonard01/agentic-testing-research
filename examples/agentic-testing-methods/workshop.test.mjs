@@ -42,7 +42,7 @@ test('hand-authored pairs match the independently enumerated schedules and isola
   assert.equal(controls.length, 2 * workshopCases.length);
   assert.ok(controls.every(r => r.status === 'complete' && r.results.every(result => result.stages.every(s => !s.dispatched))));
   assert.deepEqual(controls.filter(r => r.results[3].headline.verdict === 'Fail').map(r => r.replyId),
-    ['ws-equipment-b', 'ws-boundary-b', 'ws-priority-b']);
+    ['ws-equipment-b', 'ws-boundary-b', 'ws-priority-b', 'ws-open-b', 'ws-hold-b', 'ws-cap-b']);
   assert.ok(workshopCases.every(c => workshopComplexity(c, controls).state === 'Unconfirmed'));
 });
 

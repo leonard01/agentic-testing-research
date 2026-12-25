@@ -6,6 +6,7 @@
   "scripts": {
     "verification:baseline": "node examples/agentic-testing-methods/baseline-report.mjs",
     "workshops": "node examples/agentic-testing-methods/workshop-run.mjs",
+    "workshops:round": "node examples/agentic-testing-methods/workshop-round-report.mjs",
     "workshops:study": "node examples/agentic-testing-methods/workshop-study.mjs",
     "workshops:limits": "node examples/agentic-testing-methods/workshop-limits.mjs",
     "challenges": "node examples/agentic-testing-methods/classification-challenge-report.mjs",
