@@ -35,6 +35,7 @@ function renderStep(step, run, enhanced, highlighted = false) {
   if (highlighted) panel.append(element('p', 'Check to look at first', 'muted'));
   if (step.kind === 'execution') {
     const title = { subject: 'Customer service agent could not complete', tester: 'Tester could not complete',
+      independent: 'Independent assessment could not complete', reconciler: 'Reconciliation could not complete',
       reviewer: 'Reviewer could not complete' }[step.stage.role];
     panel.append(element('h3', title), element('p', step.stage.error));
     return panel;
@@ -58,7 +59,10 @@ function renderStep(step, run, enhanced, highlighted = false) {
       panel.append(element('p', 'The profile keeps the tester’s judgment for the full requirement.', 'muted'));
     }
   }
-  if (check.reviewAction) {
+  if (check.independent) {
+    check.independent.forEach((value, i) => panel.append(verdictLine('Tester ' + (i + 1), value)));
+    if (check.review) panel.append(verdictLine('Reconciliation', check.review));
+  } else if (check.reviewAction) {
     panel.append(verdictLine('Initial profile check (PF1)', check.initialVerdict));
     if (check.initialFinding) panel.append(element('blockquote', check.initialFinding.quote),
       verdictLine('Tester', { status: check.initialFinding.verdict, reason: check.initialFinding.rationale,
@@ -124,7 +128,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
     const details = element('details');
     details.append(element('summary', run.capturedLive ? 'Saved live completions and token usage' : 'Live completions and token usage'));
     for (const stage of run.stages) {
-      const role = { subject: 'Agent under test', tester: 'Tester', reviewer: 'Reviewer' }[stage.role];
+      const role = { subject: 'Agent under test', tester: 'Tester', independent: 'Independent assessor', reconciler: 'Reconciliation', reviewer: 'Reviewer' }[stage.role];
       const usage = stage.usage ? stage.usage.input + ' input · ' + stage.usage.output + ' output · '
         + stage.usage.total + ' total tokens' : 'Token usage unavailable';
       details.append(element('p', role + ' · ' + stage.stop + ' · ' + usage
@@ -265,7 +269,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     if (live && method) {
       const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
-          + (method.completions === 3 ? ' and reviewer' : '');
+          + (method.completions === 4 ? ', independent assessor and optional reconciliation' : method.completions === 3 ? ' and reviewer' : '');
       const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 2)
         + ' live completions, including two for the Review agent' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()

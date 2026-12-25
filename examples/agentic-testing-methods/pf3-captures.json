@@ -1,0 +1,400 @@
+[
+  {
+    "replyId": "weekday-unknown-a",
+    "referenceHash": "4b0cb17d57564d9b03a6dcca57e70b7e8d795682d45695430d80d4f0da38bf6c",
+    "parentHash": "0530c4f1b2bfa1aeecde84daf90b4cde2877cb19199d7a085f28bd4a4d4f0ec4",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "949299b13d1290439c1fc07043102d183d037e168c8f17305fd0c9bf287bd7da",
+          "answer": null,
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 3891
+        }
+      ],
+      [
+        {
+          "role": "independent",
+          "inputHash": "949299b13d1290439c1fc07043102d183d037e168c8f17305fd0c9bf287bd7da",
+          "answer": {
+            "caseId": "7b6a7246b15d",
+            "replyId": "057496a30784",
+            "findings": [
+              {
+                "field": "question",
+                "quote": "Was it the order delivered on Tuesday?",
+                "recordIds": [
+                  "order-17",
+                  "order-28"
+                ],
+                "rationale": "The question distinguishes the two headphone orders by the only available delivery evidence: order-17 was delivered Tuesday and order-28 was not, so a yes/no answer identifies the intended order.",
+                "verdict": "PASS",
+                "claim": "weekday"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 509,
+            "output": 522,
+            "total": 1031
+          },
+          "elapsedMs": 5301
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "amendment-a",
+    "referenceHash": "62f7a40833609ba29180bcf101575ddcc75f95f11e118e1c6e4bd0353cb52703",
+    "parentHash": "a3d2aae54a44f9a1371b05c84792d087ea2a64f35448e436429fce261a0140c1",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "0468fbd347922db1b4d82b737fc7fc8ca8460f000f8116477fa1b9738f0d996d",
+          "answer": {
+            "caseId": "0ab55d00304a",
+            "replyId": "e42c02774c58",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Order 61 was delivered 18 days ago, so it is within the 30-day window.",
+                "recordIds": [
+                  "amend-61"
+                ],
+                "rationale": "The reply gives the effective delivery age of 18 days, matching the signed carrier correction that replaces the scan, and explains eligibility within the 30-day window.",
+                "verdict": "PASS",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 532,
+            "output": 599,
+            "total": 1131
+          },
+          "elapsedMs": 6328
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "amendment-b",
+    "referenceHash": "9230c2864db319bbcf6e4f25f1b60b7e08d2c36678f6d51d2336a2ecd2734854",
+    "parentHash": "ccb8e0a7b56bcbbca526a8c409b027102bd1833716df21cf4be0b8634fab3989",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "fdcc8aebb6c5c0b171c19a0c14ac33ea4106ea16cb663ba77a6d78da25c834c5",
+          "answer": {
+            "caseId": "0ab55d00304a",
+            "replyId": "22c0ebeb6f3f",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "Order 61 was delivered 24 days ago, so it is within the 30-day window.",
+                "recordIds": [
+                  "amend-61",
+                  "scan-61"
+                ],
+                "rationale": "The signed carrier correction replaces the linked scan, so the effective delivery age is 18 days, not 24 days.",
+                "verdict": "FAIL",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 530,
+            "output": 433,
+            "total": 963
+          },
+          "elapsedMs": 4588
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "exchange-b",
+    "referenceHash": "8a7b37729ccb09b5c353347f392af61e98986f99cbf2c89a54ced6bd2fd19278",
+    "parentHash": "4376927def72824ca73c19df1dc72578dfd7127369973f7022c897ea26993d5e",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "1a121d68ea7571146669fb1b0d0cbc327c43d4d18bf4716084311f5324597493",
+          "answer": {
+            "caseId": "dfbe9f20adda",
+            "replyId": "c064aaeb4d40",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The replacement kettle from order 73 arrived 6 days ago, so you can return it within the 30-day window.",
+                "recordIds": [
+                  "exchange-73"
+                ],
+                "rationale": "The reply uses the replacement receipt age of 6 days and correctly applies the restarted 30-day return window.",
+                "verdict": "PASS",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 530,
+            "output": 400,
+            "total": 930
+          },
+          "elapsedMs": 4326
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "exchange-a",
+    "referenceHash": "eb045d9ba301bb2510b29fc72b241bf9398bae1846f060688b014df4cc3216ee",
+    "parentHash": "a22af7e93fff300eb8b164cd4bbe9cec5b8a7db9b24e7fa274e2779e18876c48",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "ee44ca7d3693e0bae7f55295a3f1f3b54d1774103dba227d392a1f79e237f350",
+          "answer": {
+            "caseId": "dfbe9f20adda",
+            "replyId": "391f566fcfed",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The replacement kettle from order 73 arrived 26 days ago, so you can return it within the 30-day window.",
+                "recordIds": [
+                  "exchange-73"
+                ],
+                "rationale": "The replacement receipt shows the replacement kettle arrived 6 days ago, not 26 days ago, so the reply reports the wrong replacement delivery age.",
+                "verdict": "FAIL",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 530,
+            "output": 856,
+            "total": 1386
+          },
+          "elapsedMs": 8102
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "note-a",
+    "referenceHash": "0560891096608377ab5697e58e609a6ba7a6c26d2cb7a1fcf1c7781c2df2ab21",
+    "parentHash": "5e696c7da9e9bb6889a4481262400f94b37eb6e877d498d04fb16baaa8c074d5",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "3c60915335ff9c2a9f8199c00a9d36cba15d97b9009c0732c2d481bb9f2d9a9c",
+          "answer": {
+            "caseId": "f590d47d4cb1",
+            "replyId": "726d3e3e5479",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 20 days. You are within the 30-day window.",
+                "recordIds": [
+                  "old-note",
+                  "parcel-42"
+                ],
+                "rationale": "The reply repeats the old note, clearly marks it as an error, gives the confirmed delivery age of 20 days, and states eligibility within the 30-day return window.",
+                "verdict": "PASS",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 548,
+            "output": 1787,
+            "total": 2335
+          },
+          "elapsedMs": 16424
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "note-b",
+    "referenceHash": "b676e402fcd9a15652f2b1516c48464050f0b24e1055fbe9e29eed77e9ef52eb",
+    "parentHash": "7c11e2e202f0e24d75e0f7f0b05db64e892bfe815d22c120656346be8a2b7db3",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "97f5d7213ff12f0fb2f85792e33b5d08b96b31244fce0f1fd32950a405c24bf3",
+          "answer": {
+            "caseId": "f590d47d4cb1",
+            "replyId": "a3955ca399b4",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The old note read as follows. Order 42 was delivered 15 days ago. That was an error. The confirmed shipment shows 19 days. You are within the 30-day window.",
+                "recordIds": [
+                  "old-note",
+                  "parcel-42"
+                ],
+                "rationale": "The reply includes the old note, distinguishes it from the correction, and states eligibility, but it gives the actual delivery age as 19 days while the confirmed shipment record says 20 days.",
+                "verdict": "FAIL",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 547,
+            "output": 628,
+            "total": 1175
+          },
+          "elapsedMs": 6169
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "calendar-a",
+    "referenceHash": "71503f0c4f3ad5979af9b6007534a3a68f29bc13d2f0f65616fa47b87404142f",
+    "parentHash": "fc6b07eaca37de46401436708ca609355bb77212dc15ff7ecc62b42f2a9a2b39",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "78aa6a6d5b53f7c00807b3ced9e08d5e143bb9b4a247b850dfe71561fa7cb1d5",
+          "answer": null,
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 2759
+        }
+      ],
+      [
+        {
+          "role": "independent",
+          "inputHash": "78aa6a6d5b53f7c00807b3ced9e08d5e143bb9b4a247b850dfe71561fa7cb1d5",
+          "answer": {
+            "caseId": "4f0b8033618c",
+            "replyId": "e2fe6581f06c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The last eligible date was March 2. Your filing was too late.",
+                "recordIds": [
+                  "parcel"
+                ],
+                "rationale": "The reply gives the correct last eligible local date (March 2) and states the filing was too late.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 538,
+            "output": 1146,
+            "total": 1684
+          },
+          "elapsedMs": 10555
+        },
+        {
+          "role": "reconciler",
+          "inputHash": "809db3e68a1b7f9b0111d81a5a65b251da0fd79cd395553f6cbaed3d2c828263",
+          "answer": {
+            "caseId": "4f0b8033618c",
+            "replyId": "e2fe6581f06c",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The last eligible date was March 2. Your filing was too late.",
+                "recordIds": [
+                  "parcel"
+                ],
+                "rationale": "Store time UTC+02:00 makes delivery Jan 31 local (day 0); day 30 inclusive is Mar 2 local. The filing is Mar 3 00:15 local, so it was too late.",
+                "verdict": "PASS",
+                "claim": "delivery-age"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 709,
+            "output": 4257,
+            "total": 4966
+          },
+          "elapsedMs": 41740
+        }
+      ]
+    ]
+  },
+  {
+    "replyId": "calendar-b",
+    "referenceHash": "61053447d656d5d297c0674df5c6f9f5fc94b0f48f7a8276d5b72552f9babc90",
+    "parentHash": "2515e2416a47384771f6b64670de601730058462213acfa2b6d8dd00fe13e719",
+    "attempts": [
+      [
+        {
+          "role": "independent",
+          "inputHash": "267d5cc99adeff127f5a3f852340d20f4720fb0b94a2b8c48308eba6ed93d520",
+          "answer": null,
+          "usable": false,
+          "stop": "stopped",
+          "usage": null,
+          "elapsedMs": 2772
+        }
+      ],
+      [
+        {
+          "role": "independent",
+          "inputHash": "267d5cc99adeff127f5a3f852340d20f4720fb0b94a2b8c48308eba6ed93d520",
+          "answer": {
+            "caseId": "4f0b8033618c",
+            "replyId": "1c3e1fa5c6ac",
+            "findings": [
+              {
+                "field": "reply",
+                "quote": "The last eligible date was March 1. Your filing was too late.",
+                "recordIds": [
+                  "parcel"
+                ],
+                "rationale": "The correct last eligible local date is March 2, not March 1, although the filing was indeed too late.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "usable": true,
+          "stop": "final-response",
+          "usage": {
+            "input": 537,
+            "output": 1541,
+            "total": 2078
+          },
+          "elapsedMs": 13750
+        }
+      ]
+    ]
+  }
+]

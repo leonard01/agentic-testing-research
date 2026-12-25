@@ -1,3 +1,4 @@
+import { pf3Id, pf3Profile, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { randomUUID } from 'node:crypto';
 import { blindSpotCases } from './decision-blind-spot-fixtures.mjs';
 import { blindSpotInput } from './decision-blind-spot-runner.mjs';
@@ -15,6 +16,8 @@ const profiles = [
     description: 'Check the label and assess the reply against the case requirements.', completions: 2 },
   { id: testerReviewerId, label: 'PF2 · Tester and reviewer', evaluator: evaluatorV3,
     description: 'A second testing agent reviews each finding before the same deterministic checks run.', completions: 3 },
+  { ...pf3Profile, completions: 4,
+    description: 'Two independent testers and one optional reconciliation. For a saved reply, first run PF3 under Request results.' },
 ];
 const complexityLevels = [
   { id: 1, description: 'Baseline cases with no observed verification failure in the current profiles.' },
@@ -102,7 +105,7 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
   for (const item of cases.values()) {
     item.knownBlindSpot = examples.find(({ caseId }) => caseId === item.id)?.explanation ?? null;
     const caseReplies = replayReplies.filter(({ caseId }) => caseId === item.id);
-    item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id !== testerReviewerId
+    item.profileHistory = Object.fromEntries(profiles.filter(({ id }) => id !== testerReviewerId && id !== pf3Id
       && (id === 'decision-only' || item.hasRequirements))
       .map((profile) => [profile.id, summarizeReplayHistory(caseReplies, referenceDecisions, profile)]));
     const historicalTester = item.hasRequirements ? summarizeReplayHistory(
@@ -202,7 +205,7 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   const source = casesWithReplies.find((item) => item.caseId === caseId);
   const profile = profiles.find((item) => item.id === selectedProfile);
   if (!source || !profile) throw new Error('Choose a case and a testing profile');
-  if (source.requirements.length === 0 && (profile.id === testerReviewerId || (mode === 'live' && profile.id !== 'decision-only'))) {
+  if (source.requirements.length === 0 && (profile.id === testerReviewerId || profile.id === pf3Id || (mode === 'live' && profile.id !== 'decision-only'))) {
     throw new Error('This case has only a decision label to assess.');
   }
   const result = { schema: 'at-005-case-run@1', id, caseId, mode, profile, perCallLimit, retries: 0, stages: [] };
@@ -213,6 +216,9 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     if (!reply) throw new Error('Choose a saved reply for the selected case');
     const savedFixture = casesWithReplies.find(({ id }) => id === replyId);
     const liveReplay = savedComparison?.stages?.some(({ stop }) => stop === 'final-response');
+    if (profile.id === pf3Id && !savedComparison?.checks) {
+      throw new Error('No saved PF3 assessment for this reply. Run PF1 and PF3 in Request results first.');
+    }
     let checks = savedComparison?.checks ?? reply.checks;
     if (profile.id === testerReviewerId && !savedComparison?.checks) {
       const fixture = savedFixture ?? orderNumberDiagnosticFixture();
@@ -240,7 +246,13 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   if (subject.usable && profile.id !== 'decision-only') {
     const tester = await completion(adapter, { id: randomUUID(), role: 'tester', input: makeTestingRequest(fixture), outputLimit: 1024 });
     result.stages.push(tester);
-    if (profile.id === testerReviewerId) {
+    if (profile.id === pf3Id) {
+      const stages = await runPF3(fixture, tester, (role, request) =>
+        completion(adapter, { id: randomUUID(), role, input: request, outputLimit: 1024 }));
+      result.stages.push(...stages.slice(1));
+      result.cost = pf3Cost(stages);
+      assessment = assessPF3(fixture, stages);
+    } else if (profile.id === testerReviewerId) {
       const reviewer = tester.usable ? await completion(adapter, { id: randomUUID(), role: 'reviewer',
         input: makeReviewerRequest(fixture, tester.answer), outputLimit: 1024 }) : null;
       if (reviewer) result.stages.push(reviewer);

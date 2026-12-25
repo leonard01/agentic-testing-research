@@ -171,7 +171,7 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.equal(comparison.reply.referenceStatus, null);
     assert.equal(comparison.results[0].headline.assessment, 'Not established');
     assert.deepEqual(comparison.results.map(({ profile }) => profile.label),
-      ['PF0 · Decision only', 'PF1 · One tester', 'PF2 · Tester and reviewer']);
+      ['PF0 · Decision only', 'PF1 · One tester', 'PF2 · Tester and reviewer', 'PF3 · Independent assessment and reconciliation']);
     assert.equal(comparison.results[1].state, 'unrun');
     assert(!Object.hasOwn(comparison, 'replays'));
     assert.equal(comparison.request.input.instructions, subject.input.instructions);

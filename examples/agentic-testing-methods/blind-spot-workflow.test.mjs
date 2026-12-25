@@ -95,7 +95,7 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(history['decision-only'].falsePasses, 3);
     assert.equal(history[profileId].falsePasses, 0);
     assert.equal(history[profileId].matches, 4);
-    assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2, 3]);
+    assert.deepEqual(menu.profiles.map(({ completions }) => completions), [1, 2, 3, 4]);
     assert.equal(menu.perCallLimit, 10_000);
     const submit = async (options, expectedStatus = 201, id = randomUUID()) => {
       files.push(new URL(id + '.json', runDirectory));

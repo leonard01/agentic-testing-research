@@ -1,3 +1,4 @@
+import { pf3Id, pf3Instructions } from './pf3.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { assessTestVerdict, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
 import { calculateReviewEvidence, fingerprint } from './review-evidence.mjs';
@@ -35,8 +36,10 @@ export function resultReviewTarget(record, id = record.id) {
   const stages = report.stages?.filter(({ role }) => role !== 'subject') ?? [];
   const source = record.calibration ? 'Scripted calibration' : report.source ?? record.source ?? record.mode;
   const settings = stages.map((stage) => stage.settings ?? record.settings ?? null);
-  const configuration = fingerprint([profile.id, profile.evaluator,
-    stages.map(({ role, input }) => [role, input?.instructions]), settings, record.calibration ?? null]);
+  const configuration = profile.id === pf3Id
+    ? fingerprint([profile.id, profile.evaluator, pf3Instructions(fixture), settings[0], record.calibration ?? null])
+    : fingerprint([profile.id, profile.evaluator,
+      stages.map(({ role, input }) => [role, input?.instructions]), settings, record.calibration ?? null]);
   const design = fingerprint([record.caseId, request?.agent, request?.fixtureVersion, input,
     request?.requirements ?? fixture.requirements, fixture.expectedDecision]);
   const referenceRevision = fingerprint([record.reference?.outcome ? record.reference.revision : null,

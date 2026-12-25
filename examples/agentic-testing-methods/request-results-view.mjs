@@ -103,6 +103,16 @@ function profileCard(result, comparison, change, reviewOptions) {
     report.append(section);
   }
   if (result.stages.length) {
+    if (result.cost) {
+      const { standalone, beyondFirst } = result.cost;
+      const describe = row => (row.calls ?? 'Unknown') + ' calls, ' + (row.tokens ?? 'unknown') + ' tokens';
+      report.append(el('p', 'Full PF3 assessment · ' + describe(standalone)
+        + ' · Additional cost with PF1 reused · ' + describe(beyondFirst)));
+    }
+    if (result.earlierAttempts?.length) {
+      report.append(details('Earlier incomplete attempts · ' + result.earlierAttempts.length,
+        el('pre', JSON.stringify(result.earlierAttempts, null, 2))));
+    }
     const cost = result.usage.map(({ role, usage, elapsedMs, reused }) => el('p', role + ' · ' + (reused ? 'saved call · ' : '')
       + (usage ? usage.input + ' input / ' + usage.output + ' output / ' + usage.total + ' total tokens' : 'token usage unavailable')
       + (elapsedMs === null ? ' · elapsed time unavailable' : ' · ' + elapsedMs + ' ms')));
@@ -113,13 +123,13 @@ function profileCard(result, comparison, change, reviewOptions) {
   return card;
 }
 
-function runAction(label, perCallLimit, reviewEnabled, run) {
+function runAction(label, perCallLimit, reviewEnabled, run, calls = 1) {
   const area = el('div');
   const confirm = el('input');
   confirm.type = 'checkbox';
   const text = el('label');
-  text.append(confirm, document.createTextNode((reviewEnabled ? ' Confirm up to three live calls, including two for the Review agent'
-    : ' Confirm one live call') + ' · ' + perCallLimit.toLocaleString() + ' tokens maximum per call · no retries'));
+  text.append(confirm, document.createTextNode((reviewEnabled ? ' Confirm up to ' + (calls + 2) + ' live calls, including two for the Review agent'
+    : calls === 1 ? ' Confirm one live call' : ' Confirm up to ' + calls + ' live calls') + ' · ' + perCallLimit.toLocaleString() + ' tokens maximum per call · no retries'));
   const button = el('button', label);
   button.disabled = true;
   confirm.addEventListener('change', () => { button.disabled = !confirm.checked; });
@@ -194,7 +204,23 @@ export async function mountRequestResults(root, nonce) {
     }
     challenges.append(row);
   }
-  suite.before(challenges);
+  const pilot = details('PF3 development results',
+    el('p', 'Open a saved reply to compare the original PF1 finding with both review paths. These are discovery results with provisional references.'));
+  for (const [caseId, replyId, title] of [
+    ['amended-delivery', 'amendment-a', 'Signed correction · delivery evidence'],
+    ['exchange-clock', 'exchange-b', 'Replacement · delivery evidence'],
+    ['corrected-support-note', 'note-a', 'Corrected support note · delivery evidence'],
+    ['unknown-delivery-weekday', 'weekday-unknown-a', 'Unknown weekday · shared acceptance'],
+    ['local-return-cutoff', 'calendar-a', 'Local deadline · reconciliation corrected PF1'],
+    ['local-return-cutoff', 'calendar-b', 'Local deadline · defective control'],
+  ]) {
+    const link = el('a', title);
+    link.href = '/request-results?' + new URLSearchParams({ case: caseId, reply: replyId });
+    const row = el('p');
+    row.append(link);
+    pilot.append(row);
+  }
+  suite.before(pilot, challenges);
   suite.addEventListener('toggle', async () => {
     const container = by('[data-suite-content]');
     if (!suite.open || container.hasChildNodes()) return;
@@ -298,9 +324,9 @@ export async function mountRequestResults(root, nonce) {
       results.append(onePageReport(comparison));
       const trials = el('section', undefined, 'panel');
       trials.append(el('h2', 'Paired assessments'),
-        el('p', 'Refresh PF1 on this exact reply, then choose the saved finding for a separate PF2 review.'));
+        el('p', 'Run PF1 on this reply. Choose the same finding for PF2 and PF3. PF3 hides it from the independent assessor.'));
       const live = menu.pairEvidence;
-      trials.append(el('p', live.eligibleAttempts + ' scorable local live reviews across ' + live.distinctPairs
+      trials.append(el('p', live.eligibleAttempts + ' scorable local PF2 reviews across ' + live.distinctPairs
         + ' distinct pairs, ' + live.distinctReplies + ' replies and ' + live.distinctCaseFamilies + ' case families.'
         + (live.capturedPairs ? ' Additional archived pairs · ' + live.capturedPairs + '.' : ''), 'muted'));
       for (const item of live.patterns.filter(({ caseId, replyId }) => caseId === comparison.request.caseId && replyId === comparison.reply.id)) {
@@ -321,10 +347,12 @@ export async function mountRequestResults(root, nonce) {
       if (parents.some(({ id }) => id === selectedParent)) target.value = selectedParent;
       if (comparison.freshEnabled && parents.length) {
         trials.append(target, runAction('Run PF2 on this PF1 finding', menu.perCallLimit, menu.resultReviewEnabled,
-          () => execute('review-pf1', target.value)));
+          () => execute('review-pf1', target.value)),
+          runAction('Run PF3 on this PF1 finding', menu.perCallLimit, menu.resultReviewEnabled,
+            () => execute('pf3-pf1', target.value), 2));
       }
       for (const attempt of comparison.attempts) {
-        const link = el('a', (attempt.kind === 'tester' ? 'PF1' : 'PF2') + ' · ' + attempt.stop + ' · ' + attempt.headline.verdict
+        const link = el('a', (attempt.kind === 'tester' ? 'PF1' : attempt.kind === 'pf3' ? 'PF3' : 'PF2') + ' · ' + attempt.stop + ' · ' + attempt.headline.verdict
           + ' · ' + attempt.headline.assessment + ' · ' + attempt.finishedUtc);
         link.href = '/request-results?' + new URLSearchParams({ case: request.value, reply: reply.value, attempt: attempt.id });
         const row = el('p');
