@@ -8,6 +8,7 @@ import { orderNumberDiagnosticFixture, replayTestingProfile } from './testing-pr
 import { assessTesterReview, makeReviewerRequest, testerReviewerId } from './tester-reviewer.mjs';
 import { assessTestVerdict, caseReplyReferenceStatus } from './blind-spot-verdict.mjs';
 import { perCallLimit, stopForUsage } from './ui-runner.mjs';
+import { researchConfiguration } from './research-case-configuration.mjs';
 
 const profiles = [
   { id: 'decision-only', label: 'PF0 · Decision only', description: 'Check the decision label.', completions: 1 },
@@ -33,7 +34,8 @@ export function requestSnapshot(fixture, agent, input = fixture.input) {
   }[behaviour]));
   const responseType = kinds.length ? 'Decision + ' + kinds.join(' + ') : 'Decision only';
   return { caseId, title, agent, fixtureVersion: suiteVersion, responseType,
-    fields: ['decision', ...requirements.map(({ field }) => field)], input, requirements, expectedDecision };
+    fields: ['decision', ...requirements.map(({ field }) => field)], input, requirements, expectedDecision,
+    caseConfiguration: researchConfiguration({ fixture, agent, input, revision: suiteVersion, responseType }) };
 }
 
 function summarizeReplayHistory(replies, referenceDecisions, profile) {
@@ -221,6 +223,8 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
     }
     return { ...result, ...(liveReplay ? { capturedLive: true, stages: savedComparison.stages } : {}),
       status: 'complete', replyId, title: reply.title, input: reply.request.task, answer: reply.request.reply,
+      requestSnapshot: requestSnapshot(savedFixture ?? source, { id: 'reference-v1', label: 'Reference classifier', version: 'v1' },
+        reply.request.task),
       referenceDecision: savedFixture?.reference.decision ?? null,
       baseline: reply.baseline, checks: checks.map(({ methods, finding, ...check }) => profile.id !== 'decision-only'
         ? { ...check, methods, finding }

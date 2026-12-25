@@ -94,6 +94,19 @@ export function reviewAnalysis(verification, { caseId, nonce, perCallLimit, refr
     + ' · ' + (stage.usage ? stage.usage.input + ' input / ' + stage.usage.output + ' output / ' + stage.usage.total + ' total tokens'
       : 'token usage unavailable') + (stage.elapsedMs == null ? '' : ' · ' + stage.elapsedMs + ' ms')));
   section.append(history);
+  if (evidence.configuredResults) {
+    const { dimensions, combinations, unknown } = evidence.configuredResults;
+    const configurations = text('details', '');
+    configurations.append(text('summary', 'Observed results by configured inputs'),
+      text('p', unknown + ' historical assessments with unknown settings. Excluded from configuration counts.'));
+    for (const [label, rows] of [['Individual settings', dimensions], ['Combinations', combinations]]) {
+      configurations.append(text('h4', label));
+      for (const row of rows) configurations.append(text('p', Object.entries(row.settings).map(([key, value]) => key + ' ' + value)
+        .join(' · ') + ' · ' + row.status + ' · ' + row.falsePasses + ' false passes · ' + row.falseFails
+        + ' false fails · ' + row.adjudicated + ' / ' + row.assessments + ' with reference evidence'));
+    }
+    section.append(configurations);
+  }
   const id = trials[0]?.id;
   if (id) {
     const evidenceLink = text('a', 'Download review evidence');

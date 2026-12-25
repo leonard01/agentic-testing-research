@@ -1,3 +1,5 @@
+import { configurationSummary } from './case-configuration.mjs';
+
 function node(tag, text) {
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
@@ -49,6 +51,7 @@ export async function openRequestPreview({ trigger, nonce, mode, selections }) {
         const details = node('details');
         details.open = index === 0;
         details.append(node('summary', item.id.replaceAll('-', ' ')));
+        details.append(node('p', configurationSummary(item.caseConfiguration)));
         details.append(node('p', item.counts.orders + (item.counts.orders === 1 ? ' order' : ' orders')
           + ' · ' + item.counts.shipments + (item.counts.shipments === 1 ? ' shipment record' : ' shipment records')));
         const providerRequest = preview.kind === 'provider-request';

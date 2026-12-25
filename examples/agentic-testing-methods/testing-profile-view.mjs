@@ -1,4 +1,5 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { configurationSummary } from './case-configuration.mjs';
 import { limitCaseOptions } from './case-options.mjs';
 import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
@@ -77,6 +78,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
+  card.append(element('p', 'Configured inputs · ' + configurationSummary(run.requestSnapshot?.caseConfiguration), 'muted'));
   const explanation = explainBlindSpotVerdict(run);
   const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced,
     Boolean(run.baseline) && run.status !== 'stopped');

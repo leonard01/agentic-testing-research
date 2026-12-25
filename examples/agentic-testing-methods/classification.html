@@ -91,7 +91,8 @@
     </section>
   </main>
   <script type="module">
-    import { classificationControls, datasetPairings, formatClassificationSetting } from '/classification-controls.mjs';
+    import { caseContractGuide, classificationControls, datasetPairings, formatClassificationSetting, requestInformationProblem } from '/classification-controls.mjs';
+    import { configurationSummary, defaultRequestDetail } from '/case-configuration.mjs';
     import { appendResultDetails } from '/result-details.mjs';
     import { openRequestPreview } from '/request-preview.mjs';
     if (new URLSearchParams(location.hash.slice(1)).has('reply')) location.replace('/' + location.hash);
@@ -100,7 +101,7 @@
     const nonce = document.querySelector('meta[name="ui-session"]').content;
     const sides = { baseline: 'Baseline', comparison: 'Comparison' };
     const labels = { dataset: 'Dataset', agent: 'Agent profile', testing: 'Testing profile',
-      instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity' };
+      instructionLevel: 'Instruction complexity', dataLevel: 'Data complexity', requestDetail: 'Request information' };
     const panels = {};
     let menu, saved, offlineSettings, busy = false;
     const liveMode = () => el('live-mode').checked;
@@ -138,10 +139,12 @@
       const unsupported = [left, right].some((config) =>
         !datasetPairings(menu, config).includes(config.instructionLevel + '/' + config.dataLevel));
       const matchesLive = [left, right].every((config, index) => Object.keys(labels)
-        .every((key) => config[key] === menu.live[index === 0 ? 'baseline' : 'comparison'][key]));
+        .every((key) => config[key] === (menu.live[index === 0 ? 'baseline' : 'comparison'][key]
+          ?? (key === 'requestDetail' ? defaultRequestDetail : undefined))));
+      const requestProblem = requestInformationProblem(menu, left) || requestInformationProblem(menu, right);
       const error = live && !matchesLive ? 'The live pilot uses the original dataset with Instruction 1 vs 2 and Data 1.' : unsupported
-        ? 'A selected dataset has no fixtures at those complexity levels.'
-        : changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '';
+        ? 'A selected dataset has no fixtures at those levels. Open Supported pairings and adjust either slider.'
+        : requestProblem || (changed.length > 1 ? 'Change one setting at a time to isolate its effect.' : '');
       el('execution-mode').disabled = busy;
       el('live-mode').disabled = !menu.live.enabled;
       el('live-warning').hidden = !live;
@@ -196,6 +199,7 @@
           } else {
             const run = item.result;
             cell.append(node('p', run.verdict.status, run.verdict.status === 'PASS' ? 'pass' : 'fail'));
+            cell.append(node('p', configurationSummary(run.caseConfiguration), 'muted'));
             cell.append(node('p', 'Expected ' + item.expected + ' · Actual ' + (run.answer?.decision ?? 'Unavailable')));
             if (result.mode === 'live') cell.append(node('p', run.usage
               ? (run.usage.input ?? 'Unavailable') + ' input · ' + (run.usage.output ?? 'Unavailable') + ' output · '
@@ -252,6 +256,7 @@
       const reply = await fetch('/api/classification', { cache: 'no-store' });
       if (!reply.ok) throw new Error('Could not load classification configurations');
       menu = await reply.json();
+      el('settings').before(caseContractGuide(menu));
       for (const side of Object.keys(sides)) fillPanel(side);
       setMode();
       el('live-count').textContent = menu.live.label + '. Up to ' + menu.live.completions

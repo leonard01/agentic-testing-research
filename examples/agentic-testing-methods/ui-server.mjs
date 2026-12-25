@@ -26,7 +26,7 @@ const classificationPage = readFileSync(new URL('./classification.html', import.
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
 const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
-  'verification-issues-view.mjs'].map((name) =>
+  'verification-issues-view.mjs', 'case-configuration.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
 const uuid = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const identifier = new RegExp(`^${uuid}$`);
@@ -71,7 +71,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   let stopping = false;
   async function saveResultReview(run, file, target) {
     const record = run.schema === 'at-008-attempt@1' || run.schema === 'at-006-profile-result@1' ? run.result : run;
-    const history = requestResultArchive().filter(({ caseId, id }) => caseId === run.caseId && id !== run.id)
+    const history = requestResultArchive().filter(({ id }) => id !== run.id)
       .map((entry) => resultReviewTarget(entry)).filter(Boolean);
     const issues = issueStore.records().filter(({ caseId, profileId }) => caseId === run.caseId && profileId === target.profile.id);
     const checkpoint = (review) => {

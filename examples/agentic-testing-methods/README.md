@@ -115,6 +115,14 @@ The original result is saved before review. **Independent review details** shows
 
 Open **Scripted review calibration** from either **Run tests** or **Request results** to inspect run 5 and the two earlier false fails. The simulated history is frozen and stays separate from live evidence. Use **Download review evidence** for machine-readable statistics, source run IDs, issue history and both review stages. If the second call fails, an explicit retry reuses the saved blind review and costs at most one call. Reopening saved reports makes zero calls. [AT-011A](https://github.com/leonard01/agentic-testing-research/issues/18)
 
+## AT-012 configured case complexity
+
+Open **Supported pairings** beside the Classification controls in **Run tests** or **Classification comparison**. The original refund dataset keeps all eight Instruction/Data pairings. Other datasets show the combinations they have fixtures for. The live comparison remains a fixed pilot at Instruction 1 versus 2 with Data 1.
+
+For a matched comparison, use **Original refund cases**, Instruction 1 and **Missing or unclear** data. Copy the baseline to the comparison, then change **Request information** to **Add order number**. The original request needs clarification. The order-number variant identifies the eligible order with the same policy and records. **Agent case configurations** also includes a read-only Customer Resolution planning contract with its own settings and prerequisites.
+
+Preview, evidence exports and saved runs retain the input snapshot and its configuration. The Classification run permalink reopens that evidence offline. In **Request results** and the Review agent report, configured inputs sit alongside observed verification results. Historical assessments with unknown settings are excluded from configuration counts. [AT-012](https://github.com/leonard01/agentic-testing-research/issues/11)
+
 ```sh
 node examples/agentic-testing-methods/request-comparison.mjs
 ```

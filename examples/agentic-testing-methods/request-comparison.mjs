@@ -14,6 +14,7 @@ import liveCaptures from './live-verification-captures.json' with { type: 'json'
 import sharedFailureCapture from './at008-shared-failure.json' with { type: 'json' };
 import challengeCaptures from './classification-challenge-captures.json' with { type: 'json' };
 import { challenges } from './classification-challenges.mjs';
+import { researchLevels } from './research-case-configuration.mjs';
 
 const independentId = 'two-independent-testers-v1';
 const reviewId = 'two-testers-with-review-v1';
@@ -35,20 +36,11 @@ const snapshotKey = (value) => createHash('sha256').update(JSON.stringify(value)
 // only while these match the prompts used for the captures.
 const captureTesterPrompt = '3e78a7d3070d13a05a4e3c783436d0a1e05094952007dccd80573b9c47d5706a';
 const captureReviewerPrompt = '8d32f9ccd3915e92448314822e3e6db4967d391c563ddc6e73bca4aa16d79f73';
-const complexity = {
-  'refund-boundary-label': [1, 1], clarification: [2, 3], 'distinct-delivery-days': [2, 2],
-  'pending-review': [3, 1], 'grounded-evidence': [1, 2], 'clarification-and-review': [4, 3],
-  'headphones-return-and-approval': [4, 2], 'conflicting-delivery-records': [3, 4], 'missing-order-identifier': [2, 3],
-  'unavailable-delivery-day': [2, 3], 'billing-versus-shipment': [3, 2], 'returns-plus-accessory-delivery': [3, 2],
-  'unknown-delivery-weekday': [2, 3], 'stale-refund-approval': [3, 3], 'two-delivery-attributions': [3, 2],
-  'customer-message-consistency': [3, 2],
-  ...Object.fromEntries(challenges.map(({ caseId, levels }) => [caseId, levels])),
-};
 
 export function requestComparisonMenu() {
   const cases = new Map(displayedCases.map((fixture) => {
     const request = requestSnapshot(fixture, liveAgent);
-    const [instructionLevel, dataLevel] = complexity[fixture.caseId];
+    const [instructionLevel, dataLevel] = researchLevels[fixture.caseId];
     return [fixture.caseId, { id: fixture.caseId, title: fixture.title, agent: request.agent,
       responseType: request.responseType, instructionLevel, dataLevel }];
   }));
@@ -104,11 +96,14 @@ function selectedReply(caseId, replyId, history) {
   const handWritten = curated.find(({ id }) => id === chosen);
   const run = fresh.find(({ id }) => id === chosen);
   if (!handWritten && !run) throw new Error('Choose a reply belonging to the selected request.');
-  const request = run?.requestSnapshot ?? requestSnapshot(handWritten ?? source, handWritten ? curatedAgent : liveAgent, run?.input);
+  const authored = requestSnapshot(handWritten ?? source, handWritten ? curatedAgent : liveAgent, run?.input);
+  const { caseConfiguration, ...historicalShape } = authored;
+  const request = run ? run.requestSnapshot ?? historicalShape : authored;
   const answer = handWritten ? handWritten.answer : run?.answer;
   const fixture = { ...request, id: chosen, answer, reference: handWritten?.reference ?? null, split: handWritten?.split };
   // Include the complete agent input, reply, source and recorded requirement contract in the reuse key.
-  const key = snapshotKey({ request, id: chosen, answer });
+  const { caseConfiguration: settingsSnapshot, ...frozenRequest } = request;
+  const key = snapshotKey({ request: frozenRequest, id: chosen, answer });
   return { replies, request, fixture, key, run, handWritten, usable: Boolean(handWritten || run?.baseline) };
 }
 
@@ -309,6 +304,10 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
     && item.id === parentId && item.key === key) : null;
   if (reviewing && (!parent?.stage.usable || !parent.reviewable)) throw new Error('Choose a saved, usable fresh PF1 finding for this reply.');
   if (reviewing && parent.seriesId !== seriesId) throw new Error('The prompt, case or model configuration changed. Start a fresh PF1 series.');
+  if (parent?.request?.caseConfiguration
+    && snapshotKey(parent.request.caseConfiguration) !== snapshotKey(selection.request.caseConfiguration ?? null)) {
+    throw new Error('The frozen case configuration changed. Start a fresh PF1 series.');
+  }
   const stageInput = reviewing ? makeReviewerRequest(fixture, parent.stage.answer) : input;
   if (snapshotKey(frozenSettings(adapter, stageInput)) !== snapshotKey(settings)) throw new Error('The tester and reviewer must use the frozen model settings.');
   const role = reviewing ? 'reviewer' : 'tester';
@@ -318,7 +317,8 @@ export async function executeFreshAttempt(id, { caseId, replyId, action, parentI
   const result = report(profile, selection, reviewing ? [tester, stage] : [stage], reviewing);
   return { schema: 'at-008-attempt@1', id, caseId, replyId, key, seriesId, pairId: parent?.id ?? id,
     parentId: parent?.id ?? null, kind: role === 'reviewer' ? 'review' : 'tester', source: 'Fresh live',
-    request: selection.request, answer: fixture.answer, reference: { revision: snapshotKey(fixture.reference), outcome: fixture.reference },
+    request: parent?.request ?? selection.request, answer: fixture.answer,
+    reference: { revision: snapshotKey(fixture.reference), outcome: fixture.reference },
     settings, finishedUtc: new Date().toISOString(), stage, tester, result,
     reviewable: !reviewing && stage.usable && result.checks.every(({ methods }) => methods.agentOnly.status !== 'UNASSESSABLE') };
 }
@@ -434,7 +434,8 @@ export function compareCurrentRequest(caseId, replyId, adapter, history = reques
   const item = menu.cases.find(({ id }) => id === caseId);
   const selected = history.find(({ id }) => id === comparison.selectedAttempt);
   const original = history.find(({ id, schema }) => id === comparison.reply.id && schema === 'at-005-case-run@1');
-  return { ...comparison, results: currentProfiles.map(({ id }) => {
+  return { ...comparison, ...(selected ? { assessmentConfiguration: selected.request?.caseConfiguration ?? null } : {}),
+    results: currentProfiles.map(({ id }) => {
     const result = comparison.results.find(({ profile }) => profile.id === id);
     const issues = item?.verificationIssues[id] ?? [];
     const paired = selected?.kind === 'review' && id === profileId
@@ -493,7 +494,7 @@ export async function executeComparisonProfile(id, { caseId, replyId, profileId:
     const initial = initialTesterStage(selection, saved);
     stages.push(initial ? { ...initial, dispatched: 0, reused: true } : await invoke('tester', testRequest));
     if (stages[0].usable) stages.push(await invoke('reviewer', makeReviewerRequest(fixture, stages[0].answer)));
-    return { schema: 'at-006-profile-result@1', id, caseId, replyId, key, request: selection.request,
+    return { schema: 'at-006-profile-result@1', id, caseId, replyId, key, request: selection.request, answer: fixture.answer,
       result: report(profile, selection, stages, Boolean(initial)) };
   }
   if (stages.length === 0) {
@@ -506,7 +507,7 @@ export async function executeComparisonProfile(id, { caseId, replyId, profileId:
     assessments: stages.map(({ answer }) => answer) };
     stages.push(await invoke('reviewer', input));
   }
-  return { schema: 'at-006-profile-result@1', id, caseId, replyId, key, request: selection.request,
+  return { schema: 'at-006-profile-result@1', id, caseId, replyId, key, request: selection.request, answer: fixture.answer,
     result: report(profile, selection, stages, Boolean(cachedPair)) };
 }
 

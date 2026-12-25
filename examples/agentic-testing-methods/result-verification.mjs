@@ -38,13 +38,14 @@ export function resultReviewTarget(record, id = record.id) {
   const configuration = fingerprint([profile.id, profile.evaluator,
     stages.map(({ role, input }) => [role, input?.instructions]), settings, record.calibration ?? null]);
   const design = fingerprint([record.caseId, request?.agent, request?.fixtureVersion, input,
-    request?.requirements ?? fixture.requirements, fixture.expectedDecision]);
+    request?.requirements ?? fixture.requirements, fixture.expectedDecision, request?.caseConfiguration]);
   const referenceRevision = fingerprint([record.reference?.outcome ? record.reference.revision : null,
     report.referenceDecision, checks.map(({ field, reference }) => [field, reference])]);
   const last = stages.at(-1);
   const trialId = record.calibration ? id : last?.id && (last.dispatched === 1 || report.capturedLive)
     && (!last.reused || report.capturedLive) && last.usable ? last.id : null;
   return { id, caseId: record.caseId, replyId: record.replyId ?? id, fixture, rows, key, incomplete, profile, configuration,
+    caseConfiguration: request?.caseConfiguration ?? null,
     design, referenceRevision, settings, replyKey: fingerprint(answer), trialId, pairId: record.parentId ?? stages.find(({ role }) =>
       role === 'tester' && stages.some(({ role }) => role === 'reviewer'))?.id,
     comparable: Boolean(record.calibration || (settings.length && settings.every((item) => item?.model))), source,
@@ -110,7 +111,7 @@ function makeEvidenceReviewRequest(target, blind, evidence) {
     + '"contraryRunIds":["contradictory id"],"counterexample":"text"},'
     + '"recommendation":"text"}. Use result for the whole-reply field. Use empty citation arrays when evidence is unavailable.',
     labels: { reliability: reliabilityLabels, adequacy: adequacyLabels },
-    testDesign: { ...target.fixture, selectedRun: target.id, profile: target.profile },
+    testDesign: { ...target.fixture, selectedRun: target.id, profile: target.profile, caseConfiguration: target.caseConfiguration },
     blindAssessment: { status: blind.status, reason: blind.reason, checks: blind.checks },
     evidence: { ...compact(statistics), trials: samples, omittedTrials: trials.length - samples.length, groups: counts,
       issues: issues.slice(0, 6).map(({ id, replyId, field, kind, expected, note, resolution }) =>

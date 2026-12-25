@@ -16,7 +16,7 @@ test('configuration help names only the available quality options for the select
     'For this dataset at Instruction 4, choose Conflicting records.');
   assert.equal(configurationProblem(classificationMenu, { ...config, dataLevel: 4 }), '');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 1 }),
-    'For this dataset at Instruction 1, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
+    'For this dataset at Instruction 1, choose Complete records, More complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 2 }),
     'For this dataset at Instruction 2, choose Complete records, Incomplete or ambiguous records, or Conflicting records.');
   assert.equal(dataQualityHelp(classificationMenu, { ...config, instructionLevel: 3 }),

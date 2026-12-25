@@ -89,8 +89,50 @@ export function calculateReviewEvidence(target, independent, history, issues) {
         && decided(status) && decided(reference) && status !== reference).map(({ field }) => ({ id, field })) : [];
   });
   return { comparableAssessments: exact.length, trials, reliability, adequacy, masked,
+    configuredResults: configuredResults(target, history),
     referenceConflicts: [...disputes], issues, current: { verdict: target.measures[0].status,
       reference: disputes.has('result') ? 'Disputed' : target.measures[0].reference, review: independent.status } };
+}
+
+function configuredResults(target, history) {
+  const dimensions = new Map();
+  const combinations = new Map();
+  const seen = new Set();
+  const pairs = new Set();
+  const base = target.caseConfiguration;
+  let unknown = 0;
+  const sameProfile = ({ profile }) => profile.id === target.profile.id && profile.evaluator === target.profile.evaluator;
+  function record(groups, settings, outcome, eligible) {
+    const key = fingerprint(settings);
+    const row = groups.get(key) ?? { settings, assessments: 0, adjudicated: 0, falsePasses: 0, falseFails: 0 };
+    if (eligible) {
+      row.assessments++;
+      if (decided(outcome.reference) && decided(outcome.status)) {
+        row.adjudicated++;
+        row.falsePasses += Number(outcome.reference === 'FAIL' && outcome.status === 'PASS');
+        row.falseFails += Number(outcome.reference === 'PASS' && outcome.status === 'FAIL');
+      }
+    }
+    groups.set(key, row);
+  }
+  for (const trial of [target, ...history].filter(sameProfile)) {
+    const snapshot = trial.caseConfiguration;
+    if (!snapshot) { unknown++; continue; }
+    if (!base || fingerprint(snapshot.agent) !== fingerprint(base.agent) || snapshot.schema !== base.schema) continue;
+    const eligible = trial.comparable && !trial.incomplete && trial.trialId && !seen.has(trial.trialId)
+      && (!trial.pairId || !pairs.has(trial.pairId));
+    if (eligible) {
+      seen.add(trial.trialId);
+      if (trial.pairId) pairs.add(trial.pairId);
+    }
+    const outcome = trial.disputed.length ? {} : trial.measures[0];
+    const settings = Object.fromEntries(Object.entries(snapshot.settings).filter(([, value]) => value != null));
+    for (const [key, value] of Object.entries(settings)) record(dimensions, { [key]: value }, outcome, eligible);
+    record(combinations, settings, outcome, eligible);
+  }
+  const findings = (groups) => [...groups.values()].map((row) => ({ ...row,
+    status: row.adjudicated ? 'Observed' : row.assessments ? 'Insufficient evidence' : 'Untested' }));
+  return { dimensions: findings(dimensions), combinations: findings(combinations), unknown };
 }
 
 export function scoreReviewDiagnosis(diagnosis, adjudication) {

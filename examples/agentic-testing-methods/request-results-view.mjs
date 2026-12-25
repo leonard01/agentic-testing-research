@@ -1,4 +1,5 @@
 import { replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { configurationSummary } from './case-configuration.mjs';
 import { limitCaseOptions } from './case-options.mjs';
 import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
@@ -265,6 +266,9 @@ export async function mountRequestResults(root, nonce) {
       const evidence = el('section', undefined, 'panel');
       evidence.append(el('h2', comparison.request.title), el('p', input.request), el('p', agent.label + ' · ' + agent.id
         + ' · ' + agent.version + ' · ' + responseType, 'muted'));
+      const configured = Object.hasOwn(comparison, 'assessmentConfiguration')
+        ? comparison.assessmentConfiguration : comparison.request.caseConfiguration;
+      evidence.append(el('p', 'Configured inputs · ' + configurationSummary(configured), 'muted'));
       const pair = el('div', undefined, 'request-evidence');
       pair.append(details('Instructions, policy and records', el('pre', JSON.stringify(input, null, 2))),
         el('div'));

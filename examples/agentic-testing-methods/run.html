@@ -111,7 +111,7 @@
       <div class="run-fields">
         <div>
           <fieldset class="case-levels" aria-describedby="case-level-description">
-            <legend>Complexity level</legend>
+            <legend>Observed verification level</legend>
             <div class="case-level-options">
               <label><input type="radio" name="case-complexity" value="1"> Level 1</label>
               <label><input type="radio" name="case-complexity" value="2" checked> Level 2</label>
@@ -173,7 +173,7 @@
         </dl>
       </section>
       <section>
-        <h3>Case levels</h3>
+        <h3>Observed verification levels</h3>
         <dl>
           <dt>Level 1<span data-help-case-level="1"></span></dt>
           <dd>Baseline cases with no confirmed verification failures in the current profiles.</dd>
@@ -233,6 +233,7 @@
       <div id="summary" class="summary" aria-live="polite"><p class="muted">No run yet.</p></div>
       <div id="results"></div>
       <a id="evidence-link" hidden>Download saved run evidence</a>
+      <a id="classification-run-link" hidden>Link to saved Classification run</a>
     </section>
   </div>
   </details>
@@ -249,7 +250,8 @@
   </form>
 </dialog>
 <script type="module">
-  import { classificationControls, configurationProblem, dataQualityHelp, formatClassificationSetting } from '/classification-controls.mjs';
+  import { caseContractGuide, classificationControls, configurationProblem, dataQualityHelp, formatClassificationSetting, pairingGuide } from '/classification-controls.mjs';
+  import { configurationSummary } from '/case-configuration.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';
   import { mountBlindSpotWorkflow } from '/testing-profile-view.mjs';
@@ -273,7 +275,7 @@
   const classification = () => document.querySelector('input[name="task"]:checked').value === 'classification';
   let busy = false, enabled = false, loaded = false, last = null, poll = null;
   const storageKey = 'agentic-testing.classification-configs.v1';
-  let menu, editor, custom = [], editId;
+  let menu, editor, supportedPairings, custom = [], editId;
   function node(tag, text, className) {
     const result = document.createElement(tag);
     if (text !== undefined) result.textContent = text;
@@ -325,7 +327,8 @@
     el('mode').disabled = busy;
     el('cases').disabled = busy;
     if (config) {
-      const labels = ['dataset', 'instructionLevel', 'dataLevel'].map((key) => formatClassificationSetting(menu, key, config[key]));
+      supportedPairings.update(config, live);
+      const labels = ['dataset', 'instructionLevel', 'dataLevel', 'requestDetail'].map((key) => formatClassificationSetting(menu, key, config[key]));
       el('config-summary').textContent = labels.join(' · ') + ' · ' + orders(config.orderCount);
     }
     el('classification-settings').disabled = busy;
@@ -356,6 +359,7 @@
       const detail = node('article', undefined, 'case-result');
       detail.append(node('h3', item.id.replaceAll('-', ' ') + ' · ' + verdict(item.verdict.status),
         item.verdict.status === 'PASS' ? 'pass' : 'fail'));
+      detail.append(node('p', configurationSummary(item.caseConfiguration), 'muted'));
       detail.append(node('p', 'Expected ' + item.expected + ' · Observed ' + (item.answer?.decision ?? 'Unavailable'), 'muted'));
       if (record.mode === 'live') detail.append(node('p',
         number(item.usage?.input) + ' input · ' + number(item.usage?.output) + ' output · '
@@ -366,11 +370,14 @@
     }));
     el('evidence-link').href = '/runs/' + record.id + '.json';
     el('evidence-link').hidden = false;
+    el('classification-run-link').href = '/?classificationRun=' + record.id + '#advanced-setup';
+    el('classification-run-link').hidden = false;
   }
   function render(record) {
     const fingerprint = record && JSON.stringify(record);
     if (!record || fingerprint === last) return;
     last = fingerprint;
+    el('classification-run-link').hidden = true;
     const cases = record.cases ?? [];
     const complete = cases.filter((item) => item.verdict).length;
     const dispatched = record.adapterCalls ?? 0;
@@ -419,6 +426,8 @@
       const menuReply = await fetch('/api/classification', { cache: 'no-store' });
       if (!menuReply.ok) throw new Error('Could not load classification settings');
       menu = await menuReply.json();
+      supportedPairings = pairingGuide(menu);
+      el('classification-settings').append(supportedPairings.element, caseContractGuide(menu));
       try {
         const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
         if (Array.isArray(saved)) custom = saved.filter((item) => typeof item?.id === 'string'
@@ -538,19 +547,28 @@
     sync();
   });
   const advancedSetup = el('advanced-setup');
+  const savedClassificationId = new URLSearchParams(location.search).get('classificationRun');
   let loadingAdvanced = false;
   advancedSetup.addEventListener('toggle', async () => {
     if (!advancedSetup.open || loaded || loadingAdvanced) return;
     loadingAdvanced = true;
     try {
       if (await state()) watch();
+      if (savedClassificationId) {
+        if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(savedClassificationId)) throw new Error('Invalid Classification run link.');
+        const reply = await fetch('/runs/' + savedClassificationId + '.json', { cache: 'no-store' });
+        const saved = await reply.json();
+        if (!reply.ok || saved.schema !== 'at-002-classification-run@1') throw new Error('Saved Classification run is unavailable.');
+        renderClassification(saved);
+        el('status').textContent = 'Saved Classification run loaded.';
+      }
     } catch (error) {
       el('status').textContent = error.message;
     } finally {
       loadingAdvanced = false;
     }
   });
-  if (location.hash === '#advanced-setup') advancedSetup.open = true;
+  if (location.hash === '#advanced-setup' || savedClassificationId) advancedSetup.open = true;
 </script>
 </body>
 </html>

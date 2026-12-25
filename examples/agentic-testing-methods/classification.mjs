@@ -22,6 +22,7 @@ function matchAddress(address, requested) {
 function classify({ policy, request, records }, withinWindow) {
   const matches = [];
   for (const order of records.orders) {
+    if (request.orderId !== undefined && request.orderId !== order.id) continue;
     if (order.product !== request.product) continue;
     const addressMatches = effectiveAddresses(order, records.shipments)
       .map((address) => matchAddress(address, request.deliveryAddress));
