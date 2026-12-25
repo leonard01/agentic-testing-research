@@ -31,7 +31,7 @@ Apply the [requirement-level criteria](https://github.com/leonard01/agentic-test
 
 ## Completion
 
-The opening example works offline and every headline claim has visible supporting evidence. Level 3 includes a labeled scripted example of a PF1 error that PF2 corrects. Level 4 requires wrong verdicts from all three profiles on the same reply. A repeatable live PF2 improvement still requires two distinct clean corrections of the same PF1 error on the same reply.
+The opening example works offline and every headline claim has visible supporting evidence. Preserve the scripted PF1 correction and the shared miss as historical examples. Apply the [minimum reliable profile rule](../docs/case-complexity.md) to current levels. A repeatable live PF2 improvement still requires two distinct clean corrections of the same PF1 error on the same reply. A confirmed Level 4 requires evidence that PF3 is the minimum reliable profile.
 
 ## Verification
 
@@ -47,4 +47,4 @@ The [frozen baseline](AT-008-Baseline.md) predates the evaluator change. The see
 | T03 correct attribution | Unresolved, HTTP 429 | Skipped |
 | Delivery-age contradiction control | Matches reference | Unresolved, HTTP 429 |
 
-The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). T08 appears in Level 4 because PF0 also wrongly passes the live pair's exact saved reply. The batch established no repeatable PF2 correction. The 220 proposed pairs remain a backlog.
+The bounded batch dispatched 13 completions with zero retries. Ten reported usage, totaling 10,760 tokens. The full captures are retained privately. The fictional T08 findings are [available for inspection](../examples/agentic-testing-methods/at008-shared-failure.json). The historical UI placed T08 in Level 4 because PF0 also passed the live pair's exact saved reply. The minimum reliable profile remains unconfirmed. The batch established no repeatable PF2 correction. The 220 proposed pairs remain a backlog.

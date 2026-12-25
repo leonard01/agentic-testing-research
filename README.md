@@ -36,20 +36,24 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 
 ## Saved Classification cases
 
-| Level | What to look for |
-| --- | --- |
-| **1** | Baseline cases cover identifying an order by delivery day and explaining a return alongside another order's delivery. |
-| **2** | Cases with a demonstrated false verdict include clarification, pending approval and grounding in shipment evidence. |
-| **3** | PF1 gives a wrong verdict. Compare a live calendar error that PF2 corrected with the shared false failures on corrected delivery information. The refund example is scripted. |
-| **4** | All three current profiles give a wrong verdict on the same reply. The unknown-weekday example includes captured live PF1 and PF2 results. |
+**Case complexity is determined by the lowest testing profile that reliably verifies the case.** The [case complexity rules](docs/case-complexity.md) apply to every agent under test.
 
-A repeatable PF2 improvement requires two distinct live pairs that correct the same PF1 error on the same reply without introducing a new error. Shared failures and reviewer regressions appear in the report.
+| Confirmed level | Minimum reliable profile |
+| --- | --- |
+| **1** | PF0 verifies all required behaviour. |
+| **2** | PF1 is sufficient and PF0 is inadequate. |
+| **3** | PF2 is sufficient and PF0 and PF1 are inadequate. |
+| **4** | PF3 is sufficient and PF0 through PF2 are inadequate. PF3 is still proposed. |
+
+Use **Unconfirmed** while evidence is missing. If every profile through PF2 is demonstrably insufficient, use **Level 4 or higher** until a reliable minimum is established. A PF2 regression leaves the case at Level 2 when PF1 is already the minimum reliable profile.
+
+**The current UI still groups cases by verification history.** Its Level 3 includes a single live correction and a scripted example. Its Level 4 includes a provisional shared miss. These examples leave the minimum reliable profile unconfirmed. See the [worked examples](docs/case-complexity.md#examples-from-classification) and [implementation ticket](planning/Case-Complexity-Ticket.md).
 
 In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
 ## How the research progresses
 
-The current **Complexity level** selector groups saved examples by verification history. The Instruction and Data controls in **Advanced setup** describe inputs chosen before a run. The research varies three things independently.
+The Instruction and Data controls in **Advanced setup** describe inputs chosen before a run. The research varies three things independently.
 
 | What changes | Example |
 | --- | --- |
@@ -57,7 +61,7 @@ The current **Complexity level** selector groups saved examples by verification 
 | **Case configuration within that agent** | Keep Classification fixed. Start with a clear match, introduce a second order, then make a delivery date unknown. Later agents will have their own configurable dimensions, such as authorization or conversation history. |
 | **Testing profile** | Give PF0, PF1, PF2 and any future applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
 
-**Verification difficulty is an observed result.** A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings regardless of which profile passes or fails.
+A simple question can expose a shared blind spot. A complicated case may be easy to check with a rule. The [planned configuration system](https://github.com/leonard01/agentic-testing-research/issues/11) will preserve the original settings even when improved profiles change the minimum needed to verify a case.
 
 PF2’s reviewer participates in one profile. The separate [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) assesses individual results, reliability and test adequacy. Its recommendations still need validation against independently assessed histories. The saved Classification challenge pairs measure PF1 and PF2 alone.
 

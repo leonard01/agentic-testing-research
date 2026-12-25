@@ -53,19 +53,23 @@ Hold the customer request, policy, testing profiles and proposed question fixed.
 
 Now change only the customer’s ability to recall the day, or ask for a unique receipt number as a valid control. This separates record ambiguity from the customer’s ability to answer. The [AT-008 pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found a shared PF1/PF2 miss on the unknown-day variant against a hand-written reference. It is a discovery signal. Confirm it independently before drawing a conclusion about repeatability.
 
-**Configured case complexity** describes the input. **Observed verification difficulty** describes what a particular version of a profile did with it. The historical levels in the research UI describe results. Track clean outcomes, baseline gaps, corrections, shared misses and reviewer regressions separately, including mixed results. A simple case can expose a serious miss. A demanding case can be easy to verify.
+## How to assign case complexity
+
+**Case complexity follows the lowest testing profile that reliably verifies the case.** Apply the [case complexity rules](docs/case-complexity.md) across agents, reviews, comparisons and reports. PF0 establishes Level 1, PF1 Level 2, PF2 Level 3 and a future PF3 Level 4, provided every simpler profile is demonstrably inadequate. Keep input settings as attributes of the case.
+
+The Test Results Review Agent should recommend the minimum from independent references, repeated requirement-level results and matched controls. Report gaps and regressions separately. Use **Unconfirmed** if evidence is insufficient. If every profile through PF2 is demonstrably inadequate, report **Level 4 or higher**. Establishing Level 4 requires reliable PF3 results. The current UI groups are historical until the implementation catches up.
 
 ## The decision after each experiment
 
 1. Define the business risk, scope, meaningful case combinations, critical obligations, controls, repeat plan, held-out families and tolerable residual errors before seeing results. Derive expected outcomes independently. Allow multiple acceptable answers and an unresolved outcome.
 2. Start simple. Change one factor, then selected interactions. Generate or author a matched flawed reply and valid alternative. Record the agent, configuration, policy, data, transcript, case family, seed and versions. Keep expectation data out of agent and tester inputs.
 3. Freeze each reply or action trace. Compare every applicable profile on that same evidence. Keep fresh subject responses separate from repeated assessments. Pair PF2 with the exact initial PF1 finding and retain every attempt. Freeze the profiles during each comparison.
-4. Have the review agent examine results by configuration and requirement. Inspect its evidence before choosing the next step. Record the decision, limitations and proposed retest.
+4. Have the review agent recommend a case level or explain what remains unknown. Inspect the evidence for each simpler profile and the proposed minimum. Save the versions, decision, limitations and proposed retest. Reassess after revisions and preserve earlier classifications.
 
 | Evidence | Next step |
 | --- | --- |
 | Sparse coverage, ambiguous reference or unreliable review | Seek independent adjudication, capture missing evidence or improve the reviewer. Mark a blank cell as untested. |
-| Meaningful combinations remain unexplored | Increase complexity **within the current agent**. Test one changed condition and then its interaction with others. |
+| Meaningful combinations remain unexplored | Vary case attributes **within the current agent**. Test one changed condition and then its interaction with others. |
 | An existing profile covers the risk | Retain the simplest adequate profile for that range. Document where a more expensive profile adds value. |
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
@@ -108,7 +112,7 @@ For general chat, part of the experiment is deciding what a satisfactory answer 
 
 ## Illustrative research matrices
 
-The matrices show planning assumptions and proposed configurations. Use the [research findings](FINDINGS.md) for observed results. Choose a case's complexity settings within its agent, then compare the applicable profiles on the same evidence.
+The matrices suggest which input attributes and profiles to investigate. Use them to design comparisons. Assign a case level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
 
 ### Case complexity by testing profile
 
@@ -139,6 +143,7 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 | Work | Scope |
 | --- | --- |
 | **Next — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10)** | Deliver and calibrate the first end-to-end review on Classification. |
+| [Case complexity implementation](planning/Case-Complexity-Ticket.md) | Replace historical UI grouping with the minimum reliable testing profile. Expose uncertainty, lower bounds and the evidence for each decision. |
 | [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
