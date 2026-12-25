@@ -7,6 +7,7 @@
     "challenges": "node examples/agentic-testing-methods/classification-challenge-report.mjs",
     "discovery": "node examples/agentic-testing-methods/pf2-discovery/replay.mjs",
     "pf3": "node examples/agentic-testing-methods/pf3-report.mjs",
+    "pf3:evidence": "node examples/agentic-testing-methods/pf3-evidence-report.mjs",
     "ui": "node examples/agentic-testing-methods/ui-server.mjs",
     "ui:restart": "npm run ui -- --restart",
     "test": "node --test examples/agentic-testing-methods/*.test.mjs"

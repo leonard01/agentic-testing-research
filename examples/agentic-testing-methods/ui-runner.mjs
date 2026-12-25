@@ -39,11 +39,11 @@ function usageFrom(raw) {
   return { input: field(raw?.input), output: field(raw?.output), total: field(raw?.total) };
 }
 
-export function stopForUsage(usage) {
+export function stopForUsage(usage, limit = perCallLimit) {
   if (Object.values(usage).some((value) => value === null) || usage.input + usage.output !== usage.total) {
     return 'Adapter usage was missing or inconsistent';
   }
-  if (usage.total > perCallLimit) return 'Adapter reported usage above the per-call limit';
+  if (usage.total > limit) return 'Adapter reported usage above the per-call limit';
   return null;
 }
 

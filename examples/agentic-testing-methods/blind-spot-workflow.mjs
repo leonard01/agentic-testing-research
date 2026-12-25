@@ -163,21 +163,21 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
     perCallLimit, retries: 0 };
 }
 
-export async function completion(adapter, { id, role, input, outputLimit }) {
+export async function completion(adapter, { id, role, input, outputLimit, tokenLimit = perCallLimit, timeoutMs = 50_000 }) {
   const stage = { id, role, input, dispatched: null, answer: null, outputText: null, usage: null };
   let execution;
   const started = performance.now();
   try {
     const preview = adapter.preview?.(input, outputLimit);
     if (preview?.model) stage.settings = { model: preview.model, temperature: preview.temperature ?? null,
-      outputLimit: preview.max_tokens ?? outputLimit, perCallLimit, retries: 0 };
+      outputLimit: preview.max_tokens ?? outputLimit, perCallLimit: tokenLimit, retries: 0 };
   } catch {
     // A missing settings snapshot limits comparisons. The adapter can still run the test.
   }
   try {
     execution = await adapter.run({ side: 'run', input }, {
       id, experiment: role === 'subject' ? 'at-005-subject' : 'at-005-tester',
-      retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(50_000),
+      retries: 0, maxCompletions: 1, outputLimit, signal: AbortSignal.timeout(timeoutMs),
     });
   } catch {
     return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'adapter-error',
@@ -192,10 +192,12 @@ export async function completion(adapter, { id, role, input, outputLimit }) {
   const counts = Object.fromEntries(['input', 'output', 'total'].map((key) =>
     [key, Number.isSafeInteger(usage?.[key]) && usage[key] >= 0 ? usage[key] : null]));
   const error = execution.error ?? (execution.dispatched === 1 && entry?.stop === 'final-response'
-    ? stopForUsage(counts) : null);
+    ? stopForUsage(counts, tokenLimit) : null);
   const answer = entry?.answer;
   return { ...stage, elapsedMs: Math.round(performance.now() - started), dispatched: execution.dispatched,
     answer: answer ?? null, outputText: entry?.outputText ?? null,
+    ...(entry?.stop === 'provider-error' ? { transportStop: entry.stop } : {}),
+    ...(Number.isInteger(entry?.httpStatus) ? { httpStatus: entry.httpStatus } : {}),
     usage: usage ?? null, stop: entry?.stop === 'timeout' ? 'timeout' : error ? 'stopped' : entry?.stop ?? 'not-started', error,
     usable: execution.dispatched === 1 && !error && entry?.stop === 'final-response'
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };

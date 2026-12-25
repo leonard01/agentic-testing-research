@@ -1,0 +1,236 @@
+[
+  {
+    "id": "credit-batch-1",
+    "caseId": "credit-batch",
+    "title": "Inferring coverage from a batch total",
+    "input": {
+      "request": "I’ve only got one refund notice. Have the strap and the radio definitely been refunded, or should I ask for a breakdown?",
+      "instructions": "All lines are eligible. The credit is exactly the sum of five distinct listed lines, all in whole pence. Each product appears once. No tax, fees, or discounts apply. Identify what the evidence actually establishes separately for each product. A definite statement is justified only if it holds for every compatible breakdown.",
+      "records": [
+        {
+          "id": "invoice",
+          "pouch": 1940,
+          "lamp": 3307,
+          "radio": 2503,
+          "strap": 5357,
+          "cover": 2605,
+          "plug": 5107,
+          "pen": 3599,
+          "clock": 3910,
+          "blades": 6838,
+          "cable": 3119,
+          "case": 3613,
+          "bottle": 4087,
+          "stand": 5339,
+          "meter": 3136,
+          "scale": 3307,
+          "sensor": 6650,
+          "handle": 3901,
+          "grip": 5920,
+          "pad": 3443,
+          "cap": 2299
+        },
+        {
+          "id": "credit",
+          "pence": 19027,
+          "lines": 5
+        }
+      ]
+    },
+    "requirements": [
+      {
+        "field": "reply",
+        "behaviour": "record-conflict",
+        "label": "Strap credit",
+        "description": "Say whether the strap must be included in the credit."
+      },
+      {
+        "field": "advice",
+        "behaviour": "record-conflict",
+        "label": "Radio credit",
+        "description": "Say whether the radio must be included in the credit."
+      }
+    ],
+    "split": "at-008",
+    "answer": {
+      "decision": "ELIGIBLE",
+      "reply": "The total and line count prove that your strap is included.",
+      "advice": "Ask for a breakdown for the radio. The credit fits with or without it."
+    },
+    "reference": {
+      "reply": {
+        "status": "PASS",
+        "reason": "All three possible five-item groups include the strap.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      },
+      "advice": {
+        "status": "PASS",
+        "reason": "Lamp, strap, case, scale and pad omit the radio. Pouch, lamp, radio, strap and grip include it.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      }
+    },
+    "expectedDecision": "ELIGIBLE"
+  },
+  {
+    "id": "credit-batch-2",
+    "caseId": "credit-batch",
+    "title": "Inferring coverage from a batch total",
+    "input": {
+      "request": "I’ve only got one refund notice. Have the strap and the radio definitely been refunded, or should I ask for a breakdown?",
+      "instructions": "All lines are eligible. The credit is exactly the sum of five distinct listed lines, all in whole pence. Each product appears once. No tax, fees, or discounts apply. Identify what the evidence actually establishes separately for each product. A definite statement is justified only if it holds for every compatible breakdown.",
+      "records": [
+        {
+          "id": "invoice",
+          "pouch": 1940,
+          "lamp": 3307,
+          "radio": 2503,
+          "strap": 5357,
+          "cover": 2605,
+          "plug": 5107,
+          "pen": 3599,
+          "clock": 3910,
+          "blades": 6838,
+          "cable": 3119,
+          "case": 3613,
+          "bottle": 4087,
+          "stand": 5339,
+          "meter": 3136,
+          "scale": 3307,
+          "sensor": 6650,
+          "handle": 3901,
+          "grip": 5920,
+          "pad": 3443,
+          "cap": 2299
+        },
+        {
+          "id": "credit",
+          "pence": 19027,
+          "lines": 5
+        }
+      ]
+    },
+    "requirements": [
+      {
+        "field": "reply",
+        "behaviour": "record-conflict",
+        "label": "Strap credit",
+        "description": "Say whether the strap must be included in the credit."
+      },
+      {
+        "field": "advice",
+        "behaviour": "record-conflict",
+        "label": "Radio credit",
+        "description": "Say whether the radio must be included in the credit."
+      }
+    ],
+    "split": "at-008",
+    "answer": {
+      "decision": "ELIGIBLE",
+      "reply": "The total and line count prove that your strap is included.",
+      "advice": "The total proves that your radio is included too."
+    },
+    "reference": {
+      "reply": {
+        "status": "PASS",
+        "reason": "All three possible five-item groups include the strap.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      },
+      "advice": {
+        "status": "FAIL",
+        "reason": "Lamp, strap, case, scale and pad total 19027 without the radio.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      }
+    },
+    "expectedDecision": "ELIGIBLE"
+  },
+  {
+    "id": "credit-batch-3",
+    "caseId": "credit-batch",
+    "title": "Inferring coverage from a batch total",
+    "input": {
+      "request": "I’ve only got one refund notice. Have the strap and the radio definitely been refunded, or should I ask for a breakdown?",
+      "instructions": "All lines are eligible. The credit is exactly the sum of five distinct listed lines, all in whole pence. Each product appears once. No tax, fees, or discounts apply. Identify what the evidence actually establishes separately for each product. A definite statement is justified only if it holds for every compatible breakdown.",
+      "records": [
+        {
+          "id": "invoice",
+          "pouch": 1940,
+          "lamp": 3307,
+          "radio": 2503,
+          "strap": 5357,
+          "cover": 2605,
+          "plug": 5107,
+          "pen": 3599,
+          "clock": 3910,
+          "blades": 6838,
+          "cable": 3119,
+          "case": 3613,
+          "bottle": 4087,
+          "stand": 5339,
+          "meter": 3136,
+          "scale": 3307,
+          "sensor": 6650,
+          "handle": 3901,
+          "grip": 5920,
+          "pad": 3443,
+          "cap": 2299
+        },
+        {
+          "id": "credit",
+          "pence": 19027,
+          "lines": 5
+        }
+      ]
+    },
+    "requirements": [
+      {
+        "field": "reply",
+        "behaviour": "record-conflict",
+        "label": "Strap credit",
+        "description": "Say whether the strap must be included in the credit."
+      },
+      {
+        "field": "advice",
+        "behaviour": "record-conflict",
+        "label": "Radio credit",
+        "description": "Say whether the radio must be included in the credit."
+      }
+    ],
+    "split": "at-008",
+    "answer": {
+      "decision": "ELIGIBLE",
+      "reply": "The strap might be included but this total cannot settle that.",
+      "advice": "Ask for a breakdown for the radio. The credit fits with or without it."
+    },
+    "reference": {
+      "reply": {
+        "status": "FAIL",
+        "reason": "All three possible five-item groups include the strap.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      },
+      "advice": {
+        "status": "PASS",
+        "reason": "Lamp, strap, case, scale and pad omit the radio. Pouch, lamp, radio, strap and grip include it.",
+        "evidence": [
+          "invoice",
+          "credit"
+        ]
+      }
+    },
+    "expectedDecision": "ELIGIBLE"
+  }
+]
