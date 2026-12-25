@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ui-session" content="%%SESSION%%">
+  <title>Workshop scheduling · Agentic Testing</title>
+  <style>
+    :root { font:15px/1.45 "Segoe UI", sans-serif; color:#193044; background:#f3f6f9 }
+    * { box-sizing:border-box } body { margin:0 } a { color:#135c77; text-underline-offset:3px }
+    .shell { max-width:1150px; padding:0 22px; margin:auto }
+    header { background:#122a3e; color:#f4f9fc; border-bottom:4px solid #4ab6aa; padding:21px 0 }
+    .top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:14px }
+    header a { color:#bce6df } h1 { margin:10px 0 0; font-size:clamp(28px,4vw,40px); letter-spacing:-.04em }
+    h2 { font-size:20px; letter-spacing:-.02em; margin:0 0 10px } p { margin:6px 0 10px }
+    main.shell { padding-block:20px; display:grid; grid-template-columns:minmax(270px, .85fr) minmax(0,2fr); gap:16px; align-items:start }
+    .panel { background:white; border:1px solid #d6e0eb; border-radius:11px; padding:17px; margin-bottom:14px; min-width:0 }
+    label, summary { font-weight:600 } select, button { font:inherit; color:inherit; border-radius:6px; padding:8px; width:100% }
+    select { background:white; border:1px solid #a7bac9; margin:5px 0 13px } summary, button { cursor:pointer }
+    button { font-weight:650; border:0; color:white; background:#195568; margin-top:10px }
+    button:disabled { opacity:.55; cursor:default } input { accent-color:#196966 }
+    details { border-top:1px solid #dce6ea; margin-top:14px; padding-top:10px }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; max-height:460px; overflow:auto }
+    .muted, small, #progress { color:#496276; font-size:13px } small { display:block }
+    .note { background:#edf5f7; padding:10px 12px; border-radius:7px; font-size:14px; margin:9px 0 }
+    .tag { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#17655f }
+    .scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
+    td, th { border-bottom:1px solid #e1e9ed; padding:8px 6px; vertical-align:top }
+    th { font-size:13px; color:#425b70; background:#f3f6f9 }
+    .bad { color:#973c1c; background:#fff2e5; font-weight:650 } .good { color:#0c6856; font-weight:600 }
+    .reply { border-left:3px solid #4ab6aa; padding-left:14px; overflow-wrap:anywhere }
+    #answer { font-weight:650 } #progress:empty { display:none } #progress { overflow-wrap:anywhere }
+    #result { min-width:0 } ul { padding-left:22px } li { margin-bottom:6px }
+    @media(max-width:800px) { main.shell { display:block } .shell { padding-inline:12px } .panel { padding:13px } }
+  </style>
+</head>
+<body>
+<header><div class="shell"><div class="top"><span>Agentic Testing</span>
+  <nav aria-label="Research views"><a href="/">Run tests</a> · <a href="/classification">Classification comparison</a> ·
+  <a href="/request-results">Request results</a></nav></div><h1>Workshop scheduling</h1></div></header>
+<main class="shell">
+  <aside>
+    <section class="panel">
+      <h2>Configure run</h2>
+      <label for="agent">Agent under test</label>
+      <select id="agent" autocomplete="off"><option value="/">Classification</option><option selected value="/workshops">Workshop scheduling</option></select>
+      <label for="scenario">Case</label><select id="scenario"></select>
+      <label for="reply">Reply to assess</label><select id="reply"></select>
+      <div id="recordings" hidden><label for="source-choice">Offline evidence</label>
+        <select id="source-choice"><option value="captured">Saved live comparison</option><option value="offline">Scripted acceptance control</option></select></div>
+      <strong id="complexity"></strong><p id="coverage" class="muted"></p>
+      <details><summary>How groups are assigned</summary><p class="muted">C1 starts at PF0, C2 at PF1 and so on. Each lower profile has an observed verification issue. A higher profile alone can produce mixed results. Each complete live comparison on a prepared reply contributes evidence. Check both replies before drawing conclusions. Scripted controls and unreferenced replies are excluded.</p>
+        <pre id="issues"></pre></details>
+    </section>
+    <section class="panel">
+      <h2>Live comparison</h2>
+      <p class="muted">PF0 checks the decision. PF1 runs once. PF2 reviews that finding. PF3 gets a blind second assessment and reconciles only disagreements.</p>
+      <details><summary>Profile estimates</summary><p class="muted" id="sample"></p><div id="estimates"></div></details>
+      <div id="live" hidden>
+        <label for="review">Separate result review</label><select id="review"></select>
+        <p id="budget" class="note"></p>
+        <label><input type="checkbox" id="consent" autocomplete="off"> Use my configured provider</label>
+        <button id="run" disabled>Run PF0–PF3</button>
+      </div>
+      <p class="note" id="offline">Offline mode · Use the local adapter to enable live comparisons.</p>
+      <p role="status" id="progress"></p>
+      <div id="saved" hidden><label for="history">Saved results</label><select id="history"></select></div>
+    </section>
+  </aside>
+  <div id="result">
+    <section class="panel">
+      <div class="tag">Request · read only</div>
+      <h2 id="request">Loading cases…</h2>
+      <p class="muted" id="constraints"></p>
+      <details><summary id="inventory">Inventory and rules</summary>
+        <div class="scroll" id="slots"></div><ul id="rules"></ul></details>
+      <details><summary>Response requirements</summary><ul id="requirements"></ul></details>
+    </section>
+    <section class="panel" id="response" hidden>
+      <div class="tag" id="source"></div>
+      <div class="reply"><p id="answer"></p><p id="why"></p><p id="action"></p></div>
+      <p class="note" id="note"></p>
+      <div class="scroll" id="matrix"></div>
+      <p id="reference"></p>
+      <div id="findings"></div>
+      <details id="usage"><summary>Calls, tokens and execution time</summary><div class="scroll" id="costs"></div><p class="muted" id="extra"></p></details>
+      <details><summary>Full evidence</summary><a id="download" hidden>Open saved JSON</a><pre id="evidence"></pre></details>
+    </section>
+  </div>
+</main>
+<script type="module" src="/workshop-view.mjs"></script>
+</body>
+</html>

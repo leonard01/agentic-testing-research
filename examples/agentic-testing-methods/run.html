@@ -123,6 +123,13 @@
       </div>
       <div class="run-fields">
         <div>
+          <label for="agent-choice">Agent under test</label>
+          <select id="agent-choice" autocomplete="off">
+            <option value="/">Classification</option>
+            <option value="/workshops">Workshop scheduling</option>
+          </select>
+        </div>
+        <div>
           <fieldset class="case-levels" aria-describedby="case-level-description">
             <legend>Complexity level</legend>
             <div class="case-level-options" data-case-complexity-options></div>
@@ -169,7 +176,8 @@
       </div>
       <section>
         <h3>Agent under test</h3>
-        <p><strong>Classification</strong> is the only agent under test so far. It reads a customer request, refund rules, and fictional order records. It returns a decision such as eligible, needs clarification, or manual review. Depending on the case, it also asks a question, cites a record, or explains what still needs approval.</p>
+        <p><a href="/workshops">Workshop scheduling</a> plans linked sessions within a fixed inventory, budget and time window. Compare all four profiles on one plan.</p>
+        <p><strong>Classification</strong> reads a customer request, refund rules, and fictional order records. It returns a decision such as eligible, needs clarification, or manual review. Depending on the case, it also asks a question, cites a record, or explains what still needs approval.</p>
       </section>
       <section>
         <h3>Testing profiles</h3>
@@ -252,6 +260,7 @@
   </form>
 </dialog>
 <script type="module">
+  document.querySelector('#agent-choice').addEventListener('change', event => location.assign(event.target.value));
   import { classificationControls, configurationProblem, dataQualityHelp, formatClassificationSetting } from '/classification-controls.mjs';
   import { appendResultDetails } from '/result-details.mjs';
   import { openRequestPreview } from '/request-preview.mjs';

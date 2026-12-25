@@ -3,12 +3,13 @@ import { blindSpotCases, fixtureVersion, referenceAssessments, responseRequireme
 import { fixedLabelEvaluator, scoreDecision } from './evaluate.mjs';
 
 export function scoreBlindSpotReply(fixture, answer) {
+  const decisions = fixture.assessment?.allowedDecisions ?? allowedDecisions;
   const label = answer && typeof answer === 'object' && !Array.isArray(answer) ? { decision: answer.decision } : answer ?? undefined;
   return {
     decisionInput: label ?? null,
     expectedDecision: fixture.expectedDecision,
-    decision: scoreDecision(label, fixture.expectedDecision, allowedDecisions),
-    extendedResponseAgainstDecisionSchema: scoreDecision(answer, fixture.expectedDecision, allowedDecisions),
+    decision: scoreDecision(label, fixture.expectedDecision, decisions),
+    extendedResponseAgainstDecisionSchema: scoreDecision(answer, fixture.expectedDecision, decisions),
     requirements: responseRequirements(fixture).map((requirement) => ({
       ...requirement, check: { status: 'UNCHECKED', reason: 'The decision-only profile reads only the decision label.' },
     })),

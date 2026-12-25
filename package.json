@@ -4,6 +4,7 @@
   "type": "module",
   "engines": { "node": ">=24.12" },
   "scripts": {
+    "workshops": "node examples/agentic-testing-methods/workshop-run.mjs",
     "challenges": "node examples/agentic-testing-methods/classification-challenge-report.mjs",
     "discovery": "node examples/agentic-testing-methods/pf2-discovery/replay.mjs",
     "pf3": "node examples/agentic-testing-methods/pf3-report.mjs",

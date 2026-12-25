@@ -91,16 +91,20 @@ export function requestComparisonMenu() {
   return { cases: [...cases.values()], challengeCases, profiles: currentProfiles, perCallLimit, pairEvidence: livePairPatterns() };
 }
 
-export function requestResultArchive() {
+export function localRuns(schemas) {
   const files = existsSync(runDirectory) ? readdirSync(runDirectory).filter((name) => storedFile.test(name)) : [];
-  const local = files.flatMap((name) => {
+  return files.flatMap((name) => {
     try {
       const run = JSON.parse(readFileSync(new URL(name, runDirectory), 'utf8'));
-      return ['at-005-case-run@1', 'at-006-profile-result@1', 'at-008-attempt@1'].includes(run.schema) ? [run] : [];
+      return schemas.includes(run.schema) ? [run] : [];
     } catch {
       return [];
     }
   });
+}
+
+export function requestResultArchive() {
+  const local = localRuns(['at-005-case-run@1', 'at-006-profile-result@1', 'at-008-attempt@1']);
   const bundled = bundledComparisons();
   const publishedIds = new Set(bundled.map(({ id }) => id));
   return [...bundled, ...local.filter(({ id }) => !publishedIds.has(id))];

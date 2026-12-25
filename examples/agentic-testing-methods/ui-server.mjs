@@ -1,5 +1,9 @@
 import { execFile } from 'node:child_process';
-import { pf3Report } from './pf3-report.mjs';
+import { localRuns } from './request-comparison.mjs';
+import { workshopCases } from './workshop-cases.mjs';
+import { pairedProfiles } from './paired-profiles.mjs';
+import { workshopSchema, workshopControls, replayWorkshops, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
+import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
 import { profileTiming } from './profile-timing.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
 import { replayDemoControls } from './at008-controls.mjs';
@@ -25,10 +29,11 @@ import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRun
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
+const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 'utf8');
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['workshop-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -131,6 +136,33 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && (path === '/' || path.startsWith('/?'))) {
       send(response, 200, 'text/html; charset=utf-8', page.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && (path === '/workshops' || path.startsWith('/workshops?'))) {
+      send(response, 200, 'text/html; charset=utf-8', workshopPage.replace('%%SESSION%%', nonce),
+        { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/workshops') {
+      try {
+        const history = localRuns([workshopSchema]);
+        const captures = await replayWorkshops();
+        const totals = i => captures.reduce((sum, run) => {
+          const { calls, tokens, elapsedMs } = run.results[i].cost.standalone;
+          return { calls: sum.calls + calls, reportedTokens: sum.reportedTokens + tokens,
+            elapsedMs: sum.elapsedMs + elapsedMs, unknownUsage: 0 };
+        }, { calls: 0, reportedTokens: 0, elapsedMs: 0 });
+        json(response, 200, {
+          estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
+          captures, cases: workshopCases.map(item => ({ ...item, complexity: workshopComplexity(item, [...captures, ...history]) })),
+          history: history.map(({ id, caseId, replyId, status, startedUtc }) => ({ id, caseId, replyId, status, startedUtc }))
+            .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
+          controls: await workshopControls(), profiles: pairedProfiles, perCallLimit, resultReviewEnabled,
+          liveEnabled: typeof classificationAdapter?.run === 'function',
+        });
+      } catch {
+        json(response, 500, { error: 'Could not load workshop evidence.' });
+      }
       return;
     }
     if (request.method === 'GET' && path === '/classification') {
@@ -339,33 +371,35 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       }
       return;
     }
-    if (request.method === 'POST' && ['/api/classification', '/api/classification/run',
+    if (request.method === 'POST' && ['/api/workshops/run', '/api/classification', '/api/classification/run',
       '/api/classification/decision-blind-spots/run', '/api/blind-spots/run', '/api/request-results/run'].includes(path)) {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Run requests must come from the local UI' });
         return;
       }
+      const workshop = path === '/api/workshops/run';
       const fresh = path === '/api/classification/decision-blind-spots/run';
       const workflow = path === '/api/blind-spots/run';
       const profileRun = path === '/api/request-results/run';
       const single = path === '/api/classification/run';
-      const configKeys = profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
+      const configKeys = workshop ? ['caseId', 'replyId', 'reviewProfile'] : profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
         : workflow ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
         if (!body || typeof body !== 'object' || Array.isArray(body)
           || Object.keys(body).some((key) => !['id', ...configKeys, 'mode', 'confirmLive'].includes(key))
-          || (profileRun && body.mode !== 'live')
+          || ((profileRun || workshop) && body.mode !== 'live')
           || (workflow ? !['saved', 'live'].includes(body.mode) : body.mode !== undefined && !['offline', 'live'].includes(body.mode))
           || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
+        if (workshop) workshopOptions(body);
       } catch (error) {
         json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
         return;
       }
       const live = body.mode === 'live';
-      const hasAdapter = single || fresh || workflow || profileRun ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
-      if (live && (!hasAdapter || body.confirmLive !== true)) {
+      const hasAdapter = workshop || single || fresh || workflow || profileRun ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
+      if (live && (!hasAdapter || body.confirmLive !== true || (workshop && body.reviewProfile && !resultReviewEnabled))) {
         json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
         return;
       }
@@ -379,7 +413,8 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       try {
         let result;
         try {
-          if (profileRun && body.action !== undefined) result = await executeFreshAttempt(body.id, body, classificationAdapter);
+          if (workshop) result = await runWorkshop(body.id, body, classificationAdapter);
+          else if (profileRun && body.action !== undefined) result = await executeFreshAttempt(body.id, body, classificationAdapter);
           else if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
           else if (workflow) {
             const savedComparison = body.mode === 'saved' && body.profileId !== 'decision-only' && body.replyId
@@ -408,6 +443,17 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
             state, level, minimumProfile, profiles, gaps };
         }
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
+        if (workshop && body.reviewProfile) {
+          try {
+            await reviewWorkshop(result, body.reviewProfile, reviewAdapter, [...await replayWorkshops(), ...localRuns([workshopSchema])], updated => {
+              const temp = new URL(body.id + '.' + randomBytes(8).toString('hex') + '.review.tmp', runDirectory);
+              writeFileSync(temp, JSON.stringify(updated, null, 2), { flag: 'wx' });
+              renameSync(temp, file);
+            });
+          } catch {
+            result.saveWarning = 'Comparison saved. Separate result review could not be completed.';
+          }
+        }
         if (reviewable && live && resultReviewEnabled && target) {
           try {
             await saveResultReview(result, file, target);

@@ -1,4 +1,8 @@
-# Agentic testing methods · Order-policy experiment
+# Agentic testing methods
+
+Choose **Classification** or **Workshop scheduling** in Run tests. For scheduling, start with [the workshop experiment](../../docs/workshop-scheduling.md) or run `npm run workshops` from the repository root. Add `-- --json` for the scripted calls, raw and final findings, and references. No provider is needed for these controls.
+
+## Order-policy experiment
 
 **What can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.
 

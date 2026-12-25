@@ -30,6 +30,10 @@ Use the [PF3 pilot](pf3-pilot.md) as a worked example. The same checkpoint appli
 - A fresh pass on another reply leaves an open issue in place. Resolve it after the original reply and check receive the corrected judgment. Keep historical results available for replay.
 - The grouping describes observed issues so far. Use independent references, repeats and matched controls when researching whether the profiles are reliable across a larger scope. Instruction settings, data and conversation depth remain separate attributes.
 
+## Workshop scheduling
+
+[Workshop scheduling](workshop-scheduling.md) uses the same minimum-profile rule. The case menu shows inventory and constraints separately from observed C levels. A complete paired live assessment of an exact prepared reply contributes evidence. A replay of the scripted acceptance control, a fresh response without a reference, an interrupted comparison or a disputed reference cannot establish the group. The view reports how many distinct prepared replies have coverage. Check both sides of the pair and repeat any interesting error before drawing a research conclusion.
+
 ## Examples from Classification
 
 - **C1** includes the day-30 decision-only boundary case.

@@ -1,6 +1,8 @@
 # Research roadmap
 
-**Next research step · validate the simpler fixes.** The [PF3 development pilot](docs/pf3-pilot.md) covers the existing four C4 cases. Recheck the [shared scoring change](https://github.com/leonard01/agentic-testing-research/issues/21) on PF1 and PF2. Independently review the clarification requirement, then try the same general instruction with the cheaper profiles. Validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) against saved errors before relying on its recommendations.
+**Current research step · transfer PF0–PF3 to [Workshop scheduling](docs/workshop-scheduling.md).** Test whether a verifier can recognise the correct fallback venue and still catch a false reason for choosing it. Run matched controls, distinguish scoring defects from profile failures and check whether any misses recur across families before adding a profile.
+
+**Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The evidence challenge remains a separate experiment. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
@@ -30,14 +32,14 @@ Use the existing captures and the configuration fields already available. Expand
 
 **Choose the agent, configure cases within that agent, then choose the testing profiles.** Record the first two before executing the third. A test can be designed and saved before any verifier has seen it.
 
-| Configurable dimension | Classification | Customer Resolution | Later general chat examples |
+| Configurable dimension | Classification | Workshop scheduling | Later general chat examples |
 | --- | --- | --- | --- |
-| Instructions | One window → interacting exceptions | One condition → dependent constraints | Multiple goals and changing priorities |
-| Data | One order → ambiguous matches | One option → competing products | Several domains and user-specific context |
-| Request | One decision → compound questions | Return plus replacement by a deadline | Open-ended or evolving objectives |
-| Conversation | One message → correction or resumption | Changed item or deadline | Long-running tasks and memory across sessions |
-| Evidence | Confirmed shipment → missing or disputed records | Estimate → binding availability commitment | Changing sources, competing claims and uncertainty |
-| Outcome | Label → clarification, evidence and explanation | Individual outcomes → coherent combined advice | Multiple acceptable answers, plans and actions |
+| Instructions | One window → interacting exceptions | Feasibility → ranked alternatives | Multiple goals and changing priorities |
+| Data | One order → ambiguous matches | One room type → competing venues | Several domains and user-specific context |
+| Request | One decision → compound questions | One session → linked plan and fallback | Open-ended or evolving objectives |
+| Conversation | One message → correction or resumption | One turn with a hypothetical change | Long-running tasks and memory across sessions |
+| Evidence | Confirmed shipment → missing or disputed records | Confirmed slots → mixed certainty | Changing sources, competing claims and uncertainty |
+| Outcome | Label → clarification, evidence and explanation | Plan and cost → explanation and next action | Multiple acceptable answers, plans and actions |
 
 These are examples of a design space. Today Classification has four instruction and four data settings with eight supported pairings in the original dataset. Other datasets have their own subsets. The remaining dimensions are planned or exercised in separate experiments. Each agent can add dimensions specific to its domain, such as permissions, tool failures and reversibility. Define level meanings, defaults, valid combinations and inapplicable options for that agent. Avoid treating the same number as equivalent across domains.
 
@@ -74,7 +76,7 @@ Reserve **Unconfirmed** for cases without usable verification evidence. Keep **M
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
 
-There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without adopting PF3. A single agent can also motivate several new profiles.
+Agent number and testing profile number are independent. Workshop scheduling reuses PF0–PF3. If the profiles hold up, record the simpler solution and its cost. If they miss a material defect repeatedly, assess one bounded, general improvement at the same level before considering PF4.
 
 Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. The first iterations take priority. Comparing alternative arrangements of a fixed number of testers and assessors can follow later.
 
@@ -101,12 +103,13 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 ## Progression towards general chat
 
-The current [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) suggests roughly four to six agents, with room to change the sequence as the evidence develops. The capabilities below can be combined or split. Each agent has its own range of configurable cases.
+The earlier [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) remains a candidate for testing conversation changes. Workshop scheduling comes first to test transfer across domains. Add state changes and recovery later, with general chat as the long-term target. Each agent has its own range of configurable cases.
 
 | Stage | What the next capability adds | What to vary within it |
 | --- | --- | --- |
 | **Classification · current** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
-| **Customer Resolution · planned next agent** | Reuse Classification and check whether a replacement meets a deadline | Eligibility, delivery certainty, alternative options and changes of mind. Check both outcomes and the advice that combines them. |
+| **Workshop scheduling · current** | Optimise a linked plan and justify a fallback | Capacity, equipment, timing, combined cost, competing priorities and claims about alternatives. One read-only turn. |
+| **Customer Resolution · possible later agent** | Reuse Classification and check whether a replacement meets a deadline | Eligibility, delivery certainty, alternative options and changes of mind. Check both outcomes and the advice that combines them. |
 | **Action-taking service · planned simulator** | Compare what was said with what was attempted, allowed and committed | Permissions, expiring guarantees, blocked calls, tool failures, recovery and resulting state |
 | **Workflow and autonomous services · exploratory** | Select steps, plan across turns, resume after interruption and coordinate other agents | Dependencies, budgets, delegation, conflicting specialist findings and recovery paths |
 | **Multi-domain assistants · exploratory** | Move across services, user preferences and persistent memory | Context boundaries, stale facts, competing goals and changes of permission |

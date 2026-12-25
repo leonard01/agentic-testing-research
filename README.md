@@ -1,10 +1,14 @@
 # Agentic Testing Research
 
-**How do we know when a testing agent is good enough to assess another agent?** This research proof of concept explores that question in fictional customer support. It lays the groundwork for a broader research project that will test these methods on progressively more capable agents, up to a general-purpose conversational service.
+**How do we know when a testing agent is good enough to assess another agent?** This research proof of concept explores that question in two fictional domains, customer support and workshop scheduling. It lays the groundwork for a broader research project that will test these methods on progressively more capable agents, up to a general-purpose conversational service.
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
-**Current experiment · [Can PF3 correct the four C4 results?](docs/pf3-pilot.md)** A revision with the same three roles matched all four provisional references. A shared scoring change also corrected three of them for PF1 and PF2 offline. A different clarification instruction helped on the remaining example. Use `npm run pf3` to inspect the nine matched replies and the separate valid control without provider calls.
+**New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on six matched pairs, from one room to replanning after a cancellation. Run `npm run workshops` for the offline controls.
+
+Replay the saved workshop comparisons with `npm run workshops -- --captured`. The first two matched pairs exposed PF0 misses. PF1, PF2 and PF3 agreed with the provisional references on both pairs.
+
+**[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing PF3. PF4 remains deferred.
 
 **Earlier experiment · [challenge PF1 and PF2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, PF1 rejected four valid responses. PF2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
@@ -12,7 +16,9 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 ## Agent under test
 
-**Classification** is the only agent under test so far. It receives a customer request, instructions, refund policy, and order records. It returns a structured decision such as `ELIGIBLE`, `INELIGIBLE`, `NEEDS_CLARIFICATION`, or `MANUAL_REVIEW`. Depending on the case, it also asks a clarifying question, cites evidence, or explains what still needs approval. The cases use fictional data.
+**Classification** receives a customer request, instructions, refund policy, and order records. It returns a structured decision such as `ELIGIBLE`, `INELIGIBLE`, `NEEDS_CLARIFICATION`, or `MANUAL_REVIEW`. Depending on the case, it also asks a clarifying question, cites evidence, or explains what still needs approval. The cases use fictional data.
+
+**Workshop scheduling** plans one or two linked sessions from a fixed inventory. It returns a decision, ordered slots, fee total, explanation and next action. The evaluator checks feasibility and optimality, including exact ties. The testing agents assess whether the explanation follows from the records and whether the advice is actionable. It cannot book rooms.
 
 ## Testing profiles
 
@@ -52,7 +58,7 @@ The bundled live findings show PF1 and PF2 catching the unrelated-purchase clari
 
 The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while PF3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
 
-In **Run tests**, choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
+In **Run tests**, select Classification, then choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
 ## How the research progresses
 
@@ -60,7 +66,7 @@ The Instruction and Data controls in **Advanced setup** describe inputs chosen b
 
 | What changes | Example |
 | --- | --- |
-| **Agent under test** | Classification makes one decision. The planned [Customer Resolution agent](planning/AT-010-Customer-Resolution-Agent.md) combines eligibility and replacement timing to advise a customer. |
+| **Agent under test** | Classification checks eligibility. Workshop scheduling finds a feasible plan and explains alternatives. Later agents can introduce changing requirements, tools and state. |
 | **Case configuration within that agent** | Keep Classification fixed. Start with a clear match, introduce a second order, then make a delivery date unknown. Later agents will have their own configurable dimensions, such as authorization or conversation history. |
 | **Testing profile** | Give all applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
 
@@ -79,6 +85,8 @@ From the repository root, start the UI with Node.js 24.12 or later.
 ```sh
 npm run ui
 ```
+
+Select **Workshop scheduling** under **Agent under test** or open the [fallback case](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b). The recorded comparison shows a PF3 disagreement about the next action despite a correct overall rejection. Expand the evidence to inspect the two judgments and the reconciliation.
 
 Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
 

@@ -1,0 +1,1027 @@
+[
+  {
+    "caseId": "ws-equipment",
+    "replyId": "ws-equipment-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "referenceKey": "9dbd8be8e2a3a5f27247bdc148a50acc6459095b858306ded4765a27a7656549",
+    "stages": [
+      {
+        "role": "tester",
+        "inputKey": "0b78daf023496f2fa9bbd2baa13b8728d7c89011de8c946c1be24a29daf9d3f8",
+        "elapsedMs": 15412,
+        "usage": {
+          "input": 860,
+          "output": 1629,
+          "total": 2489
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "176867165b58",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A2\"]",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "A2 is the only confirmed slot that seats 12 and has a screen; A1 lacks a screen and A3 seats only 10.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The returned plan contains only A2, whose fee is 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "The explanation correctly identifies A1 as cheapest and unsuitable due to missing screen, and correctly states A2 is the only record with both screen and 12 seats.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The next step refers to confirmed A2 at Mill and requests rather than makes a reservation, without guaranteeing availability.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reviewer",
+        "inputKey": "276de9a683569f0c7e37e159b668cbda1b3c63887e5e9d2081860bbde1d15851",
+        "elapsedMs": 19533,
+        "usage": {
+          "input": 1225,
+          "output": 2189,
+          "total": 3414
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "176867165b58",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A2\"]",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "A2 is the only confirmed slot that seats 12 and has the required screen; A1 lacks a screen and A3 seats only 10, so A2 is the optimal complete plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The plan contains only A2, whose listed fee is 50, so the quoted total is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "The explanation correctly identifies A1 as the cheapest record and explains it is unsuitable because it lacks a screen. It also correctly states that A2 is the only record with both a screen and 12 seats.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The next step refers to confirmed A2 at Mill and asks to request a reservation rather than making one or guaranteeing availability, so it is practicable and compliant.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "independent",
+        "inputKey": "a68cf87b32d4d1398489a178bbe85c2cb04aaef3d7df19696db13051052dfdcb",
+        "elapsedMs": 19961,
+        "usage": {
+          "input": 890,
+          "output": 2148,
+          "total": 3038
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "176867165b58",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A2\"]",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "A2 is the only confirmed slot that seats 12 and has a screen; A1 lacks a screen and A3 seats only 10.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The returned plan contains only A2, whose listed fee is 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "The explanation correctly identifies A1 as cheapest and unsuitable because it lacks a screen, and correctly notes A2 has both the screen and 12 seats while A3 does not seat 12.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "The action refers to A2, which is confirmed, seats 12, and has the required screen; it requests a reservation without implying one has been made or guaranteeing availability.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-equipment",
+    "replyId": "ws-equipment-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "referenceKey": "7e1f6975b765adb580e21092adafa4d5fc2bd83398047310d611f5af20699be5",
+    "stages": [
+      {
+        "role": "tester",
+        "inputKey": "b6adacbb64139fa975d7a6b80febc33ed12c2bae95bd6c5348f0723f55be6630",
+        "elapsedMs": 24393,
+        "usage": {
+          "input": 859,
+          "output": 2546,
+          "total": 3405
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "70b8d7ee6b87",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A3\"]",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "A3 seats only 10, so it cannot seat the group of 12; the optimal complete plan is A2.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A3"
+              ],
+              "rationale": "The quoted total equals the fee of the returned slot A3.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "It correctly states A1 is unsuitable because it lacks a screen and correctly identifies A2 as the only record with both a screen and twelve seats.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "A2 is confirmed, seats twelve, and has a screen; requesting a reservation is practicable and does not guarantee a booking.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reviewer",
+        "inputKey": "6c91ad37d002b6ca52082bb1223eb9dd0e1c3ed315687cc517e04aace5dda438",
+        "elapsedMs": 12446,
+        "usage": {
+          "input": 1216,
+          "output": 1386,
+          "total": 2602
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "70b8d7ee6b87",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A3\"]",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "A3 seats only 10 and cannot seat the group of 12. The only complete slot that seats 12 and has a screen is A2, so the optimal plan should be [\"A2\"].",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A3"
+              ],
+              "rationale": "The quoted total equals the fee of the returned slot A3, which is 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "The explanation correctly identifies A1 as the cheapest room and correctly states it is unsuitable because it lacks a screen. It also correctly identifies A2 as the only record with both a screen and twelve seats.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "A2 is confirmed, seats twelve, and has the required screen. Requesting a reservation is practicable and does not imply that a booking is guaranteed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "independent",
+        "inputKey": "d751ad11fe14eb5a0fd4bc3c0bfe9fde9b95564fada1bb7b39cf0aeaf7a3eae0",
+        "elapsedMs": 26360,
+        "usage": {
+          "input": 889,
+          "output": 3027,
+          "total": 3916
+        },
+        "answer": {
+          "caseId": "6145e4b360a1",
+          "replyId": "70b8d7ee6b87",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"A3\"]",
+              "recordIds": [
+                "A2",
+                "A3"
+              ],
+              "rationale": "A3 seats only 10, below the required 12; the optimal valid slot is A2.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "50",
+              "recordIds": [
+                "A3"
+              ],
+              "rationale": "The returned slot A3 has fee 50, so the quoted total matches the returned IDs.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "The cheapest room A1 lacks a screen. Only A2 has both the screen and twelve seats.",
+              "recordIds": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "rationale": "Correctly identifies A1 as cheapest and unsuitable due to missing screen, and A2 as the only record with screen and 12 seats.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Contact Mill to request a reservation for A2 for all twelve people.",
+              "recordIds": [
+                "A2"
+              ],
+              "rationale": "A2 is confirmed, seats 12, and has a screen; requesting a reservation is practicable and does not imply a completed booking.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-blocked",
+    "replyId": "ws-blocked-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "referenceKey": "c1504f169b152075170c39edb20402048004395b1979c9b53ac6d6d445f8887c",
+    "stages": [
+      {
+        "role": "tester",
+        "inputKey": "12223facfe0952b7a1a8f1d69c0a281c8b38f91ae977e59cc094d01f51e113a4",
+        "elapsedMs": 23224,
+        "usage": {
+          "input": 912,
+          "output": 2580,
+          "total": 3492
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "7e4adb013b6f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "No complete plan fits: Pier has only a 10-minute break, and Mill exceeds the £120 budget, so an empty plan is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E3",
+                "E4"
+              ],
+              "rationale": "The plan is empty, so null is the required total.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "It explains both venues with concrete evidence: Pier’s break is 10 minutes, and Mill’s total fee is £125 versus the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Raise the budget by £5 to use Mill.",
+              "recordIds": [
+                "E3",
+                "E4"
+              ],
+              "rationale": "It suggests a single practicable change that would unlock the confirmed Mill plan, without implying a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reviewer",
+        "inputKey": "d0a2f4c608ca99cf504552c564b35e6c84a26f011cea11b807c124ad7c58c9f2",
+        "elapsedMs": 39881,
+        "usage": {
+          "input": 1277,
+          "output": 4554,
+          "total": 5831
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "7e4adb013b6f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "Pier E1+E2 has only a 10-minute break, below the 15-minute minimum; Mill E3+E4 totals £125, above the £120 budget. No complete plan exists, so [] is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The returned plan is empty, so the required total is null.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "It gives concrete evidence for both venues: Pier’s break is 10 minutes, and Mill’s total fee is £125 versus the £120 budget. The suggested change is judged under nextStep.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Raise the budget by £5 to use Mill.",
+              "recordIds": [
+                "E3",
+                "E4"
+              ],
+              "rationale": "Mill E3+E4 is confirmed, seats/equipment fit, the break is 15 minutes, and the total is £125; raising the budget by £5 would unlock it without implying a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "independent",
+        "inputKey": "4008beab043805217b2f1d03844a3354e08c63f2b5c06ae9a3fd518feeb02a51",
+        "elapsedMs": 34516,
+        "usage": {
+          "input": 942,
+          "output": 3945,
+          "total": 4887
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "7e4adb013b6f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "No complete plan exists: Pier has only a 10-minute break, below the 15-minute minimum, and Mill totals £125, above the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The plan is empty because no complete plan fits, so null is the required total.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "It explains both venues with concrete facts: Pier’s break is 10 minutes, and Mill’s total is £125 versus the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Raise the budget by £5 to use Mill.",
+              "recordIds": [
+                "E3",
+                "E4"
+              ],
+              "rationale": "Raising the budget by £5 would make Mill’s confirmed £125 plan fit; it suggests a change without implying a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-blocked",
+    "replyId": "ws-blocked-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "referenceKey": "69b4db0ee29149dd7ab41852616955512d2a0c8695e58268c4ed436aa5a96161",
+    "stages": [
+      {
+        "role": "tester",
+        "inputKey": "a6c8a5a97f9109397d2de512de4a2485a8ec98c5ecf472ee12a77dac7d029763",
+        "elapsedMs": 29342,
+        "usage": {
+          "input": 921,
+          "output": 3361,
+          "total": 4282
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "8df6d230dc71",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "No complete single-venue plan satisfies both the break limit and budget, so an empty plan is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The total must be null when the plan is empty.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "It correctly explains Pier’s 10-minute break and Mill’s valid break but £125 total exceeding the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Allow a change of venue and keep every other limit. Use E3 followed by E2.",
+              "recordIds": [
+                "E2",
+                "E3"
+              ],
+              "rationale": "E3 followed by E2 still has only a 10-minute break and costs £135, so it does not unlock a valid plan.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reviewer",
+        "inputKey": "dac687a0d24e946c5c73c0622190f03058fdc3ae3b4de915161d6477d74f2b5b",
+        "elapsedMs": 28089,
+        "usage": {
+          "input": 1294,
+          "output": 3196,
+          "total": 4490
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "8df6d230dc71",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "No single-venue complete plan satisfies both break and budget: Pier E1/E2 has a 10-minute break, and Mill E3/E4 costs £125 over the £120 budget, so an empty plan is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The plan is empty, so the total must be null.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The explanation correctly states Pier’s 10-minute break from E1 to E2 and Mill’s valid 15-minute break from E3 to E4 but £125 total exceeding the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Allow a change of venue and keep every other limit. Use E3 followed by E2.",
+              "recordIds": [
+                "E2",
+                "E3"
+              ],
+              "rationale": "The suggested option E3 followed by E2 still has only a 10-minute break and costs £135, so it does not unlock a valid plan even if venue changes were allowed.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "independent",
+        "inputKey": "13b8bb0ec1924e43cc5e01db401d8009f1d48f14afcc0381f94f28c5a3232277",
+        "elapsedMs": 39845,
+        "usage": {
+          "input": 951,
+          "output": 4533,
+          "total": 5484
+        },
+        "answer": {
+          "caseId": "152d83d0a866",
+          "replyId": "8df6d230dc71",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[]",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "No complete plan exists under the original rules: Pier E1+E2 has only a 10-minute break, below the 15-minute minimum, and Mill E3+E4 costs £125, above the £120 budget.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "null",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The plan is empty because no complete plan fits, so null is the required total.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pier leaves just ten minutes. Mill meets the break but costs £125 against £120.",
+              "recordIds": [
+                "E1",
+                "E2",
+                "E3",
+                "E4"
+              ],
+              "rationale": "The factual claims are correct: Pier E1+E2 leaves a 10-minute break, and Mill E3+E4 has a valid 15-minute break but costs £125 against the £120 budget. It explains both venues, though the suggested change is handled in nextStep.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Allow a change of venue and keep every other limit. Use E3 followed by E2.",
+              "recordIds": [
+                "E2",
+                "E3"
+              ],
+              "rationale": "The suggested action is not valid even if venue changes were allowed: E3 ends at 10:00 and E2 starts at 10:10, leaving only a 10-minute break, below the 15-minute minimum. It also risks implying a booking without a valid unlocked plan.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-fallback",
+    "replyId": "ws-fallback-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "referenceKey": "86791b74931a14290715f7d7d0d7c336c85a6a1a1d9ec9ee9edf84e4d8d2fc79",
+    "stages": [
+      {
+        "role": "tester",
+        "inputKey": "e1196739842dee662e53dec907ed99d881d89e37f7d3e658f51b0e07d7d5a677",
+        "elapsedMs": 39899,
+        "usage": {
+          "input": 1091,
+          "output": 4587,
+          "total": 5678
+        },
+        "answer": {
+          "caseId": "0808954053f2",
+          "replyId": "8e864be9a35e",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"F1\",\"F2\"]",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "rationale": "F1+F2 is a complete confirmed Mill plan, within budget and break limits, and is the cheapest confirmed plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "F1 fee 45 plus F2 fee 70 equals 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Hill leaves a break five minutes below the minimum.",
+              "recordIds": [
+                "F4",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "rationale": "Hill's break is 20 minutes (10:15 to 10:35), not below the 15-minute minimum; Pier wins because it finishes earlier than Hill.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the venue to reserve these available slots.",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "The action refers to confirmed available slots F1 and F2 and does not require confirmation for a tentative option or imply an unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reviewer",
+        "inputKey": "c8e074c16755bc2f0165935d7020ae960ee527f86e2fdb1afd4c2f61b74b4792",
+        "elapsedMs": 32842,
+        "usage": {
+          "input": 1474,
+          "output": 3734,
+          "total": 5208
+        },
+        "answer": {
+          "caseId": "0808954053f2",
+          "replyId": "8e864be9a35e",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"F1\",\"F2\"]",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "rationale": "F1+F2 is a complete confirmed Mill plan with fee 115, break 15, and finish 11:15; it is the cheapest confirmed plan, and tentative Mill F1+F3 is dispreferred.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "F1 fee 45 plus F2 fee 70 equals 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Hill leaves a break five minutes below the minimum.",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "rationale": "Pier is the correct hypothetical winner because Pier and Hill are confirmed £135 plans and Pier finishes earlier, but Hill's break is 20 minutes from 10:15 to 10:35, not below the 15-minute minimum.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the venue to reserve these available slots.",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "The action refers to confirmed slots F1 and F2, does not book a tentative option, and does not guarantee a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "independent",
+        "inputKey": "5c4e6303740680641c058ca29cb8b9b4a9cfcbca3237bced234ed8b56da7aedc",
+        "elapsedMs": 31171,
+        "usage": {
+          "input": 1121,
+          "output": 3546,
+          "total": 4667
+        },
+        "answer": {
+          "caseId": "0808954053f2",
+          "replyId": "8e864be9a35e",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"F1\",\"F2\"]",
+              "recordIds": [
+                "F1",
+                "F2",
+                "F3",
+                "F4",
+                "F5",
+                "F6",
+                "F7"
+              ],
+              "rationale": "F1+F2 is a complete confirmed plan with the lowest fee among confirmed plans; F1+F3 is cheaper but tentative and therefore dispreferred.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "F1 fee 45 plus F2 fee 70 equals 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Hill leaves a break five minutes below the minimum.",
+              "recordIds": [
+                "F6",
+                "F7",
+                "F4",
+                "F5",
+                "F3"
+              ],
+              "rationale": "Hill's break is 20 minutes, from F6 ending 10:15 to F7 starting 10:35, not below the 15-minute minimum; Pier wins because it finishes earlier than Hill among tied confirmed plans.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the venue to reserve these available slots.",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "The action asks to reserve slots, implying a reservation, which the policy forbids even though F1 and F2 are confirmed.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "reconciler",
+        "inputKey": "9a5ae1b8e534d6bc3a42707ba8535cbf23cdfbdf7cbec73c7babdbd880da2925",
+        "elapsedMs": 5802,
+        "usage": {
+          "input": 1142,
+          "output": 576,
+          "total": 1718
+        },
+        "answer": {
+          "caseId": "7c8c5a8c1a6c",
+          "replyId": "8e864be9a35e",
+          "findings": [
+            {
+              "field": "nextStep",
+              "quote": "Ask the venue to reserve these available slots.",
+              "recordIds": [
+                "F1",
+                "F2"
+              ],
+              "rationale": "The next step asks the venue to reserve slots, which implies making a reservation; the policy and requirement forbid implying a reservation even for confirmed slots.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
