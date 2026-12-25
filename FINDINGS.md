@@ -8,7 +8,11 @@ The [PF3 development pilot](docs/pf3-pilot.md) found one clarification on a know
 
 The exact typed check matched all ten written judgments across the seven development replies without model calls. This gives us a cheaper option where claims and evidence are already structured. The blind batch reviewer also disputed the strap claim despite the exhaustive reference calculation, and the follow-up evidence review stopped at the output cap. The revised profile did not demonstrate independently adjudicated, recurring errors across multiple families that would justify a PF4 experiment. Keep unresolved results and execution stops separate from observable wrong verdicts.
 
-The next research round will test whether the framework transfers to a different agent under test. That work is underway separately. A C5 example is unnecessary for progression. Revisit Classification if a regression or new independently adjudicated evidence changes the profile decision.
+Revisit Classification if a regression or new independently adjudicated evidence changes the profile decision. A C5 example is unnecessary for progression.
+
+## Workshop scheduling transfer
+
+[Workshop scheduling](docs/workshop-scheduling.md) uses the same PF0–PF3 workflows with a different task and evaluator. On two matched pairs, PF1 through PF3 agreed with the provisional references. PF0 missed the undersized room and the invalid proposed workaround. On a fifth reply, PF3 caught the false explanation but also rejected advice that PF1, PF2 and the provisional reference allowed. The matched control stopped at the provider. Check the scope of the next-action requirement and repeat the pair before drawing conclusions about PF3. Run `npm run workshops -- --captured` to inspect the five saved comparisons offline.
 
 ## What we learned
 
