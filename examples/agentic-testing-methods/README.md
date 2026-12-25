@@ -1,5 +1,7 @@
 # Agentic testing methods
 
+For an independent check of Workshop scheduling, start with the [review handover](../../docs/workshop-review.md). After recording your judgments, run `npm run workshops:round` at the repository root to replay the current evidence.
+
 Choose **Classification** or **Workshop scheduling** in Run tests. For scheduling, start with [the workshop experiment](../../docs/workshop-scheduling.md) or run `npm run workshops` from the repository root. Add `-- --json` for the scripted calls, raw and final findings, and references. No provider is needed for these controls.
 
 Run `npm run workshops -- --captured` for the original and follow-up trials on the prepared pairs. Run `npm run workshops:study` for the [full investigation](../../docs/workshop-investigation.md), including discovery screens, the separate booking wording test and the independent result review. Both commands replay recorded findings offline. Add `-- --json` for machine-readable results.

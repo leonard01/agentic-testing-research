@@ -1,6 +1,6 @@
 # Research roadmap
 
-**Current research step · [Workshop scheduling](docs/workshop-limits.md).** Test the first projected C4 attendance result on fresh inventories. Both the time to reach a conclusive answer and the frequency of unresolved results matter. The revised instructions fixed one false alarm but left three insurance assessments unresolved. A table of feasible plans corrected a different failure. Retain the active PF3 and check repeatability before adopting a revision or proposing PF4.
+**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The menu still needs two C3 and three C4 cases. Retain the active TP3 while the review determines whether to clarify a requirement, test a general revision or gather fresh evidence. TP4 remains deferred.
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The evidence challenge remains a separate experiment. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 

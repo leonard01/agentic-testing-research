@@ -1,5 +1,7 @@
 # Workshop scheduling
 
+**Reviewing the saved results?** Start with the [independent review handover](workshop-review.md). It provides an unlabelled worksheet, a separate answer key and the offline audit procedure.
+
 **Can a tester detect a false justification for the right plan?** This is the second agent under test. Classification applies a policy to a customer request. The scheduler searches a finite set of linked options, ranks whole plans and explains what would change if an option disappeared.
 
 It can only recommend. Everything happens in one turn, at one local date, using fictional records. There are no calendar connections, reservations or changes to inventory. A later agent can introduce negotiated changes, persistent state, tool calls, side effects and recovery before general chat.

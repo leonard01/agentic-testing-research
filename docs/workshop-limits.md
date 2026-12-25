@@ -1,5 +1,7 @@
 # How far can the workshop verifier go?
 
+**Historical experiment.** The attendance projection below did not reproduce in the [later verification round](workshop-scheduling.md#results-of-the-search). The [review handover](workshop-review.md) covers both studies and the separate RP1 evidence.
+
 **Keep the current PF3 active.** The revised instructions corrected one kind of mistake but left half of the six targeted replies unresolved. The Depot case reached C3 with today’s profiles. The attendance case projects to C4 only with the revised instructions. A single trial per reply cannot establish reliability. The [original pilot and follow-up](workshop-investigation.md) remain reproducible.
 
 Run `npm run workshops:limits` offline. Add `-- --json` for the assessments, exact experimental inputs, changes in cost and unavailable results. Run `npm run workshops -- --captured --json` for the active profiles. The UI under **Workshop scheduling** shows both PF3 experiments separately from the current level. [Original replies](../examples/agentic-testing-methods/workshop-probes.mjs), [live records](../examples/agentic-testing-methods/workshop-limits.json) and [replay logic](../examples/agentic-testing-methods/workshop-limits.mjs) are versioned together.

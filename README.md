@@ -6,6 +6,8 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
+**Independent Workshop review** · [Start with the handover](docs/workshop-review.md) before reading the findings below. It links to the unlabelled replies and the offline evidence audit.
+
 **New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare TP0–TP3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
 
 Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. TP1 rejected the correct £72 guarantee. TP2 and TP3 corrected it and rejected the insufficient £71 control.

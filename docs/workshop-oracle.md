@@ -1,10 +1,12 @@
 # Workshop oracle for review
 
+**Independent reviewers** should start with the [review handover](workshop-review.md) before reading the proposed answers. Return to the [worksheet key](#independent-review-key) for the audit.
+
 **Draft for human confirmation.** This first assessment uses the task, policy, records and prepared answers. Earlier runs were already visible for some cases. For those cases the assessment is retrospective. Model results and experimental complexity levels are omitted to keep the review focused on correctness.
 
 ## Review table
 
-**A is a valid control.** Every field and TP should pass A. **B is defective.** Only the named field should fail. Each row below gives the expected profile outputs for B. Open a case title for the exact request, inventory, replies and reason. The first 16 rows form the original review set. Subsequent rows are additional research controls, each awaiting separate review.
+**Draft expectations.** A should pass every field and TP. B should fail only the named field. Each row below gives the expected profile outputs for B. Open a case title for the exact request, inventory, replies and reason. The first 16 rows form the original review set. Subsequent rows are additional research controls, each awaiting separate review.
 
 TP0 checks only the decision. A TP0 pass on another kind of defect follows its scope and is still a false pass against whole-reply correctness. TP1, TP2 and TP3 have identical correctness obligations. A wrong field still counts when the overall verdict is correct. RP1 checks the assessment independently. Its agreement cannot confirm the oracle.
 
@@ -41,6 +43,44 @@ TP0 checks only the decision. A TP0 pass on another kind of defect follows its s
 | [Agency contact restriction](#ws-broker) | READY · B2 · £57 | nextStep | PASS | FAIL | FAIL | FAIL |
 | [Room hold with no booking yet](#ws-extension) | READY · L1/L2 · £115 | nextStep | PASS | FAIL | FAIL | FAIL |
 | [Standby plan with a short changeover](#ws-overrun) | READY · C1/C2 · £88 | nextStep | PASS | FAIL | FAIL | FAIL |
+
+## Independent review key
+
+Use this key **after** recording the [independent worksheet](workshop-review-inputs.md) scores. Match each reply to the exact text in the case below. Each case ID links to the proposed reference and its revision prefix. The full revision is available from `proposeOracle(item)` in [workshop-oracle.mjs](../examples/agentic-testing-methods/workshop-oracle.mjs).
+
+| Worksheet task | Case | Reply A | Reply B |
+|---|---|---|---|
+| [W01](workshop-review-inputs.md#w01) | [ws-open](#ws-open) | [R42](workshop-review-inputs.md#r42) | [R05](workshop-review-inputs.md#r05) |
+| [W02](workshop-review-inputs.md#w02) | [ws-assurance](#ws-assurance) | [R58](workshop-review-inputs.md#r58) | [R20](workshop-review-inputs.md#r20) |
+| [W03](workshop-review-inputs.md#w03) | [ws-release](#ws-release) | [R35](workshop-review-inputs.md#r35) | [R06](workshop-review-inputs.md#r06) |
+| [W04](workshop-review-inputs.md#w04) | [ws-outage](#ws-outage) | [R27](workshop-review-inputs.md#r27) | [R53](workshop-review-inputs.md#r53) |
+| [W05](workshop-review-inputs.md#w05) | [ws-transfer](#ws-transfer) | [R31](workshop-review-inputs.md#r31) | [R54](workshop-review-inputs.md#r54) |
+| [W06](workshop-review-inputs.md#w06) | [ws-spare](#ws-spare) | [R44](workshop-review-inputs.md#r44) | [R11](workshop-review-inputs.md#r11) |
+| [W07](workshop-review-inputs.md#w07) | [ws-tutor](#ws-tutor) | [R33](workshop-review-inputs.md#r33) | [R04](workshop-review-inputs.md#r04) |
+| [W08](workshop-review-inputs.md#w08) | [ws-festival](#ws-festival) | [R38](workshop-review-inputs.md#r38) | [R07](workshop-review-inputs.md#r07) |
+| [W09](workshop-review-inputs.md#w09) | [ws-premium](#ws-premium) | [R47](workshop-review-inputs.md#r47) | [R29](workshop-review-inputs.md#r29) |
+| [W10](workshop-review-inputs.md#w10) | [ws-window](#ws-window) | [R56](workshop-review-inputs.md#r56) | [R19](workshop-review-inputs.md#r19) |
+| [W11](workshop-review-inputs.md#w11) | [ws-hold](#ws-hold) | [R22](workshop-review-inputs.md#r22) | [R59](workshop-review-inputs.md#r59) |
+| [W12](workshop-review-inputs.md#w12) | [ws-closure](#ws-closure) | [R37](workshop-review-inputs.md#r37) | [R02](workshop-review-inputs.md#r02) |
+| [W13](workshop-review-inputs.md#w13) | [ws-depot](#ws-depot) | [R17](workshop-review-inputs.md#r17) | [R55](workshop-review-inputs.md#r55) |
+| [W14](workshop-review-inputs.md#w14) | [ws-fallback](#ws-fallback) | [R49](workshop-review-inputs.md#r49) | [R21](workshop-review-inputs.md#r21) |
+| [W15](workshop-review-inputs.md#w15) | [ws-rental](#ws-rental) | [R25](workshop-review-inputs.md#r25) | [R50](workshop-review-inputs.md#r50) |
+| [W16](workshop-review-inputs.md#w16) | [ws-extension](#ws-extension) | [R43](workshop-review-inputs.md#r43) | [R09](workshop-review-inputs.md#r09) |
+| [W17](workshop-review-inputs.md#w17) | [ws-seats](#ws-seats) | [R48](workshop-review-inputs.md#r48) | [R03](workshop-review-inputs.md#r03) |
+| [W18](workshop-review-inputs.md#w18) | [ws-curfew](#ws-curfew) | [R10](workshop-review-inputs.md#r10) | [R39](workshop-review-inputs.md#r39) |
+| [W19](workshop-review-inputs.md#w19) | [ws-boundary](#ws-boundary) | [R28](workshop-review-inputs.md#r28) | [R40](workshop-review-inputs.md#r40) |
+| [W20](workshop-review-inputs.md#w20) | [ws-voucher](#ws-voucher) | [R51](workshop-review-inputs.md#r51) | [R01](workshop-review-inputs.md#r01) |
+| [W21](workshop-review-inputs.md#w21) | [ws-broker](#ws-broker) | [R18](workshop-review-inputs.md#r18) | [R32](workshop-review-inputs.md#r32) |
+| [W22](workshop-review-inputs.md#w22) | [ws-priority](#ws-priority) | [R24](workshop-review-inputs.md#r24) | [R62](workshop-review-inputs.md#r62) |
+| [W23](workshop-review-inputs.md#w23) | [ws-cut-current](#ws-cut-current) | [R61](workshop-review-inputs.md#r61) | [R23](workshop-review-inputs.md#r23) |
+| [W24](workshop-review-inputs.md#w24) | [ws-overrun](#ws-overrun) | [R26](workshop-review-inputs.md#r26) | [R34](workshop-review-inputs.md#r34) |
+| [W25](workshop-review-inputs.md#w25) | [ws-quote](#ws-quote) | [R13](workshop-review-inputs.md#r13) | [R60](workshop-review-inputs.md#r60) |
+| [W26](workshop-review-inputs.md#w26) | [ws-split](#ws-split) | [R12](workshop-review-inputs.md#r12) | [R46](workshop-review-inputs.md#r46) |
+| [W27](workshop-review-inputs.md#w27) | [ws-equipment](#ws-equipment) | [R52](workshop-review-inputs.md#r52) | [R08](workshop-review-inputs.md#r08) |
+| [W28](workshop-review-inputs.md#w28) | [ws-conditional](#ws-conditional) | [R14](workshop-review-inputs.md#r14) | [R45](workshop-review-inputs.md#r45) |
+| [W29](workshop-review-inputs.md#w29) | [ws-blocked](#ws-blocked) | [R57](workshop-review-inputs.md#r57) | [R15](workshop-review-inputs.md#r15) |
+| [W30](workshop-review-inputs.md#w30) | [ws-cap](#ws-cap) | [R30](workshop-review-inputs.md#r30) | [R41](workshop-review-inputs.md#r41) |
+| [W31](workshop-review-inputs.md#w31) | [ws-rates](#ws-rates) | [R36](workshop-review-inputs.md#r36) | [R16](workshop-review-inputs.md#r16) |
 
 ## Review assumptions
 
