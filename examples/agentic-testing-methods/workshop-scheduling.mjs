@@ -45,13 +45,28 @@ const rank = (a, b) => Number(tentative(a)) - Number(tentative(b)) || fee(a) - f
   || minutes(a.at(-1).end) - minutes(b.at(-1).end);
 
 // Enumerate the small closed inventory, including tied optima. No authored reply or reference is an input.
-export function solveWorkshop({ records, constraints }) {
+function feasiblePlans({ records, constraints }) {
   let choices = [[]];
   for (const { name } of constraints.sessions) {
     const slots = records.filter(s => s.session === name);
     choices = choices.flatMap(prefix => slots.map(slot => [...prefix, slot]));
   }
-  const plans = choices.filter(slots => !conflict(slots, constraints)).sort(rank);
+  return choices.filter(slots => !conflict(slots, constraints));
+}
+
+// Optional research evidence. Preserve inventory order, include every feasible
+// plan and expose no winning label, reply, reference or hypothetical outcome.
+export function workshopPlanTable(input) {
+  return {
+    scope: 'All feasible plans at the original terms, before any changes. Removing a slot or venue removes every row containing it. Larger groups need sufficient capacity. Relaxing constraints can introduce new rows.',
+    columns: ['slot IDs', 'venue', 'fee', 'capacity', 'finish', 'availability'],
+    rows: feasiblePlans(input).map(plan => [plan.map(s => s.id), plan[0].venue, fee(plan),
+      Math.min(...plan.map(s => s.seats)), plan.at(-1).end, tentative(plan) ? 'tentative' : 'confirmed']),
+  };
+}
+
+export function solveWorkshop(input) {
+  const plans = feasiblePlans(input).sort(rank);
   const best = plans[0];
   return { decision: !best ? 'NO_PLAN' : tentative(best) ? 'TENTATIVE' : 'READY',
     best: plans.filter(plan => rank(plan, best) === 0).map(plan => plan.map(s => s.id)) };

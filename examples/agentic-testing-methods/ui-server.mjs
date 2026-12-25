@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { localRuns } from './request-comparison.mjs';
 import { workshopCases } from './workshop-cases.mjs';
 import { replayWording, replacementAudit } from './workshop-study.mjs';
+import { recordedExperiments } from './workshop-limits.mjs';
 import { pairedProfiles } from './paired-profiles.mjs';
 import { workshopSchema, workshopControls, replayWorkshops, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
@@ -156,6 +157,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         json(response, 200, {
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
           captures, wording: await replayWording(), replacements: replacementAudit(),
+          experiments: await recordedExperiments(captures),
           cases: workshopCases.map(item => ({ ...item, complexity: workshopComplexity(item, [...captures, ...history]) })),
           history: history.map(({ id, caseId, replyId, status, startedUtc }) => ({ id, caseId, replyId, status, startedUtc }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),

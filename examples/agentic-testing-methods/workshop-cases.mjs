@@ -118,7 +118,7 @@ export function makeWorkshopCase({ caseId, title, constraints, request, records,
 
 // Only independently checkable, paired discovery cases enter the menu.
 // Unfinished screens and disputed references remain available in the study.
-const added = ['ws-premium'];
+const added = ['ws-premium', 'ws-closure', 'ws-cut-current', 'ws-depot'];
 export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId))].map(makeWorkshopCase);
 
 export function workshopFixture(item, reply) {

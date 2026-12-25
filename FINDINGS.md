@@ -16,7 +16,11 @@ Revisit Classification if a regression or new independently adjudicated evidence
 
 In a separate experiment, clarifying who may request a booking resolved both disagreements. All three testers still detected the invented break violation and a false claim that a reservation had been made. Check the requirement on fresh controls before changing the profiles. See the [investigation](docs/workshop-investigation.md) or run `npm run workshops:study` offline.
 
-A separate [insurance case](docs/workshop-investigation.md#the-125-guarantee) exposed a material PF3 error. The £125 guarantee covers 63 of 64 events. PF3 accepted it and rejected the valid £128 answer. PF2 rejected both and gave an invalid reason even for the correct verdict. Every current profile had an issue somewhere on this pair, producing the observed lower bound **C5 or higher**. Test a general way to verify claims about all alternatives and compare it with an explicit calculation before increasing profile complexity.
+A separate [insurance case](docs/workshop-investigation.md#the-125-guarantee) exposed a material PF3 error. The £125 guarantee covers 63 of 64 events. PF3 accepted it and rejected the valid £128 answer. PF2 rejected both and gave an invalid reason even for the correct verdict. Every current profile had an issue somewhere on this pair, producing the observed lower bound **C5 or higher**.
+
+The [next scheduling experiment](docs/workshop-limits.md) found new PF3 false rejections on attendance and 16 closures. Changing what reviewers were asked to check corrected the attendance rejection. The same instructions produced three unresolved insurance assessments. Supplying feasible plans under the original instructions corrected the £125 false pass but the valid control stopped at the provider. Each experiment used the same first assessment as the original trial. Neither has replaced the active PF3.
+
+The two-session Depot pair reached **C3** under the current profiles. Only one of 16 possible withdrawals requires £72. PF1 failed to verify the correct guarantee. PF2 and PF3 both identified the £72 exception and correctly rejected the £71 guarantee.
 
 ## What we learned
 

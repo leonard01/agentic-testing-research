@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import captures from './workshop-pilot.json' with { type: 'json' };
 import followup from './workshop-followup.json' with { type: 'json' };
+import limits from './workshop-limits.json' with { type: 'json' };
 import { fingerprint } from './review-evidence.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { completion } from './blind-spot-workflow.mjs';
@@ -70,7 +71,8 @@ export function recordedStage(stage, id, role, input) {
 }
 
 const catalogue = [...captures, ...followup.comparisons,
-  ...followup.discovery.filter(d => workshopCases.some(item => item.caseId === d.caseId))];
+  ...followup.discovery.filter(d => workshopCases.some(item => item.caseId === d.caseId)),
+  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId))];
 
 // Rebuild every conversation before using the sanitised findings. A replay makes zero new calls.
 export async function replayWorkshops(archive = catalogue, resolve) {

@@ -4,6 +4,8 @@ Choose **Classification** or **Workshop scheduling** in Run tests. For schedulin
 
 Run `npm run workshops -- --captured` for the original and follow-up trials on the prepared pairs. Run `npm run workshops:study` for the [full investigation](../../docs/workshop-investigation.md), including discovery screens, the separate booking wording test and the independent result review. Both commands replay recorded findings offline. Add `-- --json` for machine-readable results.
 
+Use `npm run workshops:limits` for the [next scheduling round](../../docs/workshop-limits.md). It replays the active PF3 and two experimental conditions on the same first assessments, keeping coverage, costs and incomplete trials separate. The saved evidence is sufficient for offline replay.
+
 ## Order-policy experiment
 
 **What can deterministic testing learn from a final decision, and what additional defects can it find by checking the agent's tool evidence?** The fictional order scenario is deliberately small so the expected decisions and tool evidence can be checked by hand.

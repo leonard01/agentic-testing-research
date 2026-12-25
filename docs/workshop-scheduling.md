@@ -27,6 +27,9 @@ The original [case configurations](../examples/agentic-testing-methods/workshop-
 | No feasible pair | Proposed relaxation fails | The named cross-venue alternative still misses two constraints. Check the actual proposal. |
 | Replanning | False counterfactual | The correct fallback is justified with a fabricated gap violation. |
 | Replacement insurance | Understates the guaranteed budget | A £125 ceiling leaves a £3 shortfall when J2, J8 and J12 all disappear. |
+| Removing a supplier | Drops the wrong venue | At fixed attendance, removing Ridge preserves the winner while removing Farm changes it at 15–20. |
+| 16 closures | Confuses examples with a guarantee | Holding one loss fixed still leaves a £128 worst case. |
+| Two-session replacement budget | £71 instead of £72 | G4 and G7 together are the only lost pair that defeats £71. PF2 and PF3 corrected PF1’s error on the valid control. |
 
 These configurations are separate from [case complexity](case-complexity.md). The UI groups observed final errors, including an incorrect individual requirement under an otherwise correct verdict. A single complete comparison can inform a group. Coverage counts different replies, so repeating A cannot stand in for B. Scripted controls, incomplete comparisons, unreferenced responses and disputed runs stay out. Compare valid and defective replies again on independently adjudicated examples before deciding to add a profile.
 
@@ -81,6 +84,10 @@ The [fallback reply B](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws
 Run `npm run workshops:study` for the [complete investigation](workshop-investigation.md). Live testers assessed the three remaining pairs and both fallback replies. Four of the six original cases are now C2. Pricing and fallback show mixed results. The extra booking objection recurred on the original fallback reply. It also changed the whole verdict on a valid pricing reply. On either reply expand **Follow-up · clarified next action** to see how the judgment changed with a more explicit requirement. The original requirement and result remain available.
 
 Open [the insurance case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b) and expand **Check all 64 withdrawals**. The table shows how to verify a worst-case cost independently of the tester. In this pair, PF3 rejected the valid guarantee and accepted the insufficient one. The [investigation](workshop-investigation.md#the-125-guarantee) separates wrong reasoning, correct verdicts and verification failures.
+
+## PF3 experiments
+
+The [limits study](workshop-limits.md) keeps the current C level and experimental projections separate. Run `npm run workshops:limits` or select a saved trial on the attendance, 16-closure or 64-withdrawal cases. Expand **PF3 experiment** to compare the reference, original verdict, blind assessment, reconciliation when needed, token usage and elapsed-time changes. Fresh runs still use the active profile.
 
 ## Next decision
 

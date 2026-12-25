@@ -90,7 +90,9 @@ export function replayWording() {
 }
 
 export async function workshopStudy() {
-  const baseline = await replayWorkshops();
+  // Preserve the original publication's scope and costs when a single-stage
+  // screen is completed in a later experiment.
+  const baseline = (await replayWorkshops()).filter(run => run.trial !== 'baseline');
   const wording = await replayWording();
   const screens = archive.screen.map(replayScreen);
   const explored = probes.map(makeWorkshopCase);
@@ -99,7 +101,7 @@ export async function workshopStudy() {
     const item = explored.find(c => c.caseId === caseId);
     return { item, saved: item.replies.find(r => r.id === replyId) };
   });
-  const groups = workshopCases.map(item => {
+  const groups = workshopCases.filter(c => baseline.some(r => r.caseId === c.caseId)).map(item => {
     const { state, level, covered, trials, observations } = workshopComplexity(item, baseline);
     return { caseId: item.caseId, group: state === 'Observed' ? 'C' + level : state === 'Lower bound' ? 'C' + level + '+' : state,
       replies: covered, trials, observations };

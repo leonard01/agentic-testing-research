@@ -8,7 +8,11 @@ The **agent under test is the top-level research variable**. We expect roughly f
 
 **New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare PF0–PF3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
 
-Run `npm run workshops:study` to replay the [live investigation](docs/workshop-investigation.md) offline. The six original pairs produced four C2 cases and two mixed results. In a new [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), PF3 accepted £125 and rejected the correct £128. Inspect the one event that defeats the cheaper guarantee. Every current profile had an issue somewhere on this pair.
+Open [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a) for an observed **C3** case. PF1 rejected the correct £72 guarantee. PF2 and PF3 corrected it and rejected the insufficient £71 control.
+
+Run `npm run workshops:limits` to compare [two PF3 experiments](docs/workshop-limits.md). On the [attendance case](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a), PF1, PF2 and current PF3 all rejected a valid reply. A change to PF3’s instructions corrected it and retained the rejection of the faulty control. That projects to C4 for this pair. The same revision left three other replies unresolved.
+
+Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), PF3 accepted £125 and rejected the correct £128. Expand the recorded PF3 experiments to compare the effect of changing instructions or supplying feasible plans.
 
 **[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing PF3. PF4 remains deferred.
 

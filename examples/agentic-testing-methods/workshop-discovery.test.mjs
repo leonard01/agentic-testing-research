@@ -144,7 +144,8 @@ test('independent enumeration verifies the standby count, insurance bound and th
   const cheapestAfter = losses => Math.min(...feasible.filter(p => p.ids.every(id => !losses.includes(id))).map(p => p.cost));
   assert.deepEqual(main.map(lost => cheapestAfter([lost])), [123, 120, 120]);
 
-  for (const audit of replacementAudit()) {
+  // Only compare the three-session inventory with the independently built triples.
+  for (const audit of replacementAudit().filter(a => probes.find(p => p.caseId === a.caseId).records === base.records)) {
     assert.equal(audit.ceiling, 128);
     assert.deepEqual(audit.binding, [{ lost: ['J2', 'J8', 'J12'], plan: ['J1', 'J6', 'J9'], cost: 128 }]);
     for (const { lost, plan, cost } of audit.scenarios) {

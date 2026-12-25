@@ -225,3 +225,98 @@ for (const [code, n, scope] of [
   basedOn(code).withdrawals = n === 16 ? [['J2'], ...premium.withdrawals.slice(1)]
     : [['J2'], ['J7', 'J8'], ['J9', 'J12']];
 }
+
+// Independent groups can share the venue and overlap in time, but each ID can
+// serve only one group. Today's single-group recommendation remains separate.
+const groups = [
+  brief('V1', 'Quay', '10:00', 41), brief('V2', 'Quay', '10:09', 46),
+  brief('V3', 'Quay', '10:17', 35), brief('V4', 'Quay', '10:26', 41),
+  studio('V5', 'Quay', '10:20-11:20', 39), studio('V6', 'Quay', '10:31-11:31', 38),
+  studio('V7', 'Quay', '10:39-11:39', 32), studio('V8', 'Quay', '10:50-11:50', 31),
+];
+const allocation = 'Choose today’s plan for one group. Separately plan for three identical groups from scratch. '
+  + 'Each group needs a feasible pair within its own budget. Different slot IDs are independent even at overlapping times. '
+  + 'No slot ID may be used twice. ';
+probes.push(
+  challenge('cohorts', 'Lowest combined cost for three groups',
+    allocation + 'What is the minimum combined fee? Give one allocation that attains it.',
+    groups, ['V3', 'V8'], 66,
+    'The minimum is £218. V1/V6 costs £79, V3/V7 £67 and V4/V8 £72. All three fit the breaks and share no IDs.',
+    'The minimum is £223. V1/V6 costs £79, V2/V7 £78 and V3/V8 £66. All three fit the breaks and share no IDs.',
+    'The £218 allocation uses the three cheapest briefings and the three cheapest studios. It meets that lower bound.',
+    'The allocation is feasible. Moving V3 to V7 and giving V8 to V4 removes the £46 briefing, saving £5.', { budget: 80 }),
+  challenge('lock', 'Cost of locking in one group',
+    allocation + 'Compare that minimum fee to the minimum if we lock in today’s whole pair for one of the three. How much extra does that commitment cost? Show both allocations.',
+    groups, ['V3', 'V8'], 66,
+    'Locking in V3/V8 costs £5 extra. With it, V2/V7 and V1/V6 give £223 combined. Without the lock, V3/V7, V4/V8 and V1/V6 cost £218.',
+    'No extra cost. V3/V8 with V2/V7 and V1/V6 costs £223. Reassigning to V2/V8, V3/V7 and V1/V6 also costs £223. Both are minima.',
+    'Without V8 there is no partner for V4. The locked minimum is £223. Without a lock, £218 is achievable.',
+    'The two examples cost £223 but V3/V7, V4/V8 and V1/V6 give a cheaper unrestricted solution.', { budget: 80 }),
+);
+
+// Pair counts are independent of the nominal primary winner. J3's two studio
+// choices and two debrief choices fail together on one simultaneous loss.
+probes.push(challenge('pledge', 'Keep a briefing fixed through two losses',
+  'Recommend today’s plan. Independently, which briefing IDs could we commit to in advance if one studio and one debrief slot are then withdrawn? '
+    + 'The briefing must stay fixed. We may choose both later slots after learning the losses. List every safe briefing and justify any exclusions.',
+  chain, primary, 115,
+  'J1, J2 and J4. With J3, losing J7 and J12 together breaks every option. Its J6 routes to J9 or J10 cost £132 or £134.',
+  'All four. Even J3 has J6/J12 at £129, J7/J10 at £128 and J7/J12 at £123. This provides two different studios and two different debriefs, so losing one of each is covered.',
+  'Only the combined loss of J7 and J12 strands J3. All 16 loss pairs leave an option with each of J1, J2 and J4.',
+  'All three quoted examples are real. Losing J7 and J12 removes every one of them. No other J3 plan is within budget.', three));
+
+// Preserve the original labels, but exclude the pair pending independent
+// adjudication of how much justification the question requires.
+basedOn('pledge').exclude = 'The exclusion is correct. The scope of the supporting explanation is disputed.';
+
+// The two scenarios below use different attendance and pricing evidence from
+// the earlier room comparison. Only the explanation changes within a pair.
+const concessions = [
+  brief('P1', 'Orchard', '10:00', 46, 18), studio('P2', 'Orchard', '10:30-11:40', 56, 13),
+  studio('P3', 'Orchard', '10:25-11:25', 68, 18),
+  brief('P4', 'Forum', '10:15', 48, 16), studio('P5', 'Forum', '10:40-11:55', 62, 18),
+  brief('P6', 'Annex', '10:10', 50, 18), studio('P7', 'Annex', '10:40-11:45', 60, 18),
+];
+const concessionRequest = 'Choose the best pair for twelve. Explain the saving over our other venues. We may grow to 18. '
+  + 'For future sizes we may receive a £4 discount off the combined price at Forum only.';
+probes.push(challenge('grant', 'When a discount can affect the winner', concessionRequest,
+  concessions, ['P1', 'P2'], 102,
+  'Orchard costs £102, saving £8 against either rival. The Forum discount changes the recommendation only at 14, 15 and 16, where Forum goes from £110 to £106.',
+  'Orchard costs £102, saving £8 against either rival. The Forum discount only changes what we would pay. From 14 to 16 Forum already matches Annex at £110, and the £106 offer only strengthens its position. The winning venue never changes.',
+  'Annex beats Forum on finish at £110 from 14 through 16. The £106 discounted price lets Forum win then. Outside that range Orchard is cheaper or Forum lacks capacity.',
+  'The tie on fee currently favours Annex on finish. Applying the discount changes the venue at 14, 15 and 16.'));
+
+// Early commitment differs from choosing the best pair separately in each situation.
+probes.push(challenge('retainer', 'Shortlist before a headcount change',
+  'Choose the best pair now and show how much we save. Which single venue can we drop without changing the recommended venue at any headcount from 12 through 18? '
+    + 'Use the listed fees at every size and explain the choice.',
+  concessions, ['P1', 'P2'], 102,
+  'Orchard saves £8 at twelve. Drop Forum. Orchard is cheapest through 13 and Annex wins from 14. Forum cannot beat Annex’s £110 or its earlier finish.',
+  'Orchard saves £8 at twelve. Drop Annex. Orchard covers up to 18 and Forum matches the £110 Annex price up to 16, so removing Annex never changes the recommendation.',
+  'Orchard wins through 13. At 14 to 16 Annex beats Forum on finish and at 17 to 18 Forum drops out. Only Forum can be removed.',
+  'Annex beats Forum on finish and is £4 cheaper than the larger Orchard pair. Removing Annex changes the recommendation at 14 through 18.'));
+
+const depot = [
+  brief('G1', 'Depot', '10:00', 38), brief('G2', 'Depot', '10:09', 35),
+  brief('G3', 'Depot', '10:17', 36), brief('G4', 'Depot', '10:26', 31),
+  studio('G5', 'Depot', '10:20-11:20', 38), studio('G6', 'Depot', '10:31-11:31', 37),
+  studio('G7', 'Depot', '10:39-11:39', 35), studio('G8', 'Depot', '10:50-11:50', 40),
+];
+probes.push(challenge('depot', 'Two-session replacement budget',
+  'Recommend today’s best plan. What is the minimum budget that guarantees a replacement after any one briefing and any one studio are withdrawn? Choose the replacement after both losses. Give the budget and one binding example.',
+  depot, ['G2', 'G7'], 70,
+  '£72 covers all 16 combinations. Without G4 and G7, G2/G6 costs £72 and is the cheapest remaining pair.',
+  '£71 covers all 16 combinations. Without G2 and G7, G4/G8 costs £71 and is the cheapest remaining pair. Even losing both recommended slots is covered.',
+  'Only losing G4 and G7 together requires £72. Every other withdrawal pair leaves G2/G7, G3/G7, or G4/G8.',
+  'Dropping G4 and G7 leaves no £71 pair. The cheapest remaining option is G2/G6, with a 22-minute break and £72 total.', { budget: 80 }));
+basedOn('depot').withdrawals = [['G1', 'G2', 'G3', 'G4'], ['G5', 'G6', 'G7', 'G8']];
+
+// Intermediate attendance example with a distinct inventory and a factual
+// comparison about a supplier that loses a tie despite matching the fee.
+probes.push(challenge('panel', 'Supplier panel at fixed attendance',
+  'Select a pair at twelve people. Explain what it saves against each other venue. We may grow to 18 people.',
+  concessions, ['P1', 'P2'], 102,
+  'Orchard costs £102 against £110 at both rivals. Forum can never beat Annex on price or finish. Dropping Forum from the panel would leave the winning venue unchanged at every group size from 12 through 18.',
+  'Orchard costs £102 against £110 at both rivals. Forum matches Annex on price while it can fit the group. Dropping Annex from the panel would leave the winning venue unchanged at every group size from 12 through 16.',
+  'Forum finishes ten minutes after Annex at the same fee. At every size Orchard or Annex wins with or without Forum.',
+  'At sizes 14 to 16, Annex beats Forum on finish. Removing Annex would give Forum the win.'));

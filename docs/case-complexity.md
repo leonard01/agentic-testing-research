@@ -34,6 +34,8 @@ Use the [PF3 pilot](pf3-pilot.md) as a worked example. The same checkpoint appli
 
 [Workshop scheduling](workshop-scheduling.md) uses the same minimum-profile rule. The case menu shows inventory and constraints separately from observed C levels. A complete paired live assessment of an exact prepared reply contributes evidence. A replay of the scripted acceptance control, a fresh response without a reference, an interrupted comparison or a disputed reference cannot establish the group. The view reports how many distinct prepared replies have coverage. Check both sides of the pair and repeat any interesting error before drawing a research conclusion.
 
+The [workshop limits study](workshop-limits.md) records a C3 example on the active profiles. A projected C4 in the attendance case uses revised PF3 instructions. Projected levels describe the frozen experimental pair only. A stopped control leaves the projection unconfirmed.
+
 ## Examples from Classification
 
 - **C1** includes the day-30 decision-only boundary case.

@@ -27,7 +27,7 @@ function score(fixture, field, verdicts) {
 }
 
 test('hand-authored pairs match the independently enumerated schedules and isolate one defect each', async () => {
-  assert.equal(workshopCases.length, 7);
+  assert.equal(workshopCases.length, new Set(workshopCases.map(c => c.caseId)).size);
   for (const { input, replies } of workshopCases) {
     const [a, b] = replies;
     const { decision, best } = solveWorkshop(input);

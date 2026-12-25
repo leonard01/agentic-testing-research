@@ -6,6 +6,7 @@
   "scripts": {
     "workshops": "node examples/agentic-testing-methods/workshop-run.mjs",
     "workshops:study": "node examples/agentic-testing-methods/workshop-study.mjs",
+    "workshops:limits": "node examples/agentic-testing-methods/workshop-limits.mjs",
     "challenges": "node examples/agentic-testing-methods/classification-challenge-report.mjs",
     "discovery": "node examples/agentic-testing-methods/pf2-discovery/replay.mjs",
     "pf3": "node examples/agentic-testing-methods/pf3-report.mjs",

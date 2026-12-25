@@ -109,6 +109,38 @@ function renderResults(run) {
   table('matrix', ['Requirement', 'Reference', 'PF0', 'PF1', 'PF2', 'PF3'], rows);
   set('reference', Object.values(reference ?? {}).find(r => r.status === 'FAIL')?.reason ?? reference?.decision.reason ?? '');
   if (!live && !captured) return;
+  const experiments = captured ? menu.experiments.filter(r => r.replyId === run.replyId) : [];
+  for (const experiment of experiments) {
+    const panel = el('details', '');
+    const { headline, checks, stages, original, tokenChange, timeChange, cost } = experiment;
+    const verdict = headline.cannotComplete ? 'Unresolved' : headline.verdict;
+    const display = el('div', '');
+    const { withTable, projection } = experiment;
+    display.id = withTable ? 'plan-table' : 'claim-check';
+    const label = withTable ? 'Feasible plans' : 'Revised instructions';
+    panel.append(el('summary', 'PF3 experiment · ' + label + ' · ' + original.headline.verdict + ' → ' + verdict),
+      el('p', 'Projected level for this recorded pair · ' + projection + '. The active case level is unchanged.'),
+      el('p', withTable
+        ? 'Original instructions. The blind tester and reconciler also see an unranked list of feasible plans at the original terms.'
+        : 'Same first tester. The blind tester and reconciler check the scope of claims and look for valid exceptions.'),
+      display);
+    for (const check of checks) {
+      if (check.field !== 'explanation' && !check.disagreement) continue;
+      panel.append(el('p', check.field + ' · Blind assessment · ' + check.independent[1].reason));
+      if (check.review) panel.append(el('p', 'Reconciliation · ' + check.review.reason));
+    }
+    if (headline.cannotComplete) panel.append(el('p', 'No conclusive verdict · ' + stages.at(-1).stop));
+    panel.append(el('p', 'Standalone PF3 · ' + cost.calls + ' calls · ' + (cost.tokens ?? 'unknown') + ' tokens'
+      + change(tokenChange) + (timeChange == null ? '' : ' · Elapsed time' + change(timeChange))));
+    const evidence = el('details', '');
+    evidence.append(el('summary', 'Exact revision inputs and findings'), el('pre', json(stages)));
+    panel.append(evidence);
+    byId('findings').append(panel);
+    table(display.id, ['Requirement', 'Reference', 'Current PF3', 'Revision'], checks.map(c => [
+      c.field, c.reference.status, results[3].checks.find(old => old.field === c.field).verdict.status,
+      cell(c.verdict.status, c.reference.status),
+    ]));
+  }
   const audit = captured && menu.replacements.find(r => r.caseId === run.caseId);
   if (audit) {
     const evidence = el('details', '');
@@ -179,6 +211,15 @@ function showReply(requestedSource) {
   } else renderResults(menu.controls.find(r => r.replyId === id));
 }
 
+function populateCases(caseId) {
+  byId('scenario').replaceChildren(...menu.cases.map(({ title, caseId, complexity: c }) => {
+    const level = c.state === 'Observed' ? 'C' + c.level : c.state === 'Lower bound' ? 'C' + c.level + '+'
+      : c.state === 'Mixed results' ? 'Mixed' : c.state;
+    return new Option(level + ' · ' + title, caseId);
+  }));
+  if (menu.cases.some(c => c.caseId === caseId)) byId('scenario').value = caseId;
+}
+
 function showCase(reply, trial) {
   const item = selected();
   const c = item.complexity;
@@ -233,6 +274,7 @@ byId('run').onclick = async () => {
       body: JSON.stringify({ id, caseId: selected().caseId, replyId: byId('reply').value, mode: 'live',
         confirmLive: byId('consent').checked, reviewProfile: byId('review').value || undefined }) });
     menu = await request('/api/workshops');
+    populateCases(run.caseId);
     await displaySaved(id, run);
     progress(run.saveWarning ?? 'Saved locally · ' + run.status);
   } catch (e) { progress(e.message); } finally { resetConsent(); busy(false); }
@@ -241,8 +283,7 @@ byId('run').onclick = async () => {
 try {
   menu = await request('/api/workshops');
   const query = new URLSearchParams(location.search);
-  byId('scenario').replaceChildren(...menu.cases.map(c => new Option(c.title, c.caseId)));
-  if (menu.cases.some(c => c.caseId === query.get('case'))) byId('scenario').value = query.get('case');
+  populateCases(query.get('case'));
   set('sample', menu.estimates.replies + ' recorded trials on ' + new Set(menu.captures.map(r => r.replyId)).size
     + ' distinct replies. Changes compare with the previous profile. PF0 makes no model calls.');
   for (const { name, average, changePercent, timeChangePercent } of Object.values(menu.estimates.profiles).slice(1)) {
