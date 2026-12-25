@@ -148,7 +148,8 @@ test('case-first replay and live runs honor profile call counts and preserve fre
     assert.equal(enhanced.checks[2].reference, null);
     assert.equal(copies[1].id, enhanced.id);
     const download = await fetch(origin + '/runs/' + enhanced.id + '.json');
-    const { issueView, ...artifact } = enhanced;
+    const { issueView, caseComplexity, ...artifact } = enhanced;
+    assert.equal(caseComplexity.state, 'Unconfirmed');
     assert.deepEqual(await download.json(), artifact);
     assert(issueView.fields.some(({ field }) => field === 'result'));
     await submit({ mode: 'live', confirmLive: true }, 409, enhanced.id);

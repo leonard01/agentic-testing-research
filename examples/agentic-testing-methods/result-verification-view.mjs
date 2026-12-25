@@ -4,6 +4,56 @@ function text(tag, content) {
   return node;
 }
 
+export function caseComplexityDetails(report, historicalLevel) {
+  const fragment = document.createDocumentFragment();
+  if (!report) return fragment;
+  const verdict = report.state === 'Confirmed' ? 'Level ' + report.level + ' · ' + report.minimumProfile
+    : report.state === 'Lower bound' ? 'Level ' + report.level + ' or higher' : 'Unconfirmed';
+  const panel = text('details', '');
+  panel.append(text('summary', 'Case complexity · ' + verdict));
+  for (const gap of report.gaps) panel.append(text('p', gap));
+  if (historicalLevel) panel.append(text('p', 'Historical group · Level ' + historicalLevel));
+  for (const profile of report.profiles) {
+    panel.append(text('h4', profile.id + ' · ' + profile.status), text('p', profile.evaluator
+      + (profile.requiredUnchecked.length ? ' · Cannot assess ' + profile.requiredUnchecked.join(', ') : '')));
+    for (const row of profile.rows) {
+      const line = text('p', row.replyId + ' · ' + row.complete.length + ' completed · ' + row.errors.length + ' errors · '
+        + row.unresolved.length + ' unresolved');
+      for (const id of [...row.complete, ...row.unresolved]) {
+        const evidence = report.observations.find((trial) => trial.id === id);
+        const params = new URLSearchParams({ case: report.caseId, reply: row.replyId });
+        if (evidence?.attempt) params.set('attempt', id);
+        const link = text('a', id);
+        link.href = '/request-results?' + params;
+        line.append(' · ', link);
+      }
+      panel.append(line);
+    }
+  }
+  if (report.priorPlans.length) panel.append(text('p', report.priorPlans.length + ' prior confirmation plans retained.'));
+  const prior = report.observations.filter(({ source }) => source !== 'Deterministic');
+  if (prior.length) {
+    const observations = text('details', '');
+    observations.append(text('summary', 'Saved observations'));
+    for (const trial of prior) {
+      const row = text('p', [trial.profileId, trial.source, trial.stop, trial.exclusion].filter(Boolean).join(' · ') + ' · ');
+      const params = new URLSearchParams({ case: report.caseId, reply: trial.replyId });
+      if (trial.attempt) params.set('attempt', trial.id);
+      const link = text('a', trial.replyId);
+      link.href = '/request-results?' + params;
+      row.append(link);
+      observations.append(row);
+    }
+    panel.append(observations);
+  }
+  const exportLink = text('a', 'Download complexity evidence');
+  exportLink.href = '/api/case-complexity?' + new URLSearchParams({ case: report.caseId });
+  exportLink.download = report.caseId + '-complexity.json';
+  panel.append(exportLink);
+  fragment.append(panel);
+  return fragment;
+}
+
 export function reviewDetails(verification) {
   if (!verification) return null;
   const details = document.createElement('details');
@@ -79,6 +129,8 @@ export function reviewAnalysis(verification, { caseId, nonce, perCallLimit, refr
     ...citations(diagnosis.adequacy), text('p', 'Proposed counterexample · ' + diagnosis.adequacy.counterexample));
   const recommendation = diagnosis?.recommendation ?? analysis.recommendation;
   if (recommendation) section.append(text('h3', 'Recommended next experiment'), text('p', recommendation));
+  if (analysis.caseComplexity) section.append(caseComplexityDetails(analysis.caseComplexity));
+  if (diagnosis?.complexityRecommendation) section.append(text('p', 'Review recommendation · ' + diagnosis.complexityRecommendation.reason));
   if (analysis.reason) section.append(text('p', 'Review incomplete · ' + analysis.reason));
   const history = text('details', '');
   history.append(text('summary', 'Assessment history and review call usage'));

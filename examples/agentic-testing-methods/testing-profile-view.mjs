@@ -1,6 +1,5 @@
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
-import { limitCaseOptions } from './case-options.mjs';
-import { reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
+import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
 
 function element(tag, content, className) {
@@ -77,6 +76,11 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
+  card.append(caseComplexityDetails(run.caseComplexity));
+  const prior = run.complexityAtAssessment;
+  if (prior && (prior.state !== run.caseComplexity?.state || prior.level !== run.caseComplexity?.level)) {
+    card.append(element('p', 'At assessment · ' + prior.state + (prior.level ? ' · Level ' + prior.level : ''), 'muted'));
+  }
   const explanation = explainBlindSpotVerdict(run);
   const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced,
     Boolean(run.baseline) && run.status !== 'stopped');
@@ -156,9 +160,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const response = await fetch('/api/blind-spots', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load blind spot cases.');
   const menu = await response.json();
-  const atLevel = (item, level) => item.comparisonLevel === level;
+  const atLevel = (item, level) => item.caseComplexity.group === level;
   for (const counter of root.querySelectorAll('[data-help-case-level]')) {
-    const level = Number(counter.dataset.helpCaseLevel);
+    const level = counter.dataset.helpCaseLevel;
     const count = menu.cases.filter((item) => atLevel(item, level)).length;
     counter.textContent = ` · ${count} ${count === 1 ? 'case' : 'cases'}`;
   }
@@ -187,11 +191,11 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const chosenProfile = () => menu.profiles.find(({ id }) => id === profile.value);
 
   function loadCases(preferred = choose.value, linkedCase = null) {
-    const level = Number(levelControls.find(({ checked }) => checked).value);
+    const level = levelControls.find(({ checked }) => checked).value;
     const method = chosenProfile();
     const group = menu.cases.filter((item) => atLevel(item, level));
     const selected = method ? linkedCase ?? group.find(({ id }) => id === preferred) : null;
-    const shown = method ? limitCaseOptions(group, selected) : [];
+    const shown = method ? group : [];
     const markedCase = (item) => {
       const failures = item.verificationIssues[method.id] ?? [];
       const issues = [...new Set(failures.map(({ assessment }) => assessment.toLowerCase()))];
@@ -201,14 +205,14 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const placeholder = !method ? 'Select a testing profile first' : shown.length ? 'Select a case' : 'No cases at this level';
     choose.replaceChildren(new Option(placeholder, ''), ...shown.map(markedCase));
     if (selected) choose.value = selected.id;
-    levelDescription.textContent = `${menu.complexityLevels.find(({ id }) => id === level).description} `
+    levelDescription.textContent = `${menu.complexityGroups.find(({ id }) => id === level).description} `
       + `${group.length} ${group.length === 1 ? 'comparison case' : 'comparison cases'}.`
       + (method && group.length > shown.length ? ` Showing ${shown.length}.` : '');
     loadReplies();
   }
 
   function selectGroupedCase(item) {
-    const control = levelControls.find(({ value }) => Number(value) === (item?.comparisonLevel ?? item?.complexityLevel));
+    const control = levelControls.find(({ value }) => value === item?.caseComplexity.group);
     if (!control) return false;
     control.checked = true;
     loadCases(item.id, item);
@@ -244,6 +248,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     }));
     by('[data-case-known-gap]').hidden = !caseNote;
     by('[data-case-known-gap]').textContent = caseNote;
+    by('[data-case-complexity]').replaceChildren(caseComplexityDetails(item?.caseComplexity, item?.comparisonLevel));
     by('[data-profile-description]').hidden = !method;
     by('[data-profile-description]').textContent = method?.description ?? '';
     if (live && method) {

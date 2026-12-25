@@ -3,6 +3,7 @@ import { replayDemoControls } from './at008-controls.mjs';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { complexityGroups } from './case-complexity.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collect, rescore } from './demo.mjs';
@@ -16,7 +17,7 @@ import { blindSpotMenu, completion, runBlindSpotWorkflow } from './blind-spot-wo
 import { assessIndependentReview, resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { createVerificationIssueStore, issueTarget } from './verification-issues.mjs';
 import { calibrationComparison, calibrationLink, calibrationRequestLink, calibrationResult, calibrationRun } from './review-calibration.mjs';
-import { compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons, requestResultArchive,
+import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRunView, executeComparisonProfile, executeFreshAttempt, livePairPatterns, liveVerificationObservations, replayRequestComparisons, readComplexityPlans, requestResultArchive,
   requestComparisonMenu } from './request-comparison.mjs';
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
@@ -69,6 +70,16 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   let active = null;
   let latest = null;
   let stopping = false;
+  function caseDecision(caseId, archive = requestResultArchive()) {
+    let plans;
+    try {
+      plans = readComplexityPlans();
+    } catch (error) {
+      const report = caseComplexityReport(caseId, archive, []);
+      return { ...report, gaps: [error.message, ...report.gaps] };
+    }
+    return caseComplexityReport(caseId, archive, plans);
+  }
   async function saveResultReview(run, file, target) {
     const record = run.schema === 'at-008-attempt@1' || run.schema === 'at-006-profile-result@1' ? run.result : run;
     const history = requestResultArchive().filter(({ caseId, id }) => caseId === run.caseId && id !== run.id)
@@ -81,17 +92,17 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       renameSync(temporary, file);
     };
     return reviewResult(target, (stage) => completion(reviewAdapter, stage),
-      { history, issues, saved: record.verification, checkpoint });
+      { history, issues, complexity: caseDecision(run.caseId), saved: record.verification, checkpoint });
   }
   function withIssueViews(comparison) {
     const records = issueStore.records();
-    return { ...comparison, results: comparison.results.map((result) => ({ ...result,
+    return { ...comparison, caseComplexity: caseDecision(comparison.request.caseId), results: comparison.results.map((result) => ({ ...result,
       issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues, records) })) };
   }
   function withRunIssues(run) {
     const comparison = compareCurrentRequest(run.caseId, run.replyId ?? run.id, classificationAdapter);
     const result = comparison.results.find(({ profile }) => profile.id === run.profile.id);
-    return { ...run, issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues) };
+    return { ...run, caseComplexity: caseDecision(run.caseId), issueView: issueStore.view(issueTarget(comparison, result), result.observedIssues) };
   }
   const server = createServer(async (request, response) => {
     const host = `127.0.0.1:${server.address()?.port}`;
@@ -168,8 +179,24 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       return;
     }
     if (request.method === 'GET' && path === '/api/blind-spots') {
-      json(response, 200, { ...blindSpotMenu(classificationAdapter, liveVerificationObservations(), livePairPatterns()),
-        resultReviewEnabled, calibrationLink });
+      try {
+        const history = requestResultArchive();
+        const menu = blindSpotMenu(classificationAdapter, liveVerificationObservations(history), livePairPatterns(history));
+        json(response, 200, { ...menu, complexityGroups, cases: menu.cases.map((item) => ({
+          ...item, caseComplexity: caseDecision(item.id, history),
+        })), resultReviewEnabled, calibrationLink });
+      } catch (error) {
+        json(response, 400, { error: error.message });
+      }
+      return;
+    }
+    if (request.method === 'GET' && path.startsWith('/api/case-complexity?')) {
+      try {
+        const params = new URLSearchParams(path.slice(path.indexOf('?') + 1));
+        json(response, 200, caseDecision(params.get('case')));
+      } catch (error) {
+        json(response, 400, { error: error.message });
+      }
       return;
     }
     const currentResult = request.method === 'GET' && currentResultPath.exec(path ?? '');
@@ -204,8 +231,11 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         .map(({ profile, headline }) => ({ profileId: profile.id, caseId: request.caseId, replyId: reply.id,
           label: reply.id.replaceAll('-', ' '), assessment: headline.cannotComplete ? 'Required check unresolved' : headline.assessment })));
       const current = new Set(requestComparisonMenu().profiles.map(({ id }) => id));
-      json(response, 200, { summary: Object.fromEntries(Object.entries(summary).filter(([id]) => current.has(id))),
-        examples: examples.filter(({ profileId }) => current.has(profileId)) });
+        const archive = requestResultArchive();
+        const caseComplexity = [...new Set(cases.map(({ request }) => request.caseId))]
+          .map((id) => caseDecision(id, archive));
+        json(response, 200, { summary: Object.fromEntries(Object.entries(summary).filter(([id]) => current.has(id))),
+          examples: examples.filter(({ profileId }) => current.has(profileId)), caseComplexity });
       return;
     }
     if (request.method === 'GET' && path.startsWith('/api/request-results?')) {
@@ -369,7 +399,12 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const reviewable = workflow || profileRun;
         const target = reviewable ? resultReviewTarget(result) : null;
         const resultRecord = profileRun ? result.result : result;
-        if (reviewable) resultRecord.verification = assessIndependentReview(target);
+        if (reviewable) {
+          resultRecord.verification = assessIndependentReview(target);
+          const { scope, plan, state, level, minimumProfile, profiles, gaps } = caseDecision(result.caseId, [result, ...requestResultArchive()]);
+          result.complexityAtAssessment = { scopeRevision: scope.revision, planFrozenUtc: plan?.frozenUtc ?? null,
+            state, level, minimumProfile, profiles, gaps };
+        }
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
         if (reviewable && live && resultReviewEnabled && target) {
           try {

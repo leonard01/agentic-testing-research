@@ -16,6 +16,8 @@ A request may have several saved replies, including a curated example or a fresh
 
 ## Case groups in Configure run
 
+**Historical design.** The [minimum reliable profile rule](../docs/case-complexity.md) supersedes the grouping and precedence rules below. Retain the old labels for historical replay only.
+
 In **Run tests → Configure run**, put a **Complexity level** radio group directly above the **Case** dropdown. Start with Level 1 selected. When the level changes, populate the dropdown with that group's cases. Clear the previous case, reply and run confirmation when they no longer apply. Show the selected level's description and case count. Put the existing instruction and data complexity settings under **Advanced setup** and keep them independent. Redirect old Blind spots links to the matching case or run.
 
 These groups describe observed behaviour on saved replies with reference outcomes. Preserve historical labels when replaying old results. The [agent’s configured dimensions](https://github.com/leonard01/agentic-testing-research/issues/11) are inputs chosen before testing. The [comparison view](https://github.com/leonard01/agentic-testing-research/issues/12) must keep these inputs separate from the verification history. The following table records the earlier grouping rules. See [issue #5](https://github.com/leonard01/agentic-testing-research/issues/5) for requirement-level scoring and repeatability.
@@ -72,4 +74,4 @@ Treat each published pairing of testing-agent setup and deterministic evaluator 
 - [ ] Switch between two replies to the same request. Show each reply's own results and preserve the original reply and results when adding a fresh run.
 - [ ] Show meaningful differences at requirement level, with the testing profile's explanation and any available reviewed outcome. Users can understand a known gap without inspecting raw traces.
 - [ ] Compare two published versions of a profile when available. Show the testing-agent setup and evaluator version for each, and retain the original verdicts and known limitations alongside the newer results.
-- [ ] In Configure run, place the three keyboard-accessible radio buttons directly above Case. Verify that each level shows only its cases, that a case with errors in both profiles appears only at Level 3, and that changing levels clears an incompatible selected case and reply.
+- [ ] In Configure run, place keyboard-accessible level filters above Case. Keep unconfirmed cases and lower bounds accessible. Confirm Level 3 only with evidence that PF2 is the minimum reliable profile. Changing levels clears an incompatible selected case and reply.
