@@ -16,7 +16,7 @@
     main.shell { padding-block:20px; display:grid; grid-template-columns:minmax(270px, .85fr) minmax(0,2fr); gap:16px; align-items:start }
     .panel { background:white; border:1px solid #d6e0eb; border-radius:11px; padding:17px; margin-bottom:14px; min-width:0 }
     label, summary { font-weight:600 } select, button { font:inherit; color:inherit; border-radius:6px; padding:8px; width:100% }
-    select { background:white; border:1px solid #a7bac9; margin:5px 0 13px } summary, button { cursor:pointer }
+    select { background:white; border:1px solid #a7bac9; margin:5px 0 13px } summary, button { cursor:pointer } [hidden] { display:none !important }
     button { font-weight:650; border:0; color:white; background:#195568; margin-top:10px }
     button:disabled { opacity:.55; cursor:default } input { accent-color:#196966 }
     details { border-top:1px solid #dce6ea; margin-top:14px; padding-top:10px }
@@ -24,43 +24,79 @@
     .muted, small, #progress { color:#496276; font-size:13px } small { display:block }
     .note { background:#edf5f7; padding:10px 12px; border-radius:7px; font-size:14px; margin:9px 0 }
     .tag { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#17655f }
-    .scroll { overflow-x:auto } table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
+    .scroll { overflow-x:auto } #headlines, #issues { overflow-wrap:anywhere } table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
     td, th { border-bottom:1px solid #e1e9ed; padding:8px 6px; vertical-align:top }
     th { font-size:13px; color:#425b70; background:#f3f6f9 }
     .bad { color:#973c1c; background:#fff2e5; font-weight:650 } .good { color:#0c6856; font-weight:600 }
+    .modes { display:flex; gap:5px; background:#eef3f6; padding:4px; border-radius:8px; margin-bottom:12px }
+    .modes label { flex:1; text-align:center; padding:8px 3px; font-size:14px; border:1px solid transparent; border-radius:6px; cursor:pointer }
+    .modes label:has(:checked) { background:white; border-color:#267b7b; color:#105661 }
+    .modes input { margin:0 4px 0 0 }
+    .choice { display:flex; padding:6px 0; gap:6px; align-items:baseline; cursor:pointer }
+    .choice small { font-weight:400 }
+    fieldset { border:0; margin:0 0 10px; padding:0 }
+    legend { font-weight:650; padding:0 }
+    #headlines th, #headlines td { padding:12px 9px }
+    #headlines td { font-size:17px; font-weight:650 }
+    #headlines small { font-weight:400; margin-top:3px }
+    .flag { color:#923d13; background:#fff4e8 }
+    .ok { color:#106457; background:#eff9f6 }
+    .neutral { color:#51687a }
+    #overview { border-top:4px solid #247570 }
+    #overview h2 { margin:3px 0 10px }
+    #ledger { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:7px; margin:12px 0 }
+    #ledger div { background:#edf5f7; padding:10px; border-radius:7px }
+    #ledger strong { display:block; font-size:18px }
+    #evidence-guide { margin-top:14px }
     .reply { border-left:3px solid #4ab6aa; padding-left:14px; overflow-wrap:anywhere }
     #answer { font-weight:650 } #progress:empty { display:none } #progress { overflow-wrap:anywhere }
     #result { min-width:0 } ul { padding-left:22px } li { margin-bottom:6px }
-    @media(max-width:800px) { main.shell { display:block } .shell { padding-inline:12px } .panel { padding:13px } }
+    @media(max-width:800px) {
+      main.shell { display:block } .shell { padding-inline:12px } .panel { padding:13px }
+      #headlines table, #headlines tbody, #headlines tr, #headlines td { display:block }
+      #headlines thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      #headlines tr { margin-bottom:10px; border:1px solid #d6e0eb; border-radius:7px; overflow:hidden }
+      #headlines td { font-size:15px; padding:7px; text-align:right }
+      #headlines td::before { content:attr(data-heading); float:left; font-size:13px; color:#425b70; padding-right:6px }
+      #headlines td small { clear:both }
+      #issues td, #issues th { font-size:12px; padding:6px 3px }
+    }
   </style>
 </head>
 <body>
 <header><div class="shell"><div class="top"><span>Agentic Testing</span>
   <nav aria-label="Research views"><a href="/">Run tests</a> · <a href="/classification">Classification comparison</a> ·
-  <a href="/request-results">Request results</a></nav></div><h1>Workshop scheduling</h1></div></header>
+  <a href="/request-results">Request results</a></nav></div><h1 id="title">Workshop scheduling</h1></div></header>
 <main class="shell">
   <aside>
     <section class="panel">
       <h2>Configure run</h2>
       <label for="agent">Agent under test</label>
-      <select id="agent" autocomplete="off"><option value="/">Classification</option><option selected value="/workshops">Workshop scheduling</option></select>
+      <select id="agent" autocomplete="off"><option value="/profiles">Classification</option><option selected value="/workshops">Workshop scheduling</option></select>
+      <fieldset><legend>Run mode</legend>
+        <div class="modes"><label><input type="radio" name="mode" value="single" checked>Single test</label>
+          <label><input type="radio" name="mode" value="compare">Comparison</label></div>
+        <small id="mode-help"></small>
+      </fieldset>
       <label for="scenario">Case</label><select id="scenario"></select>
       <label for="reply">Reply to assess</label><select id="reply"></select>
       <div id="recordings" hidden><label for="source-choice">Offline evidence</label>
         <select id="source-choice"></select></div>
       <strong id="complexity"></strong><p id="coverage" class="muted"></p>
-      <details><summary>How groups are assigned</summary><p class="muted">C1 starts at PF0, C2 at PF1 and so on. Each lower profile has an observed verification issue. A higher profile alone can produce mixed results. Each complete live comparison on a prepared reply contributes evidence. Check both replies before drawing conclusions. Scripted controls and unreferenced replies are excluded.</p>
-        <pre id="issues"></pre></details>
+      <a href="#case-evidence">Why this level?</a>
     </section>
     <section class="panel">
-      <h2>Live comparison</h2>
-      <p class="muted">PF0 checks the decision. PF1 runs once. PF2 reviews that finding. PF3 gets a blind second assessment and reconciles only disagreements.</p>
+      <h2 id="setup">Single test</h2>
+      <div id="single"><label for="profile">Testing profile</label><select id="profile"></select></div>
+      <fieldset id="multi" hidden><legend>Profiles to compare</legend><div id="profiles"></div></fieldset>
+      <p class="muted" id="strategy"></p>
       <details><summary>Profile estimates</summary><p class="muted" id="sample"></p><div id="estimates"></div></details>
       <div id="live" hidden>
-        <label for="review">Separate result review</label><select id="review"></select>
-        <p id="budget" class="note"></p>
+        <label for="review">Review Agent · result to verify</label><select id="review"></select>
+        <small id="review-help"></small>
+        <div class="note"><strong id="budget"></strong><small id="breakdown"></small></div>
         <label><input type="checkbox" id="consent" autocomplete="off"> Use my configured provider</label>
-        <button id="run" disabled>Run PF0–PF3</button>
+        <button id="run" disabled>Run single test</button>
       </div>
       <p class="note" id="offline">Offline mode · Use the local adapter to enable live comparisons.</p>
       <p role="status" id="progress"></p>
@@ -68,6 +104,19 @@
     </section>
   </aside>
   <div id="result">
+    <section class="panel" id="overview" hidden aria-live="polite">
+      <div class="tag" id="source"></div>
+      <h2 id="result-title">Results</h2>
+      <div class="scroll" id="headlines"></div>
+      <p class="muted" id="headline-help"></p>
+      <p class="note" id="note"></p>
+    </section>
+    <section class="panel" id="case-evidence">
+      <div class="tag" id="case-name"></div>
+      <h2 id="case-title">Case history</h2>
+      <p id="case-note"></p><div class="scroll" id="issues"></div>
+      <small id="history-help"></small>
+    </section>
     <section class="panel">
       <div class="tag">Request · read only</div>
       <h2 id="request">Loading cases…</h2>
@@ -77,13 +126,18 @@
       <details><summary>Response requirements</summary><ul id="requirements"></ul></details>
     </section>
     <section class="panel" id="response" hidden>
-      <div class="tag" id="source"></div>
-      <div class="reply"><p id="answer"></p><p id="why"></p><p id="action"></p></div>
-      <p class="note" id="note"></p>
+      <h2 id="reply-title">Reply and requirement checks</h2>
+      <div class="reply"><p id="answer"></p><div id="why"></div><p id="action"></p></div>
+      <p class="muted" id="evidence-guide">Green means the verdict agrees with the reference. Orange marks a mismatch. A dash means the profile skipped the check or there is no reference.</p>
       <div class="scroll" id="matrix"></div>
       <p id="reference"></p>
       <div id="findings"></div>
-      <details id="usage"><summary>Calls, tokens and execution time</summary><div class="scroll" id="costs"></div><p class="muted" id="extra"></p></details>
+      <section id="usage"><h2 style="margin-top:22px">Standalone profile costs</h2>
+        <p class="muted">Each profile includes the full cost and elapsed time of every call it needs. Changes compare with the preceding profile when both completed.</p>
+        <div class="scroll" id="costs"></div>
+        <h2 style="margin-top:20px" id="ledger-title">Execution summary</h2>
+        <div id="ledger"></div><p id="extra" class="muted"></p>
+      </section>
       <details><summary>Full evidence</summary><a id="download" hidden>Open saved JSON</a><pre id="evidence"></pre></details>
     </section>
   </div>

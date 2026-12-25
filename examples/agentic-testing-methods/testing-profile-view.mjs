@@ -1,3 +1,4 @@
+import { executionCosts } from './profile-usage.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { timingDetails, tokenBasis, tokenIndicator } from './profile-token-view.mjs';
@@ -84,8 +85,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   const enhanced = run.profile.id !== 'decision-only';
   card.append(element('h2', saved ? 'Saved reply' : 'Fresh reply from the agent under test'),
     element('p', run.title + ' · ' + run.profile.label, 'muted'));
-  if (run.timing) card.append(timingDetails(run.timing));
-  card.append(caseComplexityDetails(run.caseComplexity));
+
   const prior = run.complexityAtAssessment;
   if (prior && (prior.state !== run.caseComplexity?.state || prior.level !== run.caseComplexity?.level)) {
     card.append(element('p', 'At assessment · ' + prior.state + (prior.level ? ' · Level ' + prior.level : ''), 'muted'));
@@ -99,9 +99,10 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
   }
   const verdicts = element('div', undefined, 'result-headlines');
   for (const [label, value, help] of [
-    ['Test result', headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail can mean a check found a problem or could not complete.'],
+    ['Test result', headline.cannotComplete ? 'Incomplete' : headline.verdict, 'Pass or Fail from the selected testing profile. Pass means its required checks passed. Fail means a check found a problem. Incomplete means a required check could not finish.'],
     ['Known verification issues', issueHeadline(run.issueView), 'Confirmed false passes or false fails for this profile on the case. A pass on another reply does not resolve them.'],
-    ['Review agent', run.verification?.status ?? 'Not verified', 'A separate agent makes its own judgment. Verified means its conclusions agree with the profile at the decision and requirement levels.'],
+    ['Review agent', run.verification?.checks?.some(c => c.referenceConflict) ? 'Reference disputed'
+      : run.verification?.stage ? run.verification.status : 'Not run', 'A separate agent makes its own judgment. Verified means its conclusions agree with the profile at the decision and requirement levels.'],
   ]) {
     const cell = element('div', undefined, 'verdict-summary');
     cell.append(headingWithHelp(label, help), element('h3', value));
@@ -109,7 +110,20 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
     if (label === 'Review agent' && run.verification) cell.append(reviewDetails(run.verification));
     verdicts.append(cell);
   }
-  card.append(verdicts, reviewAnalysis(run.verification, reviewOptions));
+  card.append(verdicts);
+  if (!saved || run.capturedLive) {
+    const subject = run.stages.find(s => s.role === 'subject');
+    const stages = run.stages.filter(s => s.role !== 'subject');
+    const usage = executionCosts({ mode: saved ? 'captured' : 'live', subject,
+      results: [{ stages, verification: run.verification }] });
+    const count = n => n?.toLocaleString('en-US') ?? 'unknown';
+    const cost = row => count(row.calls) + (row.calls === 1 ? ' call · ' : ' calls · ') + count(row.tokens) + ' tokens';
+    card.append(element('p', 'Standalone profile · ' + cost(usage.standalone)));
+    if (!saved) card.append(element('p', 'Total run · ' + cost(usage.total) + ' including classifier ('
+      + cost(usage.subject) + ') and separate result review (' + cost(usage.review) + ').', 'muted'));
+  }
+  if (run.timing) card.append(timingDetails(run.timing));
+  card.append(caseComplexityDetails(run.caseComplexity), reviewAnalysis(run.verification, reviewOptions));
   const steps = blindSpotResultSteps(run, explanation.rows);
   if (steps[0]?.priority < 4) card.append(renderStep(steps.shift(), run, enhanced, true));
   const summary = element('section', undefined, 'verdict-summary');
@@ -193,6 +207,17 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const source = by('#blind-spot-source');
   const reply = by('#blind-spot-reply');
   const confirm = by('[data-blind-confirm]');
+  const includeReview = by('[data-include-review]');
+  by('#execution-mode').addEventListener('change', event => {
+    if (event.target.value === 'compare') {
+      const params = new URLSearchParams({ mode: 'compare' });
+      if (chosenCase()?.hasRequirements) {
+        params.set('case', choose.value);
+        if (source.value === 'live' || reply.value) params.set('reply', source.value === 'live' ? 'fresh' : reply.value);
+      }
+      location.assign('/profiles?' + params);
+    }
+  });
   const run = by('[data-blind-run]');
   const status = by('[data-blind-status]');
   const result = by('[data-blind-result]');
@@ -258,6 +283,9 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     source.disabled = busy || !method || !item;
     reply.disabled = busy || !method || !item || live;
     confirm.disabled = busy;
+    by('#execution-mode').disabled = busy;
+    includeReview.disabled = busy;
+    by('[data-optional-review]').hidden = !live || !menu.resultReviewEnabled || !method || !item;
     by('[data-saved-choice]').hidden = !method || !item || live;
     by('[data-blind-live-plan]').hidden = !method || !item || !live;
     by('[data-case-request]').hidden = !item;
@@ -287,7 +315,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
       const testing = method.completions === 1 ? '1 live completion for the agent under test'
         : 'Up to ' + method.completions + ' live completions · agent under test, tester'
           + (method.completions === 4 ? ', independent assessor and optional reconciliation' : method.completions === 3 ? ' and reviewer' : '');
-      const count = menu.resultReviewEnabled ? 'up to ' + (method.completions + 2)
+      const count = menu.resultReviewEnabled && includeReview.checked ? 'up to ' + (method.completions + 2)
         + ' live completions, including two for the Review agent' : testing;
       by('[data-blind-budget]').textContent = 'Confirm ' + count + ' · ' + menu.perCallLimit.toLocaleString()
         + ' tokens per call · no retries';
@@ -349,7 +377,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     const mode = source.value;
     const body = { id: crypto.randomUUID(), caseId: choose.value, profileId: profile.value, mode };
     if (mode === 'saved') body.replyId = reply.value;
-    else body.confirmLive = confirm.checked;
+    else {
+      body.confirmLive = confirm.checked;
+      body.includeReview = menu.resultReviewEnabled && includeReview.checked;
+    }
     busy = true;
     reset();
     status.textContent = mode === 'live' ? 'Running the live case…' : 'Replaying the selected reply…';
@@ -409,6 +440,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   });
   source.addEventListener('change', reset);
   reply.addEventListener('change', reset);
+  includeReview.addEventListener('change', reset);
   confirm.addEventListener('change', sync);
   run.addEventListener('click', execute);
   loadCases();

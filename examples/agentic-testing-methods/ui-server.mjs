@@ -1,3 +1,5 @@
+import { classificationSchema, classificationCases, classificationOptions, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
+import { reviewProfileRun } from './profile-run.mjs';
 import { execFile } from 'node:child_process';
 import { localRuns } from './request-comparison.mjs';
 import { workshopCases } from './workshop-cases.mjs';
@@ -35,7 +37,7 @@ const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['workshop-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['profile-usage.mjs', 'workshop-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -140,9 +142,28 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
-    if (request.method === 'GET' && (path === '/workshops' || path.startsWith('/workshops?'))) {
+    if (request.method === 'GET' && (path === '/workshops' || path.startsWith('/workshops?') || path === '/profiles' || path.startsWith('/profiles?'))) {
       send(response, 200, 'text/html; charset=utf-8', workshopPage.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/profiles') {
+      try {
+        const archive = requestResultArchive();
+        const { cases } = blindSpotMenu(classificationAdapter, liveVerificationObservations(archive), livePairPatterns(archive));
+        const issues = issueStore.records();
+        const history = archive.filter(r => r.schema === classificationSchema);
+        json(response, 200, {
+          cases: classificationCases().map(item => ({ ...item,
+            complexity: caseDecision(item.caseId, archive, cases.find(c => c.id === item.caseId), issues) })),
+          estimates: tokenEstimates, captures: await classificationCaptures(archive),
+          history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) =>
+            ({ id, caseId, replyId, status, startedUtc, profileIds })).sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
+          profiles: pairedProfiles, perCallLimit, resultReviewEnabled, liveEnabled: typeof classificationAdapter?.run === 'function',
+        });
+      } catch {
+        json(response, 500, { error: 'Could not load classification profile evidence.' });
+      }
       return;
     }
     if (request.method === 'GET' && path === '/api/workshops') {
@@ -159,7 +180,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           captures, wording: await replayWording(), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
           cases: workshopCases.map(item => ({ ...item, complexity: workshopComplexity(item, [...captures, ...history]) })),
-          history: history.map(({ id, caseId, replyId, status, startedUtc }) => ({ id, caseId, replyId, status, startedUtc }))
+          history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
           controls: await workshopControls(), profiles: pairedProfiles, perCallLimit, resultReviewEnabled,
           liveEnabled: typeof classificationAdapter?.run === 'function',
@@ -375,35 +396,46 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       }
       return;
     }
-    if (request.method === 'POST' && ['/api/workshops/run', '/api/classification', '/api/classification/run',
+    if (request.method === 'POST' && ['/api/workshops/run', '/api/profiles/run', '/api/classification', '/api/classification/run',
       '/api/classification/decision-blind-spots/run', '/api/blind-spots/run', '/api/request-results/run'].includes(path)) {
       if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce) {
         json(response, 403, { error: 'Run requests must come from the local UI' });
         return;
       }
       const workshop = path === '/api/workshops/run';
+      const batch = workshop || path === '/api/profiles/run';
       const fresh = path === '/api/classification/decision-blind-spots/run';
       const workflow = path === '/api/blind-spots/run';
       const profileRun = path === '/api/request-results/run';
       const single = path === '/api/classification/run';
-      const configKeys = workshop ? ['caseId', 'replyId', 'reviewProfile'] : profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
-        : workflow ? ['caseId', 'profileId', 'replyId'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
+      const configKeys = batch ? ['caseId', 'replyId', 'reviewProfile', 'profileIds'] : profileRun ? ['caseId', 'profileId', 'replyId', 'action', 'parentId']
+        : workflow ? ['caseId', 'profileId', 'replyId', 'includeReview'] : fresh ? ['caseId'] : single ? ['config'] : ['baseline', 'comparison'];
       let body;
       try {
         body = await parseBody(request);
         if (!body || typeof body !== 'object' || Array.isArray(body)
           || Object.keys(body).some((key) => !['id', ...configKeys, 'mode', 'confirmLive'].includes(key))
-          || ((profileRun || workshop) && body.mode !== 'live')
+          || ((profileRun || batch) && body.mode !== 'live')
           || (workflow ? !['saved', 'live'].includes(body.mode) : body.mode !== undefined && !['offline', 'live'].includes(body.mode))
           || typeof body.id !== 'string' || !identifier.test(body.id)) throw new Error('Invalid comparison request');
         if (workshop) workshopOptions(body);
+        else if (batch) {
+          if (!body.profileIds) throw new Error('Choose testing profiles.');
+          classificationOptions(body);
+        }
+        if (workflow && body.includeReview !== undefined && (body.mode !== 'live' || typeof body.includeReview !== 'boolean')) {
+          throw new Error('Invalid review selection.');
+        }
       } catch (error) {
         json(response, 400, { error: error instanceof SyntaxError ? 'Invalid JSON' : error.message });
         return;
       }
       const live = body.mode === 'live';
-      const hasAdapter = workshop || single || fresh || workflow || profileRun ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
-      if (live && (!hasAdapter || body.confirmLive !== true || (workshop && body.reviewProfile && !resultReviewEnabled))) {
+      const hasAdapter = batch || single || fresh || workflow || profileRun ? typeof classificationAdapter?.run === 'function' : allowLiveClassification;
+      const localDecision = batch && body.replyId !== 'fresh' && body.profileIds?.length === 1
+        && body.profileIds[0] === pairedProfiles[0].id && !body.reviewProfile;
+      const wantsReview = (batch && body.reviewProfile) || (workflow && body.includeReview);
+      if (live && !localDecision && (!hasAdapter || body.confirmLive !== true || (wantsReview && !resultReviewEnabled))) {
         json(response, 403, { error: 'A configured classification adapter and explicit live confirmation are required' });
         return;
       }
@@ -418,6 +450,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         let result;
         try {
           if (workshop) result = await runWorkshop(body.id, body, classificationAdapter);
+          else if (batch) result = await runClassificationProfiles(body.id, body, classificationAdapter);
           else if (profileRun && body.action !== undefined) result = await executeFreshAttempt(body.id, body, classificationAdapter);
           else if (profileRun) result = await executeComparisonProfile(body.id, body, classificationAdapter);
           else if (workflow) {
@@ -447,18 +480,23 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
             state, level, minimumProfile, profiles, gaps };
         }
         writeFileSync(file, JSON.stringify(result, null, 2), { flag: 'wx' });
-        if (workshop && body.reviewProfile) {
+        if (batch && body.reviewProfile) {
           try {
-            await reviewWorkshop(result, body.reviewProfile, reviewAdapter, [...await replayWorkshops(), ...localRuns([workshopSchema])], updated => {
+            const checkpoint = updated => {
               const temp = new URL(body.id + '.' + randomBytes(8).toString('hex') + '.review.tmp', runDirectory);
               writeFileSync(temp, JSON.stringify(updated, null, 2), { flag: 'wx' });
               renameSync(temp, file);
-            });
+            };
+            if (workshop) await reviewWorkshop(result, body.reviewProfile, reviewAdapter,
+              [...await replayWorkshops(), ...localRuns([workshopSchema])], checkpoint);
+            else await reviewProfileRun(result, body.reviewProfile, reviewAdapter, localRuns([classificationSchema]),
+              checkpoint, { complexity: caseDecision(body.caseId), issues: issueStore.records().filter(
+                r => r.caseId === body.caseId && r.profileId === body.reviewProfile) });
           } catch {
             result.saveWarning = 'Comparison saved. Separate result review could not be completed.';
           }
         }
-        if (reviewable && live && resultReviewEnabled && target) {
+        if (reviewable && live && resultReviewEnabled && target && body.includeReview !== false) {
           try {
             await saveResultReview(result, file, target);
           } catch {

@@ -12,7 +12,7 @@ Both recommend Mill for £115. Without its selected studio, Pier and Hill both c
 
 `npm run workshops` replays all prepared replies offline. Add `-- --json` to inspect the exact inputs, references, raw findings and final checks. The **scripted control** accepts every field to show what the deterministic rules can catch on their own. It makes no provider calls. Its false passes describe a coverage gap in that control.
 
-For a live comparison, use the same trusted local adapter as Classification. Choose a prepared reply or **New scheduler response**, optionally select a separate result review, and confirm the displayed call ceiling. Saved results reopen through **Saved results**. Files remain under `.agentic-testing-local/runs/`. A new scheduler reply has no independent reference, so the application leaves verification accuracy unestablished.
+**Single test** is the default. Use **Comparison** to select two or more profiles. Choose a prepared reply or **New scheduler response**. With the same trusted local adapter as Classification, confirm the displayed call ceiling. A prepared PF0 check runs locally. Choosing a profile under **Review Agent** adds an independent check and reliability analysis for that result only. A saved comparison stays labelled as a previous trial while you configure the next run. Saved results reopen through **Saved results**. Files remain under `.agentic-testing-local/runs/`. A new scheduler reply has no independent reference, so the application leaves verification accuracy unestablished.
 
 ## Within-agent variation
 
@@ -33,6 +33,18 @@ The original [case configurations](../examples/agentic-testing-methods/workshop-
 
 These configurations are separate from [case complexity](case-complexity.md). The UI groups observed final errors, including an incorrect individual requirement under an otherwise correct verdict. A single complete comparison can inform a group. Coverage counts different replies, so repeating A cannot stand in for B. Scripted controls, incomplete comparisons, unreferenced responses and disputed runs stay out. Compare valid and defective replies again on independently adjudicated examples before deciding to add a profile.
 
+### Reading the three results
+
+| Headline | Scope | How to read it |
+|---|---|---|
+| Test result | Selected reply | Pass or Fail describes the scheduler’s answer. A correct rejection matches a FAIL reference. Incomplete means no conclusive verdict. |
+| Known verification issues | Profile across the case | False passes and false fails can occur on other replies. Open the trial to see the requirement and raw findings. |
+| Review Agent | Independent check of this result | Verified means the reviewer agreed with each finding. Review disagreements, disputed references and missing reviews remain visible. |
+
+The [attendance example](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-b) illustrates why these scopes matter. Reply B removes Farm. PF0 accepted a false claim and the other profiles correctly rejected it. Reply A removes Ridge. PF1, PF2 and PF3 incorrectly rejected a valid claim. Together these show an error for every profile. **C5+** is a lower bound. It does not predict PF4’s performance.
+
+Single tests and partial comparisons can add historical issues without changing Workshop complexity. The case history table identifies the eligible complete comparisons. A requirement error and its resulting overall error in one profile are evidence from one trial.
+
 ## Shared workflows and domain checks
 
 The [paired runner](../examples/agentic-testing-methods/paired-profiles.mjs) passes the same fixture through the existing profiles. The domain provides the decision vocabulary, tester instructions, evidence rules and requirements. The original Classification prompts and saved request identities remain intact.
@@ -43,7 +55,7 @@ The [paired runner](../examples/agentic-testing-methods/paired-profiles.mjs) pas
 - The [scheduler evaluator](../examples/agentic-testing-methods/workshop-scheduling.mjs) enumerates feasible combinations and accepts tied winners. It checks the quoted fee against the returned IDs even when the choice is wrong. Only slot selection and arithmetic are exhaustively scored after a conclusive assessment. The raw judgment remains visible. Textual reasoning and advice still require a tester.
 - The optional **Test Results Review Agent** assesses one selected result independently, then considers reliability and adequacy. Its calls and costs stay outside the profiles. The [planned batch workflow](../ROADMAP.md#batch-review-in-the-follow-on-research-project) remains separate.
 
-One comparison needs at most four tester calls because the first is shared. A fresh scheduler response adds one and the optional result review adds up to two. The same 10,000-token limit per call and zero retries apply. Standalone profile totals include the shared first assessment. Token and elapsed-time changes compare adjacent completed profiles on that reply. An interrupted run cannot establish a speed-up.
+A comparison of all four profiles needs at most four tester calls because the first is shared. A fresh scheduler response adds one and the optional result review adds up to two. The same 10,000-token limit per call and zero retries apply. Standalone profile totals include the shared first assessment. Token and elapsed-time changes compare adjacent completed profiles on that reply. An interrupted run cannot establish a speed-up. The execution summary counts actual calls by their unique IDs and shows the subject and separate review as distinct costs. The savings percentage uses the combined standalone testing total as its denominator. Unknown token usage stays unknown. Offline replay shows the original measurements without adding calls.
 
 ## First live check and revision
 

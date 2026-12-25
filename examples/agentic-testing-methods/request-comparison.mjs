@@ -1,3 +1,4 @@
+import { classificationSchema } from './classification-profile-run.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -104,7 +105,7 @@ export function localRuns(schemas) {
 }
 
 export function requestResultArchive() {
-  const local = localRuns(['at-005-case-run@1', 'at-006-profile-result@1', 'at-008-attempt@1']);
+  const local = localRuns([classificationSchema, 'at-005-case-run@1', 'at-006-profile-result@1', 'at-008-attempt@1']);
   const bundled = bundledComparisons();
   const publishedIds = new Set(bundled.map(({ id }) => id));
   return [...bundled, ...local.filter(({ id }) => !publishedIds.has(id))];
@@ -281,6 +282,29 @@ function findingsDisagree(fixture, stages) {
 export function liveVerificationObservations(history = requestResultArchive()) {
   const observations = new Map();
   for (const run of history) {
+    if (run.schema === classificationSchema) {
+      if (run.mode !== 'live' || run.subject || run.status !== 'complete'
+          || !fixtures.some(f => f.caseId === run.caseId && f.id === run.replyId)) continue;
+      const { caseId, replyId } = run;
+      const selection = selectedReply(caseId, replyId, []);
+      if (!isDeepStrictEqual(run.request, selection.request) || !isDeepStrictEqual(run.answer, selection.fixture.answer)
+          || !isDeepStrictEqual(run.reference, selection.fixture.reference)) continue;
+      for (const { profile, stages, verification } of run.results) {
+        const current = currentProfiles.find(p => p.id === profile.id);
+        if (!current?.calls || verification?.checks?.some(c => c.referenceConflict)
+            || current.evaluator !== profile.evaluator || (current.id === pf3Id && current.setup !== profile.setup)
+            || !compatibleFindings(selection.fixture, current, stages)) continue;
+        const { headline, checks } = report(current, selection, stages);
+        if (headline.cannotComplete) continue;
+        const field = checks.find(c => c.reference && c.reference.status !== c.verdict.status);
+        const assessment = field && headline.assessment === 'Matches reviewed outcome'
+          ? (field.verdict.status === 'PASS' ? 'False pass' : 'False fail') : headline.assessment;
+        observations.set(snapshotKey([caseId, replyId, current.id, stages.at(-1).id]), {
+          caseId, replyId, runId: run.id, testerCallId: stages[0].id, profileId: current.id,
+          assessment, field: field?.field, source: 'live-test' });
+      }
+      continue;
+    }
     const freshAttempt = run.schema === 'at-008-attempt@1';
     if (!freshAttempt && run.schema !== 'at-006-profile-result@1') continue;
     if (!fixtures.some(({ caseId, id }) => caseId === run.caseId && id === run.replyId)) continue;

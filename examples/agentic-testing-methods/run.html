@@ -130,6 +130,13 @@
           </select>
         </div>
         <div>
+          <label for="execution-mode">Run mode</label>
+          <select id="execution-mode" autocomplete="off">
+            <option value="single">Single test</option><option value="compare">Compare testing profiles</option>
+          </select>
+          <p class="muted">Compare profiles on the same reply and measure how much sharing one tester saves.</p>
+        </div>
+        <div>
           <fieldset class="case-levels" aria-describedby="case-level-description">
             <legend>Complexity level</legend>
             <div class="case-level-options" data-case-complexity-options></div>
@@ -163,6 +170,7 @@
           <select id="blind-spot-reply"></select>
         </div>
       </div>
+      <label data-optional-review hidden><input type="checkbox" data-include-review> Review the selected profile’s result separately (up to two extra calls)</label>
       <label class="blind-spot-notice" data-blind-live-plan hidden>
         <input type="checkbox" data-blind-confirm> <span data-blind-budget></span>
       </label>
@@ -176,7 +184,7 @@
       </div>
       <section>
         <h3>Agent under test</h3>
-        <p><a href="/workshops">Workshop scheduling</a> plans linked sessions within a fixed inventory, budget and time window. Compare all four profiles on one plan.</p>
+        <p><a href="/workshops">Workshop scheduling</a> plans linked sessions within a fixed inventory, budget and time window. Run one profile or compare several on the same reply. <a href="/profiles?mode=compare">Compare Classification profiles</a> on a prepared or fresh reply.</p>
         <p><strong>Classification</strong> reads a customer request, refund rules, and fictional order records. It returns a decision such as eligible, needs clarification, or manual review. Depending on the case, it also asks a question, cites a record, or explains what still needs approval.</p>
       </section>
       <section>

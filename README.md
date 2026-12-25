@@ -92,6 +92,10 @@ From the repository root, start the UI with Node.js 24.12 or later.
 npm run ui
 ```
 
+**Single test** runs one selected profile. **Compare testing profiles** opens [Classification](http://127.0.0.1:4188/profiles?mode=compare) with a choice of profiles. [Workshop scheduling](http://127.0.0.1:4188/workshops) offers the same two modes. A comparison uses one reply for every selected profile. A prepared reply skips the agent under test. A fresh reply adds one model call and has no preassigned reference. The optional Test Results Review Agent checks a selected result separately.
+
+Read the three headline results together. **Test result** judges this reply. **Known verification issues** reports the profile’s errors across the case, including other replies. **Review Agent** reports independent agreement on this result. “None recorded” makes no reliability claim. “Not run” means there was no independent check. Select a trial in Workshop case history to inspect the actual findings behind a level.
+
 Select **Workshop scheduling** under **Agent under test**. Open the [fallback case](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws-fallback-b&trial=follow-up) to see a requirement error hidden by a correct overall rejection. Compare the [valid pricing reply](http://127.0.0.1:4188/workshops?case=ws-priority&reply=ws-priority-a) where the same objection changed the verdict. Expand **Follow-up · clarified next action** to inspect the separate trial.
 
 Open [Request results](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number) to compare profiles on a saved reply. PF0 passes the clarification label even though the question asks about an unrelated purchase. PF1 and PF2 catch the problem in the saved live comparison. In **Run tests**, open **Known blind spots and saved examples** to explore other replies.
@@ -105,6 +109,8 @@ Before running a comparison, agree the requirements and reference outcomes. Use 
 For a refund request, a rule can check the delivery date against the policy. A testing agent might also need to judge whether the reply promises a refund that still needs approval. We want to know which obligations each method can check, when a tester misses a defect or rejects a valid reply, and how reliably a second review changes that outcome.
 
 **Token consumption is an evaluation metric.** How many model tokens does the testing process use, and what improvement do those tokens buy? We measure the total per case and suite, including repeat assessments and internal review, and report the agent under test and the separate Test Results Review Agent as distinct costs. We set a token budget before comparing profiles on the same evidence and assess whether extra tokens correct meaningful errors, introduce new ones, or leave the result unchanged.
+
+**Standalone and actual use answer different questions.** A profile receives the full tokens and time of its initial tester, even if PF1, PF2 and PF3 share the same call. The execution summary counts that call once. Savings compare the combined standalone test tokens with the unique test calls. For [Depot A](http://127.0.0.1:4188/workshops?case=ws-depot&reply=ws-depot-a), those figures are 33,594 and 22,316 tokens. Sharing saved 11,278 tokens (33.6%). Total run usage also includes the subject and separate result review. A replay displays original costs and makes zero new calls.
 
 **Execution time is a relative comparison.** The selector shows the [pilot estimates](docs/pf3-pilot.md). A result shows the measured percentage change for that reply when the comparison is available. Expand **Measured time** for the original timings. The POC uses a beta model and runs tests one at a time, so these percentages describe this experiment. Timing has no effect on scoring or case complexity.
 
