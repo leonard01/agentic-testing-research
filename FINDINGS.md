@@ -14,7 +14,11 @@ Revisit Classification if a regression or new independently adjudicated evidence
 
 **Independent reviewers** should open the [handover](docs/workshop-review.md) before reading these findings.
 
-### Current verification round
+### Contingency follow-up
+
+[Three new Workshop pairs](docs/workshop-contingencies.md) tested whether TP3 could recover a reasoning error missed by both simpler profiles. TP1 already caught each planted defect. The important disagreements concerned the wording of a proposed valid reply and an incorrect statement inside a blind assessment that reached the right verdict. These observations do not justify a new profile. See the [separate worksheet](docs/workshop-contingency-review.md) for an independent check.
+
+### Previous verification round
 
 The [search across 18 new challenge pairs](docs/workshop-scheduling.md#results-of-the-search) produced no new C3 or C4 cases. TP1 matched the draft on 13 pairs. On the other five, TP1, TP2 and TP3 rejected the same proposed valid reply in each pair. These five disagreements concern a shared ambiguity about what stays fixed. They require adjudication. The original TP3 experiment’s projected C4 did not reproduce. On the repeat, RP1 agreed with experimental TP3 on attendance A while disputing the proposed reference. The [oracle](docs/workshop-oracle.md) awaits human confirmation.
 

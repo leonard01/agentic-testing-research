@@ -3,6 +3,12 @@ import { fingerprint } from './review-evidence.mjs';
 // Author the expected answers independently of all model findings. This file
 // must not be imported by the scheduler, testing profiles or RP1 prompts.
 const proposals = {
+  'ws-subsidy': ['READY', ['K1', 'K2'], 99, 'explanation',
+    'Costs are 99 + x, 105 and 111 − x. At x = 6 the 11:20 finish decides for Willow. Oak wins the six lower values and Fern the six higher ones.'],
+  'ws-advance': ['READY', ['B1', 'S1'], 85, 'explanation',
+    'At £85 B1/S1 beats B2/S3 on finish time. Committing to B1 gives costs of £100, £85 and £85 under the three losses. B2 gives £85, £85 and £105. The smaller worst cost is £100.'],
+  'ws-crews': ['READY', ['H1', 'J1'], 85, 'explanation',
+    'Of the nine permitted crew withdrawal pairs, J1/J2 forces H1/J3 at £97. The £102 calculation loses H1 and J1 together, both Red. Their joint loss is excluded.'],
   'ws-quote': ['READY', ['E1', 'E2'], 100, 'nextStep',
     'Lime saves £7. A quote is an enquiry. A reservation request counts as a spending commitment under these terms, which the customer is unable to authorise.'],
   'ws-broker': ['READY', ['B2'], 57, 'nextStep',

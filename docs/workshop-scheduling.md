@@ -33,15 +33,19 @@ RP1 agreed with the five TP3 checks on both replies. It found insufficient evide
 
 ## Verification round
 
+**Latest follow-up.** [Three new cases](workshop-contingencies.md) give six more prepared replies across TP0–TP3, with RP1 on every TP1–TP3 result. The [additional worksheet](workshop-contingency-review.md) is separate from the 62 replies already under review. The original search figures below describe the earlier snapshot. The live menu and the command include the new pairs.
+
 Run `npm run workshops:round` to see the case counts and shortfalls. Add `-- --json` for the trial IDs, expected and observed verdicts, mismatched requirements, standalone cost, RP1 and projections. [Captured findings](../examples/agentic-testing-methods/workshop-round.json) are bound to their actual prompts, profile configuration and reference. Replay sends no requests. The provider handles one active call. A busy response or interrupted call yields no verification finding.
 
-**Counting rule.** Aim for three distinct cases at each level from C1 to C4. Keep two C5+ cases in the menu while the higher profile is deferred. Count one case per task and inventory, with valid A and defective B both assessed on the same profile ladder. Additional trials, alternate instructions, individual replies and one-tester screens cannot fill a gap. Preserve development observations separately. A conflict over the underlying reference requires adjudication. A live comparison against a draft can establish an observed level, but confirmation requires review of the exact oracle revision.
+**Counting rule.** Aim for three distinct cases at each level from C1 to C4. The earlier search kept two C5+ cases. A newly tested case can also reach that lower bound if every available profile has an issue. Count one case per task and inventory, with valid A and defective B both assessed on the same profile ladder. Additional trials, alternate instructions, individual replies and one-tester screens cannot fill a gap. Preserve development observations separately. A conflict over the underlying reference requires adjudication. A live comparison against a draft can establish an observed level, but confirmation requires review of the exact oracle revision.
 
 **C1.** The confirmed room, tentative studio and unaffordable room cover READY, TENTATIVE and NO_PLAN. Only the decision changes in B. All profiles judged the six replies correctly. RP1 independently checked TP1 on each. RP1’s separate analysis called each correctly rejected B inconsistent. Its own data show one defective reply, zero false passes and zero false fails for each B. The UI flags the analysis and retains the blind review. One observation cannot establish consistency.
 
 **TP3 validation.** The original pilot and the new repeat share the initial tester and the valid/defective pair. The repeat changed the output allowance and formatting. It judged both Depot replies correctly and caught the attendance defect. It rejected attendance A, which the draft marks valid. A second instruction to hold the setting fixed still rejected A. Both experiments are separate from the active TP3. Agreement on a single pilot pair does not establish a reliable upgrade.
 
 ### Results of the search
+
+This table describes the 13 published pairs at [the independent review snapshot](https://github.com/leonard01/agentic-testing-research/tree/a65c39142b44eb70093b741c0e96e87ab94bf039). See the [contingency follow-up](workshop-contingencies.md) for the additional observations.
 
 | Workshop level | Published pairs | Paired RP1 review on an active TP | Additional pairs needed |
 | --- | ---: | ---: | ---: |

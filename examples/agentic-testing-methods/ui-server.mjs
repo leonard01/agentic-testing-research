@@ -9,7 +9,7 @@ import { workshopCases } from './workshop-cases.mjs';
 import { replayWording, replacementAudit } from './workshop-study.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
 import { pairedProfiles } from './paired-profiles.mjs';
-import { workshopSchema, workshopControls, replayWorkshops, workshopCapturesWithReviews, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
+import { workshopSchema, workshopControls, replayWorkshops, workshopCapturesWithReviews, replayCrewClarification, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
 import { profileTiming } from './profile-timing.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
@@ -182,7 +182,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         }, { calls: 0, reportedTokens: 0, elapsedMs: 0 });
         json(response, 200, {
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
-          captures, baseline: verificationBaseline(workshopCases, captures), wording: await replayWording(), replacements: replacementAudit(),
+          captures, baseline: verificationBaseline(workshopCases, captures), wording: [...await replayWording(), await replayCrewClarification()].filter(Boolean), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
           cases: workshopCases.map(item => ({ ...item, oracle: proposeOracle(item), complexity: workshopComplexity(item, [...captures, ...history]) })),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))

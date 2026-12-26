@@ -92,7 +92,7 @@ export function replayWording() {
 export async function workshopStudy() {
   // Preserve the original publication's scope and costs when a single-stage
   // screen is completed in a later experiment.
-  const baseline = (await replayWorkshops()).filter(run => !['baseline', 'round'].includes(run.trial));
+  const baseline = (await replayWorkshops()).filter(run => !['baseline', 'round', 'contingency'].includes(run.trial));
   const wording = await replayWording();
   const screens = archive.screen.map(replayScreen);
   const explored = probes.map(makeWorkshopCase);

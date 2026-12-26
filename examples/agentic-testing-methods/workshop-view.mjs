@@ -396,17 +396,29 @@ function renderResults(run) {
     table('replacements', ['Withdrawn', 'Best replacement', 'Cost'], rows.map(s =>
       [s.lost.join(', '), s.plan.join(' → '), '£' + s.cost]));
   }
-  const rerun = captured && !classification && menu.wording.find(r => r.replyId === run.replyId);
+  const rerun = captured && !classification && menu.wording.find(r => (r.originalReplyId ?? r.replyId) === run.replyId);
   if (rerun) {
     const compare = el('details', '');
-    const rule = rerun.request.requirements.find(r => r.field === 'nextStep');
+    const field = rerun.changedField ?? 'nextStep';
+    const rule = rerun.request.requirements.find(r => r.field === field);
     const status = r => r.results.slice(1).map(p => p.checks.find(c => c.field === rule.field).verdict.status);
     const names = ['TP1', 'TP2', 'TP3'];
-    compare.append(el('summary', 'Follow-up · clarified next action'),
-      el('p', 'Same reply and inventory. Only the wording of the requirement changed. This separate trial does not change the original case group.'),
-      el('p', rule.description),
-      el('p', names.map((name, i) => name + ' ' + status(run)[i] + ' → ' + status(rerun)[i]).join(' · ')),
-      el('pre', json(rerun)));
+    if (rerun.changedField) {
+      compare.append(el('summary', 'Follow-up · clarified ' + rule.label.toLowerCase()),
+        el('p', 'Same task, inventory and requirements. Only the wording of the reply changed. The original level is unchanged.'),
+        el('p', rerun.answer[field]));
+    } else {
+      compare.append(el('summary', 'Follow-up · clarified next action'),
+        el('p', 'Same reply and inventory. Only the wording of the requirement changed. This separate trial does not change the original case group.'),
+        el('p', rule.description));
+    }
+    compare.append(el('p', names.map((name, i) => name + ' ' + status(run)[i] + ' → ' + status(rerun)[i]).join(' · ')));
+    for (const result of rerun.results.filter(r => r.baselineReview)) {
+      const v = result.baselineReview;
+      const label = v.checks.some(c => c.referenceConflict) ? 'Reference disputed' : v.status;
+      compare.append(el('p', 'RP1 on ' + code(result.profile) + ' · ' + label + ' · Analysis ' + v.analysis.status));
+    }
+    compare.append(el('pre', json(rerun)));
     byId('findings').append(compare);
   }
   for (const r of results.filter(r => r.verification || r.baselineReview)) {

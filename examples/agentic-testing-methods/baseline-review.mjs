@@ -4,7 +4,7 @@ import { formatAssessment } from './profile-policy.mjs';
 
 // The review belongs to one result in one paired trial. It cannot replace the reference
 // or be attached to a different reply, evaluator, tester or model configuration.
-export async function reviewControls(runs, { profileId, settings, assessment, complexity }, invoke) {
+export async function reviewControls(runs, { profileId, settings, assessment, complexity, contextRunId }, invoke) {
   const controls = runs.map(run => {
     const result = run.results.find(r => r.profile.id === profileId);
     if (!result || run.status !== 'complete' || !run.reference || !['PASS', 'FAIL'].includes(result.headline.referenceStatus)
@@ -24,8 +24,14 @@ export async function reviewControls(runs, { profileId, settings, assessment, co
       || new Set(controls.map(c => c.target.measures[0].reference)).size !== 2) {
     throw new Error('Choose matching valid and defective replies for one case.');
   }
+  // A wording follow-up can use the frozen partner as evidence without
+  // paying for another review of that unchanged result.
+  if (contextRunId && (controls.length !== 2 || !runs.some(r => r.id === contextRunId))) {
+    throw new Error('Missing paired context for review.');
+  }
   const reviews = [];
   for (const { target, key } of controls) {
+    if (target.id === contextRunId) continue;
     const verification = await reviewResult(target, step => invoke({ runId: target.id, key, step }),
       { history: controls.map(c => c.target), complexity });
     reviews.push({ runId: target.id, key, verification });
@@ -45,6 +51,7 @@ export async function replayControlReviews(runs, archive, assessment, complexity
   const byId = new Map(runs.map(r => [r.id, r]));
   for (const group of archive) {
     const selected = group.controls.map(c => byId.get(c.runId));
+    if (group.contextRunId) selected.push(byId.get(group.contextRunId));
     if (selected.some(r => !r)) throw new Error('Missing baseline trial.');
     const calls = group.controls.flatMap(c => c.stages.map(s => ({ ...s, runId: c.runId, key: c.key })));
     let index = 0;
@@ -56,7 +63,7 @@ export async function replayControlReviews(runs, archive, assessment, complexity
           || !recordedUsage(record)) {
         throw new Error('Review binding changed.');
       }
-      return { ...record, id: runId + '-' + record.role, input, usable: true, reused: true, dispatched: 0 };
+      return { ...record, id: runId + '-' + group.profileId + '-' + record.role, input, usable: true, reused: true, dispatched: 0 };
     });
     // reviewResult preserves adapter errors. Fail closed on mismatched recordings.
     if (index !== calls.length || reviews.some(r => !r.verification.stage?.usable

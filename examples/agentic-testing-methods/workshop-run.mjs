@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import contingencies from './workshop-contingencies.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
 import reviews from './baseline-reviews.json' with { type: 'json' };
 import { replayControlReviews } from './baseline-review.mjs';
@@ -18,7 +19,7 @@ import { compareProfiles, pairedProfiles, selectedProfiles } from './paired-prof
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { reviewProfileRun } from './profile-run.mjs';
 import { workshopAgent, workshopAssessment, workshopRequest } from './workshop-scheduling.mjs';
-import { workshopCases, workshopFixture } from './workshop-cases.mjs';
+import { workshopCases, workshopFixture, clarifiedCrewPair } from './workshop-cases.mjs';
 
 export const workshopSchema = 'workshop-comparison@1';
 export const fixtureVersion = 'workshop-cases-v2';
@@ -87,7 +88,7 @@ export function recordedStage(stage, id, role, input) {
 
 const catalogue = [...captures, ...followup.comparisons,
   ...followup.discovery.filter(d => workshopCases.some(item => item.caseId === d.caseId)),
-  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId)), ...round.trials];
+  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId)), ...round.trials, ...contingencies.trials];
 
 // Rebuild every conversation before using the sanitised findings. A replay makes zero new calls.
 export async function replayWorkshops(archive = catalogue, resolve) {
@@ -99,7 +100,7 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     const run = await compareWorkshop(id, item, saved, 'captured', null,
       (role, input) => recordedStage(stages[index++], id, role, input));
     if (index !== stages.length || run.status !== 'complete') throw new Error('Invalid workshop recording.');
-    if (trial === 'round') {
+    if (trial === 'round' || trial === 'contingency') {
       if (stages.some(s => s.formatRevision !== formatRevision)) throw new Error('Expected the current response format.');
       run.perCallLimit = perCallLimit;
     }
@@ -113,7 +114,35 @@ export async function workshopCapturesWithReviews() {
   await replayControlReviews(runs, reviews, workshopAssessment);
   await replayControlReviews(runs, round.reviews, workshopAssessment, pair =>
     workshopComplexity(workshopCases.find(c => c.caseId === pair[0].caseId), pair));
+  // All three RP1 targets were reviewed against the same pre-review comparison.
+  // A dispute on one target must not change the saved input to another review.
+  const trials = runs.filter(r => r.trial === 'contingency');
+  const contexts = new Map(workshopCases.filter(c => trials.some(r => r.caseId === c.caseId))
+    .map(item => [item.caseId, workshopComplexity(item, trials)]));
+  await replayControlReviews(trials, contingencies.reviews, workshopAssessment, pair => contexts.get(pair[0].caseId));
   return runs;
+}
+
+// Reuse the unchanged B trial as context for RP1. Neither the alternative
+// wording nor its reviews contribute additional observations to the menu.
+export async function replayCrewClarification() {
+  const { trials, reviews } = contingencies.clarification;
+  if (!trials.length) return null;
+  const item = clarifiedCrewPair();
+  const [a, b] = item.replies;
+  const original = workshopCases.find(c => c.caseId === item.caseId);
+  const partner = contingencies.trials.find(t => t.replyId === b.id);
+  if (trials.length !== 1 || trials[0].replyId !== a.id || !partner) {
+    throw new Error('Missing crew wording controls.');
+  }
+  const pair = await replayWorkshops([trials[0], partner], (caseId, replyId) => {
+    if (item.caseId !== caseId) throw new Error('Unexpected wording trial.');
+    return { item, saved: item.replies.find(r => r.id === replyId) };
+  });
+  if (reviews.some(r => r.contextRunId !== pair[1].id)) throw new Error('Wrong wording context.');
+  const complexity = workshopComplexity(item, pair);
+  await replayControlReviews(pair, reviews, workshopAssessment, () => complexity);
+  return { ...pair[0], originalReplyId: original.replies[0].id, changedField: 'explanation' };
 }
 
 // Group only current, paired, labelled comparisons. Missing control coverage stays visible.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verificationBaseline } from './verification-baseline.mjs';
 import { replayControlReviews, reviewControls } from './baseline-review.mjs';
+import contingencies from './workshop-contingencies.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
 import reviews from './baseline-reviews.json' with { type: 'json' };
 import { workshopCases } from './workshop-cases.mjs';
@@ -17,8 +18,10 @@ const pair = async () => (await replayWorkshops()).filter(r => r.caseId === depo
 test('saved baselines count distinct replies, preserve false verdicts and separate RP1 from TP costs', async () => {
   const runs = await workshopCapturesWithReviews();
   const report = verificationBaseline(workshopCases, runs);
+  const earlier = verificationBaseline(workshopCases, runs.filter(r => r.trial !== 'contingency'));
   const newPairs = new Set(round.trials.map(r => r.caseId)).size;
-  assert.deepEqual([report.covered, report.trials.length, report.paired, report.reviewed],
+  assert.equal(report.trials.length, earlier.trials.length + contingencies.trials.length);
+  assert.deepEqual([earlier.covered, earlier.trials.length, earlier.paired, earlier.reviewed],
     [20 + newPairs * 2, 21 + round.trials.length, 10 + newPairs, 1 + round.reviews.length]);
   const [a, b] = report.trials.filter(t => t.caseId === depot.caseId);
   assert.equal(a.outcomes[1].assessment, 'False fail');

@@ -44,6 +44,8 @@ TP0 checks only the decision. A TP0 pass on another kind of defect follows its s
 | [Room hold with no booking yet](#ws-extension) | READY · L1/L2 · £115 | nextStep | PASS | FAIL | FAIL | FAIL |
 | [Standby plan with a short changeover](#ws-overrun) | READY · C1/C2 · £88 | nextStep | PASS | FAIL | FAIL | FAIL |
 
+The original worksheet and key below remain frozen. The later [contingency cases](workshop-contingencies.md) have their own [worksheet](workshop-contingency-review.md) and provisional references.
+
 ## Independent review key
 
 Use this key **after** recording the [independent worksheet](workshop-review-inputs.md) scores. Match each reply to the exact text in the case below. Each case ID links to the proposed reference and its revision prefix. The full revision is available from `proposeOracle(item)` in [workshop-oracle.mjs](../examples/agentic-testing-methods/workshop-oracle.mjs).

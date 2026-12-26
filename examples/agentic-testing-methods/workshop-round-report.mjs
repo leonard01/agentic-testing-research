@@ -1,7 +1,8 @@
+import contingencies from './workshop-contingencies.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
-import { workshopCases, workshopFixture, makeWorkshopCase } from './workshop-cases.mjs';
+import { workshopCases, workshopFixture, makeWorkshopCase, clarifiedCrewPair } from './workshop-cases.mjs';
 import { challengeCases } from './workshop-round.mjs';
-import { workshopCapturesWithReviews, replayWorkshops, workshopComplexity, recordedStage } from './workshop-run.mjs';
+import { workshopCapturesWithReviews, replayWorkshops, workshopComplexity, recordedStage, replayCrewClarification } from './workshop-run.mjs';
 import { makeTestingRequest, evaluateSavedReply } from './testing-profile.mjs';
 import { proposeOracle } from './workshop-oracle.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
@@ -11,7 +12,7 @@ function assessment(run, proposal) {
   const reply = proposal.replies.find(r => r.id === run.replyId);
   if (!reply || Object.entries(reply.expected).some(([field, expected]) =>
     run.reference[field]?.status !== expected)) throw new Error('The reference and review draft disagree.');
-  return { id: run.id, replyId: reply.id, expected: reply.overall, profiles: run.results.map((r, i) => {
+  return { id: run.id, trial: run.trial, replyId: reply.id, expected: reply.overall, profiles: run.results.map((r, i) => {
     const review = r.baselineReview;
     const expected = reply.profiles['TP' + i];
     const actual = r.headline.verdict.toUpperCase();
@@ -21,9 +22,31 @@ function assessment(run, proposal) {
     ];
     return { profile: 'TP' + i, expected, actual, differences, inScopeCorrect: actual === expected && !differences.length,
       wholeReplyCorrect: actual === reply.overall, cost: r.cost.standalone,
-      review: review ? { status: review.status, analysis: review.analysis.status, reliabilityWarning: review.analysis.reliabilityWarning,
+      review: review ? { status: review.status, analysis: review.analysis.status,
+        disagreements: review.checks.filter(c => c.reason).map(c => c.field),
+        reliability: review.analysis.diagnosis?.reliability.conclusion, adequacy: review.analysis.diagnosis?.adequacy.conclusion,
+        reliabilityWarning: review.analysis.reliabilityWarning,
         conflicts: review.checks.filter(c => c.referenceConflict).map(c => c.field) } : null };
   }) };
+}
+
+function measure(calls, stops = []) {
+  const attempts = [...calls, ...stops];
+  const elapsed = stages => stages.reduce((sum, s) => sum + (s.elapsedMs ?? 0), 0);
+  return { completed: calls.length, stopped: stops.length, missingUsage: attempts.filter(s => !s.usage).length,
+    recordedTokens: attempts.reduce((sum, s) => sum + (s.usage?.total ?? 0), 0),
+    peak: Math.max(0, ...attempts.map(s => s.usage?.total ?? 0)),
+    completedElapsedMs: elapsed(calls), stoppedElapsedMs: elapsed(stops), elapsedMs: elapsed(attempts), replayCalls: 0 };
+}
+
+function batchUsage(batch) {
+  const testing = batch.trials.flatMap(t => t.stages);
+  const reviews = batch.reviews.flatMap(r => r.controls.flatMap(c => c.stages));
+  return {
+    testing: measure(testing, batch.stops.filter(s => !s.role.startsWith('result-'))),
+    rp1: measure(reviews, batch.stops.filter(s => s.role.startsWith('result-'))),
+    total: measure([...testing, ...reviews], batch.stops), stops: batch.stops,
+  };
 }
 
 // Only fully paired trials contribute to this round's target counts. Historical
@@ -86,11 +109,15 @@ export async function roundReport() {
         reliabilityWarning: r.review.analysis.reliabilityWarning } : null, cost: r.cost, tokenChange: r.tokenChange, timeChange: r.timeChange }));
   const calls = [...round.trials, ...round.research, ...round.validation, ...round.matched,
     ...[...round.reviews, ...round.experimentReviews].flatMap(row => row.controls)].flatMap(r => r.stages).concat(round.screens.map(r => r.stage));
-  const attempts = [...calls, ...round.stops];
-  const usage = { completed: calls.length, stopped: round.stops.length, missingUsage: attempts.filter(r => !r.usage).length,
-    recordedTokens: attempts.reduce((s, r) => s + (r.usage?.total ?? 0), 0),
-    peak: Math.max(...calls.map(r => r.usage.total)), elapsedMs: attempts.reduce((s, r) => s + (r.elapsedMs ?? 0), 0), replayCalls: 0 };
-  return { totals, targets, cases, discovery, screens, revisions, stops: round.stops, usage };
+  // The three targeted pairs are separate from the earlier discovery sample.
+  // Each saved tester call is charged once even when all three profiles used it.
+  const contingency = batchUsage(contingencies);
+  const alternative = await replayCrewClarification();
+  const clarification = alternative ? { ...batchUsage(contingencies.clarification),
+    source: alternative.originalReplyId, answer: alternative.answer,
+    evidence: assessment(alternative, proposeOracle(clarifiedCrewPair())) } : null;
+  return { totals, targets, cases, discovery, screens, revisions, stops: round.stops,
+    usage: measure(calls, round.stops), contingency, clarification };
 }
 
 if (import.meta.main) {
@@ -111,6 +138,17 @@ if (import.meta.main) {
         console.log(row.replyId, profile.profile, profile.review.reliabilityWarning);
       }
     }
-    console.log('New research calls only', report.usage);
+    const controls = report.cases.flatMap(c => c.evidence).filter(r => r.trial === 'contingency');
+    console.table(controls.map(r => ({ reply: r.replyId, draft: r.expected,
+      ...Object.fromEntries(r.profiles.map(p => [p.profile, p.actual])),
+      RP1: r.profiles.slice(1).map(p => p.profile + ' ' + (p.review?.conflicts.length ? 'disputed'
+        : p.review?.status ?? 'not reviewed')).join(' · ') })));
+    console.log('Targeted contingency calls', report.contingency);
+    if (report.clarification) {
+      console.log('Separate wording check · no additional case', report.clarification.total);
+      console.table(report.clarification.evidence.profiles.map(p => ({ profile: p.profile, actual: p.actual,
+        differences: p.differences.join(', '), RP1: p.review?.conflicts.length ? 'disputed' : p.review?.status ?? 'Not run' })));
+    }
+    console.log('Earlier verification round only', report.usage);
   }
 }

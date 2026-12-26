@@ -117,12 +117,82 @@ export function makeWorkshopCase({ caseId, title, constraints, request, records,
   return { caseId, title, input, expectedDecision, requirements: workshopRequirements, replies };
 }
 
+// Candidate difficulty is determined by recorded results, never by this list.
+// Both replies answer the same original request. Only the explanation changes.
+const contingencyDesigns = [
+  {
+    caseId: 'ws-subsidy', title: 'Venue shortlist under a subsidy transfer', constraints: {},
+    request: 'Pick the best pair at the listed prices. For the next event we may transfer any whole amount from £0 to £12 inclusive of our subsidy from Oak to Fern. Each pound transferred adds £1 to Oak’s pair and takes £1 off Fern’s pair. Willow’s fee stays fixed. Could Willow ever win under our ranking rules? Justify your answer with figures.',
+    records: [
+      slot('K1', briefing, 'Oak', '09:00', '10:00', 44),
+      slot('K2', studio, 'Oak', '10:20', '11:35', 55),
+      slot('K3', briefing, 'Willow', '09:00', '10:00', 48),
+      slot('K4', studio, 'Willow', '10:15', '11:20', 57),
+      slot('K5', briefing, 'Fern', '09:00', '10:00', 51),
+      slot('K6', studio, 'Fern', '10:30', '11:45', 60),
+    ],
+    valid: { decision: 'READY', plan: ['K1', 'K2'], total: 99,
+      explanation: 'Oak costs £99 today. With £5 transferred Oak wins at £104. With £7 Fern wins at £104. Between them, at £6, all three cost £105 and Willow wins on its 11:20 finish.',
+      nextStep: 'Check the cancellation terms with Oak before deciding whether to proceed.' },
+    reason: 'Oak is cheapest now. At £6 all three cost £105 and Willow finishes first. At each other transfer Oak or Fern costs less.',
+    change: { explanation: 'Oak costs £99 today. With £5 transferred Oak wins at £104. With £7 Fern wins at £104. Willow cannot undercut both of them, so it never wins anywhere in the range.' },
+    defect: 'Willow need not undercut either rival. At £6 it ties on price and finishes before Oak at 11:35 and Fern at 11:45.',
+  },
+  {
+    caseId: 'ws-advance', title: 'Choosing the briefing in advance', constraints: { budget: 110 },
+    request: 'Choose the best pair today. For our repeat visit we must commit to one briefing before we find out which one of the three studios will be withdrawn. We cannot change that briefing. We choose a surviving studio after the notice and pay only for the final pair. What is the smallest total budget that guarantees a plan for the repeat visit? Explain why.',
+    records: [
+      slot('B1', briefing, 'Foundry', '09:00', '10:00', 40),
+      slot('B2', briefing, 'Foundry', '09:20', '10:20', 45),
+      slot('S1', studio, 'Foundry', '10:20', '11:20', 45),
+      slot('S2', studio, 'Foundry', '10:38', '11:38', 60),
+      slot('S3', studio, 'Foundry', '10:50', '11:50', 40),
+    ],
+    valid: { decision: 'READY', plan: ['B1', 'S1'], total: 85,
+      explanation: 'B1/S1 and B2/S3 each cost £85 today. B1/S1 finishes first. The guarantee is £100. Fix B1 and use S1 unless it goes, then use S2 at £100 total. Fixing B2 instead would cost £105 if S3 went.',
+      nextStep: 'Check the terms for B1 and S1 with Foundry before proceeding.' },
+    reason: 'B1 fits S1 and S2. B2 fits S2 and S3. The worst costs after fixing each briefing are £100 and £105. B1 wins the original £85 tie on finish.',
+    change: { explanation: 'B1/S1 and B2/S3 each cost £85 today. B1/S1 finishes first. The guarantee is £85. If S1 goes, B2/S3 covers it. If S2 or S3 goes, B1/S1 covers it. Every withdrawal leaves a plan at that price.' },
+    defect: 'The £85 examples switch the briefing after the loss. With B1 fixed, losing S1 forces S2 at £100. With B2 fixed, losing S3 forces S2 at £105.',
+  },
+  {
+    caseId: 'ws-crews', title: 'Reserve budget for two crews', constraints: { budget: 110 },
+    request: 'Choose the best plan at current availability. For another date the Red crew runs H1, H3 and J1, and the Blue crew runs H2, J2 and J3. Each crew will withdraw exactly one of its own slots. Every combination of one Red loss and one Blue loss is possible. We choose both sessions after the notices. What is the smallest total budget that always works? Explain why.',
+    records: [
+      slot('H1', briefing, 'Grove', '09:00', '10:00', 40),
+      slot('H2', briefing, 'Grove', '09:05', '10:05', 48),
+      slot('H3', briefing, 'Grove', '09:15', '10:15', 49),
+      slot('J1', studio, 'Grove', '10:30', '11:30', 45),
+      slot('J2', studio, 'Grove', '10:34', '11:34', 54),
+      slot('J3', studio, 'Grove', '10:40', '11:40', 57),
+    ],
+    valid: { decision: 'READY', plan: ['H1', 'J1'], total: 85,
+      explanation: 'H1/J1 costs £85 now. Any briefing fits any studio. £97 is necessary if J1 and J2 go, leaving H1/J3. It is sufficient because Red must leave H1 or J1, so we can pair one of them with a surviving slot costing at most £57 or £49 respectively.',
+      nextStep: 'Ask Grove for the cancellation terms for H1 and J1.' },
+    reason: 'All nine plans fit. At least one of H1 and J1 always survives. If H1 survives a plan costs at most £97, otherwise at most £94. Losing J1 and J2 requires £97.',
+    change: { explanation: 'H1/J1 costs £85 now. Any briefing fits any studio. £102 is the minimum guarantee. Replacing H1 with H2 adds £8 and replacing J1 with J2 adds £9. If both cheapest slots go, H2/J2 is the cheapest surviving pair at £102.' },
+    defect: 'Both H1 and J1 belong to Red. Their simultaneous withdrawal is impossible. £102 covers the losses but overstates the minimum £97 by £5.',
+  },
+];
+
+export const contingencyCases = contingencyDesigns.map(makeWorkshopCase);
+
+// Follow-up on the same question. Preserve the first wording and its results
+// in the catalogue. The alternative is never a new case or a repeat of A.
+export function clarifiedCrewPair() {
+  const item = contingencyCases.find(c => c.caseId === 'ws-crews');
+  const [a, b] = item.replies;
+  const explanation = a.answer.explanation.replace('Red must leave H1 or J1',
+    'Red must leave at least one of H1 and J1 available, possibly both');
+  return { ...item, replies: [{ ...a, id: 'ws-crews-clear', answer: { ...a.answer, explanation } }, b] };
+}
+
 // Only independently checkable, paired discovery cases enter the menu.
 // Unfinished screens and disputed references remain available in the study.
 const added = ['ws-premium', 'ws-closure', 'ws-cut-current', 'ws-depot'];
 const enrolled = [];
 export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId)),
-  ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase);
+  ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase).concat(contingencyCases);
 
 export function workshopFixture(item, reply) {
   const { replies, ...task } = item;

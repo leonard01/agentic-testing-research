@@ -187,7 +187,9 @@ test('only distinct complete menu pairs count toward the target', async () => {
   const ids = workshopCases.map(c => c.caseId);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(Object.values(summary.totals).reduce((a, b) => a + b, 0), ids.length);
-  assert.equal(summary.totals['C5+'], 2);
+  const originalLowerBounds = summary.cases.filter(c => c.published && c.group === 'lower-bound'
+    && c.evidence.every(r => r.trial !== 'contingency'));
+  assert.deepEqual(originalLowerBounds.map(c => c.caseId).sort(), ['ws-cut-current', 'ws-premium']);
   assert.equal(summary.targets[0].reviewedPairs, 3);
   assert.equal(summary.usage.replayCalls, 0);
   const complete = new Set();
