@@ -51,6 +51,18 @@ The **RP1 · Test Results Review Agent** checks how reliably the testing profile
 
 **The follow-on research project will implement [batch-only results review](ROADMAP.md#batch-review-in-the-follow-on-research-project).** In real-world use, the separate review agents will run only after a batch of tests completes. An individual test will still execute its full testing profile, including TP2’s internal review or TP3’s reconciliation when needed.
 
+### Multiple configurations at one level
+
+In the [research plan](ROADMAP.md#testing-profile-configurations), the number gives the maximum testing roles and the letter identifies their arrangement. Earlier TP1–TP3 and PF records keep their original IDs. A new prompt, model or activation policy is recorded separately.
+
+| [TP4 configuration](https://github.com/leonard01/agentic-testing-research/issues/36) | Independent work before adjudication | Research question |
+| --- | --- | --- |
+| **TP4a** | Two testers and a solver who cannot see the reply | Does solving the task independently reveal a shared error? |
+| **TP4b** | Three testers who each see the reply but work independently | Does a third assessment of the reply help more? |
+| **TP4c** | One tester, one blind solver and one assessor of test adequacy | Could a defective reply pass all the prescribed checks? |
+
+TP4a is the first Workshop pilot. TP4b is the planned comparison and TP4c is a later candidate. Each includes an adjudicator as its fourth role. Compare TP4a and TP4b on identical evidence with all four roles active before varying when a challenge runs. Four roles can consume very different budgets. Measure both correctness and cost, and check whether a simpler workflow such as TP3b can do as well.
+
 ### Verification baseline for each agent under test
 
 Run `npm run verification:baseline` for the saved comparisons. Add `-- --json` for individual trial IDs, revisions, field errors, separate RP1 findings and missing replies. The report replays the bundled live evidence offline. In the UI, expand **Saved verification baseline** under **Case history** to open individual trials.
@@ -84,9 +96,11 @@ The bundled live findings show TP1 and TP2 catching an unrelated-purchase clarif
 | **C3** | TP2 and up. TP0 and TP1 have known issues. |
 | **C4** | TP3 and up. TP0 through TP2 have known issues. |
 
-The same rule continues with future profiles. A higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while TP3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
+In the current menu, a higher-profile regression produces **Mixed results** when a lower profile has no known issue. If all current profiles have issues, the UI shows **C5 or higher** while TP3 is the highest available profile. A new issue triggers a [review of the existing profile](docs/case-complexity.md#before-adding-complexity). The group alone cannot establish which architecture is necessary.
 
 In **Run tests**, select Classification, then choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
+
+The [planned grouping rules](docs/case-complexity.md#comparing-configurations) keep the variant visible when only one arrangement works. The [display ceiling](docs/case-complexity.md#display-ceiling) can grow with the number of active TP levels, for example **C5+** with six levels or **C7+** with ten. TP4a, TP4b and TP4c count as one level. Grouping harder cases together preserves each case’s exact supporting evidence and minimum configuration when known.
 
 ## Research priorities
 
@@ -95,7 +109,7 @@ In **Run tests**, select Classification, then choose a complexity level, a testi
 The following studies are planned. The [roadmap](ROADMAP.md#work-and-dependencies) tracks their dependencies and scope.
 
 - **Creation Profiles (CP).** [Compare human, deterministic, agent and hybrid test creation](https://github.com/leonard01/agentic-testing-research/issues/37). A separate agent reconstructs acceptance criteria and requirements from executable tests without seeing the originals. Compare its reconstruction with both approved sources to find missing checks, misinterpretations and scope creep. If a customer can identify an order by either receipt number or delivery day, insisting on a receipt number alone could reject a valid answer. Explore edge cases freely within the test environment. Only approved requirements and their demonstrated consequences can justify a failure.
-- **Agreement and test adequacy.** [Challenge cases where every tester agrees](https://github.com/leonard01/agentic-testing-research/issues/35) despite a missed obligation. The [TP4 research candidate](https://github.com/leonard01/agentic-testing-research/issues/36) adds an independent evidence challenge and adjudication. Compare it with simpler checks before deciding whether the extra work helps.
+- **Agreement and test adequacy.** [Challenge cases where every tester agrees](https://github.com/leonard01/agentic-testing-research/issues/35) despite a missed obligation. The [TP4 study](https://github.com/leonard01/agentic-testing-research/issues/36) compares alternative roles with simpler checks before deciding whether the extra work helps.
 - **Oracle Profiles (OP).** [Change the reference twice](https://github.com/leonard01/agentic-testing-research/issues/32) on a small set of frozen results. Compare authored, independently checked and agent-assisted judgments. Report whether the same conclusions hold. Deeper oracle research belongs to a separate project.
 - **Human oversight.** [Make each test inspectable](https://github.com/leonard01/agentic-testing-research/issues/33) and [study which evidence people need](https://github.com/leonard01/agentic-testing-research/issues/34) to judge its adequacy. The owner resolves disputed scope and approves changes. Retain earlier versions so findings can be reproduced.
 

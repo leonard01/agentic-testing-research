@@ -2,7 +2,7 @@
 
 ## Choosing the next experiment
 
-A verification error on the immediately preceding profile makes the case a candidate for the next one. A TP2 error is enough to try TP3, regardless of TP1. Track what TP3 gets right and what it misses separately. If TP3 struggles, review the evidence and the scope for a general improvement before escalating to TP4. Apply the same reasoning to TP4 and later profiles. A correctly rejected defective reply is a verification success.
+A TP2 verification error can motivate a TP3 experiment even if TP1 succeeded. It cannot by itself establish that the case requires TP3. Check whether a general correction or a different arrangement at the same level covers the gap. A correctly rejected defective reply is a verification success.
 
 For each new agent under test, start with decisions that its capabilities make possible. Include some tests inspired by verified errors on earlier agents where the same reasoning is relevant. Give each new task its own reference, controls and observed results. See [Workshop case designs](workshop-case-design.md) for examples.
 
@@ -20,12 +20,47 @@ A case is **C1** when TP0 and every current higher profile have no known verific
 
 Issues across TP0 through TP3 currently appear as **C5 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
 
+## Comparing configurations
+
+These rules extend the observed menu groups for [multi-configuration research](../ROADMAP.md#testing-profile-configurations). Preserve the original menu snapshot. Report an evidence-supported minimum separately from the observed group and from the next experiment.
+
+**Count numeric levels once.** TP0 has no testing agents. TP4a, TP4b and TP4c share a four-role ceiling but use different arrangements. Each configuration needs its own evidence. A model, prompt, evaluator or policy revision is a separate versioned setting. Record actual activations and costs. Never treat an inactive challenger as having made a judgment.
+
+1. **Freeze the comparison set.** Record the applicable configurations at each level, versions, policy, evidence access, role limits, valid and defective controls, reference versions and criteria for adequate coverage and repeatability. Explain exclusions in advance. Future proposals do not count as available configurations.
+2. **Assess each configuration independently.** Require the same frozen cases and matched controls. Check every applicable obligation and the overall result. A correct final verdict can hide a wrong reason. A confirmed coverage gap can establish inadequacy for that scope even if every check that ran was correct. Keep incomplete attempts, disputed references and scoring defects separate from tester errors.
+3. **Determine the minimum.** A level qualifies when at least one configuration meets the agreed criteria across the whole case. Confirm it as the minimum only when every in-scope configuration at every lower level has demonstrated inadequacy. Never assemble a passing configuration from the best individual answers of several variants. A missing lower-level comparison leaves the minimum **Unconfirmed**. Record the lowest successful configuration observed so far.
+4. **Keep differences visible.** If one arrangement qualifies and another at that level demonstrably falls short, mark **Configuration-dependent** and name both. If a sibling is untested, label it untested. A verified regression above a successful lower level is **Mixed results**. Preserve the lower success and the specific higher regression. Retain the original versions on reassessment.
+
+For an established minimum at TP level *n*, the uncapped case group is **C(n + 1)**. A lower bound alone does not confirm an exact minimum. Examples below assume the agreed evidence requirements were met wherever an outcome is conclusive.
+
+| Evidence | Record before display grouping |
+| --- | --- |
+| All lower configurations inadequate. TP4a and TP4b both qualify. | C5 supported by both tested arrangements |
+| All lower configurations inadequate. TP4a qualifies and TP4b fails. | C5 · Configuration-dependent · TP4a |
+| All lower configurations inadequate. TP4b qualifies and TP4a fails. | C5 · Configuration-dependent · TP4b |
+| TP3 qualifies. TP4a regresses while TP4b qualifies. | Mixed results · Preserve the TP3 success and TP4a regression |
+| TP4a qualifies. An applicable TP3b comparison is missing. | Unconfirmed minimum · TP4a observed successful |
+| All tested arrangements through TP3 inadequate. No usable TP4 result. | C5 or higher if every in-scope lower arrangement was assessed. Exact minimum unknown |
+
+## Display ceiling
+
+Choose the top case group for the active set of numeric TP levels. The ceiling is a presentation setting shared by the menu, comparisons, reports and exports. Count TP0 once and each active numbered level once, regardless of its letters. Record the chosen ceiling with the suite or report so later changes do not alter historical views.
+
+| Example active levels | Example menu | Meaning of the last group |
+| --- | --- | --- |
+| Six levels, TP0–TP5 | C1, C2, C3, C4, **C5+** | Display C5 and harder cases together |
+| Ten levels, TP0–TP9 | C1 through C6, **C7+** | Display C7 and harder cases together |
+
+These examples illustrate configurable choices. Adding an arrangement does not raise the ceiling. When an exact level or a supported lower bound reaches the ceiling, group it under the top label. Retain any weaker lower bound as recorded. A case known only to be C5 or higher cannot be promoted to C7+ by changing the menu. Keep **Mixed results** and **Unconfirmed** visible.
+
+For example, TP5b as the confirmed minimum gives C6. A C5+ menu groups that case under C5+ and a C7+ menu shows C6. Both open the same TP5b evidence. Keep the uncapped value or lower bound, certainty, supporting and failing configurations, versions, denominators and evidence links available in details and machine-readable exports. Never use a capped label to select a testing profile automatically.
+
 ## Before adding complexity
 
 The UI records observed issues immediately. Treat a higher group as a reason to investigate. Before recommending a higher profile for a family, use this checkpoint.
 
 1. Inspect the exact reply, task, evidence and requirement. Check the reference independently. Separate a tester error from a scoring override, missing input or failed execution. Fix shared defects at their source and compare every affected profile with the same rule.
-2. Try one bounded revision at the existing level. Keep the roles and call ceiling fixed. State the general behaviour it addresses before editing. A fix must work when IDs, names, numbers, wording and record order change. Never use a fixture identifier, expected answer, exception list or distinctive phrase as a shortcut.
+2. Try one bounded revision at the existing level. Compare a different configuration separately if the arrangement itself may explain the error. Keep the roles and call ceiling fixed. State the general behaviour it addresses before editing. A fix must work when IDs, names, numbers, wording and record order change. Never use a fixture identifier, expected answer, exception list or distinctive phrase as a shortcut.
 3. Replay the original failures with valid and defective controls. Rerun any changed prompts. Check fresh examples from other families, report regressions, unresolved outcomes, tokens and maintenance, and retain both revisions. A single success is insufficient to close a confirmed issue.
 4. Stop after this pass and review the trade-off. Continue tuning only with a new general hypothesis and a bounded budget. If the next fix needs exceptions, exceeds the budget or causes a regression, reject it. Consider a more complex workflow only when repeatable material failures warrant it. If evidence is thin, gather evidence first.
 
@@ -55,4 +90,4 @@ The [workshop limits study](workshop-limits.md) records a C3 example on the acti
 - **C3** includes the local filing cutoff case. The saved evidence shows TP0 and TP1 errors and no known TP2 issue. The scripted refund example also has a scripted TP1 error.
 - **C4** includes the unknown weekday, signed amendment, replacement delivery and corrected support note under the current profile versions. In offline replay, changing only the scoring rule removes the last three errors from both simpler profiles. Their baseline issues remain visible while verification is pending.
 
-Run tests, Request results, the Review agent and exports use the same grouping rule. Open **Case complexity** for the per-profile issues and an evidence download.
+Run tests, Request results, the Review agent and exports use the same current grouping rule. Open **Case complexity** for the per-profile issues and an evidence download.

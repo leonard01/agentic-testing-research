@@ -78,8 +78,33 @@ Report distinct defects exposed and detected, duplicate or invalid cases, requir
 1. **Establish the value of one tester.** Replay the same saved responses through TP0 and TP1. Preserve the decision-only result and report unchecked parts separately. Compare a stronger deterministic check where feasible. Then measure what TP2's internal review and TP3's second blind assessment and conditional reconciliation add.
 2. **Challenge unanimous agreement.** In [fault testing · #35](https://github.com/leonard01/agentic-testing-research/issues/35), pair valid controls with swapped replies, irrelevant answers, contradictions and prohibited additions that pass narrow checks. Record assertion correctness, subject behaviour, test adequacy and any unsupported overall assurance separately. Vary access to the full contract independently of the number of agents. Distinguish a stage that never ran from a judgment that was wrong.
 3. **Evaluate TP4 as a candidate.** Use the [Workshop insurance controls](docs/workshop-case-design.md#first-tp4-experiment) to compare unchanged TP3, a bounded three-role improvement and an independent solver followed by adjudication. The solver sees the task and records before seeing the answer or tester findings. Keep two blind testers and a ceiling of four testing calls. Verify evidence, allow unresolved results and preserve the original judgments. Check the strongest practical deterministic control.
-4. **Test when to challenge.** [TP4 · #36](https://github.com/leonard01/agentic-testing-research/issues/36) compares challenge on every case, on predeclared risk or weak evidence, and on risk plus a seeded sample of other agreements. Compare corrections, regressions, abstentions, activation, latency and incremental cost on held-out families. The [Classification progression proposal](https://github.com/leonard01/agentic-testing-research/issues/30) calls for three independently confirmed failures across two families, each recurring in at least two of five fresh trials. Classification remains closed for this round. The Workshop controls are for development and do not establish adoption.
+4. **Compare arrangements before activation policies.** Follow the [configuration study](#testing-profile-configurations). After pairing TP4a and TP4b, hold one arrangement fixed and test Always, risk-based activation and risk plus a seeded sample of other agreements. Record triggers and the actual fallback. Define a new fallback before testing selective TP4c because it has only one reply tester. The [Classification progression proposal](https://github.com/leonard01/agentic-testing-research/issues/30) calls for three independently confirmed failures across two families, each recurring in at least two of five fresh trials. Workshop development examples cannot establish adoption.
 5. **Validate downstream review separately.** Compare the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) with [independently checked histories](https://github.com/leonard01/agentic-testing-research/issues/18). Include valid, flawed, disputed, incomplete and sampled unflagged results. Check whether the reviewer distinguishes a scoring defect from a tester mistake or an inadequate test. Evaluate reviewer misses, false alarms, attribution, human effort and cost before using recommendations to change a profile.
+
+### Testing profile configurations
+
+**The number sets the role ceiling. The letter identifies how those roles work together.** TP0 uses deterministic checks. TP4 permits up to four testing roles. A solver, an internal reviewer and an adjudicator each count when present. The subject, independent oracle and downstream RP are outside that count. Report actual activations, model calls, tokens and time separately.
+
+The table is a research catalogue. Existing TP1, TP2 and TP3 records retain their names and versions. Their arrangements correspond to the first option at each level. The alternatives illustrate experiments to run when a concrete verification gap warrants them.
+
+| Level | Configuration a | Configuration b | Configuration c |
+| --- | --- | --- | --- |
+| TP1 | Direct tester | Blind solver with deterministic comparison where feasible | — |
+| TP2 | Tester then internal reviewer | Two blind testers with deterministic aggregation and an unresolved outcome | Blind solver then tester |
+| TP3 | Two blind testers with reconciliation on disagreement | Tester and blind solver followed by adjudication | Tester, adversarial challenger and adjudicator |
+| TP4 | Two blind testers, independent solver and adjudicator | Three blind testers and adjudicator | Tester, independent solver, test adequacy assessor and adjudicator |
+
+Freeze the exact workflow, its revision, each role’s model and instructions, evidence access, scorer, activation policy, seed where relevant and resource limits. Record these independently. A prompt revision changes the version. A new arrangement changes the letter. Selecting a different trigger changes the policy. Preserve historical IDs and the naming scheme, especially for earlier TP4 labels that meant activation policies. Apply the same distinction between arrangement and activation to future RP experiments.
+
+#### Four-role study
+
+[Ticket #36](https://github.com/leonard01/agentic-testing-research/issues/36) separates three questions.
+
+1. **Does solving help more than another opinion?** Compare TP4a and TP4b with **Always** activation on the Workshop insurance controls and Advance. Share the two blind tester findings by call ID. The solver derives acceptable answers without seeing the reply. The third tester assesses the reply without seeing the other findings. Use separate adjudications and record decisive evidence even on unanimous cases.
+2. **Can a simpler arrangement do as well?** Compare TP3b with TP4a to isolate the value of the extra reply tester. Include a strong deterministic control. Run an equal-role comparison and a separate equal-budget comparison. Check whether new evidence actually changes the right verdict, how many valid judgments are overturned and what each configuration costs to maintain.
+3. **Could the test itself be inadequate?** Consider TP4c after the first comparison. Replace one TP4a tester with an assessor who compares the checks against the approved contract without seeing the reply or other judgments. Keep the tester, independent solver and adequacy assessment separate until adjudication. Report assertion validity, subject correctness and coverage independently. Compare equivalent contract access. The assessor can propose a missing requirement but cannot impose one.
+
+Use at most four testing calls per TP4 execution. Reuse a finding only when the inputs, role, version, permissions and trial match. Under Always, a paired TP4a/TP4b trial with two shared tester calls and two separate calls per configuration uses six unique testing calls. Standalone cost is four calls each. Preserve the shared IDs and charge actual usage once. Report subject and RP usage separately.
 
 ### Oracle sensitivity
 
@@ -116,9 +141,9 @@ Now change only the customer’s ability to recall the day, or ask for a unique 
 
 ## How to assign case complexity
 
-**Case complexity follows known verification issues.** At C1, PF0 and up have no known issues. At C2, PF1 and up have no known issues and PF0 has an issue. The same pattern applies at C3, C4 and later levels. Keep input settings as attributes of the case. [Case complexity rules](docs/case-complexity.md)
+The current menu groups observed verification issues. The [multi-configuration rules](docs/case-complexity.md#comparing-configurations) also track the lowest level supported by reliable evidence. A case verified only by TP4a can be configuration-dependent at the same level as a case verified only by TP4b. Keep both outcomes visible. A failure in one arrangement does not eliminate its siblings. A higher-level regression remains visible as **Mixed results**. Missing or disputed comparisons can leave the minimum **Unconfirmed**.
 
-Reserve **Unconfirmed** for cases without usable verification evidence. Keep **Mixed results** visible when a higher profile has an issue and a lower profile has none. Independent references, repeats and controls still inform research decisions about reliability and readiness.
+Keep the menu compact with a [configurable display ceiling](docs/case-complexity.md#display-ceiling) chosen for the active set of TP levels. For example, six levels might use **C5+** and ten might use **C7+**. Count each numeric level once. The ceiling groups results for display only. Keep the exact minimum when known, supporting configuration, versions, gaps and per-requirement evidence in the record.
 
 ## The decision after each experiment
 
@@ -137,11 +162,11 @@ Reserve **Unconfirmed** for cases without usable verification evidence. Keep **M
 
 There is no required pairing between agent number and profile number. Simulated Inventory Operations starts with the applicable existing testing and review profiles. A single agent can also motivate several new profiles if the evidence warrants them.
 
-Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. The first iterations take priority. Comparing alternative arrangements of a fixed number of testers and assessors can follow later.
+Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. Test a plausible alternative at the same role ceiling before escalating. Keep the comparison bounded by a specific hypothesis.
 
 ### What the comparison must show
 
-Use one matrix per agent version. Rows are case configurations and families. Columns are profile versions. Each cell opens the saved replies, requirements, references and underlying trials.
+Use one matrix per agent version. Rows are case configurations and families. Columns are versioned configurations grouped by numeric level. Show the activation policy and the actual roles used. Each cell opens the saved replies, requirements, references and underlying trials.
 
 - Separate subject success from verifier accuracy. Count a false pass when a profile accepts a response that violates a verified requirement, and a false fail when it rejects an acceptable response. Show both whole-reply and requirement results with denominators.
 - Show unchecked, unsupported, untested, uncertain and failed executions separately. Distinguish a confirmed correction from a new false alarm, a shared error or a right answer for the wrong reason.
@@ -266,7 +291,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | Change the reference twice on saved judgments. Preserve the original verdicts and hand deeper oracle questions to the separate project. |
 | [Shared scoring fixes](https://github.com/leonard01/agentic-testing-research/issues/21), [C3 and C4 evidence](https://github.com/leonard01/agentic-testing-research/issues/27) and [Classification closeout experiment](https://github.com/leonard01/agentic-testing-research/issues/30) | Retain paired controls and distinguish shared scoring defects from independent tester errors. |
-| [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 evidence challenge](https://github.com/leonard01/agentic-testing-research/issues/36) | Measure shared blind spots and whether an extra role can correct them at acceptable cost. |
+| [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 configurations](https://github.com/leonard01/agentic-testing-research/issues/36) | Compare TP4a and TP4b on shared errors. Consider TP4c for test adequacy. Measure activation separately. |
 | [Inspectable test representations](https://github.com/leonard01/agentic-testing-research/issues/33) and [human assurance](https://github.com/leonard01/agentic-testing-research/issues/34) | Link plain-language explanations and executable logic to the original test. Investigate the minimum evidence people need to recognise both an adequate test and an unsafe conclusion. |
 | [Research reports](https://github.com/leonard01/agentic-testing-research/issues/19) and [profile costs](https://github.com/leonard01/agentic-testing-research/issues/28) | Design comparisons from saved runs with estimated and actual usage, corrections, regressions and links to the supporting evidence. |
 | [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Explore fictional investigations involving linked evidence, interacting policies and mandatory review. Keep this separate from the planned Inventory increment. |
