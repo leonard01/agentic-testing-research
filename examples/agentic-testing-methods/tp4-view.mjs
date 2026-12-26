@@ -3,6 +3,8 @@ const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '
 const num = value => Number.isFinite(value) ? value.toLocaleString('en-GB') : 'Unknown';
 const delta = value => Number.isFinite(value) ? (value > 0 ? '+' : '') + value + '%' : '—';
 const names = ['TP3', 'TP3 revision', 'TP4a'];
+const formats = { original: 'Original trials', 'bounded-findings-v1': 'Short findings and unique citations',
+  'bounded-findings-v2': 'Short findings with complete structured quotes' };
 const stageNames = { tester: 'First tester', independent: 'Blind tester', reconciler: 'Reconciler',
   solver: 'Independent solver', adjudicator: 'Adjudicator' };
 
@@ -13,7 +15,7 @@ function findings(result) {
       '<li><b>' + escape(f?.field) + ' · ' + escape(f?.status ?? f?.verdict) + '</b> ' +
       escape(f?.reason ?? f?.rationale) + '</li>').join('') : '';
     return '<details><summary>' + stageNames[stage.role] + (stage.reused ? ' · shared with TP3' : '') +
-      ' · ' + num(stage.usage?.total) + ' tokens</summary>' +
+      ' · ' + (stage.usage ? num(stage.usage.total) + ' tokens' : 'usage unavailable') + '</summary>' +
       (notes ? '<ul>' + notes + '</ul>' : '<p>' + escape(stage.stop) + '</p>') +
       '<details><summary>Call input and response</summary><pre>' +
       escape(JSON.stringify({ input: stage.input, answer: stage.answer, stop: stage.stop, usage: stage.usage }, null, 2)) +
@@ -22,6 +24,10 @@ function findings(result) {
 }
 
 function trial(run) {
+  const prior = run.historicalTP3;
+  const history = prior
+    ? 'Earlier TP3 · ' + escape(prior.assessment) + ' · ' + escape(prior.source)
+    : 'Historical control · No recorded TP3 false pass or false fail. Replay only.';
   const lines = run.results.map((row, i) => {
     const cost = row.cost.standalone;
     const issue = row.problem ?? (row.errors.length ? 'Check ' + row.errors.join(', ') : '');
@@ -36,17 +42,39 @@ function trial(run) {
   const details = run.results.map((row, i) => '<details><summary>' + names[i] + ' · evidence by role</summary>' +
     '<p>' + row.checks.map(c => escape(c.label) + ' ' + escape(c.verdict.status)).join(' · ') + '</p>' +
     findings(row) + '</details>').join('');
-  return '<article><div class="tag">' + escape(run.replyId) + ' · Trial ' + run.trial + ' · Draft reference ' +
-    escape(run.expected) + '</div><h2>' + escape(run.title) + '</h2><p>' + escape(run.reply.explanation) +
+  return '<article><div class="tag">' + escape(run.replyId) + ' · Trial ' + run.trial + ' · Timeout ' +
+    run.timeoutMs / 1000 + 's · Draft reference ' +
+    escape(run.expected) + '</div><h2>' + escape(run.title) + '</h2><p class="muted">' + history + '</p><p>' + escape(run.reply.explanation) +
     '</p><details><summary>Reference and full reply</summary><p>' + escape(run.reference) + '</p><pre>' +
     escape(JSON.stringify(run.reply, null, 2)) + '</pre></details><div class="scroll"><table><thead><tr>' +
     '<th>Profile</th><th>Test result</th><th>Verification</th><th>Calls</th><th>Tokens</th><th>Token change</th><th>Time change</th>' +
     '</tr></thead><tbody>' + lines + '</tbody></table></div><p class="muted">Actual usage across all three profiles · ' +
     num(run.actual.calls) + (run.actual.calls === 1 ? ' call' : ' calls') + ' · ' +
-    num(run.actual.tokens) + ' tokens</p>' + details + '</article>';
+    (run.actual.tokens === null ? 'usage incomplete' : num(run.actual.tokens) + ' tokens') + '</p>' + details + '</article>';
+}
+
+function group(runs) {
+  const accepted = runs.filter(r => r.results[0].stages.length > 1).length;
+  const rows = names.map((name, i) => {
+    const results = runs.map(r => r.results[i]);
+    const finished = results.filter(r => !r.headline.cannotComplete);
+    const count = label => finished.filter(r => r.headline.assessment === label).length;
+    return '<tr><th scope="row">' + name + '</th><td>' + finished.length + '/' + runs.length +
+      '</td><td>' + count('Matches reviewed outcome') + '</td><td>' + count('False pass') +
+      '</td><td>' + count('False fail') + '</td><td>' + (runs.length - finished.length) + '</td></tr>';
+  }).join('');
+  return '<h2>' + escape(runs[0].title) + ' · ' + escape(formats[runs[0].contract]) + '</h2>' +
+    '<p>Shared first tester produced usable findings on <b>' + accepted + '/' + runs.length +
+    '</b> attempts. These cover ' + new Set(runs.map(r => r.replyId)).size + ' distinct replies.</p>' +
+    '<div class="scroll"><table><thead><tr><th>Profile</th><th>Completed</th><th>Matches draft</th>' +
+    '<th>False pass</th><th>False fail</th><th>Unresolved</th></tr></thead><tbody>' + rows +
+    '</tbody></table></div>' + runs.map(trial).join('');
 }
 
 export function tp4Page({ runs }) {
+  const order = Object.keys(formats);
+  const groups = Object.values(Object.groupBy(runs, r => r.contract + '/' + r.caseId))
+    .sort(([a], [b]) => order.indexOf(b.contract) - order.indexOf(a.contract));
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TP4 pilot · Workshop scheduling</title>
@@ -72,6 +100,7 @@ export function tp4Page({ runs }) {
     <p><b>Activation policy · Always</b> runs the solver whenever both tester outputs are usable.
     TP4b, the planned three-tester comparison, has no recorded trials here.</p>
     <p class="muted">Each profile includes the full cost of shared calls. Changes compare standalone tokens and summed call times with TP3 on the same reply.
-    A dash means a comparison is unavailable. Open a role to check the reasoning behind its verdict.</p>
-    ${runs.map(trial).join('')}</main></body></html>`;
+    A dash means a comparison is unavailable. Each table counts final verdicts, including repeated attempts.
+    Open a role to check its reasoning. A correct verdict can contain a mistaken calculation.</p>
+    ${groups.map(group).join('')}</main></body></html>`;
 }

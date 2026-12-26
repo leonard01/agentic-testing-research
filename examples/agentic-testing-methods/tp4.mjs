@@ -3,7 +3,7 @@ import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { assessPF3, makeIndependentRequest, pf3Cost, pf3Profile, runPF3 } from './pf3.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { elapsedTotal, percentChange } from './profile-timing.mjs';
-import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
+import { evaluatorV4, evaluateSavedReply, fieldText, makeTestingRequest } from './testing-profile.mjs';
 
 export const tp4Profile = {
   id: 'independent-solver-v1', label: 'TP4a · Independent solver and adjudication', calls: 4,
@@ -59,6 +59,25 @@ const evaluated = (fixture, stage) => evaluateSavedReply(fixture, stage?.usable 
 const usableTester = (fixture, stage) => evaluated(fixture, stage).checks.every(c => c.methods.agentOnly.status !== 'UNASSESSABLE');
 const shared = stage => stage.dispatched === 1 ? { ...stage, reused: true, dispatched: 0 } : stage;
 
+// Explain unusable citations without repairing or scoring an invalid finding.
+function invalidFinding(stage, fixture) {
+  const findings = stage.answer?.findings;
+  if (Array.isArray(findings)) {
+    for (const finding of findings) {
+      const ids = finding?.recordIds;
+      if (Array.isArray(ids) && new Set(ids).size !== ids.length) {
+        return stage.role + ' · duplicate citations in ' + finding.field;
+      }
+      const value = fixture.answer?.[finding?.field];
+      if (fixture.assessment?.structured && value !== undefined && typeof value !== 'string'
+          && finding.quote !== fieldText(value)) {
+        return stage.role + ' · incorrect structured quote in ' + finding.field;
+      }
+    }
+  }
+  return stage.role + ' · invalid finding or evidence';
+}
+
 function result(fixture, profile, stages, checks) {
   const { baseline } = evaluated(fixture, stages[0]);
   const headline = assessTestVerdict(baseline, checks, fixture.reference?.decision, false, true);
@@ -68,7 +87,7 @@ function result(fixture, profile, stages, checks) {
   const stopped = stages.find(s => !s.usable);
   const problem = !headline.cannotComplete ? null : stopped ? stopped.role + ' · ' + stopped.stop
     : checks.some(c => c.verdict.status === 'UNASSESSABLE')
-      ? stages.at(-1).role + ' · invalid finding or evidence' : 'Unresolved requirement';
+      ? invalidFinding(stages.at(-1), fixture) : 'Unresolved requirement';
   return { profile: { ...profile, evaluator: fixture.assessment?.evaluator ?? evaluatorV4 },
     stages, checks, headline, problem, errors, cost: pf3Cost(stages) };
 }

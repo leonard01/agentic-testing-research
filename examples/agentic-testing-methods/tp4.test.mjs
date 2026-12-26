@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
+import { replacementAudit } from './workshop-study.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
 import { compareTP4, runTP4, solverRequest, validSolution } from './tp4.mjs';
-import { runPilot, replayPilot } from './tp4-pilot.mjs';
+import { boundedContract, currentContract, extendedTimeoutMs, originalContract, pilotFixture, runPilot, replayPilot } from './tp4-pilot.mjs';
 import { recordedPilot } from './tp4-report.mjs';
 import { tp4Page } from './tp4-view.mjs';
 
@@ -125,19 +126,23 @@ test('pilot checkpoints the paired run and rejects changed identities, inputs, r
   const adapter = { run({ input }, options) {
     assert.equal(options.retries, 0);
     assert.equal(options.maxCompletions, 1);
+    assert.equal(options.timeoutMs, extendedTimeoutMs);
     const { answer, usage, stop } = scripted(input.reply ? 'tester' : 'solver', input);
     count++;
     return { dispatched: 1, entries: [{ answer, usage, stop }] };
   } };
   await assert.rejects(runPilot(adapter, [a.id, 'unknown']));
+  await assert.rejects(runPilot(adapter, [a.id], undefined, -1));
   assert.equal(count, 0);
-  const archive = await runPilot(adapter, [a.id], a => assert.equal(a.trials.length, 1));
+  const archive = await runPilot(adapter, [a.id], a => assert.equal(a.trials.length, 1), extendedTimeoutMs);
   for (const s of archive.trials[0].calls) s.elapsedMs = 20;
   const report = await replayPilot(archive);
   assert.equal(count, 5);
   assert.equal(report.replayCalls, 0);
   assert.equal(report.runs[0].actual.calls, count);
+  assert.equal(report.runs[0].timeoutMs, extendedTimeoutMs);
   for (const change of [
+    a => a.trials[0].contract = originalContract, a => a.trials[0].contract = 'wrong', a => a.trials[0].timeoutMs = -1,
     a => a.trials.push(a.trials[0]), a => a.settings.retries++, a => a.trials[0].revision += 'x',
     a => a.trials[0].configuration = 'TP4b', a => a.trials[0].activation = 'sample',
     a => a.trials[0].calls.reverse(), a => a.trials[0].calls[0].usage.total++,
@@ -148,6 +153,25 @@ test('pilot checkpoints the paired run and rejects changed identities, inputs, r
     change(modified);
     await assert.rejects(replayPilot(modified));
   }
+});
+
+test('reruns expose timeouts on their actual stage, with no verdict or invented token cost for the missing response', async () => {
+  const report = await recordedPilot();
+  const [first, second] = report.runs.filter(r => r.trial === 3 && r.caseId === 'ws-premium');
+  assert.equal(first.contract, boundedContract);
+  assert.equal(first.actual.tokens, null);
+  assert.ok(first.results.every(r => r.problem === 'tester · timeout' && r.headline.verdict === null));
+  assert.equal(second.results[0].problem, 'independent · timeout');
+  assert.equal(second.results[2].problem, 'independent · timeout');
+  assert.equal(second.results[2].stages.length, 2);
+  assert.equal(second.results[1].headline.verdict, 'Fail');
+  assert.equal(second.results[1].problem, null);
+  assert.equal(second.actual.tokens, null);
+  assert.equal(second.actual.calls, 4);
+  const page = tp4Page(report);
+  assert.match(page, /Short findings and unique citations/);
+  assert.match(page, /usage incomplete/);
+  assert.match(page, /duplicate citations in explanation/);
 });
 
 test('saved Advance controls preserve shared identities, the wrong rationale and the adjudicator’s evidence', async () => {
@@ -184,8 +208,24 @@ test('saved Advance controls preserve shared identities, the wrong rationale and
   assert.ok(!workshopCases.find(c => c.caseId === valid.caseId).replies[0].answer.explanation.includes('<script>'));
 });
 
-test('both fresh insurance trials stop at the shared tester without a TP3 or TP4 verdict', async () => {
+test('live TP4 admission requires an earlier TP3 whole-verdict miss for each reply before any call', async () => {
+  let calls = 0;
+  const adapter = { run() { calls++; } };
+  await assert.rejects(runPilot(adapter, [a.id, 'ws-advance-b']), /requires a recorded TP3 false pass or false fail/);
+  assert.equal(calls, 0);
   const { runs } = await recordedPilot();
+  for (const r of runs) {
+    if (r.caseId === 'ws-advance') assert.equal(r.historicalTP3, null);
+    else {
+      assert.equal(r.historicalTP3.source, 'capture-' + r.replyId + '-discovery');
+      assert.equal(r.historicalTP3.assessment, r.replyId === a.id ? 'False fail' : 'False pass');
+      assert.deepEqual(r.historicalTP3.fields, ['explanation']);
+    }
+  }
+});
+
+test('the original insurance trials stop at the shared tester without a TP3 or TP4 verdict', async () => {
+  const runs = (await recordedPilot()).runs.filter(r => r.contract === originalContract);
   const incomplete = runs.filter(r => r.caseId === 'ws-premium');
   assert.equal(incomplete.length, 4);
   for (const run of incomplete) {
@@ -195,10 +235,94 @@ test('both fresh insurance trials stop at the shared tester without a TP3 or TP4
     const [first] = run.results[0].stages;
     if (run.replyId === a.id) assert.equal(first.stop, 'invalid-json');
     else {
+      assert.ok(run.results.every(r => r.problem === 'tester · duplicate citations in explanation'));
       const ids = first.answer.findings.find(f => f.field === 'explanation').recordIds;
       assert.ok(new Set(ids).size < ids.length);
     }
   }
   assert.equal(runs.reduce((n, r) => n + r.actual.tokens, 0), 115104);
   assert.equal(runs.reduce((n, r) => n + r.actual.calls, 0), 14);
+});
+
+test('bounded findings preserve the rubric, solver and strict validation across domains', async () => {
+  for (const fixture of [a, b, classify]) {
+    const original = makeTestingRequest(fixture);
+    const updated = pilotFixture(fixture, currentContract);
+    const request = makeTestingRequest(updated);
+    assert.deepEqual({ ...request, instructions: original.instructions }, original);
+    assert.ok(request.instructions.startsWith(original.instructions));
+    assert.match(request.instructions, /ONCE per finding/);
+    assert.match(request.instructions, /entire compact JSON value/);
+    assert.deepEqual(solverRequest(updated), solverRequest(fixture));
+    assert.deepEqual(makeTestingRequest(fixture), original);
+    assert.throws(() => pilotFixture(fixture, 'unknown'));
+    const id = fixture.input.records[0].id;
+    for (const recordIds of [[id], [id, id], ['unknown-id']]) {
+      const trial = await compareTP4(updated, (role, input) => {
+        const stage = scripted(role, input);
+        if (role === 'tester') stage.answer.findings[0].recordIds = recordIds;
+        return stage;
+      });
+      const valid = recordIds.length === 1 && recordIds[0] === id;
+      assert.equal(trial.actual.calls, valid ? 5 : 1);
+      assert.ok(trial.results.every(r => r.headline.cannotComplete === !valid));
+    }
+  }
+});
+
+test('a short array excerpt still stops the blind path and never becomes evidence for the solver', async () => {
+  const { runs } = await recordedPilot();
+  const stopped = runs.find(r => r.replyId === b.id && r.trial === 4);
+  const [base, revised, fourth] = stopped.results;
+  assert.equal(base.stages[1].answer.findings.find(r => r.field === 'plan').quote, 'J2');
+  assert.equal(fourth.stages.length, 2);
+  assert.equal(fourth.problem, 'independent · incorrect structured quote in plan');
+  assert.equal(fourth.headline.verdict, null);
+  assert.equal(revised.headline.verdict, 'Fail');
+  assert.deepEqual(revised.errors, []);
+});
+
+test('separate replacement audit refutes the solver’s £130 claim even though the adjudicator got the verdict right', async () => {
+  const { runs } = await recordedPilot();
+  const prior = runs.find(r => r.replyId === a.id && r.trial === 4);
+  const fourth = prior.results[2];
+  const reasoning = fourth.stages[2].answer.evidence.find(e => e.field === 'explanation');
+  assert.match(reasoning.reason, /130 pounds/);
+  assert.match(reasoning.reason, /J2, J7, and J12/);
+  const audit = replacementAudit().find(c => c.caseId === prior.caseId);
+  assert.equal(audit.scenarios.length, 64);
+  assert.equal(audit.ceiling, 128);
+  assert.equal(audit.scenarios.find(s => s.lost.join('/') === 'J2/J7/J12').cost, 124);
+  assert.deepEqual(audit.binding.map(s => s.lost), [['J2', 'J8', 'J12']]);
+  assert.equal(fourth.headline.verdict, 'Pass');
+  assert.deepEqual(fourth.errors, []);
+  for (const run of runs.filter(r => r.trial === 5)) {
+    assert.equal(run.timeoutMs, extendedTimeoutMs);
+    assert.ok(run.results.every(r => !r.problem && r.headline.verdict.toUpperCase() === run.expected && !r.errors.length));
+    assert.equal(run.actual.calls, 5);
+  }
+});
+
+test('insurance reruns pair TP3 and TP4a on identical assessments, preserving failures and distinct revisions', async () => {
+  const report = await recordedPilot();
+  const reruns = report.runs.filter(r => r.contract !== originalContract);
+  assert.equal(reruns.length, 8);
+  assert.equal(new Set(reruns.map(r => r.replyId)).size, 2);
+  assert.equal(reruns.filter(r => r.results[0].stages.length > 1).length, 7);
+  const paired = reruns.filter(r => !r.results[2].problem);
+  assert.deepEqual(paired.map(r => [r.trial, r.replyId]), [[4, a.id], [5, a.id], [5, b.id], [6, a.id], [6, b.id]]);
+  for (const { results: [base, , fourth], expected } of paired) {
+    assert.deepEqual(base.stages.slice(0, 2).map(s => s.id), fourth.stages.slice(0, 2).map(s => s.id));
+    for (const row of [base, fourth]) {
+      assert.equal(row.headline.verdict.toUpperCase(), expected);
+      assert.deepEqual(row.errors, []);
+    }
+  }
+  const totals = i => paired.reduce((sum, r) => sum + r.results[i].cost.standalone.tokens, 0);
+  assert.deepEqual([totals(0), totals(2)], [111915, 208711]);
+  const latest = reruns.find(r => r.replyId === a.id && r.contract === currentContract);
+  assert.equal(latest.results[0].checks.find(r => r.field === 'explanation').disagreement, true);
+  assert.equal(latest.results[1].problem, 'independent · invalid-json');
+  assert.equal(latest.results[2].stages[3].role, 'adjudicator');
+  assert.equal(reruns.reduce((sum, r) => sum + r.actual.calls, 0), 34);
 });

@@ -2,7 +2,11 @@
 
 ## Choosing the next experiment
 
-A verification error on the immediately preceding profile makes the case a candidate for the next one. A TP2 error is enough to try TP3, regardless of TP1. Track what TP3 gets right and what it misses separately. If TP3 struggles, review the evidence and the scope for a general improvement before escalating to TP4. Apply the same reasoning to TP4 and later profiles. A correctly rejected defective reply is a verification success.
+**Always start a new testing profile with the immediately preceding profile’s verified false passes and false fails.** Identify the exact saved reply, requirements, records, independent reference and prior trial. If there are no such failures, gather evidence on the existing profile first. A TP2 miss qualifies a reply for TP3 regardless of TP1. Every TP4 arrangement starts from TP3 failures.
+
+A case label alone, a correctly rejected defective reply, a reasoning error inside a correct overall verdict, a timeout or a disputed reference cannot qualify a new challenge. Keep matched controls and execution diagnostics separate. Test general same-level improvements before adding complexity.
+
+Keep historical eligibility and a current correction distinct. A historical failure can be replayed for regression testing. Credit the next profile with a correction only if the paired predecessor got the same reply wrong and the next profile got it right. Count repeated observations separately from distinct replies and families.
 
 For each new agent under test, start with decisions that its capabilities make possible. Include some tests inspired by verified errors on earlier agents where the same reasoning is relevant. Give each new task its own reference, controls and observed results. See [Workshop case designs](workshop-case-design.md) for examples.
 
