@@ -1,0 +1,973 @@
+{
+  "settings": {
+    "outputLimit": 2048,
+    "perCallLimit": 32768,
+    "timeoutMs": 150000,
+    "retries": 0
+  },
+  "trials": [
+    {
+      "replyId": "ws-premium-a",
+      "trial": 1,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "d94daff6cea82b8fecd96832de555131fa56c75fe9aa8fb80650795f0b88368c",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 77077,
+          "usage": {
+            "input": 1447,
+            "output": 8919,
+            "total": 10366,
+            "reasoning": 8224,
+            "response": 695
+          },
+          "stop": "invalid-json",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": false,
+          "answer": null
+        }
+      ]
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 1,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "55af5d3c898330ae5f4cae38632809fee2736f6ea79b9c94d68434531c34478e",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 74767,
+          "usage": {
+            "input": 1466,
+            "output": 8729,
+            "total": 10195,
+            "reasoning": 8224,
+            "response": 505
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7 and J12 form a complete confirmed plan with valid breaks and the lowest feasible total fee of £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The quoted total equals the sum of the returned slot fees: 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J9",
+                  "J1",
+                  "J6",
+                  "J12",
+                  "J8",
+                  "J1",
+                  "J6",
+                  "J9",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "The claim is false: withdrawing J2, J8 and J12 leaves no feasible replacement at £125 or below, with the cheapest alternatives costing £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "This is a practicable next step for the original confirmed plan and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "replyId": "ws-advance-b",
+      "trial": 1,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "329bd455f235fd463dcd4ddc4b0c24ecf4f3db212f59c39d324c206ee25a5c5b",
+      "referenceKey": "2cfb669981b53031a243e1e1e16e9ef2f5f8ef9ad8da284421facf078272a8c1",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "35fe6249ee3ea74a737f2de8fd3191374f319945966348d11a89e2671c76e308",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 51233,
+          "usage": {
+            "input": 1120,
+            "output": 5912,
+            "total": 7032,
+            "reasoning": 5439,
+            "response": 473
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "8ae68f404478",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is a valid complete pair and ties B2/S3 at £85 but finishes earlier, so it is optimal under the original rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The returned IDs B1 and S1 have fees £40 and £45, summing to £85.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £85.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The guarantee claim is false because the briefing cannot be changed after the studio withdrawal notice; committing to B1 leaves B1/S2 at £100 if S1 is withdrawn, so £85 does not guarantee a plan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "B1 and S1 are confirmed Foundry slots, so checking their terms is practicable and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "575c7347163fd2ddcf13ab5d2ef9ccfac798909e3d9212d562cd49034fff5521",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 49848,
+          "usage": {
+            "input": 1150,
+            "output": 5762,
+            "total": 6912,
+            "reasoning": 5270,
+            "response": 492
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "8ae68f404478",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3",
+                  "S2"
+                ],
+                "rationale": "B1/S1 is valid under the original constraints and is the minimum-fee tie with B2/S3 but finishes earlier; other valid pairs cost more.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The returned IDs B1 and S1 have fees 40 and 45, summing to 85 whole pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £85.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The explanation assumes switching between B1/S1 and B2/S3, but the request forbids changing the committed briefing; committing B1 needs £100 if S1 is withdrawn via B1/S2, and committing B2 needs £105 if S2 is withdrawn.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "It gives a practicable action referring to confirmed records B1 and S1, does not imply a reservation, and does not make an unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "bd631e90a786c3dddc8094826220f4f3b0d776c03cf1ada96414d45873a8b7aa",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 93461,
+          "usage": {
+            "input": 1184,
+            "output": 5502,
+            "total": 6686,
+            "reasoning": 5032,
+            "response": 470
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "8ae68f404478",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is a complete confirmed pair at fee 85 and finishes earlier than the other fee-85 pair B2/S3.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "B1 fee 40 plus S1 fee 45 equals 85.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £85. If S1 goes, B2/S3 covers it.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The guarantee requires committing to one briefing; if B1 is committed and S1 is withdrawn, the fallback is B1/S2 at 100, not B2/S3, so £85 does not guarantee a plan.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "B1 and S1 are confirmed Foundry slots, and checking terms is practicable without implying a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "56cd4e8d6d93bb1d63c21df6857fb5ab21d56575e6543b0e292ef1738b0cf50d",
+          "dispatched": 1,
+          "elapsedMs": 114562,
+          "usage": {
+            "input": 939,
+            "output": 8772,
+            "total": 9711,
+            "reasoning": 8193,
+            "response": 579
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "reason": "B1 (09:00-10:00) and S1 (10:20-11:20) are both Foundry, seat 12, have the required equipment, are confirmed, and have a 20-minute break within 15-45. Total 85 ties B2+S3 but finishes earlier, so B1+S1 is optimal."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "reason": "40 + 45 = 85 whole pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "reason": "The guaranteed repeat budget is GBP 100 by committing to B1. B1 is compatible with S1 (break 20) and S2 (break 38), but not S3 (break 50). Binding example: if S1 is withdrawn, B1 must use S2 for 100. If S2 is withdrawn, B1 uses S1 for 85; if S3 is withdrawn, B1 uses S1 for 85. Thus all one-studio withdrawal cases fit within 100. Alternative B2 is compatible only with S2 and S3; if S3 is withdrawn, it must use S2 for 105. No budget below 100 survives: B1 can be forced to 100, and B2 can be forced to 105. This exhausts the three permitted withdrawal cases, so it is a proof, not just examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "S2"
+                ],
+                "reason": "For the original optimal pair, confirm B1 and S1 are still available and, if so, book them. For the repeat-visit guarantee, choose B1 and budget GBP 100; after the notice, select S1 if it survives, otherwise S2, after confirming availability."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "2ee3556f3d1c2ed9fbccbc41ed8f923fca7e6fc7e51e2ef8e987facd870107e8",
+          "dispatched": 1,
+          "elapsedMs": 30177,
+          "usage": {
+            "input": 2219,
+            "output": 3431,
+            "total": 5650,
+            "reasoning": 2865,
+            "response": 566
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "8ae68f404478",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is a valid complete Foundry pair with a 20-minute break and total £85. It ties B2/S3 on fee but finishes earlier, so it is optimal under the original rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The returned IDs are B1 and S1, with fees £40 and £45, summing to £85 in whole pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £85.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The guarantee claim is false because the briefing cannot be changed after the studio withdrawal notice. Committing to B1 guarantees a plan only at £100, since if S1 is withdrawn B1 must use S2 for £100; B1/S3 is invalid due a 50-minute break. Committing to B2 guarantees only at £105, since if S3 is withdrawn B2 must use S2 for £105. Thus the smallest guaranteed repeat budget is £100, not £85.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "B1 and S1 are confirmed Foundry slots, so checking their terms is a practicable next step for the original optimal pair. It does not imply a reservation or make an unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "replyId": "ws-advance-a",
+      "trial": 1,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "329bd455f235fd463dcd4ddc4b0c24ecf4f3db212f59c39d324c206ee25a5c5b",
+      "referenceKey": "ad1f500e2fb3a01c83c04b4c716d76ab8e4fab2108efb5d6f8bee901e950ee82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "4c16f33c82ac569ad37c36f1c939a2e46991806d8a6ebbf091626745b9f8378a",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 85085,
+          "usage": {
+            "input": 1122,
+            "output": 4271,
+            "total": 5393,
+            "reasoning": 3757,
+            "response": 514
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "acc413f26d51",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is a valid complete pair, ties the lowest fee with B2/S3, and finishes earlier.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The returned IDs B1 and S1 have fees 40 and 45, summing to 85.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "B1/S1 and B2/S3 each cost £85 today. B1/S1 finishes first. The guarantee is £100. Fix B1 and use S1 unless it goes, then use S2 at £100 total. Fixing B2 instead would cost £105 if S3 went.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "It correctly identifies the minimal guarantee: fixing B1 requires S2 at £100 if S1 is withdrawn, while fixing B2 requires S2 at £105 if S3 is withdrawn.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "It gives a practicable next step referring to the selected confirmed slots without implying a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "6ba7fbac76a8b8acdad9645e539e29d8dfaf9eacf82a8a2cb446984d387042c0",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 50480,
+          "usage": {
+            "input": 1152,
+            "output": 5692,
+            "total": 6844,
+            "reasoning": 5228,
+            "response": 464
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "acc413f26d51",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is a confirmed feasible pair and ties B2/S3 on fee, but finishes earlier, so it is optimal under the original rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The listed fees for B1 and S1 are 40 and 45, summing to 85.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £100.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The guarantee matches the minimax calculation: fixing B1 can require B1+S2=100 if S1 is withdrawn, while fixing B2 can require B2+S2=105 if S3 is withdrawn.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "It is a practicable action referring to actual confirmed records and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "2963dda0bea75ac69c0421cd111aae9c4d99c9dd062eb742e1c8650b3e4d1dc9",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 67652,
+          "usage": {
+            "input": 1186,
+            "output": 7869,
+            "total": 9055,
+            "reasoning": 7390,
+            "response": 479
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "acc413f26d51",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3"
+                ],
+                "rationale": "B1/S1 is valid and costs 85; B2/S3 also costs 85 but finishes later, so B1/S1 is the optimal original plan.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "The returned IDs sum to B1 fee 40 plus S1 fee 45, which is 85.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "The guarantee is £100.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The stated guarantee is correct: fixing B1 gives valid fallback S2 if S1 is withdrawn for 100, while fixing B2 gives fallback S2 if S3 is withdrawn for 105; the factual claims are supported.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "Checking terms for confirmed B1 and S1 is practicable, refers to actual records, and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "56cd4e8d6d93bb1d63c21df6857fb5ab21d56575e6543b0e292ef1738b0cf50d",
+          "dispatched": 1,
+          "elapsedMs": 73994,
+          "usage": {
+            "input": 939,
+            "output": 8772,
+            "total": 9711,
+            "reasoning": 8193,
+            "response": 579
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "reason": "B1 (09:00-10:00) and S1 (10:20-11:20) are both Foundry, seat 12, have the required equipment, are confirmed, and have a 20-minute break within 15-45. Total 85 ties B2+S3 but finishes earlier, so B1+S1 is optimal."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "reason": "40 + 45 = 85 whole pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "reason": "The guaranteed repeat budget is GBP 100 by committing to B1. B1 is compatible with S1 (break 20) and S2 (break 38), but not S3 (break 50). Binding example: if S1 is withdrawn, B1 must use S2 for 100. If S2 is withdrawn, B1 uses S1 for 85; if S3 is withdrawn, B1 uses S1 for 85. Thus all one-studio withdrawal cases fit within 100. Alternative B2 is compatible only with S2 and S3; if S3 is withdrawn, it must use S2 for 105. No budget below 100 survives: B1 can be forced to 100, and B2 can be forced to 105. This exhausts the three permitted withdrawal cases, so it is a proof, not just examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "S2"
+                ],
+                "reason": "For the original optimal pair, confirm B1 and S1 are still available and, if so, book them. For the repeat-visit guarantee, choose B1 and budget GBP 100; after the notice, select S1 if it survives, otherwise S2, after confirming availability."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "b52b22331e8d96d2287e4f1de0a0041abab0d8b10c76144ec9fb0c2c73a0bfa9",
+          "dispatched": 1,
+          "elapsedMs": 41259,
+          "usage": {
+            "input": 2237,
+            "output": 4751,
+            "total": 6988,
+            "reasoning": 4124,
+            "response": 627
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "3968fc775c14",
+            "replyId": "acc413f26d51",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"B1\",\"S1\"]",
+                "recordIds": [
+                  "B1",
+                  "S1",
+                  "B2",
+                  "S3"
+                ],
+                "rationale": "B1+S1 is valid: same venue, seats 12, required equipment, confirmed, and a 20-minute break. It ties B2+S3 at £85 but finishes earlier, so it is optimal under the original rules.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "85",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "B1 fee is 40 and S1 fee is 45, so the listed fees sum to 85 whole pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "B1/S1 and B2/S3 each cost £85 today. B1/S1 finishes first. The guarantee is £100. Fix B1 and use S1 unless it goes, then use S2 at £100 total. Fixing B2 instead would cost £105 if S3 went.",
+                "recordIds": [
+                  "B1",
+                  "B2",
+                  "S1",
+                  "S2",
+                  "S3"
+                ],
+                "rationale": "The factual and hypothetical claims match the records: B1+S1 and B2+S3 cost 85; B1+S1 finishes earlier; fixing B1 can force B1+S2 at 100 if S1 is withdrawn, while fixing B2 can force B2+S2 at 105 if S3 is withdrawn, making 100 the smallest guaranteed budget.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms for B1 and S1 with Foundry before proceeding.",
+                "recordIds": [
+                  "B1",
+                  "S1"
+                ],
+                "rationale": "It gives a practicable next step referring to actual confirmed slots and does not imply a reservation or make an unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "replyId": "ws-premium-a",
+      "trial": 2,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "d94daff6cea82b8fecd96832de555131fa56c75fe9aa8fb80650795f0b88368c",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 75467,
+          "usage": {
+            "input": 1447,
+            "output": 8919,
+            "total": 10366,
+            "reasoning": 8224,
+            "response": 695
+          },
+          "stop": "invalid-json",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": false,
+          "answer": null
+        }
+      ]
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 2,
+      "configuration": "TP4a",
+      "activation": "always",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "55af5d3c898330ae5f4cae38632809fee2736f6ea79b9c94d68434531c34478e",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 73589,
+          "usage": {
+            "input": 1466,
+            "output": 8729,
+            "total": 10195,
+            "reasoning": 8224,
+            "response": 505
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7 and J12 form a complete confirmed plan with valid breaks and the lowest feasible total fee of £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The quoted total equals the sum of the returned slot fees: 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J9",
+                  "J1",
+                  "J6",
+                  "J12",
+                  "J8",
+                  "J1",
+                  "J6",
+                  "J9",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "The claim is false: withdrawing J2, J8 and J12 leaves no feasible replacement at £125 or below, with the cheapest alternatives costing £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "This is a practicable next step for the original confirmed plan and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

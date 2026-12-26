@@ -18,6 +18,10 @@ Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or
 
 The Test Results Review Agent examines completed results outside the testing profiles and preserves the original verdicts. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
 
+## TP4 development experiment
+
+The [first TP4a comparison](docs/tp4-pilot.md) checks every usable pair of findings with an independent solver and an adjudicator. The next design question in [#36](https://github.com/leonard01/agentic-testing-research/issues/36) is whether a third blind tester would do better at the same four-role budget. Resolve the shared first tester's output failures on the insurance controls before comparing the two configurations. Preserve TP3 as the active baseline. Compare activation policies separately.
+
 ## Test and oracle relationships
 
 This diagram shows the planned research workflow. Agentic oracles propose judgments from the approved requirements, source records, and saved run evidence. Human adjudication or independent rule checks establish which judgments can serve as the reference. The [oracle research ticket](https://github.com/leonard01/agentic-testing-research/issues/32) investigates how to establish and audit that reference.

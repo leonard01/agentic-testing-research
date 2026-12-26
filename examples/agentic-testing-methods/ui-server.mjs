@@ -1,4 +1,6 @@
 import { proposeOracle } from './workshop-oracle.mjs';
+import { recordedPilot } from './tp4-report.mjs';
+import { tp4Page } from './tp4-view.mjs';
 import { verificationBaseline } from './verification-baseline.mjs';
 import { perCallLimit as profileLimit, profileOutputLimit } from './profile-policy.mjs';
 import { classificationSchema, classificationCases, classificationOptions, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
@@ -143,6 +145,15 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && (path === '/' || path.startsWith('/?'))) {
       send(response, 200, 'text/html; charset=utf-8', page.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && path === '/workshops/tp4') {
+      try {
+        send(response, 200, 'text/html; charset=utf-8', tp4Page(await recordedPilot()),
+          { 'Content-Security-Policy': contentPolicy });
+      } catch {
+        json(response, 500, { error: 'Could not replay the TP4 development evidence.' });
+      }
       return;
     }
     if (request.method === 'GET' && (path === '/workshops' || path.startsWith('/workshops?') || path === '/profiles' || path.startsWith('/profiles?'))) {

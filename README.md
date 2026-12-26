@@ -22,7 +22,9 @@ Run `npm run workshops:limits` for the [earlier TP3 experiments](docs/workshop-l
 
 Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), TP3 accepted £125 and rejected the correct £128. Expand the recorded TP3 experiments to compare the effect of changing instructions or supplying feasible plans.
 
-**[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing TP3. The [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment) will use the Workshop insurance controls.
+**[TP4a pilot](docs/tp4-pilot.md)** · Run `npm run tp4` or open [Workshop scheduling → TP4 pilot](http://127.0.0.1:4188/workshops/tp4) to replay two matched pairs. TP4a supplied the correct reasoning on Advance B at higher cost. Both insurance trials per reply stopped at the shared first tester. The active profile ladder is unchanged. [#36](https://github.com/leonard01/agentic-testing-research/issues/36) separates four-role arrangements from activation policies.
+
+**[Classification closeout](FINDINGS.md#classification-closeout)** The 22 Classification cases remain available as regression controls. Run `npm run pf3` for the development pilot and `npm run pf3:evidence` for the separate #30 experiment. Workshop scheduling uses the existing TP3.
 
 **Earlier experiment · [challenge TP1 and TP2 on Classification](FINDINGS.md#six-matched-classification-challenges).** On 12 authored replies, TP1 rejected four valid responses. TP2 corrected one. A shared scoring rule caused the other three false rejections. Run `npm run challenges` to recalculate this comparison offline. The [research roadmap](ROADMAP.md) explains how we decide what to test next.
 
