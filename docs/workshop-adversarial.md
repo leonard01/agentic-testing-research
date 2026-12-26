@@ -33,7 +33,7 @@ Both schedules start with £70 tied up and finish at £115 if every payment goes
 
 ## How to run the experiment
 
-**Development checkpoint.** Keep TP4 development on hold until Workshop has three distinct C5 cases. A TP3 miss identifies a candidate. Establish C5 using the existing TP4a on that same reply before counting it. A TP4a miss remains a separate higher-complexity lead. Repeats and matched controls do not increase the case count.
+**Development checkpoint.** Two distinct provisional C5 cases are enough for this round. Stop the search after one additional case beyond insurance. A TP3 miss identifies a candidate. Establish C5 using the existing TP4a on that same reply before counting it. A TP4a miss remains a separate higher-complexity lead. Repeats and matched controls do not increase the case count.
 
 1. From the repository root run `node --test examples/agentic-testing-methods/workshop-adversarial.test.mjs`. The [proofs](../examples/agentic-testing-methods/workshop-adversarial.test.mjs) parse the actual proposals, enumerate the permitted states and check the blind solver receives identical inputs. The scripted routing test makes zero provider calls and supplies no accuracy evidence.
 2. For the [C5 discovery batch](workshop-c5-handover.md), import `adversarialCases` from [workshop-adversarial.mjs](../examples/agentic-testing-methods/workshop-adversarial.mjs) as additional prepared Workshop cases. Use the existing comparison runner with saved replies. Keep the proof code and expected outcomes out of every model conversation. Freeze the exact inventories, answers, requirements and proposed references before screening.

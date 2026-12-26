@@ -6,6 +6,17 @@
 
 [Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The Workshop menu uses completed TP4a verdicts on exact historical TP3 failures for provisional C5 and C6+ labels. The TP0–TP3 research snapshot stays separate. All references remain provisional. No RP1 review or held-out assessment has been conducted for this pilot.
 
+## TP4a on two saved TP3 failures
+
+These are development cases outside the live menu. Both have provisional references. The [recording](../examples/agentic-testing-methods/tp4-workshop-c5.json) and [offline replay](../examples/agentic-testing-methods/tp4-workshop-c5.test.mjs) use the original pilot contract. Each trial reuses the exact first and blind tester from the cited TP3 miss, with fresh solver and adjudicator calls. The inputs match the original contract. The newer v2 format would require new assessments and remains untested on these replies. No new TP3, scheduler, control or RP1 call ran.
+
+- **Amended permit B** — [TP3](../examples/agentic-testing-methods/workshop-transfers.json#L4914) and [TP4a](../examples/agentic-testing-methods/tp4-workshop-c5.json#L140-L159) both falsely passed the question about a 3.4 metre limit. The solver recommended using the entrance. The adjudicator treated the unrecorded amended limit as if it could not be 3.4. [Both permits could match](../examples/agentic-testing-methods/workshop-transfers.test.mjs#L67-L70), so “yes” could still send the courier to the wrong destination. This is a provisional C6+ lead. Investigate TP4a before adding roles.
+- **Equipment rental A** — [TP3](../examples/agentic-testing-methods/workshop-round.json#L3306) falsely rejected the fee claim. The [independent check](../examples/agentic-testing-methods/workshop-round.test.mjs#L62-L67) covers all 21 possible minimum breaks. At each fixed minimum, removing Z3 preserves the best fee. It is £92 at 15–16 minutes and £98 at 17–35. From 17 to 27 minutes the finish changes at the same price. [TP4a falsely rejected it too](../examples/agentic-testing-methods/tp4-workshop-c5.json#L311-L335) by comparing different minimum breaks. This is a second provisional C6+ lead.
+
+**Decision.** TP4a corrected 0 of 2 prior errors, leaving insurance as the only provisional C5. The four new calls used 32,467 tokens. The two standalone TP4a assessments including their reused testers total 59,813 tokens. Both targets were deliberately selected for historical failures. Avoid extrapolating from this sample. Pause discovery and assess a general same-role revision that tests whether the evidence actually rules out alternatives and holds other conditions constant in comparisons.
+
+Run `node --test examples/agentic-testing-methods/tp4-workshop-c5.test.mjs` to verify these separate trials offline. The insurance pilot totals below are unchanged.
+
 ## What changed
 
 [Issue #36](https://github.com/leonard01/agentic-testing-research/issues/36) separates the arrangement of testing agents from the policy for activating them. The [profile implementation](../examples/agentic-testing-methods/tp4.mjs) uses the same public requirements and evidence contracts as earlier profiles. The experiment uses prepared replies, so no scheduler call is needed.

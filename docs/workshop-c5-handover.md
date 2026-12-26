@@ -1,6 +1,8 @@
 # Handover · Find Workshop C5 candidates
 
-## Assignment for the next agent
+**Updated stopping point.** The original discovery assignment below has produced a [pool of candidates](https://github.com/leonard01/agentic-testing-research/blob/77e5ef20be6a1af9f677a685862e55a709917ffd/docs/workshop-c5-discovery.md). Stop this round after one additional provisional C5 case beyond insurance. Use existing evidence before considering new cases.
+
+## Original discovery assignment
 
 Work in [leonard01/agentic-testing-research](https://github.com/leonard01/agentic-testing-research). Start a separate feature branch such as `codex/workshop-c5-discovery` and a clean worktree from `origin/codex/tp4-independent-solver`. The Workshop baseline is already on main at `cbdb1be`. If the pilot branch is in use, leave that checkout alone. Use new files for your candidate fixtures, reference checks, runner, evidence and notes. Keep the active Workshop scheduler, testers, review agents, evaluators, menu and TP4 pilot unchanged.
 
