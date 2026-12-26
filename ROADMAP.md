@@ -1,5 +1,22 @@
 # Research roadmap
 
+## Verify the oracle first
+
+> [!IMPORTANT]
+> **Independent verification of the oracle is the foundation of every correctness claim in this project.** A faulty reference can reward a missed defect, penalise a correct answer and reverse a comparison. This affects the agent under test, testing profiles, batch reviewers and any recommendation based on their results.
+
+If you are taking part in the [independent Workshop review](docs/workshop-review.md), start with the unlabelled replies before reading the findings or example judgments below.
+
+1. **Establish the reference.** Identify the approved requirement and acceptance criteria, permitted alternatives and exact evidence available. For prepared cases, do this before the trial. For fresh behaviour, freeze the actual reply or trace before assessing it.
+2. **Verify independently.** Recalculate objective claims from source records using a method independent of the evaluator. For interpretive claims, have a reviewer assess the evidence before seeing the draft label, tester verdicts or review findings. Record the basis for the decision and any disagreement. Agreement among the systems under evaluation cannot settle their own reference.
+3. **Record the scope.** For each obligation, retain the case and evidence IDs, reference version, verification method, reviewer or check, rationale and status. Distinguish **verified**, **provisional**, **disputed** and **missing**. One verified field does not establish the correctness of every field. To measure a batch reviewer's accuracy, independently check the expected review findings as well.
+4. **Use only supported conclusions.** Lead reports with verified obligations over applicable obligations, including critical gaps. Calculate confirmed errors and accuracy on the verified subset and state its limits. Elsewhere show observed outputs, disagreement, checks performed, cost and uncertainty. Never use unverified labels to establish a minimum reliable profile, promote a challenger or claim an improvement.
+5. **Propagate corrections.** Preserve the original reference, verdicts and reports. Link the corrected reference to its evidence, recompute affected comparisons and revisit any dependent recommendation. Make clear whether a changed conclusion came from a corrected reference or a change in behaviour.
+
+This applies to every experiment. The separate [oracle sensitivity study](#oracle-sensitivity) changes the reference twice to measure its effect. Deeper oracle design remains with the separate Oracle research project.
+
+## Research priorities
+
 **The aim is to help organisations build justified trust in their own processes.** For each decision, ask what the evidence supports, what could still go wrong undetected and what would most usefully reduce that uncertainty. The current proof of concept tests the methods. The [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) will apply them to users’ own services. Its [hosted Overseer](#optional-hosted-overseer) will be an optional adviser.
 
 **Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep the active TP3 as the baseline for the [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment).
@@ -29,6 +46,8 @@ The diagram shows how test creation, execution, independent reference assessment
 When measuring reviewer accuracy, give the reviewer the completed test batch and its evidence. Compare its findings with the reference after the review is recorded.
 
 ## First milestone
+
+Start with [independent oracle verification](#verify-the-oracle-first). Keep the verified judgments hidden from the testers and results reviewer until their findings are frozen.
 
 1. **Replay a known comparison.** Use the unrelated-purchase example. A correct clarification label passes PF0, but the question cannot identify either order. Show the unchecked requirement, what would be falsely accepted if the label were treated as a full pass, and what PF1 and PF2 each found.
 2. **Check the diagnosis.** In the [wrong-reason control](https://github.com/leonard01/agentic-testing-research/issues/5), PF2 rejects a useful question and still misses an unauthorized refund promise. Its overall rejection agrees with the reference. Neither requirement judgment does. Trace both errors to the exact findings.
@@ -229,7 +248,7 @@ Plan each new agent under test as an end-to-end increment. Include its input and
 
 Include a saved verification baseline with the first implementation of every agent under test. Establish it again for materially changed requirements, evidence, scoring or testing configurations. Old trials remain available with their original versions.
 
-1. For each complexity configuration, prepare a valid reply and a matched defective reply. Independently specify the expected decision, each requirement, the overall verdict and the evidence behind them before testing.
+1. For each complexity configuration, prepare a valid reply and a matched defective reply. Specify and independently verify the expected decision, each requirement, the overall verdict and the supporting evidence before using the pair to assess accuracy.
 2. Assess the same frozen replies with every applicable testing profile (TP). Keep the reference hidden from each tester. Preserve shared call IDs, blind inputs, disagreements, raw findings, deterministic checks, final verdicts and usage.
 3. Record the separate review profile (RP) result against the exact test result reviewed. Keep unreviewed, disputed and incomplete judgments visible. Investigate misses, false alarms, and correct verdicts hiding wrong individual checks.
 4. Publish reproducible coverage by case, reply, testing profile and revision. Separate distinct replies from repeat runs and live judgments from scripted controls. Record token consumption and elapsed time separately from accuracy. A missing baseline stays unconfirmed. A completed baseline can contain verification failures.
@@ -305,7 +324,7 @@ Test [adaptive selection](https://github.com/leonard01/agentic-testing-research/
 
 #### Read the report
 
-Start with a **case-by-configuration matrix**. Show the subject’s observed behaviour and reference status beside each verifier’s verdict and its correctness. A failed subject and a correct verification can occur in the same cell. Open a cell to see the requirement, reply, trace, initial and final findings, routing decisions, reviewer evidence and usage.
+**Lead with oracle verification coverage.** Show how many applicable obligations have verified references, which critical ones remain open and which comparisons are supported. In the **case-by-configuration matrix**, show the subject’s observed behaviour and reference status beside each verifier’s verdict. Show correctness only where established. A failed subject and a correct verification can occur in the same cell. Open a cell to see the requirement, reply, trace, initial and final findings, routing decisions, reviewer evidence and usage.
 
 Report distinct cases and replies separately from repetitions and replays. Show requirement coverage, critical misses, false alarms, corrected errors, regressions, abstentions, execution failures and skipped work with denominators. Without independent references, report disagreement and coverage without inferring accuracy. Assess the separate reviewer’s warnings and misses against independently checked histories.
 
