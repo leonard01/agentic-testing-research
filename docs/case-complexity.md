@@ -1,5 +1,13 @@
 # Case complexity
 
+## Choosing the next experiment
+
+A verification error on the immediately preceding profile makes the case a candidate for the next one. A TP2 error is enough to try TP3, regardless of TP1. Track what TP3 gets right and what it misses separately. If TP3 struggles, review the evidence and the scope for a general improvement before escalating to TP4. Apply the same reasoning to TP4 and later profiles. A correctly rejected defective reply is a verification success.
+
+For each new agent under test, start with decisions that its capabilities make possible. Include some tests inspired by verified errors on earlier agents where the same reasoning is relevant. Give each new task its own reference, controls and observed results. See [Workshop case designs](workshop-case-design.md) for examples.
+
+## What the current menu displays
+
 A case is **C1** when TP0 and every current higher profile have no known verification issues. For each next level, every profile below that level's starting profile has a known issue.
 
 | Case group | Known issues below | No known issues from |

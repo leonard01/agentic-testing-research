@@ -33,7 +33,9 @@ RP1 agreed with the five TP3 checks on both replies. It found insufficient evide
 
 ## Verification round
 
-**Latest follow-up.** [Three new cases](workshop-contingencies.md) give six more prepared replies across TP0–TP3, with RP1 on every TP1–TP3 result. The [additional worksheet](workshop-contingency-review.md) is separate from the 62 replies already under review. The original search figures below describe the earlier snapshot. The live menu and the command include the new pairs.
+**Repeat study.** [Five rounds of four fixed pairs](workshop-repeats.md) test whether fresh judgments reveal further issues. The [next case designs](workshop-case-design.md) vary information, commitments and recovery options within the scheduling domain.
+
+**Contingency cases.** [Three new cases](workshop-contingencies.md) give six more prepared replies across TP0–TP3, with RP1 on every TP1–TP3 result. The [additional worksheet](workshop-contingency-review.md) is separate from the 62 replies already under review. The original search figures below describe the earlier snapshot. The live menu and the command include the new pairs.
 
 Run `npm run workshops:round` to see the case counts and shortfalls. Add `-- --json` for the trial IDs, expected and observed verdicts, mismatched requirements, standalone cost, RP1 and projections. [Captured findings](../examples/agentic-testing-methods/workshop-round.json) are bound to their actual prompts, profile configuration and reference. Replay sends no requests. The provider handles one active call. A busy response or interrupted call yields no verification finding.
 
