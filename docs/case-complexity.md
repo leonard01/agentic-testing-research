@@ -10,6 +10,17 @@ Keep historical eligibility and a current correction distinct. A historical fail
 
 For each new agent under test, start with decisions that its capabilities make possible. Include some tests inspired by verified errors on earlier agents where the same reasoning is relevant. Give each new task its own reference, controls and observed results. See [Workshop case designs](workshop-case-design.md) for examples.
 
+## Screening candidates
+
+Use the fewest new model calls that can answer the question. First check the saved trial, exact reply, reference and configuration. Replaying evidence costs no calls and adds no observations. Establish the reference and check the matched valid and defective replies offline before a live screen.
+
+1. **Discovery.** If fresh evidence is needed, run each prepared reply once with only the preceding profile. Use TP0 for C2, TP1 for C3, TP2 for C4 and TP3 for C5. Use the full workflow of that profile, including conditional stages. Skip generating a reply, other profiles and separate results review. The shared [candidateProfileIds](../examples/agentic-testing-methods/paired-profiles.mjs) selection supports both domains.
+2. **Correct verdict.** Move on after a clean result. One success establishes only what happened on that trial. If the findings show a concrete risk of an intermittent miss, such as a tester using a false premise or reconciliation rescuing an incorrect assessment, consider one fresh repeat of that exact reply. Record the reason. Keep the task, reference, settings and reply fixed. Stop after the repeat unless a separate study needs more trials.
+3. **Wrong verdict.** Check the evidence, scoring and reference. A single genuine overall false pass or false fail is enough to nominate that reply. A timeout or an unresolved result gives no verdict. Preserve all attempts and keep matched controls separate.
+4. **Recurrence or comparison.** For a frequency claim, set the sample and trial count in advance. Report misses over completed trials, incomplete attempts and cost separately. Selective repeats cannot estimate a general error rate. Use the next profile on a qualifying reply to assess a correction. Reserve all-profile runs and independent reviews for claims that require them, including the [new agent baseline](#establish-the-baseline).
+
+For more complex agents, choose what varies. Repeat the tester on a frozen conversation, tool results and final state to measure verification consistency. Run the agent under test afresh from the same initial state to measure behaviour across different paths. Check each new path against its applicable reference. Start by sampling distinct high-risk paths. Repeat selected paths when the claim concerns stability or rare failures. Complexity alone sets no fixed run count.
+
 ## What the current menu displays
 
 A case is **C1** when TP0 and every current higher profile have no known verification issues. The historical TP0–TP3 grouping below describes the older reports and the first four levels.
@@ -56,7 +67,7 @@ Follow the [new agent verification checklist](../ROADMAP.md#establish-verificati
 
 ## Workshop scheduling
 
-[Workshop scheduling](workshop-scheduling.md) uses the same minimum-profile rule. The case menu shows inventory and constraints separately from observed C levels. A complete paired live assessment of an exact prepared reply contributes evidence. A replay of the scripted acceptance control, a fresh response without a reference, an interrupted comparison or a disputed reference cannot establish the group. The view reports how many distinct prepared replies have coverage. Check both sides of the pair and repeat any interesting error before drawing a research conclusion.
+[Workshop scheduling](workshop-scheduling.md) uses the same minimum-profile rule. The case menu shows inventory and constraints separately from observed C levels. A complete paired live assessment of an exact prepared reply contributes evidence. A replay of the scripted acceptance control, a fresh response without a reference, an interrupted comparison or a disputed reference cannot establish the group. The view reports how many distinct prepared replies have coverage. Check both sides of the pair and use fresh trials before making a claim about recurrence.
 
 The [workshop limits study](workshop-limits.md) records a C3 example on the active profiles. A projected C4 in the attendance case uses revised TP3 instructions. Projected levels describe the frozen experimental pair only. A stopped control leaves the projection unconfirmed. The [repeat](workshop-scheduling.md#results-of-the-search) did not reproduce that C4 projection. An RP1 dispute on an experimental revision should be reported separately from the historical menu level. Use the [review handover](workshop-review.md) to recalculate defensible levels from the records.
 

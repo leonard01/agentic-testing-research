@@ -4,6 +4,8 @@
 
 The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
 
+**Default for all research runs** — Use the fewest new model calls needed to establish the claim. Start with saved evidence and offline checks. For [candidate discovery](docs/case-complexity.md#screening-candidates), test each prepared reply once with the relevant profile alone. Move on after a clean result. Add a repeat, another profile or an independent review only when it answers a specific open question. A full verification baseline has a separate purpose.
+
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
 **Independent Workshop review** · [Start with the handover](docs/workshop-review.md) before reading the findings below. It links to the unlabelled replies and the offline evidence audit.

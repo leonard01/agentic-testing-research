@@ -8,6 +8,8 @@ This repository is for developing and validating agentic testing methods. The lo
 
 Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). This proof of concept will inform a broader [research project](#research-evidence-and-follow-on-work) that tests the methods on a wider range of agents and use cases.
 
+For each experiment, state the claim, check the saved evidence and set a stopping point before spending on live calls. Use the [smallest sufficient test](docs/case-complexity.md#screening-candidates). Discovery, recurrence, a new agent’s baseline and a comparison of profiles answer different questions.
+
 ## Three roles
 
 | Role | Question | Output |

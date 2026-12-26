@@ -15,7 +15,7 @@ import { callPlan, executionCosts } from './profile-usage.mjs';
 import { classificationCases, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { bundledComparisons, liveVerificationObservations } from './request-comparison.mjs';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
-import { replayWorkshops, runWorkshop, workshopComplexity } from './workshop-run.mjs';
+import { replayWorkshops, runWorkshop, screenWorkshopCandidate, workshopComplexity } from './workshop-run.mjs';
 import { fieldText } from './testing-profile.mjs';
 
 const ids = pairedProfiles.map(p => p.id);
@@ -28,6 +28,24 @@ function answer(input, verdict = 'PASS') {
     rationale: 'Controlled finding', verdict,
   })) };
 }
+
+test('candidate screens run the predecessor once and stop on agreement', async () => {
+  const expected = [[], ['tester'], ['tester', 'reviewer'], ['tester', 'independent']];
+  for (const [index, roles] of expected.entries()) {
+    const calls = [];
+    const invoke = (role, input) => {
+      calls.push(role);
+      return { role, input, answer: answer(input), usable: true, dispatched: 1,
+        id: randomUUID(), stop: 'final-response', elapsedMs: 5, usage: { total: 100 } };
+    };
+    const run = await screenWorkshopCandidate('mock-' + index, depot, depot.replies[0], index + 2, 'live', invoke);
+    assert.deepEqual(run.profileIds, [ids[index]]);
+    assert.deepEqual(calls, roles);
+    assert.equal(run.usage.total.calls, roles.length);
+    assert.equal(run.usage.total.tokens, roles.length * 100);
+    assert.equal(run.status, 'complete');
+  }
+});
 
 test('all 15 selections execute only their own stages and count a shared tester once', async () => {
   for (let mask = 1; mask < 16; mask++) {

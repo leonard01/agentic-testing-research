@@ -16,7 +16,7 @@ import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { compatiblePF3 } from './pf3.mjs';
 import { makeReviewerRequest } from './tester-reviewer.mjs';
 import { executionCosts } from './profile-usage.mjs';
-import { compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
+import { candidateProfileIds, compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { reviewProfileRun } from './profile-run.mjs';
 import { workshopAgent, workshopAssessment, workshopRequest } from './workshop-scheduling.mjs';
@@ -58,6 +58,11 @@ export async function runWorkshop(id, options, adapter, { timeoutMs = profileTim
   if (options.reviewProfile) run.reviewProfile = options.reviewProfile;
   if (mode === 'live') Object.assign(run, { startedUtc, timeoutMs });
   return run;
+}
+
+// A discovery trial uses a prepared reply, with no scheduler or results review.
+export function screenWorkshopCandidate(id, item, reply, targetLevel, mode, invoke) {
+  return compareWorkshop(id, item, reply, mode, null, invoke, candidateProfileIds(targetLevel));
 }
 
 export async function compareWorkshop(id, item, reply, mode, subject, invoke, profileIds) {

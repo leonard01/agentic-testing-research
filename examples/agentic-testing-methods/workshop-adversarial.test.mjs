@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { adversarialCases } from './workshop-adversarial.mjs';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
-import { compareWorkshop } from './workshop-run.mjs';
+import { screenWorkshopCandidate } from './workshop-run.mjs';
 import { solveWorkshop } from './workshop-scheduling.mjs';
 import { fieldText } from './testing-profile.mjs';
 import { pf3Id } from './pf3.mjs';
@@ -114,13 +114,41 @@ test('all pairs isolate the explanation, reach the unchanged TP3 path and are in
         return { role, input, id: 'offline-' + role, usable: true, dispatched: 0, stop: 'scripted',
           answer: { caseId, replyId, findings } };
       };
-      const run = await compareWorkshop('offline-' + reply.id, item, reply, 'offline', null, invoke, [pf3Id]);
+      const run = await screenWorkshopCandidate('offline-' + reply.id, item, reply, 5, 'offline', invoke);
       const [tp3] = run.results;
       assert.equal(run.status, 'complete');
+      assert.deepEqual(run.profileIds, [pf3Id]);
+      assert.equal(run.results.length, 1);
       assert.deepEqual(tp3.stages.map(s => s.role), ['tester', 'independent']);
       assert.deepEqual(tp3.differences, reply === a ? [] : ['explanation']);
       assert.equal(tp3.headline.referenceStatus, reply === a ? 'PASS' : 'FAIL');
       assert.equal(run.usage.testing.calls, 0);
     }
   }
+});
+
+test('C5 screening sends only the disputed field to TP3 reconciliation and skips the TP2 reviewer', async () => {
+  const reply = printed.replies[1];
+  const roles = [];
+  const invoke = (role, input) => {
+    roles.push(role);
+    const { caseId, replyId, requirements } = input;
+    if (role === 'reconciler') {
+      assert.deepEqual(requirements.map(r => r.field), ['explanation']);
+      assert.equal(input.assessments.length, 2);
+    } else assert.ok(!('assessments' in input));
+    const findings = requirements.map(({ field }) => ({ field,
+      verdict: field === 'explanation' && role !== 'tester' ? 'FAIL' : 'PASS',
+      quote: fieldText(input.reply[field]), recordIds: [], claim: 'none', rationale: 'Scripted dispute.' }));
+    return { role, input, id: role, usable: true, dispatched: 0, stop: 'scripted',
+      answer: { caseId, replyId, findings } };
+  };
+  const run = await screenWorkshopCandidate('offline-dispute', printed, reply, 5, 'offline', invoke);
+  assert.deepEqual(roles, ['tester', 'independent', 'reconciler']);
+  assert.deepEqual(run.results.map(r => r.profile.id), [pf3Id]);
+  assert.equal(run.results[0].headline.verdict, 'Fail');
+  assert.equal(run.usage.total.calls, 0);
+  assert.throws(() => screenWorkshopCandidate('missing', printed, reply, undefined, 'offline', invoke),
+    /preceding testing profile/);
+  assert.equal(roles.length, 3);
 });

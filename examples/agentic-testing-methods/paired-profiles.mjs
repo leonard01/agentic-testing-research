@@ -11,6 +11,14 @@ export const pairedProfiles = [
   pf3Profile,
 ];
 
+// Cn candidates need a miss from TP(n-2). An unknown target must never
+// silently select the full baseline, which is a separate experiment.
+export function candidateProfileIds(targetLevel) {
+  const profile = Number.isInteger(targetLevel) && pairedProfiles[targetLevel - 2];
+  if (!profile) throw new Error('Choose a candidate level with an available preceding testing profile.');
+  return [profile.id];
+}
+
 export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProfile) {
   const profiles = pairedProfiles.filter(p => Array.isArray(ids) && ids.includes(p.id));
   if (!profiles.length || profiles.length !== ids.length
