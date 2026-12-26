@@ -1,5 +1,7 @@
 # Case complexity
 
+For an independent assessment of the method, use the [review handover](complexity-case-review-handover.md). It includes a worked case, saved trials and questions about what the evidence establishes.
+
 ## Choosing the next experiment
 
 **Always start a new testing profile with the immediately preceding profile’s verified false passes and false fails.** Identify the exact saved reply, requirements, records, independent reference and prior trial. If there are no such failures, gather evidence on the existing profile first. A TP2 miss qualifies a reply for TP3 regardless of TP1. Every TP4 arrangement starts from TP3 failures.
