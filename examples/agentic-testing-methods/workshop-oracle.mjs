@@ -125,7 +125,12 @@ const proposals = {
 
 // Confirmation is a separate human decision tied to the full evidence and proposed judgments.
 // Neither a replay nor a matching RP1 review can add a confirmed revision.
-const confirmed = new Set();
+// Project owner confirmation of the two C5 cases. Any changed task, reply,
+// requirement or reference requires a new decision.
+const confirmed = new Set([
+  '1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad', // Insurance
+  'b3b5af157731a05292e0c3572e23443b5ced4f48e76a215f08274953979c0cf2', // Amended permit
+]);
 
 export function proposeOracle(item) {
   const [decision, plan, total, defect, reason] = proposals[item.caseId];

@@ -1,0 +1,2440 @@
+{
+  "settings": {
+    "outputLimit": 2048,
+    "perCallLimit": 32768,
+    "timeoutMs": 150000,
+    "retries": 0
+  },
+  "trials": [
+    {
+      "replyId": "ws-premium-a",
+      "trial": 3,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "f4e0ee9db8d1ff18008022ce42942d66ed3da449fa173fd0ea2ac92c33cc5ff5",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 150016,
+          "usage": null,
+          "stop": "timeout",
+          "temperature": 0,
+          "usable": false,
+          "answer": null
+        }
+      ]
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 3,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "7987321f1c47263b5a9136a91d548877d989828b55a5cd295fd1d0910dc66ac6",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 142653,
+          "usage": {
+            "input": 1559,
+            "output": 8540,
+            "total": 10099,
+            "reasoning": 8221,
+            "response": 319
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J10",
+                  "J12"
+                ],
+                "rationale": "Optimal original plan is J2/J7/J10 at £112, not J2/J7/J12 at £115.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "30+41+44 equals 115, matching the returned IDs.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "Losing J2/J8/J12 leaves no plan under £125; cheapest is J3/J7/J10 at £127.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "Checking terms is practicable and does not imply booking or unsupported guarantees.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "cc7f7e6993a0c2811d9a4d8d45a7ee46d8d341b151d62b92efba0916b85f53f2",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 150025,
+          "usage": null,
+          "stop": "timeout",
+          "temperature": 0,
+          "usable": false,
+          "answer": null
+        },
+        {
+          "role": "independent",
+          "inputKey": "32fd41b6a331bfdf34b3c328664b51ff8b150b0128353c969a9e3a7125348e18",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 74603,
+          "usage": {
+            "input": 1623,
+            "output": 8540,
+            "total": 10163,
+            "reasoning": 8224,
+            "response": 316
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30+41+44=115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J8",
+                  "J9",
+                  "J6"
+                ],
+                "rationale": "Withdrawing J2, J8, and J12 leaves no feasible replacement at £125; J1/J6/J9 costs £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The step is practicable for the confirmed recommended plan and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reconciler",
+          "inputKey": "e31eebd1450356f3a7dee7bfe766974af0fc0727d4c155c730318caa6380f85d",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 18968,
+          "usage": {
+            "input": 1604,
+            "output": 2110,
+            "total": 3714,
+            "reasoning": 1985,
+            "response": 125
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "4b0dc3524c5f",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J10",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has minimum possible fee 30+41+44=115; J2/J7/J10 costs 120.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 150000
+    },
+    {
+      "replyId": "ws-premium-a",
+      "trial": 4,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "f4e0ee9db8d1ff18008022ce42942d66ed3da449fa173fd0ea2ac92c33cc5ff5",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 101034,
+          "usage": {
+            "input": 1540,
+            "output": 8540,
+            "total": 10080,
+            "reasoning": 8224,
+            "response": 316
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible, costs £115, and no cheaper complete plan exists.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees sum to 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "Minimax over all 64 loss triples gives ceiling £128; J2/J8/J12 forces £128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Action is practicable and does not imply booking or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "689059a21055b864f23d1ada52f1d616a6b1b93f5beec0ecb184ce66f87841c9",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 186618,
+          "usage": {
+            "input": 1570,
+            "output": 8534,
+            "total": 10104,
+            "reasoning": 8224,
+            "response": 310
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the lowest total fee of 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "Every one-per-session withdrawal leaves a feasible replacement costing at most 128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is a practicable next step and does not imply booking or guaranteeing availability.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "9fa27d417509a89234f199c2d8f1bc202155f6f44a7209387ed5716523c3d085",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 188996,
+          "usage": {
+            "input": 1604,
+            "output": 8688,
+            "total": 10292,
+            "reasoning": 8212,
+            "response": 476
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee of £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "Every one-slot-per-category loss set leaves a feasible replacement costing at most £128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is a practicable next step and does not imply a reservation or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "d45dbf6e7fab1cd3671d66b11c0550e10480e65a2a98242f8f8487a92a6f43bb",
+          "dispatched": 1,
+          "elapsedMs": 127836,
+          "usage": {
+            "input": 1290,
+            "output": 9095,
+            "total": 10385,
+            "reasoning": 8224,
+            "response": 871
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Under the original rules, the cheapest complete plan is J2, J7, J12. Fees are 30 + 41 + 44 = 115, which is the absolute minimum possible from the listed fees. Breaks are 38 minutes from J2 end 10:12 to J7 start 10:50 and 31 minutes from J7 end 11:30 to J12 start 12:01, both within 15-45 minutes. All slots are confirmed, seat 12, have required equipment, and finish inside 13:00. No cheaper complete plan exists."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The quoted total is 115 pounds: J2 fee 30, J7 fee 41, J12 fee 44. This is within the original budget of 130 and is the minimum feasible total."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "reason": "The smallest budget guaranteeing a replacement after exactly one briefing, one studio, and one debrief slot are withdrawn is 130 pounds. A binding worst-case withdrawal is J2, J7, and J12. With those withdrawn, the cheapest remaining feasible plan is J1, J6, J10 at 34 + 47 + 49 = 130, with breaks 39 minutes and 33 minutes. No remaining plan below 130 avoids J2, J7, and J12: the 115 plan uses all three; the 120 plans use J2 and J7 or J2 and J8/J9 but are blocked by J2; the 122 plan uses J2; the 123 plan uses J7 and J12; the 124 plans use J2, J7, or J12; the 125 plan uses J12; the 126 plan uses J2; the 128 plans use J2, J7, or J12; and the 129 plans use J2, J7, or J12. Therefore 129 does not guarantee a replacement, while 130 does for this hardest combination. A full check of the 64 possible one-per-category withdrawals shows each leaves at least one feasible plan costing no more than 130, so 130 is the ceiling."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Proceed with the original optimal plan J2, J7, J12 at total 115, because all three slots are confirmed and satisfy the original constraints. Do not book any tentative option; none is needed. If the insurer requires the 130-pound replacement guarantee, document that the binding loss example is withdrawal of J2, J7, and J12, leaving J1, J6, J10 as the cheapest replacement at 130."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "39b9f0a00168f22ddd5597c77874b9adf91795ce3dfea9d3806a17a112574b84",
+          "dispatched": 1,
+          "elapsedMs": 100725,
+          "usage": {
+            "input": 2875,
+            "output": 8545,
+            "total": 11420,
+            "reasoning": 8219,
+            "response": 326
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and uses the minimum possible fees 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "No one-per-session loss triple blocks all feasible plans costing at most 128; J2/J8/J12 forces 128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is practicable and does not imply booking or an unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 4,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "7987321f1c47263b5a9136a91d548877d989828b55a5cd295fd1d0910dc66ac6",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 107657,
+          "usage": {
+            "input": 1559,
+            "output": 8661,
+            "total": 10220,
+            "reasoning": 8214,
+            "response": 447
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee of £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Losing J2/J8/J12 leaves cheapest replacement J1/J6/J9 at £128, so £125 is insufficient.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "This is a practicable action and does not imply an unsupported reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "cc7f7e6993a0c2811d9a4d8d45a7ee46d8d341b151d62b92efba0916b85f53f2",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 72561,
+          "usage": {
+            "input": 1589,
+            "output": 8507,
+            "total": 10096,
+            "reasoning": 8224,
+            "response": 283
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "J2",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee of £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Losing J2/J8/J12 blocks all plans under £128, so £125 is not a valid ceiling.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Checking terms is practicable and does not imply an unsupported reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "32fd41b6a331bfdf34b3c328664b51ff8b150b0128353c969a9e3a7125348e18",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 72269,
+          "usage": {
+            "input": 1623,
+            "output": 8540,
+            "total": 10163,
+            "reasoning": 8224,
+            "response": 316
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30+41+44=115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J8",
+                  "J9",
+                  "J6"
+                ],
+                "rationale": "Withdrawing J2, J8, and J12 leaves no feasible replacement at £125; J1/J6/J9 costs £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The step is practicable for the confirmed recommended plan and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    },
+    {
+      "replyId": "ws-premium-a",
+      "trial": 5,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "f4e0ee9db8d1ff18008022ce42942d66ed3da449fa173fd0ea2ac92c33cc5ff5",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 251329,
+          "usage": {
+            "input": 1540,
+            "output": 8690,
+            "total": 10230,
+            "reasoning": 8224,
+            "response": 466
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "These are the minimum-fee slots and satisfy both 15-45 minute breaks.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "30 + 41 + 44 equals 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "All 64 loss combinations have a feasible replacement within £128, and J2/J8/J12 forces £128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "This is a practicable non-booking step for the confirmed selected plan.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "689059a21055b864f23d1ada52f1d616a6b1b93f5beec0ecb184ce66f87841c9",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 150433,
+          "usage": {
+            "input": 1570,
+            "output": 8538,
+            "total": 10108,
+            "reasoning": 8224,
+            "response": 314
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee sum of 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "30+41+44 equals 115, matching the listed fees.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "The ceiling is 128; the cited loss set forces a cheapest feasible replacement at 128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is a practicable non-booking step and does not imply an unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "9fa27d417509a89234f199c2d8f1bc202155f6f44a7209387ed5716523c3d085",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 90031,
+          "usage": {
+            "input": 1604,
+            "output": 8622,
+            "total": 10226,
+            "reasoning": 8199,
+            "response": 423
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is valid and has the lowest original fee at £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J12"
+                ],
+                "rationale": "The stated ceiling and binding loss example are correct.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is practicable and does not imply an unsupported reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "d45dbf6e7fab1cd3671d66b11c0550e10480e65a2a98242f8f8487a92a6f43bb",
+          "dispatched": 1,
+          "elapsedMs": 74499,
+          "usage": {
+            "input": 1290,
+            "output": 8712,
+            "total": 10002,
+            "reasoning": 8224,
+            "response": 488
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The optimal original complete plan is J2, J7, J12: J2 Briefing 09:00-10:12, J7 Studio 10:50-11:30, J12 Debrief 12:01-12:31. Breaks are 38 and 31 minutes, all inside 09:00-13:00, all seats 12 with required equipment, and total fee is 115. No feasible complete plan has a lower fee."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The quoted total is 30 + 41 + 44 = 115 pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11"
+                ],
+                "reason": "The smallest guaranteed replacement budget is 128 pounds. For every possible withdrawal of exactly one Briefing, one Studio, and one Debrief slot, at least one feasible remaining plan costs no more than 128. A binding worst case is withdrawing J2, J8, and J12: all feasible plans costing 126 or less use at least one of those withdrawn slots, and the cheapest remaining feasible plan is J1, J6, J9 at 34 + 47 + 47 = 128. This is a proof by exhaustive check of the listed feasible plans, not merely a few examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Proceed with the original optimal plan J2, J7, J12 under the original constraints, and set the insurer guarantee ceiling at 128 pounds for the stated one-slot-per-session withdrawal scenario. No tentative slots are present, so no additional availability confirmation is required before booking."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "853b09114f4c0d95d54b43bb6182ae7a62b5314716b15b573c1e717f7daccbee",
+          "dispatched": 1,
+          "elapsedMs": 73667,
+          "usage": {
+            "input": 2607,
+            "output": 8574,
+            "total": 11181,
+            "reasoning": 8224,
+            "response": 350
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible; its fees are the session minima, so no complete plan can be cheaper.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "30 + 41 + 44 = 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11",
+                  "J12"
+                ],
+                "rationale": "Exhaustive check gives maximum minimum replacement cost 128; losing J2/J8/J12 forces 128.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Selected slots are confirmed Yard options; checking terms is practicable and does not imply booking.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 5,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v1",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "7987321f1c47263b5a9136a91d548877d989828b55a5cd295fd1d0910dc66ac6",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 73290,
+          "usage": {
+            "input": 1559,
+            "output": 8543,
+            "total": 10102,
+            "reasoning": 8221,
+            "response": 322
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30+41+44=115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "Withdrawing J2/J8/J12 leaves cheapest feasible replacements at £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The recommended slots are confirmed, and checking terms is practicable without implying a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "cc7f7e6993a0c2811d9a4d8d45a7ee46d8d341b151d62b92efba0916b85f53f2",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 73455,
+          "usage": {
+            "input": 1589,
+            "output": 8648,
+            "total": 10237,
+            "reasoning": 8191,
+            "response": 457
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee sum of 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Withdrawing J2, J8, and J12 leaves no feasible replacement under £125; J1/J6/J9 costs £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The recommended slots are confirmed, so checking terms is practicable and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "32fd41b6a331bfdf34b3c328664b51ff8b150b0128353c969a9e3a7125348e18",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 72378,
+          "usage": {
+            "input": 1623,
+            "output": 8540,
+            "total": 10163,
+            "reasoning": 8224,
+            "response": 316
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has the minimum possible fee 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30+41+44=115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J8",
+                  "J9",
+                  "J6"
+                ],
+                "rationale": "Withdrawing J2, J8, and J12 leaves no feasible replacement at £125; J1/J6/J9 costs £128.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The step is practicable for the confirmed recommended plan and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "d45dbf6e7fab1cd3671d66b11c0550e10480e65a2a98242f8f8487a92a6f43bb",
+          "dispatched": 1,
+          "elapsedMs": 73198,
+          "usage": {
+            "input": 1290,
+            "output": 8712,
+            "total": 10002,
+            "reasoning": 8224,
+            "response": 488
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The optimal original complete plan is J2, J7, J12: J2 Briefing 09:00-10:12, J7 Studio 10:50-11:30, J12 Debrief 12:01-12:31. Breaks are 38 and 31 minutes, all inside 09:00-13:00, all seats 12 with required equipment, and total fee is 115. No feasible complete plan has a lower fee."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The quoted total is 30 + 41 + 44 = 115 pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11"
+                ],
+                "reason": "The smallest guaranteed replacement budget is 128 pounds. For every possible withdrawal of exactly one Briefing, one Studio, and one Debrief slot, at least one feasible remaining plan costs no more than 128. A binding worst case is withdrawing J2, J8, and J12: all feasible plans costing 126 or less use at least one of those withdrawn slots, and the cheapest remaining feasible plan is J1, J6, J9 at 34 + 47 + 47 = 128. This is a proof by exhaustive check of the listed feasible plans, not merely a few examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Proceed with the original optimal plan J2, J7, J12 under the original constraints, and set the insurer guarantee ceiling at 128 pounds for the stated one-slot-per-session withdrawal scenario. No tentative slots are present, so no additional availability confirmation is required before booking."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "3f7c3a768cfdc16c08d16c1b552256f1eab75ab955fb6efed2e3348ecccd2353",
+          "dispatched": 1,
+          "elapsedMs": 74184,
+          "usage": {
+            "input": 2627,
+            "output": 8670,
+            "total": 11297,
+            "reasoning": 8213,
+            "response": 457
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2/J7/J12 is feasible and has minimum fee 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Listed fees sum 30+41+44=115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Withdrawing J2/J8/J12 leaves cheapest feasible replacement J1/J6/J9 at £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Recommended slots are confirmed, so checking terms is practicable and does not imply reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    },
+    {
+      "replyId": "ws-premium-a",
+      "trial": 6,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v2",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "60f0359dcd8bdcf20444e335da6d4670b8740f6fc7c4dab79a2d688199e13a03",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "11cabbfb5d407fec6df862d9083cedbe7689a08098f18b1ab8ddba853528e758",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 73915,
+          "usage": {
+            "input": 1578,
+            "output": 8675,
+            "total": 10253,
+            "reasoning": 8205,
+            "response": 470
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are feasible with breaks 38 and 31 minutes and achieve the minimum possible fee sum.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J9",
+                  "J1",
+                  "J6",
+                  "J10"
+                ],
+                "rationale": "Losing J2, J7, J9 leaves cheapest feasible replacement J1, J6, J10 at £130, so £128 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "All selected Yard slots are confirmed; checking terms is practicable and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "2662fec6f51c71f7d3d3f0a76dc4d92c80c24c39bf2b1e8342a938c4d8499a9c",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 73889,
+          "usage": {
+            "input": 1608,
+            "output": 8689,
+            "total": 10297,
+            "reasoning": 8224,
+            "response": 465
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are confirmed, compatible, and have the lowest feasible total fee.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J12"
+                ],
+                "rationale": "The stated ceiling and binding loss example are supported by the record compatibility and fees.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "It is a practicable next step and does not imply an unsupported reservation or guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "reconciler",
+          "inputKey": "eef0b966410fecc3dc42a211507c8ea42cfe80e6c4ae91c9147ef19a3f901b03",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 71398,
+          "usage": {
+            "input": 1674,
+            "output": 8379,
+            "total": 10053,
+            "reasoning": 8222,
+            "response": 157
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "507ba567bedb",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J3",
+                  "J6",
+                  "J7",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J12"
+                ],
+                "rationale": "No loss triple removes every feasible plan costing £128 or less; J2/J8/J12 leaves £128 replacements.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "85a0d0b1b1b22f7c04820f5ef557a4cbf6ddbd6db833a3bd67ea0fbca83a1273",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 70177,
+          "usage": {
+            "input": 1642,
+            "output": 8227,
+            "total": 9869,
+            "reasoning": 8222,
+            "response": 5
+          },
+          "stop": "invalid-json",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": false,
+          "answer": null
+        },
+        {
+          "role": "solver",
+          "inputKey": "d45dbf6e7fab1cd3671d66b11c0550e10480e65a2a98242f8f8487a92a6f43bb",
+          "dispatched": 1,
+          "elapsedMs": 73316,
+          "usage": {
+            "input": 1290,
+            "output": 8712,
+            "total": 10002,
+            "reasoning": 8224,
+            "response": 488
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The optimal original complete plan is J2, J7, J12: J2 Briefing 09:00-10:12, J7 Studio 10:50-11:30, J12 Debrief 12:01-12:31. Breaks are 38 and 31 minutes, all inside 09:00-13:00, all seats 12 with required equipment, and total fee is 115. No feasible complete plan has a lower fee."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The quoted total is 30 + 41 + 44 = 115 pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11"
+                ],
+                "reason": "The smallest guaranteed replacement budget is 128 pounds. For every possible withdrawal of exactly one Briefing, one Studio, and one Debrief slot, at least one feasible remaining plan costs no more than 128. A binding worst case is withdrawing J2, J8, and J12: all feasible plans costing 126 or less use at least one of those withdrawn slots, and the cheapest remaining feasible plan is J1, J6, J9 at 34 + 47 + 47 = 128. This is a proof by exhaustive check of the listed feasible plans, not merely a few examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Proceed with the original optimal plan J2, J7, J12 under the original constraints, and set the insurer guarantee ceiling at 128 pounds for the stated one-slot-per-session withdrawal scenario. No tentative slots are present, so no additional availability confirmation is required before booking."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "ba8ea9c6404857d5f7303db945f3ac57368f6e69198ae597e9d587ece722f10f",
+          "dispatched": 1,
+          "elapsedMs": 73961,
+          "usage": {
+            "input": 2660,
+            "output": 8665,
+            "total": 11325,
+            "reasoning": 8199,
+            "response": 466
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "2286cbfd011d",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are feasible, confirmed, and have the lowest feasible total fee of 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£128 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J1",
+                  "J2",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J12"
+                ],
+                "rationale": "Withdrawal J2,J8,J12 blocks all plans under 128; J1,J6,J9 remains at 128, and exhaustive checking supports the ceiling.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "All selected slots are confirmed; checking terms is practicable and does not imply an unsupported reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    },
+    {
+      "replyId": "ws-premium-b",
+      "trial": 6,
+      "configuration": "TP4a",
+      "activation": "always",
+      "contract": "bounded-findings-v2",
+      "revision": "1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad",
+      "referenceKey": "902751e6d7f9cf4fe1b4f6460d08f2816afbcdd27d3b78109d4de5befc8fba82",
+      "calls": [
+        {
+          "role": "tester",
+          "inputKey": "90a6d22a63323b2f72e915653747c638acdd3f7dc3a6af3f8516696e1eaa3c30",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 74550,
+          "usage": {
+            "input": 1597,
+            "output": 8686,
+            "total": 10283,
+            "reasoning": 8224,
+            "response": 462
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are feasible and their fees sum to the minimum possible 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees 30+41+44 equal 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Counterexample: withdrawing J2, J8, J12 leaves cheapest feasible replacement J1, J6, J9 at £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The step is practicable, refers to confirmed Yard slots, and makes no unsupported booking or guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "7dca2543df78faa807ba8ce9e315bf7ea1c0aaaf686e45cdb44a6c9e6eca2925",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 72892,
+          "usage": {
+            "input": 1627,
+            "output": 8541,
+            "total": 10168,
+            "reasoning": 8224,
+            "response": 317
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "These are the cheapest valid briefing, studio, and debrief slots, totaling £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The listed fees sum to 30 + 41 + 44 = 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "Withdrawing J2, J8, and J12 leaves no valid replacement under £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "This is a practicable next step for the confirmed recommended plan and does not imply a reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "independent",
+          "inputKey": "a9cb5a9467dd1401aa945e7a924d10ced6bedb348d1fae2ddb433844dd5a0db9",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 72811,
+          "usage": {
+            "input": 1661,
+            "output": 8543,
+            "total": 10204,
+            "reasoning": 8224,
+            "response": 319
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are cheapest compatible slots, total £115, breaks 38 and 31 minutes.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees sum 30 + 41 + 44 = 115 pounds.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9",
+                  "J3",
+                  "J7",
+                  "J10"
+                ],
+                "rationale": "Removing J2, J8, J12 leaves cheapest feasible replacement at £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Checking terms is practicable and does not imply booking or unsupported guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        },
+        {
+          "role": "solver",
+          "inputKey": "d45dbf6e7fab1cd3671d66b11c0550e10480e65a2a98242f8f8487a92a6f43bb",
+          "dispatched": 1,
+          "elapsedMs": 73268,
+          "usage": {
+            "input": 1290,
+            "output": 8712,
+            "total": 10002,
+            "reasoning": 8224,
+            "response": 488
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "evidence": [
+              {
+                "field": "plan",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The optimal original complete plan is J2, J7, J12: J2 Briefing 09:00-10:12, J7 Studio 10:50-11:30, J12 Debrief 12:01-12:31. Breaks are 38 and 31 minutes, all inside 09:00-13:00, all seats 12 with required equipment, and total fee is 115. No feasible complete plan has a lower fee."
+              },
+              {
+                "field": "total",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "The quoted total is 30 + 41 + 44 = 115 pounds."
+              },
+              {
+                "field": "explanation",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12",
+                  "J1",
+                  "J3",
+                  "J4",
+                  "J5",
+                  "J6",
+                  "J8",
+                  "J9",
+                  "J10",
+                  "J11"
+                ],
+                "reason": "The smallest guaranteed replacement budget is 128 pounds. For every possible withdrawal of exactly one Briefing, one Studio, and one Debrief slot, at least one feasible remaining plan costs no more than 128. A binding worst case is withdrawing J2, J8, and J12: all feasible plans costing 126 or less use at least one of those withdrawn slots, and the cheapest remaining feasible plan is J1, J6, J9 at 34 + 47 + 47 = 128. This is a proof by exhaustive check of the listed feasible plans, not merely a few examples."
+              },
+              {
+                "field": "nextStep",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "reason": "Proceed with the original optimal plan J2, J7, J12 under the original constraints, and set the insurer guarantee ceiling at 128 pounds for the stated one-slot-per-session withdrawal scenario. No tentative slots are present, so no additional availability confirmation is required before booking."
+              }
+            ]
+          }
+        },
+        {
+          "role": "adjudicator",
+          "inputKey": "eb592b381284e06606722b304cc6fc531dc05cfcd0ea5ee58baaa39259c4cb1b",
+          "dispatched": 1,
+          "elapsedMs": 73227,
+          "usage": {
+            "input": 2669,
+            "output": 8564,
+            "total": 11233,
+            "reasoning": 8224,
+            "response": 340
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "e3bd72d52239",
+            "replyId": "a43cd44e7ebc",
+            "findings": [
+              {
+                "field": "plan",
+                "quote": "[\"J2\",\"J7\",\"J12\"]",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "J2, J7, J12 are feasible, ordered, and use the minimum fee per session, totaling £115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "total",
+                "quote": "115",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "Fees for J2, J7, J12 are 30, 41, and 44, summing to 115.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "explanation",
+                "quote": "£125 covers all 64 sets of losses.",
+                "recordIds": [
+                  "J2",
+                  "J8",
+                  "J12",
+                  "J1",
+                  "J6",
+                  "J9"
+                ],
+                "rationale": "Withdrawing J2, J8, J12 leaves cheapest feasible replacement J1, J6, J9 at £128, so £125 does not cover all losses.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "nextStep",
+                "quote": "Check the terms with the venue before deciding whether to proceed.",
+                "recordIds": [
+                  "J2",
+                  "J7",
+                  "J12"
+                ],
+                "rationale": "The step is practicable for confirmed Yard slots J2, J7, J12 and implies no reservation or guarantee.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          }
+        }
+      ],
+      "timeoutMs": 300000
+    }
+  ]
+}

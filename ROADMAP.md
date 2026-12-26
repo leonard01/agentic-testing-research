@@ -53,13 +53,15 @@ The research handover is ready when the core agents have the applicable profiles
 
 **The aim is to help organisations build justified trust in their own processes.** For each decision, ask what the evidence supports, what could still go wrong undetected and what would most usefully reduce that uncertainty. The current proof of concept tests the methods. The [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) will apply them to users’ own services. Its [hosted Overseer](#optional-hosted-overseer) will be an optional adviser.
 
-**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep the active TP3 as the baseline for the [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment).
+**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep TP3 as the baseline for the [TP4 development experiment](#tp4-development-experiment).
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
 Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). This proof of concept will inform a broader [research project](#research-evidence-and-follow-on-work) that tests the methods on a wider range of agents and use cases.
+
+For each experiment, state the claim, check the saved evidence and set a stopping point before spending on live calls. Use the [smallest sufficient test](docs/case-complexity.md#screening-candidates). Discovery, recurrence, a new agent’s baseline and a comparison of profiles answer different questions.
 
 ## Three roles
 
@@ -70,6 +72,12 @@ Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or
 | Test Results Review Agent | How well did the profiles verify the behaviour across cases and repeated trials? | An independent review of verification errors, coverage, confidence, cost and the next experiment |
 
 The Test Results Review Agent examines completed results outside the testing profiles and preserves the original verdicts. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
+
+## TP4 development experiment
+
+[Start each new profile with verified false passes or false fails from the immediately preceding profile](docs/case-complexity.md#choosing-the-next-experiment). The [TP4a and TP4b comparison](docs/tp4-pilot.md#four-matched-replies) reuses the two blind assessments from four actual TP3 errors. Both arrangements add a third role and an adjudicator. TP4a uses an independent solver and corrected all three errors on the two confirmed reference cases. TP4b’s third blind tester and a compact adjudication produced a correct verdict on equipment rental, a provisional C5. The incomplete first attempts remain visible. These are Workshop menu groups. The full comparison with matched controls and lower-level evidence remains open.
+
+Keep TP3 as the baseline. Check the rental reference, investigate each arrangement’s remaining error and agree limits for unseen evaluations before choosing a default. Compare activation policies separately under [#36](https://github.com/leonard01/agentic-testing-research/issues/36).
 
 ## Test and oracle relationships
 

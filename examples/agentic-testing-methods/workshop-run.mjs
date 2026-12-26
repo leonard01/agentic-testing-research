@@ -16,11 +16,11 @@ import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { compatiblePF3 } from './pf3.mjs';
 import { makeReviewerRequest } from './tester-reviewer.mjs';
 import { executionCosts } from './profile-usage.mjs';
-import { compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
+import { candidateProfileIds, compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { reviewProfileRun } from './profile-run.mjs';
 import { workshopAgent, workshopAssessment, workshopRequest } from './workshop-scheduling.mjs';
-import { workshopCases, workshopFixture, clarifiedCrewPair } from './workshop-cases.mjs';
+import { workshopCases, workshopMenuCases, workshopPilotCases, workshopFixture, clarifiedCrewPair } from './workshop-cases.mjs';
 
 export const workshopSchema = 'workshop-comparison@1';
 export const fixtureVersion = 'workshop-cases-v2';
@@ -36,7 +36,7 @@ function scripted(role, input) {
 
 export function workshopOptions({ caseId, replyId, mode, reviewProfile, profileIds }) {
   selectedProfiles(profileIds, reviewProfile);
-  const item = workshopCases.find(row => row.caseId === caseId);
+  const item = workshopMenuCases.find(row => row.caseId === caseId);
   const fresh = replyId === 'fresh';
   const saved = item?.replies.find(row => row.id === replyId);
   if (!item || (!saved && !fresh) || !['offline', 'live'].includes(mode)
@@ -58,6 +58,11 @@ export async function runWorkshop(id, options, adapter, { timeoutMs = profileTim
   if (options.reviewProfile) run.reviewProfile = options.reviewProfile;
   if (mode === 'live') Object.assign(run, { startedUtc, timeoutMs });
   return run;
+}
+
+// A discovery trial uses a prepared reply, with no scheduler or results review.
+export function screenWorkshopCandidate(id, item, reply, targetLevel, mode, invoke) {
+  return compareWorkshop(id, item, reply, mode, null, invoke, candidateProfileIds(targetLevel));
 }
 
 export async function compareWorkshop(id, item, reply, mode, subject, invoke, profileIds) {
@@ -109,6 +114,11 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     run.trial = trial ?? 'pilot';
     return run;
   }));
+}
+
+export function pilotCaptures() {
+  const records = [...transfers.development, ...round.research];
+  return replayWorkshops(records.filter(r => workshopPilotCases.some(c => c.caseId === r.caseId)));
 }
 
 export async function workshopCapturesWithReviews() {
@@ -218,15 +228,15 @@ export function workshopComplexity(item, history) {
 }
 
 export async function reviewWorkshop(run, profileId, adapter, history, checkpoint, options) {
-  const item = workshopCases.find(row => row.caseId === run.caseId);
+  const item = workshopMenuCases.find(row => row.caseId === run.caseId);
   return reviewProfileRun(run, profileId, adapter, history, checkpoint, {
     ...options, assessment: workshopAssessment,
     complexity: workshopComplexity(item, [run, ...history.filter(r => r.id !== run.id)]),
   });
 }
 
-export async function workshopControls() {
-  return Promise.all(workshopCases.flatMap(c => c.replies.map(r =>
+export async function workshopControls(cases = workshopCases) {
+  return Promise.all(cases.flatMap(c => c.replies.map(r =>
     runWorkshop(r.id, { caseId: c.caseId, replyId: r.id, mode: 'offline' }))));
 }
 

@@ -1,6 +1,6 @@
 # Five rounds on four Workshop pairs
 
-**No new TP2 verification failure in 39 completed comparisons.** One more attempt stopped at TP1. The most useful discovery was a repeated reasoning error in TP3's blind assessment. For a [first TP4 experiment](workshop-case-design.md#first-tp4-experiment), start with the earlier insurance error and use Advance to test whether the workflow catches unsupported reasoning even when both testers agree.
+**No new TP2 verification failure in 39 completed comparisons.** One more attempt stopped at TP1. The most useful discovery was a repeated reasoning error in TP3's blind assessment. The [first TP4 experiment](workshop-case-design.md#first-tp4-experiment) starts from the insurance errors. Advance remains an archived reasoning control because its overall TP3 verdict was correct.
 
 ## What ran
 

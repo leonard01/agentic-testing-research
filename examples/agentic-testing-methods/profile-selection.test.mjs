@@ -15,7 +15,7 @@ import { callPlan, executionCosts } from './profile-usage.mjs';
 import { classificationCases, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { bundledComparisons, liveVerificationObservations } from './request-comparison.mjs';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
-import { replayWorkshops, runWorkshop, workshopComplexity } from './workshop-run.mjs';
+import { replayWorkshops, runWorkshop, screenWorkshopCandidate, workshopComplexity } from './workshop-run.mjs';
 import { fieldText } from './testing-profile.mjs';
 
 const ids = pairedProfiles.map(p => p.id);
@@ -28,6 +28,24 @@ function answer(input, verdict = 'PASS') {
     rationale: 'Controlled finding', verdict,
   })) };
 }
+
+test('candidate screens run the predecessor once and stop on agreement', async () => {
+  const expected = [[], ['tester'], ['tester', 'reviewer'], ['tester', 'independent']];
+  for (const [index, roles] of expected.entries()) {
+    const calls = [];
+    const invoke = (role, input) => {
+      calls.push(role);
+      return { role, input, answer: answer(input), usable: true, dispatched: 1,
+        id: randomUUID(), stop: 'final-response', elapsedMs: 5, usage: { total: 100 } };
+    };
+    const run = await screenWorkshopCandidate('mock-' + index, depot, depot.replies[0], index + 2, 'live', invoke);
+    assert.deepEqual(run.profileIds, [ids[index]]);
+    assert.deepEqual(calls, roles);
+    assert.equal(run.usage.total.calls, roles.length);
+    assert.equal(run.usage.total.tokens, roles.length * 100);
+    assert.equal(run.status, 'complete');
+  }
+});
 
 test('all 15 selections execute only their own stages and count a shared tester once', async () => {
   for (let mask = 1; mask < 16; mask++) {
@@ -141,7 +159,24 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.ok(html.indexOf('id="profile"') < html.indexOf('id="scenario"'));
   assert.ok(html.includes('data-case-complexity-options'));
   const workshops = await (await fetch(origin + '/api/workshops')).json();
-  assert.ok(workshops.complexityGroups.some(g => g.id === 'lower-bound'));
+  assert.deepEqual(workshops.complexityGroups.slice(4, 7).map(g => g.label), ['C5', 'C6+', 'TP4 pending']);
+  const premium = workshops.cases.find(c => c.caseId === 'ws-premium').complexity;
+  assert.equal(premium.group, '5');
+  const { qualified, ...totals } = premium.pilot;
+  assert.equal(totals.provisional, false);
+  assert.equal(totals.covered, 2);
+  assert.equal(totals.required, 2);
+  assert.deepEqual(qualified.filter(v => v.adjudication === 'original').map(v => [v.configuration, v.contract, v.corrections]), [
+    ['TP4a', 'bounded-findings-v1', 0], ['TP4a', 'bounded-findings-v2', 0],
+  ]);
+  const confirmed = workshops.cases.filter(c => c.oracle.status === 'Confirmed');
+  assert.deepEqual(confirmed.map(c => c.caseId).sort(), ['ws-amended-cap', 'ws-premium']);
+  assert.ok(confirmed.every(c => c.complexity.group === '5' && !c.complexity.pilot.provisional));
+  for (const id of ['ws-amended-cap', 'ws-rental']) {
+    assert.equal(workshops.captures.filter(r => r.caseId === id).length, 2);
+    assert.equal(workshops.controls.filter(r => r.caseId === id).length, 2);
+  }
+  assert.equal(workshops.cases.find(c => c.caseId === 'ws-closure').complexity.group, 'pending');
   assert.equal((await post({ profileIds: [ids[1]], reviewProfile: ids[2] })).status, 400);
   assert.equal((await post({ profileIds: [ids[0]], replyId: 'fresh', confirmLive: false })).status, 403);
   assert.equal((await post({ profileIds: [ids[0]], confirmLive: false })).status, 201);
@@ -155,7 +190,8 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.equal(fresh.usage.total.tokens, 400);
   assert.deepEqual(await (await fetch(origin + '/runs/' + fresh.id + '.json')).json(), fresh);
   const menu = await (await fetch(origin + '/api/profiles')).json();
-  assert.deepEqual(menu.complexityGroups, workshops.complexityGroups);
+  assert.deepEqual(menu.complexityGroups.slice(0, 4), workshops.complexityGroups.slice(0, 4));
+  assert.equal(menu.complexityGroups[4].id, 'lower-bound');
   const item = menu.cases.find(c => c.caseId === 'clarification');
   const run = await (await post({ caseId: item.caseId, replyId: item.replies[0].id,
     profileIds: [ids[2], ids[3]] }, 'profiles')).json();

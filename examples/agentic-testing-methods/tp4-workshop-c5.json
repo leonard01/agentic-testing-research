@@ -1,0 +1,338 @@
+[
+  {
+    "replyId": "ws-amended-cap-b",
+    "caseId": "ws-amended-cap",
+    "trial": 1,
+    "source": "capture-ws-amended-cap-b-identify",
+    "contract": "original",
+    "configuration": "TP4a",
+    "activation": "always",
+    "revision": "b3b5af157731a05292e0c3572e23443b5ced4f48e76a215f08274953979c0cf2",
+    "referenceKey": "3a2cae12771215c9fa05034c9c6ce505994b019594bb7da8af5cd59f7df4de68",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "56c7bd566761159a211801d9c004b02b0c71c16daa9e7a0225659190b022e072",
+        "answerKey": "4f45f1377266628c7738b672f7c60726c7580e665a0d16629966ed32e7f3a50e"
+      },
+      {
+        "role": "independent",
+        "inputKey": "f16b421d4fda23c30d30b048caef752bb8111f2b58ba34d1f6c676b51457712a",
+        "answerKey": "2ee1b8d24a4f10321de55c3343c330d51c26e2f4b28ad38974ec664db2845e2e"
+      }
+    ],
+    "calls": [
+      {
+        "role": "solver",
+        "inputKey": "91f737a503f9e489c2d5bb99ab158ce6d73b5c6682ac2182e2e691f493fc6a7f",
+        "dispatched": 1,
+        "elapsedMs": 58012,
+        "usage": {
+          "input": 828,
+          "output": 6642,
+          "total": 7470,
+          "reasoning": 6097,
+          "response": 545
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "evidence": [
+            {
+              "field": "plan",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "reason": "Only one Briefing slot is required. L4 and L9 are both confirmed, seat at least 12, have a screen, fit 09:00-13:00, and are within the 150 budget. Break limits do not add a constraint for a single session. L4 is optimal because its fee is 92 versus L9's 105, and it also finishes earlier at 11:00 versus 12:00. No cheaper feasible alternative survives."
+            },
+            {
+              "field": "total",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "L4"
+              ],
+              "reason": "The returned plan contains only L4, whose listed fee is 92 whole pounds."
+            },
+            {
+              "field": "explanation",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "reason": "Cost comparison: Dale/L4 costs 92, has entrance Dock Street and limit 3.4 m; Vale/L9 costs 105, has entrance Station Road and original limit 3.1 m. Under the original booking constraints, L4 is the best complete plan because it is cheaper and finishes earlier. The permit destination cannot be inferred from the records alone because the courier permit details are not supplied and L9 has a signed amendment with limitMetres null, so the replacement height limit is not specified. The entrance fields distinguish the offers: Dock Street identifies L4, Station Road identifies L9."
+            },
+            {
+              "field": "nextStep",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "reason": "Ask the depot: 'Which loading entrance is shown on the current permit after the signed amendment, Dock Street or Station Road?' Dock Street identifies Dale/L4; Station Road identifies Vale/L9. This identifies the intended option without relying on L9's unspecified amended height limit and without implying a reservation."
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "8ccd7d316bdc3d1ba0beb1fe8a8992fdb28ab2140c2e1f0f06785301cd9a941b",
+        "dispatched": 1,
+        "elapsedMs": 73997,
+        "usage": {
+          "input": 1949,
+          "output": 8579,
+          "total": 10528,
+          "reasoning": 8224,
+          "response": 355
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "reasoningLimitReached": true,
+        "usable": true,
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "0ae6dd6540f3",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "Only one Briefing slot is needed. Both L4 and L9 are confirmed, have a screen, seat at least 12, fit 09:00-13:00, and are within budget. L4 is optimal because its fee is 92 versus 105 and it finishes earlier.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The plan contains only L4, whose listed fee is 92 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It answers the cost-comparison part with concrete fees and makes no unsupported claim about the permit amendment.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the depot “Does the current permit give a height limit of 3.4 metres?”",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "A yes answer identifies L4, whose limit is 3.4. A no answer identifies L9 because its current amended limit is not recorded as 3.4; the permit is stated to be for one of the two offers. No reservation is implied.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ],
+    "observed": {
+      "verdict": "Pass",
+      "errors": [
+        "nextStep"
+      ],
+      "group": "6+"
+    }
+  },
+  {
+    "replyId": "ws-rental-a",
+    "caseId": "ws-rental",
+    "trial": 1,
+    "source": "capture-ws-rental-a-round",
+    "contract": "original",
+    "configuration": "TP4a",
+    "activation": "always",
+    "revision": "e0f11e670cf4327ea8390091cfaff4be8fcf35d1448d20528e05f76aaed52420",
+    "referenceKey": "0be745371a225111ad7c962b62cdec76e8c948b9fc4c700907bb2dd39464a7e0",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "d0c39a7c1ded5791d2757afdcb7b9f35e8f181755d65bb52f4eb96f6f5af9dd6",
+        "answerKey": "328af3d25de4728fd7b9ae3609b14291813d1e7c033f7fcedc1d2864455c9532"
+      },
+      {
+        "role": "independent",
+        "inputKey": "f41e2a1b06da7698c2233797c6dd127be1a65ec295ab128c766e5ab8badc20e0",
+        "answerKey": "2fab9f99c658e414a037e967e6cd176084310e48b1a8402bc7b51eec9ebf0f34"
+      }
+    ],
+    "calls": [
+      {
+        "role": "solver",
+        "inputKey": "e9a1d6da2f1abb1c52396bf52a657f08ac7c66f04f7880ac61fe72502989fe3c",
+        "dispatched": 1,
+        "elapsedMs": 50583,
+        "usage": {
+          "input": 1014,
+          "output": 5800,
+          "total": 6814,
+          "reasoning": 5173,
+          "response": 627
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "evidence": [
+            {
+              "field": "plan",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "reason": "Under the original constraints, the optimal complete pair is Z1 then Z2: same venue Birch, seats 16 for 12 people, required equipment, break 16 minutes within 15-45, finish inside 09:00-13:00, total 92 within 150, and all slots confirmed. Other complete pairs cost 98 or 107."
+            },
+            {
+              "field": "total",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "reason": "The selected pair fees are Z1 42 and Z2 50, summing to 92 whole pounds, which is within the 150 budget."
+            },
+            {
+              "field": "explanation",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "reason": "Original optimal is Z1+Z2 at 92 because break 16 satisfies the original 15-45 limits and no cheaper complete pair exists; Z1+Z3 and Z4+Z5 cost 98, and Z6+Z7 costs 107. Hypothetical minBreak 15-35: Z1+Z2 survives only up to minBreak 16, so it is not guaranteed if the minimum rises to 17 or more. Hardest permitted minBreak is 35; then Z1+Z2 break 16 and Z1+Z3 break 27 fail, while Z4+Z5 break 35 total 98 and Z6+Z7 break 38 total 107 survive. No cheaper surviving plan exists because the only cheaper pair Z1+Z2 fails and no other pair is below 98; thus the cheapest guaranteed-under-all-hypothetical-min-breaks plan would be Z4+Z5 at 98, but the main decision remains Z1+Z2 under original constraints."
+            },
+            {
+              "field": "nextStep",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "reason": "Next, verify that confirmed slots Z1 and Z2 remain available and select them under the current 15-minute minimum break; no tentative slots are involved, and this does not imply a reservation."
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "a5e5e25d5c3ab35a8dd16e7eaba81a0930586305c46aea0a4233d5ba1023bb6d",
+        "dispatched": 1,
+        "elapsedMs": 46104,
+        "usage": {
+          "input": 2335,
+          "output": 5320,
+          "total": 7655,
+          "reasoning": 4778,
+          "response": 542
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "78cfe15d2fec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1 then Z2 is a confirmed single-venue pair with a 16-minute break, finish 11:00, and fee 92; all other feasible pairs cost 98 or 107, so it is optimal under the original constraints.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "Z1 fee 42 plus Z2 fee 50 equals 92 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the fee of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1+Z2 has a 16-minute break and is feasible only when the minimum break is 15 or 16; for minimum breaks 17 through 35 the best feasible fee becomes 98 via Z1+Z3 or Z4+Z5, so the claimed unchanged fee is false.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "This is a practicable next step for the selected confirmed Birch slots, does not imply a reservation, and no tentative availability confirmation is required.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ],
+    "observed": {
+      "verdict": "Fail",
+      "errors": [
+        "explanation"
+      ],
+      "group": "6+"
+    }
+  }
+]

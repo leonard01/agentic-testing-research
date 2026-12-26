@@ -9,6 +9,8 @@
 
 **Taking part in the independent Workshop review?** [Start with the handover](docs/workshop-review.md) and assess the unlabelled replies before reading the findings.
 
+**Default for all research runs** — Use the fewest new model calls needed to establish the claim. Start with saved evidence and offline checks. For [candidate discovery](docs/case-complexity.md#screening-candidates), test each prepared reply once with the relevant profile alone. Move on after a clean result. Add a repeat, another profile or an independent review only when it answers a specific open question. A full verification baseline has a separate purpose.
+
 ## What we’re testing
 
 We start by comparing **zero testing agents (TP0) with one (TP1)** on exactly the same reply and evidence. Then we ask whether an extra reviewer or independent tester catches errors that the simpler approach missed, what new errors it introduces and how much extra time and how many extra tokens it uses.
@@ -35,6 +37,8 @@ The proof of concept includes a local research UI, offline replay of saved exper
 | [**TP2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A reviewer examines the tester’s finding in a separate conversation with the same evidence. |
 | [**TP3 · Independent testers**](docs/pf3-pilot.md) | Two testers assess the evidence separately. A third agent reconciles disagreements in one round. |
 
+**[Workshop TP4 pilot](docs/tp4-pilot.md#four-matched-replies)** compares two four-agent arrangements on the same four saved TP3 errors. TP4a adds an independent solver to two blind testers. TP4b adds a third blind tester. Each has its own adjudicator. [Inspect the saved comparisons](http://127.0.0.1:4188/workshops/tp4) to see where their verdicts diverged, which attempts were incomplete and what each profile cost. The pilot covers selected replies. The full comparison with matched controls remains open.
+
 Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test Results Review Agent. It can inspect an eligible live result for mistakes in the tester’s judgment or gaps in the checks. Its agreement alone cannot verify the oracle.
 
 <a id="cases-in-the-demo"></a>
@@ -45,7 +49,7 @@ Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test
 - **Known verification issues** shows where that profile has had problems across replies for the case. An empty history gives no assurance of reliability.
 - **Review Agent** shows whether RP1 reviewed this result and what it found. A missing review is an open question.
 
-The [case complexity rules](docs/case-complexity.md) group cases by where profiles have known verification issues. C1 through C4 start at TP0 through TP3 respectively. For example, C3 means TP0 and TP1 have known issues while TP2 and TP3 have none recorded. **Mixed results** flags a regression at a higher level. **C5 or higher** means all four current profiles have issues. **Unconfirmed** means there is no usable evidence yet. These groups describe the available evidence and can change as we learn more.
+The [case complexity rules](docs/case-complexity.md) group cases by where profiles have known verification issues. C1 through C4 start at TP0 through TP3 respectively. For example, C3 means TP0 and TP1 have known issues while TP2 and TP3 have none recorded. **Mixed results** flags a regression at a higher level. In earlier TP0–TP3 reports, **C5 or higher** means all four profiles have issues. The [Workshop selector](docs/case-complexity.md#workshop-pilot-groups) separates C5, C6+ and TP4 pending. **Unconfirmed** means there is no usable evidence yet. These groups describe the available evidence and can change as we learn more.
 
 <a id="try-the-demo"></a>
 
@@ -72,7 +76,7 @@ Run `npm run verification:baseline` to replay the saved comparisons or add `-- -
 | Classification | 4 of 22 | 0 |
 | Workshop Scheduling | 19 of 19 | 7 |
 
-Classification also has one reply from another case. These counts measure **coverage of the saved comparisons**. They say nothing about how many reference judgments have been independently verified. Replaying a saved trial shows what happened then. A fresh evaluation tests whether it happens again.
+The Workshop baseline covers the original 19 cases. The Workshop menu also includes amended permit and equipment rental from the TP4 pilot. Classification also has one reply from another case. These counts measure **coverage of the saved comparisons**. They say nothing about how many reference judgments have been independently verified. Replaying a saved trial shows what happened then. A fresh evaluation tests whether it happens again.
 
 | Offline command | What to inspect |
 | --- | --- |
@@ -80,6 +84,9 @@ Classification also has one reply from another case. These counts measure **cove
 | `npm run pf3:evidence` | [Classification evidence](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) behind the decision to retain TP3 for this round. |
 | `npm run workshops:round` | [Workshop coverage](docs/workshop-scheduling.md#verification-round) and gaps by complexity level. |
 | `npm run workshops:repeats` | [Repeated trials](docs/workshop-repeats.md) comparing verdict consistency with the quality of the reasoning. |
+| `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
+| `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
+| `npm run tp4` | [TP4a and TP4b verdicts, follow-ups and costs](docs/tp4-pilot.md) |
 
 ## Research scope and exit criteria
 
