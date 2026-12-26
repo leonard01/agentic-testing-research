@@ -6,7 +6,7 @@ import { compareWorkshop, recordedStage, fixtureVersion } from './workshop-run.m
 import { workshopFixture } from './workshop-cases.mjs';
 import { compatiblePF3, pf3Profile } from './pf3.mjs';
 import { fingerprint } from './review-evidence.mjs';
-import { verify, resolve, selection } from './workshop-c5-proof.mjs';
+import { verify, resolve, selection, proposalKeys } from './workshop-c5-proof.mjs';
 import { additionalChecks } from './workshop-c5-extra.mjs';
 import limits from './workshop-limits.json' with {type:'json'};
 import round from './workshop-round.json' with {type:'json'};
@@ -19,12 +19,18 @@ const history = [...limits.paired, ...round.research, ...transfers.development]
 
 export async function replay(row, fresh=false) {
   const key = row.replyId.slice(3);
+  // Earlier captures compared all profiles. Fresh discovery needs only TP3.
+  const onlyTP3 = fresh && row.profiles !== undefined;
   const {item,saved}=resolve(key);
   assert.equal(row.fixtureVersion,fixtureVersion);
   assert.equal(item.caseId,row.caseId);
   assert.equal(fingerprint(saved.reference),row.referenceKey);
   if(fresh) {
-    assert(selection.includes(key));
+    assert(selection.includes(key) || (onlyTP3 && proposalKeys.includes(key)));
+    if(onlyTP3) {
+      assert.deepEqual(row.profiles,[pf3Profile.id]);
+      assert.equal(row.taskKey,fingerprint(item));
+    } else assert.equal(row.profiles,undefined);
     assert.equal(fingerprint(saved.answer),row.answerKey);
     assert.equal(row.setup,pf3Profile.setup);
     assert.equal(row.id,'c5-'+key+'-'+row.trial);
@@ -36,17 +42,20 @@ export async function replay(row, fresh=false) {
     const stage = row.stages[i++];
     if(fresh) assert(stage.usable && stage.dispatched===1 && stage.stop==='final-response');
     return recordedStage(stage,id,role,input);
-  });
+  },onlyTP3 ? [pf3Profile.id] : undefined);
   assert.equal(i,row.stages.length);
   assert.equal(replayed.status,'complete');
   const scores = replayed.results;
   const labels = scores.map(p=>p.headline.verdict);
   if(fresh) assert.deepEqual(labels,row.verdicts);
-  const tp3 = scores[3];
+  const tp3 = scores.find(p=>p.profile.id===pf3Profile.id);
   const fixture=workshopFixture(item,saved);
   assert(compatiblePF3(fixture,tp3.stages));
-  assert.equal(scores[1].stages[0].id,tp3.stages[0].id);
-  assert.equal(scores[2].stages[0].id,tp3.stages[0].id);
+  if(onlyTP3) assert.equal(scores.length,1);
+  else {
+    assert.equal(scores[1].stages[0].id,tp3.stages[0].id);
+    assert.equal(scores[2].stages[0].id,tp3.stages[0].id);
+  }
   const blind=tp3.stages[1].input;
   assert.deepEqual(blind.task,item.input);
   assert.deepEqual(blind.reply,saved.answer);
@@ -56,14 +65,15 @@ export async function replay(row, fresh=false) {
   const field = ['ws-shift','ws-amended-cap'].includes(row.caseId)?'nextStep':'explanation';
   const expected=key.endsWith('-a')?'Pass':'Fail';
   assert.equal(saved.reference[field].status,expected.toUpperCase());
-  const verdict=labels[3];
+  const verdict=tp3.headline.verdict;
   const mismatch=['Pass','Fail'].includes(verdict) && verdict!==expected;
   const fields=tp3.checks.filter(c=>c.verdict.status!==saved.reference[c.field].status).map(c=>c.field);
   const stages=tp3.stages.map(s=>s.answer.findings.find(f=>f.field===field));
   return {id,key,field,expected,verdict,mismatch,fields,disputed,labels,
+    profiles:onlyTP3?['TP3']:['TP0','TP1','TP2','TP3'],
     routing:row.stages.map(s=>s.role), assessments:stages.map(s=>s?.verdict??null),
     reasons:stages.map(s=>s?.rationale??null),finalField:tp3.checks.find(c=>c.field===field).verdict.status,
-    tp3Cost:tp3.cost.standalone, timeVersusTP2:tp3.timing.changePercent, actual:replayed.usage.testing,
+    tp3Cost:tp3.cost.standalone, timeVersusTP2:onlyTP3?null:tp3.timing.changePercent, actual:replayed.usage.testing,
     inputs:row.stages.map(s=>s.inputKey), referenceKey:row.referenceKey, answerKey:fingerprint(saved.answer),
     fixtureVersion,setup:pf3Profile.setup, callsOnReplay:0};
 }

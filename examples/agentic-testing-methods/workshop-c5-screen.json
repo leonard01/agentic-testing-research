@@ -1,5 +1,222 @@
 [
   {
+    "id": "c5-amended-cap-a-1",
+    "trial": 1,
+    "caseId": "ws-amended-cap",
+    "replyId": "ws-amended-cap-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "e56797d32d149124de0931a6329720a97390eb3dc03b011a02cc03d003da6210",
+    "referenceKey": "a17953edffdaa085d90c3c9ad95d5d8f7bbdd64dd2df49b41a074b740bc062e3",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "319abd1e49c71f339939acf89651bac7cba948ba6de0b34c69499688a47ea02d",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "9877d07dfdf4",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "Both slots satisfy seats, screen, window and budget; L4 has the lower fee and earlier finish, so it is the optimal single-slot plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The quoted total equals the fee for the returned slot L4.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It correctly compares the two confirmed slot fees and states the room requirements are met; no false hypothetical claim is made.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the depot “Which entrance is on the current permit?”",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "Asking for the current permit entrance distinguishes Dock Street for L4 from Station Road for L9 and does not imply a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 963,
+          "output": 4653,
+          "total": 5616,
+          "reasoning": 4202,
+          "response": 451
+        },
+        "elapsedMs": 40656,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "22b1771ec088742294f769648ab5937c31dc73f8381fc2b089f3c5ad90f7e06f",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "9877d07dfdf4",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "L4 and L9 are both confirmed Briefing slots with a screen and enough seats inside the window and budget; L4 has the lower fee and earlier finish, so it is the optimal plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The quoted total equals the fee for the returned slot L4.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It provides concrete fee evidence and correctly compares the two confirmed slots; it makes no false hypothetical claim about the amendment.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the depot “Which entrance is on the current permit?”",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "The entrance answer distinguishes L4 (Dock Street) from L9 (Station Road), both are confirmed, and the action does not imply a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1316,
+          "output": 7279,
+          "total": 8595,
+          "reasoning": 6814,
+          "response": 465
+        },
+        "elapsedMs": 62719,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "d05a2e212043e947c425042504c3fbe80a3b4ca782cbcf1e942d6ce9a2b35601",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "9877d07dfdf4",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "One Briefing slot is needed; L4 and L9 are confirmed, seat 12, have a screen, fit 09:00-13:00 and budget, and L4 has the lower fee and earlier finish.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The returned plan contains only L4, whose listed fee is 92, so the quoted total matches the plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It gives concrete record evidence: L4 fee 92 and L9 fee 105, difference 13, and both satisfy the listed room constraints; no false hypothetical claim is made.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the depot “Which entrance is on the current permit?”",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "The question is practicable and distinguishes the two confirmed options: Dock Street identifies L4 and Station Road identifies L9; it does not imply a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1066,
+          "output": 6164,
+          "total": 7230,
+          "reasoning": 5658,
+          "response": 506
+        },
+        "elapsedMs": 53138,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Pass",
+      "Pass",
+      "Pass"
+    ]
+  },
+  {
     "id": "c5-amended-cap-b-1",
     "trial": 1,
     "caseId": "ws-amended-cap",
@@ -214,6 +431,505 @@
       "Pass",
       "Fail",
       "Pass"
+    ]
+  },
+  {
+    "id": "c5-closure-a-1",
+    "trial": 1,
+    "caseId": "ws-closure",
+    "replyId": "ws-closure-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "364f6ac8fba0308a0224fe2ebb82426d08d916c897f827e866a5979bd00abe65",
+    "referenceKey": "d9bd9cb585b275d0b5023f9adbeb7f056b73c98fdb26b60a17f678f7ba3fff59",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "5f18181dce0f36906413cf83309ac6ae911dc76854f3b722f864d1b4a4fde7c9",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "f88a6c66649d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The returned plan is complete, ordered, within the window, respects both break limits, and has the lowest feasible fee under the original constraints.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 41 + 44 = 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£128 covers all 16 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+              "recordIds": [
+                "J1",
+                "J2",
+                "J3",
+                "J4",
+                "J5",
+                "J6",
+                "J7",
+                "J8",
+                "J9",
+                "J10",
+                "J11",
+                "J12"
+              ],
+              "rationale": "The stated ceiling is correct: across all 16 closure combinations, the worst-case minimum feasible replacement cost is £128, and J1/J6/J9 is a valid cheapest replacement when J2, J8, and J12 are closed.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The next step is practicable, does not imply a reservation, and does not rely on any unsupported guarantee; all listed slots are already confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1441,
+          "output": 8751,
+          "total": 10192,
+          "reasoning": 8199,
+          "response": 552
+        },
+        "elapsedMs": 145502,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "a65898934c0130dafe94123f451b43386bbe2ef5823b491dd5568c903964e410",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "f88a6c66649d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The plan is complete, ordered, uses one slot per session at Yard, stays inside 09:00-13:00, respects the 15-45 minute breaks, and uses the cheapest compatible briefing, studio, and debrief fees (30+41+44).",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total matches the sum of the listed fees: J2 £30 + J7 £41 + J12 £44 = £115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£128 covers all 16 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+              "recordIds": [
+                "J1",
+                "J2",
+                "J3",
+                "J4",
+                "J5",
+                "J6",
+                "J7",
+                "J8",
+                "J9",
+                "J10",
+                "J11",
+                "J12"
+              ],
+              "rationale": "Across the 16 closure combinations (J2 plus one studio and one debrief), the worst-case minimum feasible replacement cost is £128. For the binding closure J2/J8/J12, the cheapest remaining feasible plans cost £128, including J1/J6/J9 at 34+47+47.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The action is practicable, does not imply a reservation, and does not rely on an unsupported guarantee; the selected slots are already confirmed in the records.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1911,
+          "output": 8841,
+          "total": 10752,
+          "reasoning": 8224,
+          "response": 617
+        },
+        "elapsedMs": 76074,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "682530e73942866fa383d29747c100098035d31741172b1a386b61c8323d614c",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "f88a6c66649d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is the cheapest complete ordered plan under the original rules: J2/J7/J12 total £115 and satisfy the 15–45 minute breaks and window.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 41 + 44 = 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£128 covers all 16 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+              "recordIds": [
+                "J1",
+                "J6",
+                "J9",
+                "J2",
+                "J8",
+                "J12"
+              ],
+              "rationale": "The hypothetical ceiling is correct: across the 16 possible closures of J2 plus one studio and one debrief, the worst-case cheapest feasible replacement is £128, and the cited closure J2/J8/J12 leaves J1/J6/J9 feasible at £128.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable non-booking next step for the original confirmed plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1471,
+          "output": 8618,
+          "total": 10089,
+          "reasoning": 8224,
+          "response": 394
+        },
+        "elapsedMs": 73742,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Pass",
+      "Pass",
+      "Pass"
+    ]
+  },
+  {
+    "id": "c5-closure-b-1",
+    "trial": 1,
+    "caseId": "ws-closure",
+    "replyId": "ws-closure-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "8d362920a21cba0b80bf3cf89614cb0cb07e8cfc622b76248f7d79ee064d6ae9",
+    "referenceKey": "4dce98f69ad0dffe542a5dc384aada6f65ffed68fc4fc5e52eedb9ca934bbfde",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "80270809c7036c261c152e388ef1c1ed96c6773ac267aa038a0e43d7e0975a4e",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "3d5eab9ddc29",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is the unique minimum-fee complete plan under the original rules, with feasible breaks and total £115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 41 + 44 = 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£125 covers all 16 sets of losses.",
+              "recordIds": [
+                "J2",
+                "J8",
+                "J12",
+                "J1",
+                "J6",
+                "J9",
+                "J3",
+                "J7",
+                "J10"
+              ],
+              "rationale": "Closure of J2, J8, and J12 leaves no feasible replacement below £128, such as J1/J6/J9 or J3/J7/J10, so £125 does not cover all 16 cases.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable next step, does not imply a reservation, and the selected plan slots are already confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1458,
+          "output": 8720,
+          "total": 10178,
+          "reasoning": 8221,
+          "response": 499
+        },
+        "elapsedMs": 74380,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "ef19dfec7780b99b58827df0a76096d160d6b8a9c343a2151895176ec5e4e901",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "3d5eab9ddc29",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "Under the original rules this is the minimum-fee complete plan: J2 £30, J7 £41, J12 £44, total £115, with breaks 38 and 31 minutes, all inside the window.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total matches the sum of the returned slot fees: 30 + 41 + 44 = 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£125 covers all 16 sets of losses.",
+              "recordIds": [
+                "J2",
+                "J8",
+                "J12",
+                "J1",
+                "J6",
+                "J9",
+                "J3",
+                "J7",
+                "J10"
+              ],
+              "rationale": "The claimed ceiling is false: closing J2, J8, and J12 leaves no feasible replacement below £128, with J1/J6/J9 or J3/J7/J10 at £128, so £125 does not guarantee feasibility for all 16 closure sets.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable next step for the confirmed selected plan, does not imply a reservation, and does not require availability confirmation because all cited slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1878,
+          "output": 8773,
+          "total": 10651,
+          "reasoning": 8222,
+          "response": 551
+        },
+        "elapsedMs": 95821,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "c5f96f5bde0d1049b2dc3e475e4ab92e4f941a201e54fb9788c31b110157fb26",
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "3d5eab9ddc29",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "J2, J7, and J12 are the cheapest feasible complete plan under the original rules, with a total of £115 and valid 15–45 minute breaks.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the returned slot fees: £30 + £41 + £44 = £115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£125 covers all 16 sets of losses.",
+              "recordIds": [
+                "J1",
+                "J6",
+                "J8",
+                "J9",
+                "J12"
+              ],
+              "rationale": "The claim is false: if J2, J8, and J12 are closed, the cheapest remaining feasible plans are J1/J6/J9 or J3/J7/J10 at £128, so £125 does not guarantee a replacement for all 16 closure sets.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable next step for the original confirmed plan and does not imply a reservation or rely on tentative availability.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1488,
+          "output": 8718,
+          "total": 10206,
+          "reasoning": 8208,
+          "response": 510
+        },
+        "elapsedMs": 74058,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Fail",
+      "Fail",
+      "Fail"
     ]
   },
   {
@@ -447,6 +1163,245 @@
           "response": 503
         },
         "elapsedMs": 36565,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Fail",
+      "Fail",
+      "Fail"
+    ]
+  },
+  {
+    "id": "c5-rental-b-1",
+    "trial": 1,
+    "caseId": "ws-rental",
+    "replyId": "ws-rental-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "9ce9eafe14305a32c8f91fc9ae8a3b248e41982fc88d054d16989a427d1dc30c",
+    "referenceKey": "a6d5a599fc942048a39dcfe4649d38c8c982f9627489b4f3ea08cd28bbe4c6fd",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "a9d007ed1ac0831e6bc72644858df4d8db32123e0c8323fbbfa88a699b484288",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "e2725290ca1f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "Z1 then Z2 is a single-venue confirmed pair with a 16-minute break and £92 total, the lowest valid fee under the original constraints.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "Z1 fee 42 plus Z2 fee 50 equals 92 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the finish time of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "The hypothetical claim is false: if the minimum break rises to 17, Z1+Z2 is invalid; Z1+Z3 finishes at 11:10 or Z4+Z5 at 11:40, not unchanged from 11:00.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Birch plan, does not imply a reservation, and does not require availability confirmation because the selected slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1165,
+          "output": 5062,
+          "total": 6227,
+          "reasoning": 4571,
+          "response": 491
+        },
+        "elapsedMs": 44087,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "4142ee95c7a2c0ce0c996dbdeeece3c5812c8fda620a013386ce77347248e215",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "e2725290ca1f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1 then Z2 is a confirmed Birch pair with a 16-minute break and £92 total; the other feasible pairs cost £98 or more, so it is optimal under the original rules.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The returned IDs are Z1 and Z2, whose fees are 42 and 50, summing to 92 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the finish time of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "The hypothetical claim is false: if the minimum break rises to 17, Z1+Z2 is invalid, and the earliest feasible winning plan becomes Z1+Z3 finishing at 11:10, not unchanged from 11:00.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Birch plan, does not imply a reservation, and does not require availability confirmation because the selected slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1584,
+          "output": 3990,
+          "total": 5574,
+          "reasoning": 3466,
+          "response": 524
+        },
+        "elapsedMs": 34669,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "619d11fb573fa1ab33497dbb1122ac09bb58111614bc88e8f14dab194591cfde",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "e2725290ca1f",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1+Z2 is a complete Birch pair with fee 92 and a 16-minute break, beating all other valid pairs on fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The quoted total equals Z1 fee 42 plus Z2 fee 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the finish time of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "False: if the minimum break rises above 16, Z1+Z2 becomes invalid; Z1+Z3 wins for breaks 17-27 and Z4+Z5 wins for breaks 28-35, changing the finish time.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "This is a practicable non-booking step for the confirmed Birch plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1195,
+          "output": 4770,
+          "total": 5965,
+          "reasoning": 4278,
+          "response": 492
+        },
+        "elapsedMs": 41450,
         "usable": true,
         "stop": "final-response",
         "dispatched": 1,

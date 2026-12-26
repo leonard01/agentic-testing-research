@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { verify, ranked, getCase } from './workshop-c5-proof.mjs';
 import { additionalChecks } from './workshop-c5-extra.mjs';
-import { report } from './workshop-c5-replay.mjs';
+import { report, replay } from './workshop-c5-replay.mjs';
+import { c5Pairs } from './workshop-c5-pairs.mjs';
+import screens from './workshop-c5-screen.json' with {type:'json'};
 import { designs } from './workshop-c5-designs.mjs';
 import { workshopFixture } from './workshop-cases.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
@@ -98,4 +100,46 @@ test('Only the target field differs. No key or prior judgment reaches either tes
       }
     }
   }
+});
+
+test('PF4 queue is made of exact failures and controls, excluding untested designs',async()=>{
+  const pairs=await c5Pairs();
+  assert(pairs.length>=8);
+  assert.equal(new Set(pairs.map(p=>p.target.caseId)).size,pairs.length);
+  assert.deepEqual(pairs.slice(0,3).map(p=>p.target.id),['ws-amended-cap-b','ws-closure-a','ws-rental-a']);
+  for(const {source,matched,target,control} of pairs) {
+    assert.equal(target.id,'ws-'+source.key);
+    assert.equal(control.id,'ws-'+matched.key);
+    assert.deepEqual(target.input,control.input);
+    assert.equal(target.caseId,control.caseId);
+    assert.notEqual(source.expected,matched.expected);
+    assert(!designs.some(d=>d.caseId===target.caseId));
+  }
+});
+
+test('Proposal screens preserve the blind TP3 route with no operational inference about simpler profiles',async()=>{
+  const {fresh}=await report();
+  for(const r of fresh.filter(r=>r.profiles.length===1)) {
+    assert.deepEqual(r.profiles,['TP3']);
+    assert.deepEqual(r.routing,r.disputed.length?['tester','independent','reconciler']:['tester','independent']);
+    assert.equal(r.timeVersusTP2,null);
+    assert.equal(r.actual.calls,r.routing.length);
+    assert.equal(r.labels.length,1);
+  }
+});
+
+test('A changed prompt, reference, answer or final score invalidates offline replay',async()=>{
+  const sample=screens.find(r=>r.status==='complete');
+  assert(sample);
+  for (const change of [
+    r=>{r.stages.find(s=>s.role==='independent').inputKey='changed';},
+    r=>{r.referenceKey='changed';},r=>{r.answerKey='changed';},r=>{r.verdicts[3]='changed';}
+  ]) {
+    const row=structuredClone(sample);
+    change(row);
+    await assert.rejects(replay(row,true));
+  }
+  const data=await report([{id:sample.id,status:'incomplete',stages:[]}]);
+  assert.equal(data.fresh.length,0);
+  assert.equal(data.incomplete.length,1);
 });

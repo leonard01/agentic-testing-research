@@ -1,6 +1,24 @@
 # Workshop C5 candidates for PF4
 
-**Start with the amended permit, the 16 closures and the equipment rental.** Eight distinct archived tasks have a reproducible TP3 verdict mismatch on one reply and a correctly classified matched control. Two are false passes and six are false fails under the proposed references. They illustrate three mechanisms. All eight are development candidates pending TP4. Oracle revisions remain provisional. No TP4 assessment has been made here.
+**For PF4, prioritise the amended permit and equipment rental. Keep the 16 closures as a regression check.** Eight distinct archived tasks have a TP3 verdict mismatch on one reply and a correctly classified matched control. Two are false passes and six are false fails under the proposed references. They illustrate three mechanisms. All eight are development candidates pending TP4. Oracle revisions remain provisional. No TP4 assessment has been made here.
+
+## Fresh checks of prior failures
+
+Six fresh trials completed on the archived pairs. Two of the three target errors recurred. All three controls received the correct overall verdict. The two testers agreed in each trial, so no reconciliation ran. All 18 calls in this first comparison completed, using 147,776 reported tokens across TP0–TP3 after counting shared calls once. No separate RP1 assessment ran.
+
+| Exact TP3 target | Expected | Archived TP3 | Fresh TP3 | Misses per completed attempt | Matched control, archived and fresh |
+| --- | --- | --- | --- | --- | --- |
+| `ws-amended-cap-b` | Fail | Pass | Pass | 2/2 | A passed both times |
+| `ws-rental-a` | Pass | Fail | Fail | 2/2 | B failed both times |
+| `ws-closure-a` | Pass | Fail | Pass | 1/2 | B failed both times |
+
+These counts include one archived and one fresh observation per reply. Replaying the archive adds no trials. The original closure comparison predates the current concise response format. The fresh success on A shows why a historical miss alone cannot establish an improvement by PF4. In the earlier B trial both testers rejected the £125 ceiling but used an incorrect example. J2/J5/J12 leaves J1/J8/J9 at £124. The fresh B trial instead identified the binding J2/J8/J12 withdrawal.
+
+## TP3-only discovery
+
+Use the relevant predecessor alone for a C5 screen. Earlier profiles remain unmeasured in that screen. A TP3 failure cannot establish their results. For example, TP2 rejected the defective permit question in both comparisons even though TP3 accepted it twice.
+
+The [three proposed pairs](https://github.com/leonard01/agentic-testing-research/blob/63da5bc1f77a24be52a4f9ac8b0c26c526568d06/docs/workshop-adversarial.md) and their [independent proofs](../examples/agentic-testing-methods/workshop-adversarial.test.mjs) come from commit `63da5bc`. Freeze all three before opening results. Screen printed cards B then A, supplier retirement A then B, and payment order B then A. Both assessors must judge the proposal as written. Keep test outcomes separate from proof of the proposed reference.
 
 ## Get the exact inputs
 

@@ -6,19 +6,19 @@ import { pathToFileURL } from 'node:url';
 import { completion } from './blind-spot-workflow.mjs';
 import { compareWorkshop, fixtureVersion } from './workshop-run.mjs';
 import { fingerprint } from './review-evidence.mjs';
-import { verify, selection, resolve } from './workshop-c5-proof.mjs';
+import { verify, selection, resolve, proposalKeys } from './workshop-c5-proof.mjs';
 import { pf3Profile } from './pf3.mjs';
 import assert from 'node:assert/strict';
 
 const [, , mode, path, count, ...requested] = process.argv;
-assert(mode==='--live' && path && /^[1-5]$/.test(count),'Use --live <adapter> <rounds 1-5> [reply keys]');
+assert(mode==='--live' && path && /^[1-5]$/.test(count),'Use --live <adapter> <rounds 1-5> [--proposals | reply keys]');
 verify();
 const {default:adapter} = await import(pathToFileURL(absolute(path)));
 const dir = '.agentic-testing-local/c5';
 mkdirSync(dir,{recursive:true});
-const keys = requested.length ? requested : selection;
+const keys = requested[0]==='--proposals' ? proposalKeys : requested.length ? requested : selection;
 for (let trial=1;trial<=Number(count);trial++) for (const key of keys) {
-  assert(selection.includes(key));
+  assert(proposalKeys.includes(key) || selection.includes(key));
   const {item,saved} = resolve(key);
   const id = 'c5-'+key+'-'+trial;
   const file = dir+'/'+id+'.json';
@@ -28,6 +28,7 @@ for (let trial=1;trial<=Number(count);trial++) for (const key of keys) {
     continue;
   }
   const row = {id, trial, caseId:item.caseId,replyId:saved.id,fixtureVersion,setup:pf3Profile.setup,
+    profiles:[pf3Profile.id],taskKey:fingerprint(item),
     answerKey:fingerprint(saved.answer),referenceKey:fingerprint(saved.reference),status:'pending',stages:[]};
   const save = (flag='w') => writeFileSync(file,JSON.stringify(row,null,2)+'\n',{flag});
   save('wx');
@@ -42,7 +43,7 @@ for (let trial=1;trial<=Number(count);trial++) for (const key of keys) {
     console.log(id,role,stop,httpStatus??'',elapsedMs,usage?.total);
     if(!usable) throw Error('Stopped after incomplete stage');
     return stage;
-  });
+  },row.profiles);
   row.status=run.status;
   row.verdicts=run.results.map(r=>r.headline.verdict);
   save();

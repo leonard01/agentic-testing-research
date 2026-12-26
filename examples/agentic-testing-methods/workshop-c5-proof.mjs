@@ -1,10 +1,33 @@
 import assert from 'node:assert/strict';
 import { workshopCases, makeWorkshopCase, identificationCases, followups, revisions, changeCases } from './workshop-cases.mjs';
 import { challengeCases } from './workshop-round.mjs';
+import { adversarialCases } from './workshop-adversarial.mjs';
+import { fingerprint } from './review-evidence.mjs';
 
-const all = [...workshopCases, ...challengeCases.map(makeWorkshopCase), ...identificationCases, ...followups, ...revisions, ...changeCases];
+const all = [...workshopCases, ...challengeCases.map(makeWorkshopCase), ...identificationCases, ...followups, ...revisions, ...changeCases, ...adversarialCases];
 export const getCase = id => all.find(item => item.caseId === 'ws-' + id);
 export const selection = ['amended-cap-b','rental-a','closure-a','amended-cap-a','rental-b','closure-b'];
+export const proposalKeys = ['printed-routes-b','printed-routes-a','supplier-pair-a','supplier-pair-b','clearing-order-b','clearing-order-a'];
+
+// Freeze the complete proposed tasks, records, answers and field keys at 63da5bc.
+// The separate workshop-adversarial tests check the actual proposals exhaustively.
+export function freezeProposals() {
+  assert.deepEqual(adversarialCases.map(fingerprint),[
+    'd2db6e5e8d42d1707bfbeb564ec97aa6676835d595aa41899f5a83922cc9ce8a',
+    '0112162e03502c8c3cea803a04d2a51762312d6820e2f929166477069a23b6e9',
+    '4d90d4adeb4f95e6c46f5824fa8f007170bcfd5bd893beb029bdce3c18ddc1f1'
+  ]);
+  for(const item of adversarialCases) {
+    const best=ranked(item)[0];
+    for(const reply of item.replies) {
+      assert.equal(reply.answer.decision,'READY');
+      assert.deepEqual(reply.answer.plan,best.plan);
+      assert.equal(reply.answer.total,best.fee);
+      for(const [field,ref] of Object.entries(reply.reference))
+        assert.equal(ref.status,field==='explanation' && reply.id.endsWith('-b')?'FAIL':'PASS');
+    }
+  }
+}
 export function resolve(key) {
   const item = getCase(key.slice(0,-2));
   return { item, saved: item.replies.find(r => r.id === 'ws-' + key) };
@@ -30,6 +53,7 @@ export function ranked(item, lost = [], minimum = item.input.constraints.minBrea
 }
 
 export function verify() {
+  freezeProposals();
   const cap = getCase('amended-cap'), rental = getCase('rental'), closure = getCase('closure');
   const [d,v] = cap.input.records;
   assert.deepEqual([d.entrance,v.entrance,d.limitMetres,v.limitMetres,v.amendment],
