@@ -6,7 +6,7 @@
 
 **The [follow-on project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project)** will help teams evaluate their own agents and the testing networks they use. Teams will be able to compare how tests are created, executed, verified and reviewed, then decide which configuration meets their risks and budget.
 
-**The [hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) will be optional.** It is a proposed adviser for the follow-on project. Anyone will be able to use every other feature without an Overseer account, subscription, API key or connection. Teams can configure networks, run suites and batches, review and export results themselves. They can also ask the Overseer to interpret selected evidence or suggest a next experiment. Using the adviser does not grant permission to train on customer data.
+**[Overseer advice](https://github.com/leonard01/agentic-testing-research/issues/39) is optional in the follow-on design.** Teams can work manually, start a fresh adviser with their chosen model or consult a hosted specialist. Every other feature, including custom profile comparisons, will be available without an Overseer account, subscription, API key or connection. Asking for advice does not grant permission to train on customer data.
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
@@ -66,6 +66,14 @@ In the [research plan](ROADMAP.md#testing-profile-configurations), the number gi
 | **TP4c** | One tester, one blind solver and one assessor of test adequacy | Could a defective reply pass all the prescribed checks? |
 
 TP4a is the first Workshop pilot. TP4b is the planned comparison and TP4c is a later candidate. Each includes an adjudicator as its fourth role. Compare TP4a and TP4b on identical evidence with all four roles active before varying when a challenge runs. Four roles can consume very different budgets. Measure both correctness and cost, and check whether a simpler workflow such as TP3b can do as well.
+
+### User-defined profiles and continuous optimisation
+
+The [follow-on study](https://github.com/leonard01/agentic-testing-research/issues/40) asks how teams can tell whether a custom testing profile improves their own process. For example, a team could clone its Workshop tester, change how it checks a price guarantee and compare the two versions on the same saved replies.
+
+In [champion–challenger testing](ROADMAP.md#user-defined-profiles-and-continuous-optimisation), the approved profile (the **champion**) supplies the operational verdict. The candidate (the **challenger**) can then run in shadow mode on the same evidence without repeating customer actions. Teams would compare errors corrected and introduced, coverage, unresolved cases, latency and cost. If the workload changed, a fixed regression suite helps explain the trend.
+
+The owner decides whether to promote the challenger, keep the champion or gather more evidence. Earlier versions remain available for rollback. The proposed workflow works without an Overseer.
 
 ### Verification baseline for each agent under test
 

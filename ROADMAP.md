@@ -276,6 +276,24 @@ Teams should be able to bring an existing service and its testing process. A **t
 4. **Run and inspect batches.** Preview case counts, repetitions, projected calls, time and cost. Distinguish fresh subject responses, fresh assessments of frozen replies and offline replay. Preserve versions and paired trials. Show the subject outcome, the test verdict and the correctness of that verdict separately.
 5. **Decide and reassess.** Report assurance by requirement and risk. Link each claim to evidence, exceptions, untested conditions, unresolved disputes and costs. For example, reliable eligibility checks do not establish that an agent honours revoked approval. Identify the next useful test or explain why no change is warranted. Compare subsequent batches against the retained baseline.
 
+### User-defined profiles and continuous optimisation
+
+[Research ticket #40](https://github.com/leonard01/agentic-testing-research/issues/40) asks whether a team can improve verification over time without disrupting the process it relies on. Start with one custom Testing Profile. If the method proves useful, investigate whether it transfers to complete networks and other profile families.
+
+**Keep a versioned starting point.** A user clones a supplied or previously saved profile, names the variant and records what they expect to improve. Show the exact changes to instructions, models, roles, evidence permissions, deterministic checks, activation and resource limits. Follow the [configuration rules](#testing-profile-configurations). Preserve the parent and its findings. Require fresh evidence for the changed version.
+
+| Stage | Decision and evidence |
+| --- | --- |
+| Design | Choose the approved **champion** for the intended scope and a **challenger**. Agree a minimum useful improvement, critical failure limits, review window, sampling plan, evidence requirements, cost ceiling and rollback conditions. |
+| Offline comparison | Start with matched valid and defective cases on identical saved replies. For example, change only how a Workshop tester checks a price guarantee. Reserve unseen families for confirmation. Distinguish fresh assessments from replayed verdicts. |
+| Shadow execution | Pair both versions on the same eligible observations. Only the champion's verdict affects operations. Isolate the challenger so it cannot repeat subject actions, delay decisions or change business state. Record missing pairs, stops and failures. |
+| Review | Compare corrections, regressions and shared errors by requirement, severity and case family. Inspect disagreements and a sample of agreements against independent references. Report coverage, uncertainty, latency, cost and human effort. |
+| Decision | Keep, revise, retire, extend observation or promote for the tested scope. Only the owner can approve promotion. Retain the earlier champion for rollback and recheck the claimed improvement after the switch. |
+
+**Investigate changes before acting.** Compare a fixed regression suite with the changing workload. A lower pass rate after an influx of ambiguous requests may say little about tester quality. Track changes to the subject, policy, case mix and reference separately. Where independent judgments are missing, report disagreements, coverage and operational measures without inferring accuracy. Keep critical regressions visible even when the average improves.
+
+Compare manual decisions and rule-based alerts with optional user-provided and hosted advice. Use the [decision record](#what-to-record-now) to separate the recommendation from its later outcome. A team must be able to configure, compare, promote and roll back profiles without any adviser.
+
 ### Optional hosted Overseer
 
 [Research ticket #39](https://github.com/leonard01/agentic-testing-research/issues/39) proposes a server-side adviser for the follow-on project. A team could submit a question through a conversation or API, select the evidence to share and ask for configuration advice, a diagnosis of a change between batches, or a plan for a controlled retest. Advice should cite evidence, explain limitations, estimate cost and offer alternatives, including taking no action.
@@ -325,6 +343,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
 | [Swappable subject backends](https://github.com/leonard01/agentic-testing-research/issues/38) | Vary the service under test independently of testing and review methods. |
+| [User-defined testing profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40) | Follow-on research into versioned custom profiles, paired shadow trials, performance monitoring, owner-approved promotion and rollback. |
 | [Optional hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) | Capture decision evidence now. Investigate hosted advice and API access in the follow-on project. Keep all other workflows independent. |
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | Change the reference twice on saved judgments. Preserve the original verdicts and hand deeper oracle questions to the separate project. |
