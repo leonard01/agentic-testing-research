@@ -4,7 +4,7 @@
 
 **Start with failures of the previous profile.** Before making any live call, the pilot replays the historical TP3 evidence for each proposed reply. A false pass or false fail is required on that exact reply. The insurance pair qualifies from its [original TP3 findings](workshop-investigation.md#the-125-guarantee). Neither error recurred in the completed reruns. Advance had a reasoning error inside a correct verdict. Its saved trials remain available offline only.
 
-[Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The original menu and its complexity levels exclude these trials. All references remain provisional. No RP1 review or held-out assessment has been conducted for this pilot.
+[Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The Workshop menu uses completed TP4a verdicts on exact historical TP3 failures for provisional C5 and C6+ labels. The TP0–TP3 research snapshot stays separate. All references remain provisional. No RP1 review or held-out assessment has been conducted for this pilot.
 
 ## What changed
 

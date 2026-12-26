@@ -53,7 +53,7 @@ function trial(run) {
     (run.actual.tokens === null ? 'usage incomplete' : num(run.actual.tokens) + ' tokens') + '</p>' + details + '</article>';
 }
 
-function group(runs) {
+function group(runs, index, groups) {
   const accepted = runs.filter(r => r.results[0].stages.length > 1).length;
   const rows = names.map((name, i) => {
     const results = runs.map(r => r.results[i]);
@@ -63,7 +63,9 @@ function group(runs) {
       '</td><td>' + count('Matches reviewed outcome') + '</td><td>' + count('False pass') +
       '</td><td>' + count('False fail') + '</td><td>' + (runs.length - finished.length) + '</td></tr>';
   }).join('');
-  return '<h2>' + escape(runs[0].title) + ' · ' + escape(formats[runs[0].contract]) + '</h2>' +
+  const first = groups.findIndex(([r]) => r.caseId === runs[0].caseId) === index;
+  return (first ? '<h2 id="' + escape(runs[0].caseId) + '">' : '<h2>') +
+    escape(runs[0].title) + ' · ' + escape(formats[runs[0].contract]) + '</h2>' +
     '<p>Shared first tester produced usable findings on <b>' + accepted + '/' + runs.length +
     '</b> attempts. These cover ' + new Set(runs.map(r => r.replyId)).size + ' distinct replies.</p>' +
     '<div class="scroll"><table><thead><tr><th>Profile</th><th>Completed</th><th>Matches draft</th>' +
@@ -94,7 +96,7 @@ export function tp4Page({ runs }) {
       @media(max-width:600px){main,article{padding:12px} th,td{min-width:95px}}
     </style></head><body><header><div><a href="/workshops">← Workshop scheduling</a>
     <h1>TP4a · Independent solver</h1></div></header><main>
-    <p><b>Development evidence</b> · Saved replies and provisional references. These trials do not change case levels. RP1 did not review them.</p>
+    <p><b>Development evidence</b> · Saved replies and provisional references. Completed TP4a verdicts on earlier TP3 failures inform Workshop C5 and C6+. RP1 did not review these trials.</p>
     <p>TP3 reconciles disagreements. The revision asks its blind tester for decisive evidence.
     TP4a adds a solver that cannot see the reply and an adjudicator that checks even unanimous findings.</p>
     <p><b>Activation policy · Always</b> runs the solver whenever both tester outputs are usable.

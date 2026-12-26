@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
 import { replacementAudit } from './workshop-study.mjs';
+import { workshopLevel } from './workshop-levels.mjs';
+import { proposeOracle } from './workshop-oracle.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
@@ -325,4 +327,26 @@ test('insurance reruns pair TP3 and TP4a on identical assessments, preserving fa
   assert.equal(latest.results[1].problem, 'independent · invalid-json');
   assert.equal(latest.results[2].stages[3].role, 'adjudicator');
   assert.equal(reruns.reduce((sum, r) => sum + r.actual.calls, 0), 34);
+});
+
+test('Workshop C5 requires exact reply coverage and only a TP4 verdict error produces C6+', async () => {
+  const oracle = proposeOracle(item);
+  const base = { caseId: item.caseId, group: 'lower-bound', profiles: [{}, {}, {}, {
+    issues: item.replies.map(r => ({ replyId: r.id, field: 'result' })),
+  }] };
+  const { runs } = await recordedPilot();
+  const full = runs.filter(r => r.trial === 6);
+  const level = rows => workshopLevel(base, oracle, rows);
+  assert.equal(level([]).group, 'pending');
+  assert.equal(level(runs.filter(r => r.trial === 3)).group, 'pending');
+  assert.equal(level(runs.filter(r => r.replyId !== a.id)).group, 'pending');
+  assert.equal(level(full.map(r => ({ ...r, revision: 'obsolete' }))).group, 'pending');
+  assert.equal(level(full).group, '5');
+  assert.equal(level(runs).pilot.completed, 5);
+  const miss = structuredClone(full[0]);
+  miss.results[2].headline.verdict = 'Fail';
+  miss.results[2].headline.assessment = 'False fail';
+  assert.equal(level([...full, miss]).group, '6+');
+  assert.equal(level([...full, { ...miss, historicalTP3: null }]).group, '5');
+  assert.equal(base.group, 'lower-bound');
 });

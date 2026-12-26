@@ -12,7 +12,7 @@ For each new agent under test, start with decisions that its capabilities make p
 
 ## What the current menu displays
 
-A case is **C1** when TP0 and every current higher profile have no known verification issues. For each next level, every profile below that level's starting profile has a known issue.
+A case is **C1** when TP0 and every current higher profile have no known verification issues. The historical TP0–TP3 grouping below describes the older reports and the first four levels.
 
 | Case group | Known issues below | No known issues from |
 | --- | --- | --- |
@@ -20,9 +20,17 @@ A case is **C1** when TP0 and every current higher profile have no known verific
 | C2 | TP0 | TP1 |
 | C3 | TP0 and TP1 | TP2 |
 | C4 | TP0 through TP2 | TP3 |
-| C5 | TP0 through TP3 | TP4 |
+| C5+ in earlier reports | TP0 through TP3 | Unknown |
 
-Issues across TP0 through TP3 currently appear as **C5 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
+The **Workshop selector** now uses the exact TP3 false passes and false fails to decide which cases need TP4 evidence. Earlier lower-profile successes cannot exclude a TP3 miss. The [TP4a pilot](tp4-pilot.md) supplies the saved verdicts. It does not add TP4a to the live profile selector.
+
+| Workshop filter | Rule | Saved cases |
+| --- | --- | ---: |
+| C5 | TP4a correctly assessed every affected reply at least once with no recorded wrong overall verdict. Insurance is provisional. | 1 |
+| C6+ | TP4a got an overall verdict wrong on an earlier TP3 failure. Investigate improving TP4 before escalating. | 0 |
+| TP4 pending | One or more historical TP3 misses lack a completed TP4 verdict on that exact reply and reference revision. | 4 |
+
+The four pending cases are priority, attendance, closures and crews. Pending status alone does not resolve a reference dispute. The selector counts cases, so two insurance replies and repeated trials still contribute one case. A halted call never assigns C6+. Use **Mixed results** for other non-monotonic observations and **Unconfirmed** where usable evidence is missing. The earlier offline TP0–TP3 round still reports its original groups.
 
 ## Before adding complexity
 

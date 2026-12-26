@@ -1,6 +1,7 @@
 import { proposeOracle } from './workshop-oracle.mjs';
 import { recordedPilot } from './tp4-report.mjs';
 import { tp4Page } from './tp4-view.mjs';
+import { workshopGroups, workshopLevel } from './workshop-levels.mjs';
 import { verificationBaseline } from './verification-baseline.mjs';
 import { perCallLimit as profileLimit, profileOutputLimit } from './profile-policy.mjs';
 import { classificationSchema, classificationCases, classificationOptions, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
@@ -186,6 +187,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       try {
         const history = localRuns([workshopSchema]);
         const captures = await workshopCapturesWithReviews();
+        const pilot = await recordedPilot();
         const totals = i => captures.reduce((sum, run) => {
           const { calls, tokens, elapsedMs } = run.results[i].cost.standalone;
           return { calls: sum.calls + calls, reportedTokens: sum.reportedTokens + tokens,
@@ -195,10 +197,14 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
           captures, baseline: verificationBaseline(workshopCases, captures), wording: [...await replayWording(), await replayCrewClarification()].filter(Boolean), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
-          cases: workshopCases.map(item => ({ ...item, oracle: proposeOracle(item), complexity: workshopComplexity(item, [...captures, ...history]) })),
+          cases: workshopCases.map(item => {
+            const oracle = proposeOracle(item);
+            const baseline = workshopComplexity(item, [...captures, ...history]);
+            return { ...item, oracle, complexity: workshopLevel(baseline, oracle, pilot.runs) };
+          }),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          controls: await workshopControls(), profiles: pairedProfiles, complexityGroups: complexityGroups(pairedProfiles.length),
+          controls: await workshopControls(), profiles: pairedProfiles, complexityGroups: workshopGroups(),
           perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled,
           liveEnabled: typeof classificationAdapter?.run === 'function',
         });

@@ -189,9 +189,14 @@ function renderHistory(item, level) {
   }
   if (!links.childElementCount) links.textContent = 'No complete paired trial in the archive for this case.';
   const lower = c.state === 'Lower bound';
-  set('case-note', lower ? 'Every profile has a recorded error across these replies. ' + level + ' is a lower bound. Whether a more complex profile would solve the problem is unknown.'
+  set('case-note', c.levelNote ?? (lower ? 'Every profile has a recorded error across these replies. ' + level + ' is a lower bound. Whether a more complex profile would solve the problem is unknown.'
     : c.state === 'Observed' ? 'TP' + (c.level - 1) + ' is the first profile with no known issues in the evidence used for this level.'
-    : c.state === 'Mixed results' ? 'A higher profile has an issue where a lower profile has none recorded.' : 'More evidence is needed.');
+    : c.state === 'Mixed results' ? 'A higher profile has an issue where a lower profile has none recorded.' : 'More evidence is needed.'));
+  if (c.pilot?.completed || c.pilot?.incomplete) {
+    const link = el('a', 'Inspect TP4a evidence');
+    link.href = '/workshops/tp4#' + item.caseId;
+    byId('case-note').append(' ', link);
+  }
   const issues = byId('issues');
   issues.replaceChildren();
   if (c.comparisons?.length) {
@@ -220,6 +225,7 @@ function renderHistory(item, level) {
     issues.append(more);
   }
   set('history-help', classification ? 'The case level uses current Classification evidence. Follow an issue to inspect its source.'
+    : c.pilot ? 'The table shows TP0–TP3 history. C5 and C6+ also use completed TP4a verdicts on the same replies. Stopped runs remain unresolved.'
     : 'Open a trial to see its exact reply. Only complete comparisons of all four profiles on referenced replies set the level. One trial can expose several profile errors.');
 }
 
@@ -624,8 +630,8 @@ function populateCases(caseId, level = currentLevel()) {
     radio.disabled = running || !total;
     radio.dataset.empty = String(!total);
     const option = el('label', '');
-    option.title = total ? profileLabel(description) ?? 'All cases' : 'No cases in this group';
-    option.append(radio, label);
+    option.title = (total ? '' : 'No cases in this group. ') + (profileLabel(description) ?? 'All cases');
+    option.append(radio, classification ? label : label + ' (' + total + ')');
     return option;
   }));
   filterCases(caseId);
@@ -636,8 +642,10 @@ function showCase(reply, trial) {
   const c = item.complexity;
   const labelOnly = !item.requirements.length;
   caseWarnings();
-  set('complexity', 'Case complexity · ' + levelText(c));
+  set('complexity', 'Case complexity · ' + levelText(c) + (c.pilot?.provisional && c.level ? ' · Provisional' : ''));
   set('coverage', labelOnly ? 'This case checks the decision label only.' : classification ? item.replies.length + ' prepared replies.'
+    : c.pilot ? 'TP4a · ' + c.pilot.covered + ' of ' + c.pilot.required + ' affected replies assessed. '
+      + c.pilot.completed + ' completed trials · ' + c.pilot.wrong + ' wrong verdicts · ' + c.pilot.incomplete + ' incomplete.'
     : c.covered + ' of ' + c.required + ' replies with complete live comparisons. ' + c.trials + ' distinct trials.');
   renderHistory(item, levelText(c));
   byId('reply').replaceChildren(...item.replies.map((r, i) => new Option(classification ? replyName(r.id)

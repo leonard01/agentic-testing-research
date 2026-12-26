@@ -103,7 +103,7 @@ These configurations are separate from [case complexity](case-complexity.md). Th
 | Known verification issues | Profile across the case | False passes and false fails can occur on other replies. Open the trial to see the requirement and raw findings. |
 | Review Agent | Independent check of this result | Verified means the reviewer agreed with each finding. Review disagreements, disputed references and missing reviews remain visible. |
 
-The [attendance example](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-b) illustrates why these scopes matter. Reply B removes Farm. TP0 accepted a false claim and the other profiles correctly rejected it. Reply A removes Ridge. TP1, TP2 and TP3 incorrectly rejected a valid claim. Together these show an error for every profile. **C5+** is a lower bound. It does not predict TP4’s performance.
+The [attendance example](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-b) illustrates why these scopes matter. Reply B removes Farm. TP0 accepted a false claim and the other profiles correctly rejected it. Reply A removes Ridge. TP1, TP2 and TP3 incorrectly rejected a valid claim. Together these show an error for every profile. The historical report calls this lower bound **C5+**. The Workshop menu shows **TP4 pending** until there is a completed verdict.
 
 Single tests and partial comparisons can add historical issues without changing Workshop complexity. The case history table identifies the eligible complete comparisons. A requirement error and its resulting overall error in one profile are evidence from one trial.
 

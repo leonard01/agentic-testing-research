@@ -141,7 +141,11 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.ok(html.indexOf('id="profile"') < html.indexOf('id="scenario"'));
   assert.ok(html.includes('data-case-complexity-options'));
   const workshops = await (await fetch(origin + '/api/workshops')).json();
-  assert.ok(workshops.complexityGroups.some(g => g.id === 'lower-bound'));
+  assert.deepEqual(workshops.complexityGroups.slice(4, 7).map(g => g.label), ['C5', 'C6+', 'TP4 pending']);
+  const premium = workshops.cases.find(c => c.caseId === 'ws-premium').complexity;
+  assert.equal(premium.group, '5');
+  assert.deepEqual(premium.pilot, { completed: 5, incomplete: 7, wrong: 0, covered: 2, required: 2, provisional: true });
+  assert.equal(workshops.cases.find(c => c.caseId === 'ws-closure').complexity.group, 'pending');
   assert.equal((await post({ profileIds: [ids[1]], reviewProfile: ids[2] })).status, 400);
   assert.equal((await post({ profileIds: [ids[0]], replyId: 'fresh', confirmLive: false })).status, 403);
   assert.equal((await post({ profileIds: [ids[0]], confirmLive: false })).status, 201);
@@ -155,7 +159,8 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.equal(fresh.usage.total.tokens, 400);
   assert.deepEqual(await (await fetch(origin + '/runs/' + fresh.id + '.json')).json(), fresh);
   const menu = await (await fetch(origin + '/api/profiles')).json();
-  assert.deepEqual(menu.complexityGroups, workshops.complexityGroups);
+  assert.deepEqual(menu.complexityGroups.slice(0, 4), workshops.complexityGroups.slice(0, 4));
+  assert.equal(menu.complexityGroups[4].id, 'lower-bound');
   const item = menu.cases.find(c => c.caseId === 'clarification');
   const run = await (await post({ caseId: item.caseId, replyId: item.replies[0].id,
     profileIds: [ids[2], ids[3]] }, 'profiles')).json();
