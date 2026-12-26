@@ -97,6 +97,14 @@ The [exit criteria](ROADMAP.md#research-exit-criteria) depend on the claim. A si
 
 The planned [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) will link recommendations to verified findings, limitations, confidence and the validation needed during implementation.
 
+### How we compare testing configurations
+
+In [targeted discovery](docs/case-complexity.md#comparing-every-active-configuration), screen the profile whose weakness the case was designed to expose. For a complete comparison, run every candidate and its matched controls against **every active, applicable configuration at that level**. Include selected simpler cases to check for regressions.
+
+If TP4a fails and TP4b qualifies, the case can be **C5 · configuration-dependent** once lower levels are ruled out. If active TP4c remains untested, mark the comparison incomplete. Only escalate when every applicable arrangement at that level has proved inadequate. Adding TP4d reopens relevant C5 and harder cases for reassessment.
+
+Track [unique verification contribution](docs/case-complexity.md#unique-verification-contribution) to see which cases only one configuration handles successfully. Report time, cost and regressions alongside it.
+
 ## Planned work in this research project
 
 Our next step is to complete the [independent Workshop review](docs/workshop-review.md), resolve disputed interpretations and revisit any results affected by corrections.

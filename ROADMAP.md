@@ -151,11 +151,19 @@ The table is a research catalogue. Existing TP1, TP2 and TP3 records retain thei
 
 Freeze the exact workflow, its revision, each role’s model and instructions, evidence access, scorer, activation policy, seed where relevant and resource limits. Record these independently. A prompt revision changes the version. A new arrangement changes the letter. Selecting a different trigger changes the policy. Preserve historical IDs and the naming scheme, especially for earlier TP4 labels that meant activation policies. Apply the same distinction between arrangement and activation to future RP experiments.
 
+#### Complete comparisons at a candidate level
+
+Follow the [case comparison workflow](docs/case-complexity.md#comparing-every-active-configuration). During discovery, screen only the targeted profile. Once a case is nominated, run the exact pair or trace controls against every active, applicable configuration at the candidate level. Freeze the comparison set and exclusions in advance. Complete the remaining comparisons even after one configuration succeeds. Include selected lower-complexity regression controls.
+
+One configuration can qualify for the whole case while other comparisons are pending. Keep the supported minimum, successful configurations, completeness and preferred configuration separate. For example, with simpler levels ruled out, a TP4b success and TP4a failure support C5. An outstanding TP4c trial leaves the comparison incomplete. Escalate only after all applicable configurations fail conclusively and the [revision checkpoint](docs/case-complexity.md#before-adding-complexity) is complete. A C6 candidate still needs TP5 evidence for confirmation.
+
+When a new configuration becomes active, test it retrospectively on applicable cases at its level, unresolved candidates and harder cases that previously defeated that level. Reuse comparable frozen evidence, rerun affected controls and record changed conclusions in [#42](https://github.com/leonard01/agentic-testing-research/issues/42). Preserve prior revisions.
+
 #### Four-role study
 
 [Ticket #36](https://github.com/leonard01/agentic-testing-research/issues/36) separates three questions.
 
-1. **Does solving help more than another opinion?** Compare TP4a and TP4b with **Always** activation on the Workshop insurance controls and Advance. Share the two blind tester findings by call ID. The solver derives acceptable answers without seeing the reply. The third tester assesses the reply without seeing the other findings. Use separate adjudications and record decisive evidence even on unanimous cases.
+1. **Does solving help more than another opinion?** Compare TP4a and TP4b with **Always** activation on the eligible Workshop TP3 failures and matched controls, including insurance. Keep Advance as a reasoning control. Include TP4c in the full comparison once active. Share the two blind tester findings by call ID. The solver derives acceptable answers without seeing the reply. The third tester assesses the reply without seeing the other findings. Use separate adjudications and record decisive evidence even on unanimous cases.
 2. **Can a simpler arrangement do as well?** Compare TP3b with TP4a to isolate the value of the extra reply tester. Include a strong deterministic control. Run an equal-role comparison and a separate equal-budget comparison. Check whether new evidence actually changes the right verdict, how many valid judgments are overturned and what each configuration costs to maintain.
 3. **Could the test itself be inadequate?** Consider TP4c after the first comparison. Replace one TP4a tester with an assessor who compares the checks against the approved contract without seeing the reply or other judgments. Keep the tester, independent solver and adequacy assessment separate until adjudication. Report assertion validity, subject correctness and coverage independently. Compare equivalent contract access. The assessor can propose a missing requirement but cannot impose one.
 
@@ -223,6 +231,7 @@ Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding
 
 Use one matrix per agent version. Rows are case configurations and families. Columns are versioned configurations grouped by numeric level. Show the activation policy and the actual roles used. Each cell opens the saved replies, requirements, references and underlying trials.
 
+- Report [unique verification contribution](docs/case-complexity.md#unique-verification-contribution) by configuration. Count a case once only when that configuration qualifies and every applicable alternative at its level demonstrably fails. Show the denominator of fully assessed comparable cases, missing results, shared successes, regressions and cost. Keep individual role contributions separate.
 - Separate subject success from verifier accuracy. Count a false pass when a profile accepts a response that violates a verified requirement, and a false fail when it rejects an acceptable response. Show both whole-reply and requirement results with denominators.
 - Show unchecked, unsupported, untested, uncertain and failed executions separately. Distinguish a confirmed correction from a new false alarm, a shared error or a right answer for the wrong reason.
 - Report families, distinct replies, independent trials and replays separately. Label scripted controls and captured or fresh live judgments. Compare repeatability, tokens, time, human review and maintenance effort.
@@ -352,7 +361,7 @@ In this project, compare a fixed plan with one adaptive rule on saved results. T
 Start with **verification batches**. Keep requirements, input evidence and independently checked reference judgments fixed. Compare three strategies.
 
 - **Fixed.** Apply one approved configuration to every eligible case. Establish a baseline and include strong deterministic checks where practical.
-- **Comparative.** Apply all selected, compatible configurations to each reply. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
+- **Comparative.** Apply all selected, compatible configurations to each reply. For a [complete level comparison](#complete-comparisons-at-a-candidate-level), schedule every candidate and control against the full applicable set. Resume missing assessments and flag partial batches. An adaptive route cannot establish the result of a skipped configuration. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
 - **Adaptive.** Choose the initial profile from risk, applicable obligations, available evidence and prior confirmed performance. Record the decision and alternatives. Escalate on predefined conditions and preserve the original result. A routing decision selects a profile. An activation rule determines which roles run inside it.
 
 #### Plan, run and audit the batch
@@ -428,7 +437,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | Work | Scope |
 | --- | --- |
 | [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) and [AT-011A · Reliability and adequacy](https://github.com/leonard01/agentic-testing-research/issues/18) | Validate error attribution and coverage across completed results. |
-| [Case complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Keep the case group aligned with known issues in each current profile. |
+| [Case complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Track level support, comparison coverage, configuration-specific outcomes and retrospective changes separately. |
 | [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |

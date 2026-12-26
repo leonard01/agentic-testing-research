@@ -10,6 +10,9 @@ The [current grouping code](https://github.com/leonard01/agentic-testing-researc
 
 ## Acceptance criteria
 
+- [ ] Follow the [full comparison workflow](../docs/case-complexity.md#comparing-every-active-configuration). Keep targeted discovery, whole-case qualification, comparison coverage, regression controls and escalation distinct. Preserve the active comparison set and applicability at each revision.
+- [ ] Test retrospective activation and [unique verification contribution](../docs/case-complexity.md#unique-verification-contribution). Make the original and recalculated case classifications reproducible.
+
 - [ ] Define the case under review by agent, case and requirement revisions, frozen replies or traces, matched valid and defective controls, evidence and independently adjudicated references. Keep instructions, data, conversation depth and other [#11](https://github.com/leonard01/agentic-testing-research/issues/11) settings as descriptive inputs. A generated prediction or a recommended starting profile in [#24](https://github.com/leonard01/agentic-testing-research/issues/24) cannot establish a case level.
 - [ ] Use one calculation for the Test Results Review Agent ([#10](https://github.com/leonard01/agentic-testing-research/issues/10), [#18](https://github.com/leonard01/agentic-testing-research/issues/18)), Run tests, Request results, comparisons ([#12](https://github.com/leonard01/agentic-testing-research/issues/12)), reports ([#19](https://github.com/leonard01/agentic-testing-research/issues/19)) and exports. The review agent recommends a level, a lower bound or an unconfirmed result with evidence. Make the recommendation independently reproducible from saved results. Show why each simpler profile falls short, or why it cannot check a required obligation. A missing trial proves neither.
 - [ ] Before confirmation, record coverage, repetition and acceptable error and unresolved limits. Require the same profile to satisfy them across all required checks and controls. Count correct rejection of a flawed reply as correct verification. A right verdict with the wrong requirement diagnosis cannot earn full credit. Pair each PF2 review with its exact PF1 finding ([#4](https://github.com/leonard01/agentic-testing-research/issues/4), [#5](https://github.com/leonard01/agentic-testing-research/issues/5)). Keep raw findings, deterministic effects and final verdicts distinct.
@@ -28,6 +31,10 @@ The [current grouping code](https://github.com/leonard01/agentic-testing-researc
 | T08 has one shared miss against a provisional reference | Unconfirmed, retain the historical Level 4 label only in history |
 | All profiles through PF2 demonstrably inadequate for the same case, PF3 untested | Level 4 or higher. Confirm Level 4 only with sufficient PF3 evidence |
 | Correct model findings overridden by a shared deterministic defect, or execution stops before review | Record the defect or interruption and recheck. No promotion |
+| TP4a fails and TP4b qualifies with simpler levels ruled out. Active TP4c is missing. | C5 supported by TP4b. Comparison incomplete. No unique contribution or escalation. |
+| TP4c also fails conclusively | TP4b earns one unique case, regardless of repeat count |
+| TP4d later qualifies on this C5 case and a former C6 case with lower levels ruled out | Recalculate TP4b’s unique count and change the former C6 to C5. Retain both prior decisions |
+| All configurations through TP4 demonstrably fail despite the revision checkpoint | C6 candidate. Confirm only after a TP5 configuration qualifies |
 | Improved PF1 subsequently satisfies the same case formerly requiring PF2, PF0 still inadequate | Level 2 with prior Level 3 evidence preserved |
 
 Test the states with labelled fixtures and the saved evidence. Keep simulated outcomes outside live confirmation counts. Include a case with different replies where no single profile meets every obligation. Do not assemble a successful profile from separate partial results.

@@ -38,9 +38,30 @@ For an established minimum at TP level *n*, the uncapped case group is **C(n + 1
 | All lower configurations inadequate. TP4a and TP4b both qualify. | C5 supported by both tested arrangements |
 | All lower configurations inadequate. TP4a qualifies and TP4b fails. | C5 · Configuration-dependent · TP4a |
 | All lower configurations inadequate. TP4b qualifies and TP4a fails. | C5 · Configuration-dependent · TP4b |
+| Lower levels ruled out. TP4a fails, TP4b qualifies and active TP4c is untested. | C5 · Configuration-dependent · TP4b · Comparison incomplete. No unique contribution yet. |
+| Every applicable configuration through TP4 is demonstrably inadequate. TP5 is untested. | C6 candidate · Exact minimum unconfirmed |
 | TP3 qualifies. TP4a regresses while TP4b qualifies. | Mixed results · Preserve the TP3 success and TP4a regression |
 | TP4a qualifies. An applicable TP3b comparison is missing. | Unconfirmed minimum · TP4a observed successful |
 | All tested arrangements through TP3 inadequate. No usable TP4 result. | C5 or higher if every in-scope lower arrangement was assessed. Exact minimum unknown |
+
+## Comparing every active configuration
+
+**Screen one profile to find a failure. Compare every active, applicable configuration at the candidate level to understand it.** Keep the candidate, the lowest supported level and comparison completeness as separate fields. The following workflow applies to research comparisons and planned reporting.
+
+1. **Discover.** Target a suspected weakness in one configuration. An independently verified overall false pass or false fail by TP3 nominates the exact reply or trace for TP4. Preserve the trial and its matched control. A nomination allows an exploratory comparison while other configurations remain untested. It does not establish that the lower level is exhausted. Do not infer outcomes for simpler profiles or require a full sweep to discover a candidate.
+2. **Compare.** Before opening results, freeze the active configurations, versions, applicability and exclusions for that level. Give every applicable configuration every candidate and its matched controls under the same requirements, evidence and reference revision. Follow the agreed repeat plan even after a success. A proposed configuration enters the comparison only when active. An adaptive sample or a pairwise pilot can inform discovery but cannot fill omitted cells.
+3. **Report coverage.** Show planned, attempted and conclusive configurations per case. A stopped, unrun, disputed or otherwise inconclusive comparison stays open. A successful configuration can support the level while the comparison is incomplete. Require one configuration to satisfy the whole case. Preserve every other configuration’s outcome and keep any cost-based preference separate.
+4. **Check regressions.** Include selected lower-complexity controls, especially where a simpler profile succeeded. Record a higher-level regression alongside that success. Keep these controls separate from the candidate count.
+5. **Escalate.** Apply the [revision checkpoint](#before-adding-complexity). Advance a case to the next level only when every applicable configuration at the current level has demonstrated inadequacy and no simpler solution already covers the case. Resolve missing lower-level evidence before claiming a minimum. Exhausting TP4 produces a **C6 candidate**. Confirming C6 also needs a qualifying TP5 configuration and evidence ruling out the lower levels.
+6. **Reassess on activation.** When TP4d becomes active, run it on applicable C5 cases and open candidates, plus C6 and higher cases that previously defeated TP4. Include matched controls and selected regression cases. Use the original evidence where comparable. Rerun affected comparisons if requirements, evidence or scoring changed. Recalculate coverage, contributions, supported minima and recommendations. Keep the old configuration set and decisions as versioned history.
+
+### Unique verification contribution
+
+For each configuration, count distinct cases where it alone meets the whole-case criteria and **every other applicable configuration at that level demonstrably falls short**. Report the count over cases with conclusive results for all applicable configurations, including the configuration being measured and at least one alternative. Publish the eligible comparison set, excluded cases and reasons. Count each case once across paired replies and repetitions. Report an unavailable comparison when there is no eligible denominator.
+
+For example, if TP4a fails, TP4b qualifies and active TP4c is untested, show **TP4b successful · 2 of 3 conclusive · comparison incomplete**. With lower levels ruled out, C5 is supported. If TP4c later qualifies, TP4b shares the success. If TP4c demonstrably fails, TP4b earns one unique contribution. Neither outcome requires TP5. A later TP4d success can remove that unique contribution without changing C5.
+
+Use this measure alongside shared successes, regressions, coverage, cost and time. A discovery set selected to expose a particular weakness cannot establish how often a configuration will help in production.
 
 ## Display ceiling
 
@@ -62,7 +83,7 @@ The UI records observed issues immediately. Treat a higher group as a reason to 
 1. Inspect the exact reply, task, evidence and requirement. Check the reference independently. Separate a tester error from a scoring override, missing input or failed execution. Fix shared defects at their source and compare every affected profile with the same rule.
 2. Try one bounded revision at the existing level. Compare a different configuration separately if the arrangement itself may explain the error. Keep the roles and call ceiling fixed. State the general behaviour it addresses before editing. A fix must work when IDs, names, numbers, wording and record order change. Never use a fixture identifier, expected answer, exception list or distinctive phrase as a shortcut.
 3. Replay the original failures with valid and defective controls. Rerun any changed prompts. Check fresh examples from other families, report regressions, unresolved outcomes, tokens and maintenance, and retain both revisions. A single success is insufficient to close a confirmed issue.
-4. Stop after this pass and review the trade-off. Continue tuning only with a new general hypothesis and a bounded budget. If the next fix needs exceptions, exceeds the budget or causes a regression, reject it. Consider a more complex workflow only when repeatable material failures warrant it. If evidence is thin, gather evidence first.
+4. Stop after this pass and review the trade-off. Continue tuning only with a new general hypothesis and a bounded budget. If the next fix needs exceptions, exceeds the budget or causes a regression, reject it. Before adding a level, complete the [comparison of active configurations](#comparing-every-active-configuration) and establish that repeatable material failures warrant it. If evidence is thin, gather evidence first.
 
 Use the [TP3 pilot](pf3-pilot.md) as a worked example. The same checkpoint applies to future profiles and the separate Test Results Review Agent.
 
