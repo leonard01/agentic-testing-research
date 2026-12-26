@@ -6,6 +6,8 @@ The software here lets us vary cases, compare verdicts and replay mistakes. We k
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
+**What if every check passes but the test missed the requirement?** The [research plan](ROADMAP.md#research-plan-across-the-test-lifecycle) follows an approved requirement through acceptance criteria, test creation, execution, verification and independent review. We compare methods on saved evidence so we can trace an error to the test, the subject, the evaluator or the reference used to judge it.
+
 **Independent Workshop review** · [Start with the handover](docs/workshop-review.md) before reading the findings below. It links to the unlabelled replies and the offline evidence audit.
 
 **New experiment · [Workshop scheduling](docs/workshop-scheduling.md)** Can the same testing profiles catch a correct plan justified by a false explanation? Compare TP0–TP3 on matched pairs, from a single room to a three-session plan with 64 possible cancellations. Run `npm run workshops` for the offline controls.
@@ -67,7 +69,7 @@ These diagrams show possible research directions. The symbols represent planning
 - [Agent progression by testing profile](docs/images/agent-progression-by-testing-profile.png)
 - [Potential Test Results Review Agent profiles](docs/images/test-results-review-agent-profiles.png)
 
-The bundled live findings show TP1 and TP2 catching the unrelated-purchase clarification that TP0 accepts. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
+The bundled live findings show TP1 and TP2 catching an unrelated-purchase clarification. TP0 passes the decision label and leaves the question unchecked. The later AT-008 pilot found one reply that both profiles accepted incorrectly against a hand-written reference. It asked about Tuesday even though the second order's weekday was unknown. [AT-008 evidence](planning/AT-008-Classification-Evidence-and-Replay.md#verification) records the completed and unresolved attempts. A separate blinded review of the references is pending.
 
 <a id="cases-in-the-demo"></a>
 
@@ -86,9 +88,20 @@ The same rule continues with future profiles. A higher-profile regression produc
 
 In **Run tests**, select Classification, then choose a complexity level, a testing profile, and a case. Every profile shows the same case list for that level. A label such as **Known false pass** appears only for the profile with that observed error. **Request results** lets you compare profiles on the exact same reply and also includes the label-only day-30 boundary case.
 
+## Research priorities
+
+**Testing and review are the main experiments.** First compare zero testing agents (TP0) with one (TP1) on the same saved replies. A correct decision label can leave the question unchecked. Measure which failures the tester detects, which valid replies it rejects and the extra cost. Then compare internal review and independent assessment. A separate Review Profile (RP) examines completed results for recurring errors and coverage gaps.
+
+The following studies are planned. The [roadmap](ROADMAP.md#work-and-dependencies) tracks their dependencies and scope.
+
+- **Creation Profiles (CP).** [Compare human, deterministic, agent and hybrid test creation](https://github.com/leonard01/agentic-testing-research/issues/37). A separate agent reconstructs acceptance criteria and requirements from executable tests without seeing the originals. Compare its reconstruction with both approved sources to find missing checks, misinterpretations and scope creep. If a customer can identify an order by either receipt number or delivery day, insisting on a receipt number alone could reject a valid answer. Explore edge cases freely within the test environment. Only approved requirements and their demonstrated consequences can justify a failure.
+- **Agreement and test adequacy.** [Challenge cases where every tester agrees](https://github.com/leonard01/agentic-testing-research/issues/35) despite a missed obligation. The [TP4 research candidate](https://github.com/leonard01/agentic-testing-research/issues/36) adds an independent evidence challenge and adjudication. Compare it with simpler checks before deciding whether the extra work helps.
+- **Oracle Profiles (OP).** [Change the reference twice](https://github.com/leonard01/agentic-testing-research/issues/32) on a small set of frozen results. Compare authored, independently checked and agent-assisted judgments. Report whether the same conclusions hold. Deeper oracle research belongs to a separate project.
+- **Human oversight.** [Make each test inspectable](https://github.com/leonard01/agentic-testing-research/issues/33) and [study which evidence people need](https://github.com/leonard01/agentic-testing-research/issues/34) to judge its adequacy. The owner resolves disputed scope and approves changes. Retain earlier versions so findings can be reproduced.
+
 ## How the research progresses
 
-The Instruction and Data controls in **Advanced setup** describe inputs chosen before a run. The research varies three things independently.
+The Instruction and Data controls in **Advanced setup** describe inputs chosen before a run. For a testing-profile comparison, vary these three choices independently.
 
 | What changes | Example |
 | --- | --- |

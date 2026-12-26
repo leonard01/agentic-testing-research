@@ -2,7 +2,7 @@
 
 **Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep the active TP3 as the baseline for the [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment).
 
-**Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The evidence challenge remains a separate experiment. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
+**Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
@@ -20,7 +20,7 @@ The Test Results Review Agent examines completed results outside the testing pro
 
 ## Test and oracle relationships
 
-This diagram shows the planned research workflow. Agentic oracles propose judgments from the approved requirements, source records, and saved run evidence. Human adjudication or independent rule checks establish which judgments can serve as the reference. The [oracle research ticket](https://github.com/leonard01/agentic-testing-research/issues/32) investigates how to establish and audit that reference.
+The diagram shows how test creation, execution, independent reference assessment and review fit together. The oracle proposes judgments from approved requirements and saved evidence. Human adjudication or independent checks establish which judgments can serve as references. The [oracle sensitivity study](#oracle-sensitivity) measures how changing the reference affects our conclusions.
 
 ![Workflow diagram showing human authority and source records, test creation, test profiles, the agent under test, agentic oracles, oversight, reference comparison, and batch results review](docs/images/agentic-testing-relationships.png)
 
@@ -28,13 +28,64 @@ When measuring reviewer accuracy, give the reviewer the completed test batch and
 
 ## First milestone
 
-1. **Replay a known comparison.** Use the unrelated-purchase example. A correct clarification label passes PF0, but the question cannot identify either order. Show the unchecked requirement, the resulting false acceptance against the full reference, and what PF1 and PF2 each found.
+1. **Replay a known comparison.** Use the unrelated-purchase example. A correct clarification label passes PF0, but the question cannot identify either order. Show the unchecked requirement, what would be falsely accepted if the label were treated as a full pass, and what PF1 and PF2 each found.
 2. **Check the diagnosis.** In the [wrong-reason control](https://github.com/leonard01/agentic-testing-research/issues/5), PF2 rejects a useful question and still misses an unauthorized refund promise. Its overall rejection agrees with the reference. Neither requirement judgment does. Trace both errors to the exact findings.
 3. **Handle incomplete evidence.** Contrast a real shared miss with a missing record, a disputed reference, a duplicate replay and a provider timeout. Identify which conclusions are supported and which need another observation or a human decision.
 4. **Validate the reviewer.** Freeze its version. Use separate, held-out examples adjudicated by people who have not seen the profile verdicts. Check the review agent’s own misses, false alarms, abstentions and recommendations. Record disagreements and human corrections. Independently verify the calculations and links to source evidence.
 5. **Deliver a review people can inspect.** Save the underlying results, a machine-readable review and a short account of the failed requirement, consequence, uncertainty and proposed retest. Include a case where the evidence is too weak to recommend a change. Reopen the review offline without a provider call.
 
 Use the existing captures and the configuration fields already available. Expand the configuration model and comparison view as the first review works. Keep private traces, account details and provider reports outside the public examples.
+
+## Research plan across the test lifecycle
+
+The main research compares **Testing Profiles (TP)** and **Review Profiles (RP)**. Two smaller studies vary how tests are created and how the reference is established. These are research configurations. The current UI supports a subset.
+
+| Stage | What changes | What stays fixed |
+| --- | --- | --- |
+| Creation Profiles (CP) | Who selects cases and designs checks | Approved scope, subject version, evaluation methods, defect set and budgets |
+| Testing Profiles (TP) | How an individual reply or action trace is judged | Frozen cases, subject replies, evidence, scoring rules and reference |
+| Review Profiles (RP) | How completed results are checked for errors and inadequate coverage | Same completed histories, including unflagged controls, with independent reference judgments hidden |
+| Oracle Profiles (OP) | Which version of the reference is used to assess correctness | Original requirements, evidence, test verdicts and review findings |
+
+The owner approves requirements, acceptance criteria and changes to scope. In the planned workflow, the execution environment records the request, instructions, available data, response, tool exchanges and observable state changes. Share a sanitized, versioned snapshot with each role through a separate view. Test creators and reference assessors each need access to the approved scope. Neither should depend on the other's interpretation. Keep expected answers out of subject and tester inputs. Lock judgments before comparison. Route proposed changes to the owner and preserve earlier evidence when rerunning a revised method.
+
+### Test creation and requirements reconstruction
+
+[Creation Profiles · #37](https://github.com/leonard01/agentic-testing-research/issues/37) compares **CP0** human authorship, **CP1** deterministic generation, **CP2** one agent and **CP3** deterministic controls with agent-proposed additions. Use [reproducible suites](https://github.com/leonard01/agentic-testing-research/issues/15) at comparable design and execution budgets. Vary the creator's information separately. Compare a specification, an implementation, both sources and permitted exploratory observations. Record omissions the creator could detect separately from facts it could not know.
+
+**Make acceptance criteria the primary comparison for tests.** Keep this chain traceable in both directions.
+
+> Approved requirement → acceptance criteria → cases → executable checks → recorded evidence
+
+Version requirements and criteria independently. Record each test’s preconditions, intended scope, actual checks, evidence needs and exclusions. Check the approved criteria against business intent, even if every test implements them faithfully. Track changes in meaning such as “may escalate” becoming “must escalate”. When only requirements exist, propose criteria for approval. For legacy tests with no approved specification, document the inferred behaviour and leave alignment open.
+
+| Comparison | What to inspect |
+| --- | --- |
+| Requirements against criteria | Has a permission become an obligation? Did an exception, boundary or valid alternative disappear? |
+| Criteria against checks | Which obligations are asserted, merely exercised, missing, weaker, stricter, contradictory or added? |
+| Reconstructed behaviour against original scope | Could a compliant subject fail, or a materially different implementation pass? Where do several interpretations fit? |
+
+Start with direct human mapping (CR0). In CR1, give an independent agent the fixtures, executable assertions, expected values used by those checks and relevant scoring logic. Hide the source requirements, criteria, mappings, revealing names, private labels and author explanations. Record any unavoidable disclosure or opaque evaluator. Reconstruct observable criteria first and infer requirements second. Freeze both before a separate assessor compares meaning with the originals. Require citations to the checks supporting each inference.
+
+In CR2, ask for a counterexample and verify it against the saved suite. Tests accepting day 29 and rejecting day 31 cannot establish whether day 30 qualifies. Add the smallest distinguishing test in a new version and repeat the comparison. Use a seeded omission, an unsupported assertion, a misinterpreted criterion and an equivalent paraphrase to check the reconstruction method itself.
+
+**Distinguish edge cases from scope creep.** Explicit obligations and demonstrated consequences of approved rules can support failures. For example, an elapsed-day rule still applies across a month boundary. Flag ambiguous calendar conventions for clarification. Record exploratory cases without inventing an expected result. If a creator proposes manual review for a missing timestamp, obtain approval before enforcing it. Continue scoring other supported obligations on that case.
+
+Report distinct defects exposed and detected, duplicate or invalid cases, requirement coverage, unsupported obligations, misinterpretations, legitimate alternatives rejected, violations permitted, missed ambiguities, cost and human correction effort. Show denominators. Keep held-out families separate from development examples. Compare profile selection independently in [the automatic test construction study](https://github.com/leonard01/agentic-testing-research/issues/24).
+
+### Testing, challenge and results review
+
+1. **Establish the value of one tester.** Replay the same saved responses through TP0 and TP1. Preserve the decision-only result and report unchecked parts separately. Compare a stronger deterministic check where feasible. Then measure what TP2's internal review and TP3's second blind assessment and conditional reconciliation add.
+2. **Challenge unanimous agreement.** In [fault testing · #35](https://github.com/leonard01/agentic-testing-research/issues/35), pair valid controls with swapped replies, irrelevant answers, contradictions and prohibited additions that pass narrow checks. Record assertion correctness, subject behaviour, test adequacy and any unsupported overall assurance separately. Vary access to the full contract independently of the number of agents. Distinguish a stage that never ran from a judgment that was wrong.
+3. **Evaluate TP4 as a candidate.** Use the [Workshop insurance controls](docs/workshop-case-design.md#first-tp4-experiment) to compare unchanged TP3, a bounded three-role improvement and an independent solver followed by adjudication. The solver sees the task and records before seeing the answer or tester findings. Keep two blind testers and a ceiling of four testing calls. Verify evidence, allow unresolved results and preserve the original judgments. Check the strongest practical deterministic control.
+4. **Test when to challenge.** [TP4 · #36](https://github.com/leonard01/agentic-testing-research/issues/36) compares challenge on every case, on predeclared risk or weak evidence, and on risk plus a seeded sample of other agreements. Compare corrections, regressions, abstentions, activation, latency and incremental cost on held-out families. The [Classification progression proposal](https://github.com/leonard01/agentic-testing-research/issues/30) calls for three independently confirmed failures across two families, each recurring in at least two of five fresh trials. Classification remains closed for this round. The Workshop controls are for development and do not establish adoption.
+5. **Validate downstream review separately.** Compare the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) with [independently checked histories](https://github.com/leonard01/agentic-testing-research/issues/18). Include valid, flawed, disputed, incomplete and sampled unflagged results. Check whether the reviewer distinguishes a scoring defect from a tester mistake or an inadequate test. Evaluate reviewer misses, false alarms, attribution, human effort and cost before using recommendations to change a profile.
+
+### Oracle sensitivity
+
+Keep [the oracle study · #32](https://github.com/leonard01/agentic-testing-research/issues/32) to **two changes of reference** on one small frozen sample. Start with OP0 (authored expectations), compare OP1 (independently checked expectations), then OP2 (agent-assisted assessment with human adjudication of disputes). Include the Classification clarification controls, Workshop's undersized-room plan and advice, and a saved review finding where available.
+
+Rescore the same recorded TP and RP findings. Never rerun the subject, testers or reviewers for this comparison. Show which errors appear or disappear, where a previously missing obligation becomes assessable, and whether the preferred profile or recommended next step changes. Keep unresolved references separate from confirmed errors. The separate Oracle research project owns oracle design, reliability studies, fault injection and multi-agent adjudication.
 
 ## Three independent choices
 
@@ -92,7 +143,7 @@ Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding
 
 Use one matrix per agent version. Rows are case configurations and families. Columns are profile versions. Each cell opens the saved replies, requirements, references and underlying trials.
 
-- Separate subject success from verifier accuracy. Count false passes against invalid references and false fails against valid references. Show both whole-reply and requirement results with denominators.
+- Separate subject success from verifier accuracy. Count a false pass when a profile accepts a response that violates a verified requirement, and a false fail when it rejects an acceptable response. Show both whole-reply and requirement results with denominators.
 - Show unchecked, unsupported, untested, uncertain and failed executions separately. Distinguish a confirmed correction from a new false alarm, a shared error or a right answer for the wrong reason.
 - Report families, distinct replies, independent trials and replays separately. Label scripted controls and captured or fresh live judgments. Compare repeatability, tokens, time, human review and maintenance effort.
 - Keep discovery separate from confirmation. Use independently reviewed examples from unseen families to test whether an improvement generalises. Check how results change on genuine subject replies as well as authored challenges.
@@ -115,7 +166,7 @@ The **agent under test is the top-level research variable**. The research plans 
 
 | Stage | What the next capability adds | What to vary within it |
 | --- | --- | --- |
-| **Classification · current** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
+| **Classification · regression controls** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
 | **Workshop Scheduling · second agent** | Optimise a linked plan and justify a fallback | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
 | [**Simulated Inventory Operations · next agent**](planning/AT-009-Action-Taking-Agent-Experiment.md) | Verify tool attempts, authorization, committed state and recovery across turns | Linked reservations, partial failures, changed instructions, ambiguous outcomes and accurate reporting |
 | [**Customer Resolution · optional read-only experiment**](planning/AT-010-Customer-Resolution-Agent.md) | Combine eligibility and a replacement deadline | Delivery certainty, alternative options and changes of mind |
@@ -200,17 +251,25 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 
 | Work | Scope |
 | --- | --- |
-| **Next — [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10)** | Deliver and calibrate the first end-to-end review on Classification. |
-| [Case complexity](docs/case-complexity.md) | Keep the case group aligned with known issues in each current profile. |
+| [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) and [AT-011A · Reliability and adequacy](https://github.com/leonard01/agentic-testing-research/issues/18) | Validate error attribution and coverage across completed results. |
+| [Case complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Keep the case group aligned with known issues in each current profile. |
 | [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
-| [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | A blind second assessment and one conditional reconciliation are available for development. The trigger for a held-out comparison remains three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. The pilot does not meet it. |
+| [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Preserve the distinction between a working prototype and the Classification adoption decision. The original pilot did not meet the proposed threshold of three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. |
 | [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Next agent under test. Plan the simulator, case suite, independent oracle checks and transfer comparison. |
 | [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Optional read-only experiment in linked decisions and changing conversation constraints. |
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
+| [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
+| [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | Change the reference twice on saved judgments. Preserve the original verdicts and hand deeper oracle questions to the separate project. |
+| [Shared scoring fixes](https://github.com/leonard01/agentic-testing-research/issues/21), [C3 and C4 evidence](https://github.com/leonard01/agentic-testing-research/issues/27) and [Classification closeout experiment](https://github.com/leonard01/agentic-testing-research/issues/30) | Retain paired controls and distinguish shared scoring defects from independent tester errors. |
+| [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 evidence challenge](https://github.com/leonard01/agentic-testing-research/issues/36) | Measure shared blind spots and whether an extra role can correct them at acceptable cost. |
+| [Inspectable test representations](https://github.com/leonard01/agentic-testing-research/issues/33) and [human assurance](https://github.com/leonard01/agentic-testing-research/issues/34) | Link plain-language explanations and executable logic to the original test. Investigate the minimum evidence people need to recognise both an adequate test and an unsafe conclusion. |
+| [Research reports](https://github.com/leonard01/agentic-testing-research/issues/19) and [profile costs](https://github.com/leonard01/agentic-testing-research/issues/28) | Design comparisons from saved runs with estimated and actual usage, corrections, regressions and links to the supporting evidence. |
+| [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Explore fictional investigations involving linked evidence, interacting policies and mandatory review. Keep this separate from the planned Inventory increment. |
+| [Context lifecycle](https://github.com/leonard01/agentic-testing-research/issues/22) and [independent QA reviewer discovery](https://github.com/leonard01/agentic-testing-research/issues/23) | Defer context reuse experiments until replay and cost controls mature. Evaluate any reusable reviewer product separately from research claims. |
 
 Later transfer experiments can use support-ticket routing or another domain. Compare specification-led, implementation-led, hybrid and agent-generated suites at matched effort while holding evaluation settings fixed. Keep the [research findings](FINDINGS.md) separate from planned work.
