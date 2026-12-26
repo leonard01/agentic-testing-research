@@ -18,9 +18,11 @@ The Test Results Review Agent examines completed results outside the testing pro
 
 ## Test and oracle relationships
 
-This diagram shows the planned research workflow. The oracle establishes a reference from the approved requirements and saved run evidence, independently of the testing profile's verdict and the downstream review findings. The [oracle research ticket](https://github.com/leonard01/agentic-testing-research/issues/32) investigates how to establish and audit that reference.
+This diagram shows the planned research workflow. Agentic oracles propose judgments from the approved requirements, source records, and saved run evidence. Human adjudication or independent rule checks establish which judgments can serve as the reference. The [oracle research ticket](https://github.com/leonard01/agentic-testing-research/issues/32) investigates how to establish and audit that reference.
 
-![Six-node diagram showing how human oversight, test creation, oracles, testing profiles, results reviewers, and the agent under test exchange requirements, evidence, verdicts, and findings](docs/images/agentic-testing-relationships.png)
+![Workflow diagram showing human authority and source records, test creation, test profiles, the agent under test, agentic oracles, oversight, reference comparison, and batch results review](docs/images/agentic-testing-relationships.png)
+
+When measuring reviewer accuracy, give the reviewer the completed test batch and its evidence. Compare its findings with the reference after the review is recorded.
 
 ## First milestone
 

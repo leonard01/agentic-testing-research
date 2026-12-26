@@ -29,7 +29,7 @@ The **Test Results Review Agent** checks how reliably the testing profiles verif
 
 **The follow-on research project will implement [batch-only results review](ROADMAP.md#batch-review-in-the-follow-on-research-project).** In real-world use, the separate review agents will run only after a batch of tests completes. An individual test will still execute its full testing profile, including PF2’s internal review or PF3’s reconciliation when needed.
 
-The [test and oracle relationship diagram](ROADMAP.md#test-and-oracle-relationships) shows how human oversight, test creation, independent oracle verification, testing profiles, results review, and the agent under test fit together.
+The [test and oracle relationship diagram](ROADMAP.md#test-and-oracle-relationships) shows how oracle judgments are checked against source records and how the resulting reference supports comparison of test verdicts and batch review findings.
 
 ### Illustrative research matrices
 
