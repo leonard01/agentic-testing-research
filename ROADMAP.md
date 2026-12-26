@@ -16,6 +16,12 @@ Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or
 
 The Test Results Review Agent examines completed results outside the testing profiles and preserves the original verdicts. A profile can correctly reject an unsafe reply yet misdiagnose why it was unsafe. Report those two outcomes separately.
 
+## Test and oracle relationships
+
+This diagram shows the planned research workflow. The oracle establishes a reference from the approved requirements and saved run evidence, independently of the testing profile's verdict and the downstream review findings. The [oracle research ticket](https://github.com/leonard01/agentic-testing-research/issues/32) investigates how to establish and audit that reference.
+
+![Six-node diagram showing how human oversight, test creation, oracles, testing profiles, results reviewers, and the agent under test exchange requirements, evidence, verdicts, and findings](docs/images/agentic-testing-relationships.png)
+
 ## First milestone
 
 1. **Replay a known comparison.** Use the unrelated-purchase example. A correct clarification label passes PF0, but the question cannot identify either order. Show the unchecked requirement, the resulting false acceptance against the full reference, and what PF1 and PF2 each found.
