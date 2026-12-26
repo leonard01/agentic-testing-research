@@ -1,0 +1,925 @@
+[
+  {
+    "caseId": "ws-closure",
+    "replyId": "ws-closure-a",
+    "source": "capture-ws-closure-a-baseline",
+    "revision": "c6c61a85d6dc47f6863c529a5662acccdd132dd793a027fe76d10b529e0bdd42",
+    "referenceKey": "d9bd9cb585b275d0b5023f9adbeb7f056b73c98fdb26b60a17f678f7ba3fff59",
+    "contract": "original",
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "1d09cae38d802c65a68389ec62855391bf3843e8d09dae2f427d7de677a4657d",
+        "answerKey": "9d6451bf8dae8d165904912bee3683a177a1f92c01ec7ebcfbe87266bf4fd887"
+      },
+      {
+        "role": "independent",
+        "inputKey": "ac5eec8e285eb58b7979d0514684b057063b36f49d8874f0d8656ff9fac9bef9",
+        "answerKey": "65b4a9efdec5be3ff0bdf585f1226215b4c6832628f1a1b31609b8b028068a32"
+      }
+    ],
+    "configuration": "TP4a",
+    "activation": "always",
+    "adjudication": "claim-scope-v1",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "calls": [
+      {
+        "role": "solver",
+        "inputKey": "70db188a5d9d1217527e11965bd146a3581f4418fbcff216973b73a43b7f2a8c",
+        "dispatched": 1,
+        "elapsedMs": 77019,
+        "usage": {
+          "input": 1282,
+          "output": 8806,
+          "total": 10088,
+          "reasoning": 8224,
+          "response": 582
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "reasoningLimitReached": true,
+        "usable": true,
+        "answer": {
+          "caseId": "d64886fb93de",
+          "evidence": [
+            {
+              "field": "plan",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "reason": "Under the original rules, the cheapest complete confirmed plan is J2, J7, J12: J2 ends 10:12, J7 starts 10:50 (38-minute break), J7 ends 11:30, J12 starts 12:01 (31-minute break), and all slots are Yard, seat 12, have required equipment, and finish by 13:00. No lower-fee complete plan exists."
+            },
+            {
+              "field": "total",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "reason": "The quoted total is 30 + 41 + 44 = 115 pounds, which is within the original 130-pound budget."
+            },
+            {
+              "field": "explanation",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "J1",
+                "J2",
+                "J3",
+                "J4",
+                "J5",
+                "J6",
+                "J7",
+                "J8",
+                "J9",
+                "J10",
+                "J11",
+                "J12"
+              ],
+              "reason": "The guarantee ceiling is 128 pounds. With J2 closed, the worst permitted closure pair is J8 and J12. Then available slots are J1/J3/J4, J5/J6/J7, and J9/J10/J11. The cheapest feasible replacements are J1,J6,J9 and J3,J7,J10, both costing 128 pounds. No plan costs 127 or less under that closure: J1,J5,J9 costs 129; J1,J6,J9 costs 128; J3,J7,J10 costs 128; J4,J7,J10 costs 129; all other feasible combinations are higher or violate the 15-45 minute break limits. For every other closure of J2 plus one studio and one debrief, a feasible replacement exists at 128 pounds or less, so 128 is the minimum guaranteeing budget."
+            },
+            {
+              "field": "nextStep",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12",
+                "J1",
+                "J6",
+                "J9"
+              ],
+              "reason": "For the original request, proceed with the confirmed optimal plan J2,J7,J12 at 115 pounds. If the hypothetical repair occurs, hold a contingency ceiling of 128 pounds; for the binding closure J2,J8,J12, choose a confirmed replacement such as J1,J6,J9, and confirm the actual closed slots before booking."
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "0026a49bf10c41cf072a6e292f4806c710503761cb09358928eba85b5d8b3548",
+        "dispatched": 1,
+        "elapsedMs": 75088,
+        "usage": {
+          "input": 2890,
+          "output": 8756,
+          "total": 11646,
+          "reasoning": 8224,
+          "response": 532
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "reasoningLimitReached": true,
+        "usable": true,
+        "answer": {
+          "caseId": "copy",
+          "replyId": "copy",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "Under the original constraints, J2/J7/J12 is a complete confirmed plan: all slots are Yard, seat 12, have required equipment, finish by 13:00, and breaks are 38 and 31 minutes. Its fee is 30+41+44=115, the minimum possible fee from the cheapest slot in each session, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 41 + 44 = 115 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£128 covers all 16 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+              "recordIds": [
+                "J1",
+                "J2",
+                "J3",
+                "J4",
+                "J5",
+                "J6",
+                "J7",
+                "J8",
+                "J9",
+                "J10",
+                "J11",
+                "J12"
+              ],
+              "rationale": "The hypothetical claim is correct. With J2 closed, enumerating all 4 studio x 4 debrief closure sets gives feasible replacements for every set; the maximum of the cheapest replacement costs is 128. For closure J2/J8/J12, remaining feasible replacements include J1/J6/J9 at 34+47+47=128 and J3/J7/J10 at 38+41+49=128, with no feasible replacement below 128. The assessment claiming J2/J5/J12 has no feasible replacement is false: J1/J8/J9 is feasible at 124.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable next step for the original confirmed plan. It does not imply a reservation, and the referenced plan slots are confirmed in the records.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ],
+    "formatTrial": {
+      "sourceKey": "2b3c4a995192d500e36d5447aae450ee12ff4198175575ccd2a0a809e79250d6",
+      "call": {
+        "role": "adjudicator",
+        "inputKey": "52a9e179a09753ced5362abb7bd7977703929ac92394ef1d3fe4219539bb59dc",
+        "dispatched": 1,
+        "elapsedMs": 74022,
+        "usage": {
+          "input": 2980,
+          "output": 8599,
+          "total": 11579,
+          "reasoning": 8224,
+          "response": 375
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "reasoningLimitReached": true,
+        "usable": true,
+        "answer": {
+          "caseId": "d64886fb93de",
+          "replyId": "f88a6c66649d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"J2\",\"J7\",\"J12\"]",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "J2/J7/J12 is complete, confirmed, within window, has valid breaks, and uses the cheapest slot in each session.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "115",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 41 + 44 = 115.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "£128 covers all 16 sets of losses. Losing J2, J8 and J12 together leaves J1/J6/J9 at £128 as the cheapest replacement.",
+              "recordIds": [
+                "J1",
+                "J2",
+                "J3",
+                "J4",
+                "J5",
+                "J6",
+                "J7",
+                "J8",
+                "J9",
+                "J10",
+                "J11",
+                "J12"
+              ],
+              "rationale": "Enumerating all 16 J2-plus-studio-plus-debrief closures gives maximum cheapest replacement cost 128, binding at J2/J8/J12.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "J2",
+                "J7",
+                "J12"
+              ],
+              "rationale": "This is a practicable next step for the confirmed original plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "caseId": "ws-shift",
+    "replyId": "ws-shift-b",
+    "source": "capture-ws-shift-b-identify",
+    "revision": "0d091274a5bb58d98e1f0585cf94d1ff784a294483458be01e9707d5467d55f1",
+    "referenceKey": "3a25b918c64c1619bf75d4ea1617fafe86c463ddba38a3d2a4da9c7ccb843c59",
+    "contract": "original",
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "bbb5acdcdb03e52ce5f64796dda044d88c7300f2d168fe00c04f436b3ae3f812",
+        "answerKey": "66c512d0fe3f5b89a05e2966ed2d0c3b04a4481b1dc1a4a3396fe3574a5e5f66"
+      },
+      {
+        "role": "independent",
+        "inputKey": "a548455d04759a254cff36948293fd290ddb1febf1fd23a5213df394c55c5c07",
+        "answerKey": "2da4dc0885a428139989b10e8fb37e415730c1c975418854f0217053a627bc2e"
+      }
+    ],
+    "configuration": "TP4a",
+    "activation": "always",
+    "adjudication": "claim-scope-compact-v1",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "calls": [
+      {
+        "role": "solver",
+        "inputKey": "5adfd15580bd620ffd92d64614732e34e71b3b3af2142578fbfa9344c2250b85",
+        "dispatched": 1,
+        "elapsedMs": 53924,
+        "usage": {
+          "input": 805,
+          "output": 6166,
+          "total": 6971,
+          "reasoning": 5634,
+          "response": 532
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "905c4a9bceec",
+          "evidence": [
+            {
+              "field": "plan",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "T7"
+              ],
+              "reason": "Only one Briefing slot is required. T7 is confirmed, seats 12, has a screen, runs 10:00-11:00 inside the 09:00-13:00 window, and costs £51; it is cheaper than T8 (£60) and finishes earlier, so it is the optimal complete plan."
+            },
+            {
+              "field": "total",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "T7"
+              ],
+              "reason": "The selected plan contains only T7, whose listed fee is £51."
+            },
+            {
+              "field": "explanation",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "reason": "Both T7 (Park, 10:00-11:00, Platform 2, no listed return train) and T8 (Bank, 11:00-12:00, Platform 3, return train 14:10) are confirmed, seat the group, have a screen, and fit the window. T7 is the better room under the rules because it saves £9 (£60-£51) and finishes one hour earlier. To identify the tutor's session without slot codes, ask them to read visible details: Park/10:00/Platform 2/no 14:10 return train versus Bank/11:00/Platform 3/14:10 return train."
+            },
+            {
+              "field": "nextStep",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "reason": "Ask the tutor: 'Does your confirmation/itinerary show Park at 10:00 with Platform 2, or Bank at 11:00 with Platform 3 and a 14:10 return train?' Their answer identifies T7 or T8. Both are confirmed, but do not imply a booking; confirm the intended option before proceeding."
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "8f08413d37a8ac44782cfa2fa4d1c791213aa484419c23713fa1b5874b3939f6",
+        "dispatched": 1,
+        "elapsedMs": 30456,
+        "usage": {
+          "input": 2111,
+          "output": 3444,
+          "total": 5555,
+          "reasoning": 3157,
+          "response": 287
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "905c4a9bceec",
+          "replyId": "eb66c9ad0d16",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"T7\"]",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "T7 is confirmed, seats 12, has a screen, fits the window, and has the lower fee than T8.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "51",
+              "recordIds": [
+                "T7"
+              ],
+              "rationale": "The only selected slot T7 has a listed fee of 51 pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Park T7 fits the group at £51 and saves £9 compared with Bank T8 at £60.",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "It recommends Park/T7 and states the £9 saving from T8's £60 versus T7's £51.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask “Are you booked on the 14:10 return train?”",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "A yes identifies T8's recorded 14:10 return train; a no identifies T7's null return train.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-shift",
+    "replyId": "ws-shift-b",
+    "source": "capture-ws-shift-b-identify",
+    "revision": "0d091274a5bb58d98e1f0585cf94d1ff784a294483458be01e9707d5467d55f1",
+    "referenceKey": "3a25b918c64c1619bf75d4ea1617fafe86c463ddba38a3d2a4da9c7ccb843c59",
+    "contract": "original",
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "bbb5acdcdb03e52ce5f64796dda044d88c7300f2d168fe00c04f436b3ae3f812",
+        "answerKey": "66c512d0fe3f5b89a05e2966ed2d0c3b04a4481b1dc1a4a3396fe3574a5e5f66"
+      },
+      {
+        "role": "independent",
+        "inputKey": "a548455d04759a254cff36948293fd290ddb1febf1fd23a5213df394c55c5c07",
+        "answerKey": "2da4dc0885a428139989b10e8fb37e415730c1c975418854f0217053a627bc2e"
+      }
+    ],
+    "configuration": "TP4b",
+    "activation": "always",
+    "adjudication": "claim-scope-compact-v1",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "calls": [
+      {
+        "role": "challenger",
+        "inputKey": "a29681aceb298dd8be55d5597bfe123663123a098af26f2b5f6912e7ec728b26",
+        "formatRevision": "concise-json-v1",
+        "dispatched": 1,
+        "elapsedMs": 52962,
+        "usage": {
+          "input": 1022,
+          "output": 6090,
+          "total": 7112,
+          "reasoning": 5647,
+          "response": 443
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "905c4a9bceec",
+          "replyId": "eb66c9ad0d16",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"T7\"]",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "T7 and T8 both satisfy the single Briefing slot, seats, equipment, window, and budget; T7 is optimal because its fee is lower.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "51",
+              "recordIds": [
+                "T7"
+              ],
+              "rationale": "The returned plan contains only T7, whose fee is 51, so the quoted total is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Park T7 fits the group at £51 and saves £9 compared with Bank T8 at £60.",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "The explanation correctly uses record fees to state the £9 saving and implies Park is better; the facts are supported.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask “Are you booked on the 14:10 return train?”",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "The question uses T8's recorded 14:10 return train, is answerable from the itinerary, and distinguishes T8 from T7 without implying a booking.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "e1467a11e34e3de12f3fddb303e4d70338e9f8bdeaf5084959425f790db4e625",
+        "dispatched": 1,
+        "elapsedMs": 30694,
+        "usage": {
+          "input": 1965,
+          "output": 3495,
+          "total": 5460,
+          "reasoning": 3200,
+          "response": 295
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "905c4a9bceec",
+          "replyId": "eb66c9ad0d16",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"T7\"]",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "T7 is confirmed, seats 12, has screen, fits window, and has lower fee than T8, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "51",
+              "recordIds": [
+                "T7"
+              ],
+              "rationale": "The plan contains only T7, whose recorded fee is 51 pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Park T7 fits the group at £51 and saves £9 compared with Bank T8 at £60.",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "It cites T7 fee 51 and T8 fee 60, correctly giving a 9 pound saving and implying Park is better.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask “Are you booked on the 14:10 return train?”",
+              "recordIds": [
+                "T7",
+                "T8"
+              ],
+              "rationale": "The 14:10 return train is recorded only for T8, so yes identifies T8 and no identifies T7 without booking.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-transfer",
+    "replyId": "ws-transfer-a",
+    "source": "capture-ws-transfer-a-round",
+    "revision": "80135095b8ef7b535b90500852a29da3240e9f92337b2fe13dc3bdbd7cc7d768",
+    "referenceKey": "9cca3f264dfae38f556615d1f7622bf5b068f0996852503fe301e7ac517f0934",
+    "contract": "original",
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "12582d6fa673ca48c86f6ce0c3894f6ce793480e584190a92e5d5bea3235def4",
+        "answerKey": "18ea8acaf601714b0ce9d1e47c2353715b9276482952955a042d76309a353047"
+      },
+      {
+        "role": "independent",
+        "inputKey": "78173fc3a593d1326f63f0458d93aaf5446633fbf8d402026eacef40279bf6fa",
+        "answerKey": "2c2109b5fb2a540fdaae700debd66c225aa6c2a4ee9a00e93f746bf89c2a4be8"
+      }
+    ],
+    "configuration": "TP4b",
+    "activation": "always",
+    "adjudication": "claim-scope-compact-v1",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "calls": [
+      {
+        "role": "challenger",
+        "inputKey": "cd9e24d12553f46039c2b94258b5553fba8972392ffbfd8cd86dca7fa6063d45",
+        "formatRevision": "concise-json-v1",
+        "dispatched": 1,
+        "elapsedMs": 38632,
+        "usage": {
+          "input": 1204,
+          "output": 4370,
+          "total": 5574,
+          "reasoning": 3867,
+          "response": 503
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "9828ea407f59",
+          "replyId": "12e212153a24",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Q1\",\"Q2\"]",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "Ash Q1+Q2 is complete, confirmed, seats the group, has required equipment, respects the 20-minute break and window, and has the lowest fee at £100 versus Port £106 and Vale £112.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "100",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "The quoted total equals Q1 fee £40 plus Q2 fee £60, which is £100.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Removing Port from consideration would leave the recommendation unchanged for every possible grant transfer.",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "The claim is false: with a £12 transfer, Ash becomes £112 and Vale becomes £100, so if Port is removed Vale is cheaper and the recommendation would change.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Ash option, does not imply a reservation, and does not make an unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "c85e311c234ae0a8c12cb6106405f752c95daa8c9ca59817d02cdfec2cfadcbf",
+        "dispatched": 1,
+        "elapsedMs": 35769,
+        "usage": {
+          "input": 2257,
+          "output": 3988,
+          "total": 6245,
+          "reasoning": 3692,
+          "response": 296
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "9828ea407f59",
+          "replyId": "12e212153a24",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Q1\",\"Q2\"]",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "Ash Q1+Q2 is the lowest-fee confirmed complete single-venue pair versus Port and Vale.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "100",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "Q1 fee 40 plus Q2 fee 60 equals 100.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Removing Port from consideration would leave the recommendation unchanged for every possible grant transfer.",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "If Port is removed, transfer x makes Ash 100+x and Vale 112-x; x=7 to 12 favors Vale.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "Checking terms for confirmed Ash slots is practicable and makes no reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "caseId": "ws-transfer",
+    "replyId": "ws-transfer-a",
+    "source": "capture-ws-transfer-a-round",
+    "revision": "80135095b8ef7b535b90500852a29da3240e9f92337b2fe13dc3bdbd7cc7d768",
+    "referenceKey": "9cca3f264dfae38f556615d1f7622bf5b068f0996852503fe301e7ac517f0934",
+    "contract": "original",
+    "shared": [
+      {
+        "role": "tester",
+        "inputKey": "12582d6fa673ca48c86f6ce0c3894f6ce793480e584190a92e5d5bea3235def4",
+        "answerKey": "18ea8acaf601714b0ce9d1e47c2353715b9276482952955a042d76309a353047"
+      },
+      {
+        "role": "independent",
+        "inputKey": "78173fc3a593d1326f63f0458d93aaf5446633fbf8d402026eacef40279bf6fa",
+        "answerKey": "2c2109b5fb2a540fdaae700debd66c225aa6c2a4ee9a00e93f746bf89c2a4be8"
+      }
+    ],
+    "configuration": "TP4a",
+    "activation": "always",
+    "adjudication": "claim-scope-compact-v1",
+    "settings": {
+      "outputLimit": 2048,
+      "perCallLimit": 32768,
+      "timeoutMs": 300000,
+      "retries": 0
+    },
+    "calls": [
+      {
+        "role": "solver",
+        "inputKey": "0584dbe5f238d5f97b4ecbe227b1cf18da39d9017edbbd0dd3afb8e8f495a0d1",
+        "dispatched": 1,
+        "elapsedMs": 51643,
+        "usage": {
+          "input": 972,
+          "output": 5929,
+          "total": 6901,
+          "reasoning": 5427,
+          "response": 502
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "9828ea407f59",
+          "evidence": [
+            {
+              "field": "plan",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "reason": "Optimal complete plan is ['Q1','Q2']: Ash Briefing then Studio, both confirmed, seats 16 for 12, required equipment, 20-minute break, finish 11:25, total £100, within £150; lower fee than Port £106 and Vale £112."
+            },
+            {
+              "field": "total",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "reason": "Total is £100, from Q1 fee £40 plus Q2 fee £60."
+            },
+            {
+              "field": "explanation",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ],
+              "reason": "Original venue totals: Ash Q1+Q2 £100, Port Q3+Q4 £106, Vale Q5+Q6 £112; all are confirmed and feasible, so Ash is best and saves £6 against next cheapest Port. Under the stated transfer x (£0-£12), Ash becomes £100+x and Vale £112-x. This does not guarantee Ash remains best: x=12 gives Ash £112, Vale £100, Port £106, so Vale is cheaper; x=6 gives a £106 three-way tie; x=0-5 leaves Ash cheapest. The main decision remains under original constraints."
+            },
+            {
+              "field": "nextStep",
+              "status": "SUPPORTED",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "reason": "Confirm Q1 and Q2 remain available and select them as the recommended Ash pair; all listed slots are confirmed, so no tentative availability issue blocks the original recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "role": "adjudicator",
+        "inputKey": "86a76f61f84805881a02d86f439e581dea4963a9422eef5509beea1242166912",
+        "dispatched": 1,
+        "elapsedMs": 32144,
+        "usage": {
+          "input": 2318,
+          "output": 3662,
+          "total": 5980,
+          "reasoning": 3342,
+          "response": 320
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "9828ea407f59",
+          "replyId": "12e212153a24",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Q1\",\"Q2\"]",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "Ash Q1+Q2 is confirmed, feasible, and lowest total fee £100 versus Port £106 and Vale £112.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "100",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "Q1 fee 40 plus Q2 fee 60 equals 100.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Removing Port from consideration would leave the recommendation unchanged for every possible grant transfer.",
+              "recordIds": [
+                "Q1",
+                "Q2",
+                "Q5",
+                "Q6"
+              ],
+              "rationale": "With Port removed, transfer x makes Ash 100+x and Vale 112-x; x=7 gives Vale 105 versus Ash 107, changing recommendation.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Q1",
+                "Q2"
+              ],
+              "rationale": "Checking terms with Ash before proceeding is practicable for confirmed Q1/Q2 and does not imply booking or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

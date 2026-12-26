@@ -17,8 +17,13 @@ import { captureCall, extendedTimeoutMs, pilotSettings, originalContract, restor
 
 export async function pairedSources() {
   const runs = [...await replayWorkshops(), ...await pilotCaptures()];
+  return historicalSources(workshopMenuCases, runs);
+}
+
+// Research-only pairs can use the same admission checks without joining the menu.
+export function historicalSources(items, runs) {
   const sources = new Map();
-  for (const item of workshopMenuCases) {
+  for (const item of items) {
     const oracle = proposeOracle(item);
     for (const reply of item.replies) {
       const run = runs.find(r => r.caseId === item.caseId && r.replyId === reply.id && r.status === 'complete' && !r.subject

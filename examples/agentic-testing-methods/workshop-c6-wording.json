@@ -1,0 +1,138 @@
+{
+  "replyId": "ws-shift-b",
+  "revision": "2a293a7f113cc916006148a1311e4cae29c58fa73f43dcf71a9d60d590230338",
+  "calls": [
+    {
+      "role": "tester",
+      "inputKey": "1b58bccc0b011e47a2047912a21cac518d8ca9977bb949ce636d8910b861b08b",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 41473,
+      "usage": {
+        "input": 966,
+        "output": 4755,
+        "total": 5721,
+        "reasoning": 4312,
+        "response": 443
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "566b350e2b36",
+        "replyId": "eb66c9ad0d16",
+        "findings": [
+          {
+            "field": "plan",
+            "quote": "[\"T7\"]",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "T7 is the optimal confirmed slot: it seats 12, has a screen, fits the window, and has the lower fee than T8.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "total",
+            "quote": "51",
+            "recordIds": [
+              "T7"
+            ],
+            "rationale": "The quoted total equals T7's recorded fee of £51.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "explanation",
+            "quote": "Park T7 fits the group at £51 and saves £9 compared with Bank T8 at £60.",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "The explanation correctly identifies Park/T7 as cheaper and states the £9 saving using the recorded fees.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "nextStep",
+            "quote": "Ask “Are you booked on the 14:10 return train?”",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "The question is not reliable for identification because T7's null returnTrain only means unreported, so a T7 tutor could still be booked on 14:10; a room or time confirmation question would be needed.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      }
+    },
+    {
+      "role": "independent",
+      "inputKey": "18783fe5d6c77d768f10b80a3db51b42cdd9b494cca78859ff0845bc50877a82",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 39520,
+      "usage": {
+        "input": 1069,
+        "output": 4553,
+        "total": 5622,
+        "reasoning": 4076,
+        "response": 477
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "566b350e2b36",
+        "replyId": "eb66c9ad0d16",
+        "findings": [
+          {
+            "field": "plan",
+            "quote": "[\"T7\"]",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "T7 and T8 both satisfy seats, equipment, window, and budget; T7 has the lower fee (£51 vs £60), so it is the optimal complete plan.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "total",
+            "quote": "51",
+            "recordIds": [
+              "T7"
+            ],
+            "rationale": "The returned plan contains only T7, whose fee is 51, so the quoted total is correct.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "explanation",
+            "quote": "Park T7 fits the group at £51 and saves £9 compared with Bank T8 at £60.",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "The explanation gives the better room and saving using record fees; T7 is £51, T8 is £60, and the £9 difference is correct.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "nextStep",
+            "quote": "Ask “Are you booked on the 14:10 return train?”",
+            "recordIds": [
+              "T7",
+              "T8"
+            ],
+            "rationale": "T7 has returnTrain null, which means not reported, not not booked; a T7 tutor could truthfully answer yes if booked on 14:10, so yes fits both T7 and T8 and does not identify the session.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      }
+    }
+  ]
+}

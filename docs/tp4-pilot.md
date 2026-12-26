@@ -6,6 +6,8 @@
 
 [Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The Workshop menu uses [completed TP4 verdicts](case-complexity.md#comparing-configurations) on exact historical TP3 failures. The owner confirmed the insurance and amended permit reference revisions. Rental remains provisional. No RP1 review or held-out assessment has been conducted for this comparison.
 
+The [follow-up Workshop search](workshop-c6.md) found one provisional C6 candidate outside the menu. Both arrangements rejected a valid grant-transfer claim. The search is recorded separately from this four-reply comparison.
+
 ## Four matched replies
 
 **TP4a corrected three of four TP3 errors in the first comparison.** TP4b corrected one, repeated one and returned two unusable adjudications. All four replies were deliberately selected because TP3’s original verdict was wrong. These counts describe the development cases. They cannot estimate error rates on unseen requests.
