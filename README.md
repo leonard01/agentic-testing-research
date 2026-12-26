@@ -67,6 +67,14 @@ In the [research plan](ROADMAP.md#testing-profile-configurations), the number gi
 
 TP4a is the first Workshop pilot. TP4b is the planned comparison and TP4c is a later candidate. Each includes an adjudicator as its fourth role. Compare TP4a and TP4b on identical evidence with all four roles active before varying when a challenge runs. Four roles can consume very different budgets. Measure both correctness and cost, and check whether a simpler workflow such as TP3b can do as well.
 
+### Batch testing and results
+
+The [follow-on batch study](https://github.com/leonard01/agentic-testing-research/issues/41) asks when teams can reduce verification effort without missing important defects. Start with the same saved replies. A **fixed** batch applies one testing configuration throughout. A **comparative** batch runs all selected, compatible configurations on each reply. An **adaptive** batch chooses checks by risk and prior evidence, then escalates when a required check is missing or the evidence conflicts.
+
+For example, a delivery date may be easy to check with a rule. Whether the reply promises an unauthorised refund may require a tester. Audit a sample of apparently easy cases to discover where routing skipped a necessary check.
+
+The [planned batch report](ROADMAP.md#batch-execution-and-results) separates the agent’s behaviour, the accuracy of the tests and the quality of independent review. A tester that correctly rejects a flawed reply has succeeded. Compare each configuration with the baseline, inspect skipped or unresolved work, and follow any result back to its evidence and cost. These workflows will be available without an Overseer.
+
 ### User-defined profiles and continuous optimisation
 
 The [follow-on study](https://github.com/leonard01/agentic-testing-research/issues/40) asks how teams can tell whether a custom testing profile improves their own process. For example, a team could clone its Workshop tester, change how it checks a price guarantee and compare the two versions on the same saved replies.

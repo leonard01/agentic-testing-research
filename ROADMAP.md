@@ -273,8 +273,43 @@ Teams should be able to bring an existing service and its testing process. A **t
 1. **Connect and scope.** Use a [subject adapter](https://github.com/leonard01/agentic-testing-research/issues/38) to identify capabilities, permissions, available evidence, state changes and reset limits. The owner supplies the intended behaviour, acceptance criteria, risk tolerance and budget. Record unknowns.
 2. **Establish a baseline.** Start with the existing process and a small calibration suite. Include valid alternatives and known defects. Distinguish the complexity of the service, the request and the verification task. Use observed performance to refine the starting configuration.
 3. **Compare designs.** Configure roles, evidence access, escalation rules and limits. Compare fixed configurations with case-specific selection under equivalent budgets. When comparing evaluators, keep the same replies and traces. When comparing whole networks, allow each to create its own suite and report differences in coverage and effort.
-4. **Run and inspect batches.** Preview case counts, repetitions, projected calls, time and cost. Distinguish fresh subject responses, fresh assessments of frozen replies and offline replay. Preserve versions and paired trials. Show the subject outcome, the test verdict and the correctness of that verdict separately.
+4. **[Run and inspect batches](#batch-execution-and-results).** Preview case counts, repetitions, projected calls, time and cost. Distinguish fresh subject responses, fresh assessments of frozen replies and offline replay. Preserve versions and paired trials. Show the subject outcome, the test verdict and the correctness of that verdict separately.
 5. **Decide and reassess.** Report assurance by requirement and risk. Link each claim to evidence, exceptions, untested conditions, unresolved disputes and costs. For example, reliable eligibility checks do not establish that an agent honours revoked approval. Identify the next useful test or explain why no change is warranted. Compare subsequent batches against the retained baseline.
+
+### Batch execution and results
+
+[Research ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) investigates how to run a large battery of tests and decide whether the extra verification effort earns its cost. A **suite** is a reusable, versioned collection of cases. A **batch** executes one frozen plan for that suite. An **experiment** compares batches against a stated hypothesis, baseline and decision criteria.
+
+#### Choose the evidence and the strategy independently
+
+| Evidence mode | What runs | What the result can establish |
+| --- | --- | --- |
+| Subject | Generate fresh subject responses and use a fixed evaluator. | How behaviour varies under fixed conditions. |
+| Verification | Reassess the same frozen replies or action traces. | How often different testers or repeated assessments disagree or make errors. |
+| Replay | Recalculate reports from saved findings with zero new model calls. | Whether the recorded comparison is reproducible. |
+| Combined | Capture each fresh subject trial once and apply several testing profiles to it. | Subject variation and verification variation, reported separately. |
+
+Start with **verification batches**. Keep requirements, input evidence and independently checked reference judgments fixed. Compare three strategies.
+
+- **Fixed.** Apply one approved configuration to every eligible case. Establish a baseline and include strong deterministic checks where practical.
+- **Comparative.** Apply all selected, compatible configurations to each reply. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
+- **Adaptive.** Choose the initial profile from risk, applicable obligations, available evidence and prior confirmed performance. Record the decision and alternatives. Escalate on predefined conditions and preserve the original result. A routing decision selects a profile. An activation rule determines which roles run inside it.
+
+#### Plan, run and audit the batch
+
+Freeze suite membership, versions, sampling rules, subject trials, testing repetitions, risk thresholds, review settings and resource limits. Preview exclusions, projected calls, tokens, time and cost before execution. For example, **20 cases × 3 subject trials × 2 profiles × 5 assessments** gives 60 subject responses and 600 planned profile assessments if every profile applies. Model calls depend on role activation and sharing. Replaying those saved assessments adds no new trials.
+
+Use isolated sessions, bounded concurrency, cancellation and checkpoints. Reconcile completed, failed, skipped and unfinished work against the plan. On resume, reuse completed work and check uncertain actions before retrying. A partial batch must show its missing evidence.
+
+Test [adaptive selection](https://github.com/leonard01/agentic-testing-research/issues/24) on held-out families. Require critical checks regardless of a case’s displayed complexity. Exclude hidden reference answers from routing. If a required escalation exceeds the budget, record it as unresolved. Compare against a fully paired sample and independently audit a seeded selection of cases that would otherwise receive lighter checks. Report sampling limits, missed escalations, critical regressions and total routing costs. Keep the simpler strategy if the improvement is inconclusive.
+
+#### Read the report
+
+Start with a **case-by-configuration matrix**. Show the subject’s observed behaviour and reference status beside each verifier’s verdict and its correctness. A failed subject and a correct verification can occur in the same cell. Open a cell to see the requirement, reply, trace, initial and final findings, routing decisions, reviewer evidence and usage.
+
+Report distinct cases and replies separately from repetitions and replays. Show requirement coverage, critical misses, false alarms, corrected errors, regressions, abstentions, execution failures and skipped work with denominators. Without independent references, report disagreement and coverage without inferring accuracy. Assess the separate reviewer’s warnings and misses against independently checked histories.
+
+Compare against a named baseline on matched cases. Highlight workload, policy, profile and reference changes, new or removed cases and incomplete pairs. Report time, tokens, cost and human effort alongside verified gains. Export a readable summary and sanitized records for [offline reproduction](https://github.com/leonard01/agentic-testing-research/issues/16). Use the [batch review workflow](#batch-review-in-the-follow-on-research-project) after the results are frozen.
 
 ### User-defined profiles and continuous optimisation
 
@@ -343,6 +378,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
 | [Swappable subject backends](https://github.com/leonard01/agentic-testing-research/issues/38) | Vary the service under test independently of testing and review methods. |
+| [Batch execution, adaptive testing and results](https://github.com/leonard01/agentic-testing-research/issues/41) | Compare fixed, comparative and adaptive strategies on paired evidence. Link baseline changes and review findings to case-level reports. |
 | [User-defined testing profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40) | Follow-on research into versioned custom profiles, paired shadow trials, performance monitoring, owner-approved promotion and rollback. |
 | [Optional hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) | Capture decision evidence now. Investigate hosted advice and API access in the follow-on project. Keep all other workflows independent. |
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
