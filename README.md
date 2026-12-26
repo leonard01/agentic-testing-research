@@ -81,6 +81,20 @@ Classification also has one reply from another case. These counts measure **cove
 | `npm run workshops:round` | [Workshop coverage](docs/workshop-scheduling.md#verification-round) and gaps by complexity level. |
 | `npm run workshops:repeats` | [Repeated trials](docs/workshop-repeats.md) comparing verdict consistency with the quality of the reasoning. |
 
+## Research scope and exit criteria
+
+The aim is to give the implementation team an evidence-based architecture for agentic testing. We stop investigating a question when we can explain which design to use, where it fails and what still needs validation. If the evidence falls short, we record the gap and the next test that could change the decision.
+
+| Depth | What we plan to do here |
+| --- | --- |
+| **Core research** | For each agent under test, build the testing profiles and review profiles its risks require. Aim for three representative pairs of valid and defective replies at each relevant case complexity level. Compare TP0 with TP1 first. Separately compare no agentic results review (RP0) with RP1, then develop new RPs as gaps emerge. |
+| **Limited prototypes** | Vary the oracle twice on a small sample. Try one or two ways to create tests, reconstruct requirements and generate suites. Demonstrate fixed and adaptive batch execution, reporting and human review on a small set of cases. |
+| **Exploratory work** | Try one custom profile, compare it with the existing profile on saved results, check one alternative agent backend and define what an optional Overseer would need to know. |
+
+The [exit criteria](ROADMAP.md#research-exit-criteria) depend on the claim. A single verified example can establish that a failure occurs. Recommending a profile also requires matched controls, repeat assessments, regression checks and a cost comparison. Claims about transfer require evidence from at least two materially different agents.
+
+The planned [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) will link recommendations to verified findings, limitations, confidence and the validation needed during implementation.
+
 ## Planned work in this research project
 
 Our next step is to complete the [independent Workshop review](docs/workshop-review.md), resolve disputed interpretations and revisit any results affected by corrections.
@@ -96,7 +110,7 @@ Our next step is to complete the [independent Workshop review](docs/workshop-rev
 
 ## Planned for the follow-on project
 
-The [follow-on project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks.
+The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks.
 
 - **[Batch execution and reporting](https://github.com/leonard01/agentic-testing-research/issues/41)** will compare fixed and adaptive testing strategies, review completed batches and report agent behaviour, tester accuracy, review quality and cost separately.
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
