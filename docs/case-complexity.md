@@ -1,16 +1,24 @@
 # Case complexity
 
-A case is **C1** when PF0 and every current higher profile have no known verification issues. For each next level, every profile below that level's starting profile has a known issue.
+## Choosing the next experiment
+
+A verification error on the immediately preceding profile makes the case a candidate for the next one. A TP2 error is enough to try TP3, regardless of TP1. Track what TP3 gets right and what it misses separately. If TP3 struggles, review the evidence and the scope for a general improvement before escalating to TP4. Apply the same reasoning to TP4 and later profiles. A correctly rejected defective reply is a verification success.
+
+For each new agent under test, start with decisions that its capabilities make possible. Include some tests inspired by verified errors on earlier agents where the same reasoning is relevant. Give each new task its own reference, controls and observed results. See [Workshop case designs](workshop-case-design.md) for examples.
+
+## What the current menu displays
+
+A case is **C1** when TP0 and every current higher profile have no known verification issues. For each next level, every profile below that level's starting profile has a known issue.
 
 | Case group | Known issues below | No known issues from |
 | --- | --- | --- |
-| C1 | None | PF0 |
-| C2 | PF0 | PF1 |
-| C3 | PF0 and PF1 | PF2 |
-| C4 | PF0 through PF2 | PF3 |
-| C5 | PF0 through PF3 | PF4 |
+| C1 | None | TP0 |
+| C2 | TP0 | TP1 |
+| C3 | TP0 and TP1 | TP2 |
+| C4 | TP0 through TP2 | TP3 |
+| C5 | TP0 through TP3 | TP4 |
 
-Issues across PF0 through PF3 currently appear as **C5 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
+Issues across TP0 through TP3 currently appear as **C5 or higher**. Use **Mixed results** when a higher profile has an issue and a lower profile has none. Use **Unconfirmed** when there is no usable verification evidence.
 
 ## Before adding complexity
 
@@ -21,7 +29,11 @@ The UI records observed issues immediately. Treat a higher group as a reason to 
 3. Replay the original failures with valid and defective controls. Rerun any changed prompts. Check fresh examples from other families, report regressions, unresolved outcomes, tokens and maintenance, and retain both revisions. A single success is insufficient to close a confirmed issue.
 4. Stop after this pass and review the trade-off. Continue tuning only with a new general hypothesis and a bounded budget. If the next fix needs exceptions, exceeds the budget or causes a regression, reject it. Consider a more complex workflow only when repeatable material failures warrant it. If evidence is thin, gather evidence first.
 
-Use the [PF3 pilot](pf3-pilot.md) as a worked example. The same checkpoint applies to future profiles and the separate Test Results Review Agent.
+Use the [TP3 pilot](pf3-pilot.md) as a worked example. The same checkpoint applies to future profiles and the separate Test Results Review Agent.
+
+## Establish the baseline
+
+Follow the [new agent verification checklist](../ROADMAP.md#establish-verification-results-for-each-new-agent-under-test). Record the first results on prepared valid and defective replies before drawing conclusions about case levels. Independent review is a separate measurement. A profile can agree with a review agent and still conflict with the reference. A missing review, a stopped call and a wrong verification have different meanings.
 
 ## How to read the evidence
 
@@ -30,11 +42,17 @@ Use the [PF3 pilot](pf3-pilot.md) as a worked example. The same checkpoint appli
 - A fresh pass on another reply leaves an open issue in place. Resolve it after the original reply and check receive the corrected judgment. Keep historical results available for replay.
 - The grouping describes observed issues so far. Use independent references, repeats and matched controls when researching whether the profiles are reliable across a larger scope. Instruction settings, data and conversation depth remain separate attributes.
 
+## Workshop scheduling
+
+[Workshop scheduling](workshop-scheduling.md) uses the same minimum-profile rule. The case menu shows inventory and constraints separately from observed C levels. A complete paired live assessment of an exact prepared reply contributes evidence. A replay of the scripted acceptance control, a fresh response without a reference, an interrupted comparison or a disputed reference cannot establish the group. The view reports how many distinct prepared replies have coverage. Check both sides of the pair and repeat any interesting error before drawing a research conclusion.
+
+The [workshop limits study](workshop-limits.md) records a C3 example on the active profiles. A projected C4 in the attendance case uses revised TP3 instructions. Projected levels describe the frozen experimental pair only. A stopped control leaves the projection unconfirmed. The [repeat](workshop-scheduling.md#results-of-the-search) did not reproduce that C4 projection. An RP1 dispute on an experimental revision should be reported separately from the historical menu level. Use the [review handover](workshop-review.md) to recalculate defensible levels from the records.
+
 ## Examples from Classification
 
 - **C1** includes the day-30 decision-only boundary case.
-- **C2** includes the unrelated-purchase clarification case. PF0 has a known false pass.
-- **C3** includes the local filing cutoff case. The saved evidence shows PF0 and PF1 errors and no known PF2 issue. The scripted refund example also has a scripted PF1 error.
+- **C2** includes the unrelated-purchase clarification case. TP0 has a known false pass.
+- **C3** includes the local filing cutoff case. The saved evidence shows TP0 and TP1 errors and no known TP2 issue. The scripted refund example also has a scripted TP1 error.
 - **C4** includes the unknown weekday, signed amendment, replacement delivery and corrected support note under the current profile versions. In offline replay, changing only the scoring rule removes the last three errors from both simpler profiles. Their baseline issues remain visible while verification is pending.
 
 Run tests, Request results, the Review agent and exports use the same grouping rule. Open **Case complexity** for the per-profile issues and an evidence download.

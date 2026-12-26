@@ -37,7 +37,7 @@ test('a shared exact reply exposes coverage, evaluator version differences and v
   assert.equal(replayRequestComparisons().providerCalls, 0);
 });
 
-test('PF2 reviews one initial judgment on a curated reply and exposes the same first finding as PF1', async () => {
+test('TP2 reviews one initial judgment on a curated reply and exposes the same first finding as TP1', async () => {
   const calls = [];
   const files = [];
   const adapter = {
@@ -171,7 +171,7 @@ test('fresh comparisons retain the subject reply, capture independent testers, c
     assert.equal(comparison.reply.referenceStatus, null);
     assert.equal(comparison.results[0].headline.assessment, 'Not established');
     assert.deepEqual(comparison.results.map(({ profile }) => profile.label),
-      ['PF0 · Decision only', 'PF1 · One tester', 'PF2 · Tester and reviewer', 'PF3 · Independent assessment and reconciliation']);
+      ['TP0 · Decision only', 'TP1 · One tester', 'TP2 · Tester and reviewer', 'TP3 · Independent assessment and reconciliation']);
     assert.equal(comparison.results[1].state, 'unrun');
     assert(!Object.hasOwn(comparison, 'replays'));
     assert.equal(comparison.request.input.instructions, subject.input.instructions);

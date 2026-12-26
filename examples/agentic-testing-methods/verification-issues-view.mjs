@@ -11,6 +11,24 @@ export function issueHeadline(view) {
   return pass && fail ? 'Known false pass and false fail' : pass ? 'Known false pass' : fail ? 'Known false fail' : 'None recorded';
 }
 
+// Use the same per-profile history for case selection and the result headline.
+// Partial live comparisons can reveal an issue without changing the case level.
+export function historyIssues(complexity, index) {
+  return complexity.historyByProfile?.[index] ?? complexity.profiles[index].issues;
+}
+
+export function caseIssueLabels(complexity, indices) {
+  return indices.flatMap(index => {
+    const issues = historyIssues(complexity, index);
+    if (!issues.length) return [];
+    const byVerdict = [...new Set(issues.map(issue => issue.assessment))].map(assessment => ({
+      label: issueHeadline({ issues: [{ assessment }] }),
+      replies: [...new Set(issues.filter(issue => issue.assessment === assessment).map(issue => issue.replyId))],
+    }));
+    return [{ profile: 'TP' + index, label: issueHeadline({ issues }), byVerdict }];
+  });
+}
+
 export function issueDetails(view, context, change) {
   const issues = view?.issues ?? [];
   const fields = view?.fields ?? [];

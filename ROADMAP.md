@@ -1,6 +1,8 @@
 # Research roadmap
 
-**Next research step · validate the simpler fixes.** The [PF3 development pilot](docs/pf3-pilot.md) covers the existing four C4 cases. Recheck the [shared scoring change](https://github.com/leonard01/agentic-testing-research/issues/21) on PF1 and PF2. Independently review the clarification requirement, then try the same general instruction with the cheaper profiles. Validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/18) against saved errors before relying on its recommendations.
+**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep the active TP3 as the baseline for the [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment).
+
+**Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The evidence challenge remains a separate experiment. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
 This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
@@ -38,14 +40,14 @@ Use the existing captures and the configuration fields already available. Expand
 
 **Choose the agent, configure cases within that agent, then choose the testing profiles.** Record the first two before executing the third. A test can be designed and saved before any verifier has seen it.
 
-| Configurable dimension | Classification | Customer Resolution | Later general chat examples |
+| Configurable dimension | Classification | Workshop scheduling | Later general chat examples |
 | --- | --- | --- | --- |
-| Instructions | One window → interacting exceptions | One condition → dependent constraints | Multiple goals and changing priorities |
-| Data | One order → ambiguous matches | One option → competing products | Several domains and user-specific context |
-| Request | One decision → compound questions | Return plus replacement by a deadline | Open-ended or evolving objectives |
-| Conversation | One message → correction or resumption | Changed item or deadline | Long-running tasks and memory across sessions |
-| Evidence | Confirmed shipment → missing or disputed records | Estimate → binding availability commitment | Changing sources, competing claims and uncertainty |
-| Outcome | Label → clarification, evidence and explanation | Individual outcomes → coherent combined advice | Multiple acceptable answers, plans and actions |
+| Instructions | One window → interacting exceptions | Feasibility → ranked alternatives | Multiple goals and changing priorities |
+| Data | One order → ambiguous matches | One room type → competing venues | Several domains and user-specific context |
+| Request | One decision → compound questions | One session → linked plan and fallback | Open-ended or evolving objectives |
+| Conversation | One message → correction or resumption | One turn with a hypothetical change | Long-running tasks and memory across sessions |
+| Evidence | Confirmed shipment → missing or disputed records | Confirmed slots → mixed certainty | Changing sources, competing claims and uncertainty |
+| Outcome | Label → clarification, evidence and explanation | Plan and cost → explanation and next action | Multiple acceptable answers, plans and actions |
 
 These are examples of a design space. Today Classification has four instruction and four data settings with eight supported pairings in the original dataset. Other datasets have their own subsets. The remaining dimensions are planned or exercised in separate experiments. Each agent can add dimensions specific to its domain, such as permissions, tool failures and reversibility. Define level meanings, defaults, valid combinations and inapplicable options for that agent. Avoid treating the same number as equivalent across domains.
 
@@ -144,6 +146,15 @@ Later agents should generally support broader inputs, more valid outcomes and lo
 ## Deliver complete research increments
 
 Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. An increment can be complete with a small first case suite.
+
+### Establish verification results for each new agent under test
+
+Include a saved verification baseline with the first implementation of every agent under test. Establish it again for materially changed requirements, evidence, scoring or testing configurations. Old trials remain available with their original versions.
+
+1. For each complexity configuration, prepare a valid reply and a matched defective reply. Independently specify the expected decision, each requirement, the overall verdict and the evidence behind them before testing.
+2. Assess the same frozen replies with every applicable testing profile (TP). Keep the reference hidden from each tester. Preserve shared call IDs, blind inputs, disagreements, raw findings, deterministic checks, final verdicts and usage.
+3. Record the separate review profile (RP) result against the exact test result reviewed. Keep unreviewed, disputed and incomplete judgments visible. Investigate misses, false alarms, and correct verdicts hiding wrong individual checks.
+4. Publish reproducible coverage by case, reply, testing profile and revision. Separate distinct replies from repeat runs and live judgments from scripted controls. Record token consumption and elapsed time separately from accuracy. A missing baseline stays unconfirmed. A completed baseline can contain verification failures.
 
 **Every testing profile and review agent must be agent-agnostic.** Supply domain rules, requirement identifiers, permitted evidence and the applicable evaluator through versioned case configurations or adapters. The testing profile coordinates how to assess the saved reply or trace. The separate Test Results Review Agent examines completed evaluation records, reference status and trial history. Both should work with a new agent under test through the shared contracts, without embedding its business rules or case IDs in their core logic.
 

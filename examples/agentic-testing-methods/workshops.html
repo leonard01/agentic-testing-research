@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ui-session" content="%%SESSION%%">
+  <title>Workshop scheduling · Agentic Testing</title>
+  <style>
+    :root { font:15px/1.45 "Segoe UI", sans-serif; color:#193044; background:#f3f6f9 }
+    * { box-sizing:border-box } body { margin:0 } a { color:#135c77; text-underline-offset:3px }
+    .shell { max-width:1150px; padding:0 22px; margin:auto }
+    header { background:#122a3e; color:#f4f9fc; border-bottom:4px solid #4ab6aa; padding:21px 0 }
+    .top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:14px }
+    header a { color:#bce6df } h1 { margin:10px 0 0; font-size:clamp(28px,4vw,40px); letter-spacing:-.04em }
+    h2 { font-size:20px; letter-spacing:-.02em; margin:0 0 10px } p { margin:6px 0 10px }
+    main.shell { padding-block:20px; display:grid; grid-template-columns:minmax(270px, .85fr) minmax(0,2fr); gap:16px; align-items:start }
+    .panel { background:white; border:1px solid #d6e0eb; border-radius:11px; padding:17px; margin-bottom:14px; min-width:0 }
+    label, summary { font-weight:600 } select, button { font:inherit; color:inherit; border-radius:6px; padding:8px; width:100% }
+    select { background:white; border:1px solid #a7bac9; margin:5px 0 13px } summary, button { cursor:pointer } [hidden] { display:none !important }
+    button { font-weight:650; border:0; color:white; background:#195568; margin-top:10px }
+    button:disabled { opacity:.55; cursor:default } input { accent-color:#196966 }
+    details { border-top:1px solid #dce6ea; margin-top:14px; padding-top:10px }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; max-height:460px; overflow:auto }
+    .muted, small, #progress { color:#496276; font-size:13px } small { display:block }
+    .note { background:#edf5f7; padding:10px 12px; border-radius:7px; font-size:14px; margin:9px 0 }
+    .tag { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#17655f }
+    .scroll { overflow-x:auto } #headlines, #issues { overflow-wrap:anywhere } table { border-collapse:collapse; width:100%; text-align:left; font-size:14px }
+    td, th { border-bottom:1px solid #e1e9ed; padding:8px 6px; vertical-align:top }
+    th { font-size:13px; color:#425b70; background:#f3f6f9 }
+    .bad { color:#973c1c; background:#fff2e5; font-weight:650 } .good { color:#0c6856; font-weight:600 }
+    .modes { display:flex; gap:5px; background:#eef3f6; padding:4px; border-radius:8px; margin-bottom:12px }
+    .modes label { flex:1; text-align:center; padding:8px 3px; font-size:14px; border:1px solid transparent; border-radius:6px; cursor:pointer }
+    .modes label:has(:checked) { background:white; border-color:#267b7b; color:#105661 }
+    .modes input { margin:0 4px 0 0 }
+    .case-level-options { display:flex; flex-wrap:wrap; gap:6px 12px; margin:5px 0 }
+    .case-level-options label { display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:500; cursor:pointer }
+    .case-level-options label:has(:checked) { font-weight:650; color:#105661 }
+    .case-level-options label:has(:disabled) { color:#6a7986; cursor:default }
+    .case-level-options input { margin:0 }
+    #case-level-description { margin-bottom:0 }
+    #case-issues { margin:-4px 0 12px; overflow-wrap:anywhere }
+    #case-issues.flag { padding:8px 10px; border-left:3px solid #ca782a; border-radius:4px }
+    #case-issues.flag a { color:inherit }
+    #levels { margin-top:5px }
+    #strategy { margin-top:-6px }
+    #sample { margin-top:8px }
+    #live { margin-top:12px }
+    .case-levels { margin-top:10px }
+    #scenario optgroup { font-weight:650 }
+    .choice { display:flex; padding:6px 0; gap:6px; align-items:baseline; cursor:pointer }
+    .choice small { font-weight:400 }
+    fieldset { border:0; margin:0 0 10px; padding:0 }
+    legend { font-weight:650; padding:0 }
+    #headlines th, #headlines td { padding:12px 9px }
+    #headlines td { font-size:17px; font-weight:650 }
+    #headlines small { font-weight:400; margin-top:3px }
+    .flag { color:#923d13; background:#fff4e8 }
+    .ok { color:#106457; background:#eff9f6 }
+    .neutral { color:#51687a }
+    #overview { border-top:4px solid #247570 }
+    #overview h2 { margin:3px 0 10px }
+    #ledger { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:7px; margin:12px 0 }
+    #ledger div { background:#edf5f7; padding:10px; border-radius:7px }
+    #ledger strong { display:block; font-size:18px }
+    #evidence-guide { margin-top:14px }
+    .reply { border-left:3px solid #4ab6aa; padding-left:14px; overflow-wrap:anywhere }
+    #answer { font-weight:650 } #progress:empty { display:none } #progress { overflow-wrap:anywhere }
+    #result { min-width:0 } ul { padding-left:22px } li { margin-bottom:6px }
+    @media(max-width:800px) {
+      main.shell { display:block } .shell { padding-inline:12px } .panel { padding:13px }
+      #headlines table, #headlines tbody, #headlines tr, #headlines td { display:block }
+      #headlines thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+      #headlines tr { margin-bottom:10px; border:1px solid #d6e0eb; border-radius:7px; overflow:hidden }
+      #headlines td { font-size:15px; padding:7px; text-align:right }
+      #headlines td::before { content:attr(data-heading); float:left; font-size:13px; color:#425b70; padding-right:6px }
+      #headlines td small { clear:both }
+      #issues td, #issues th { font-size:12px; padding:6px 3px }
+    }
+  </style>
+</head>
+<body>
+<header><div class="shell"><div class="top"><span>Agentic Testing</span>
+  <nav aria-label="Research views"><a href="/">Run tests</a> · <a href="/classification">Classification comparison</a> ·
+  <a href="/request-results">Request results</a></nav></div><h1 id="title">Workshop scheduling</h1></div></header>
+<main class="shell">
+  <aside>
+    <section class="panel">
+      <h2>Configure run</h2>
+      <label for="agent">Agent under test</label>
+      <select id="agent" autocomplete="off"><option value="/profiles">Classification</option><option selected value="/workshops">Workshop scheduling</option></select>
+      <fieldset><legend>Run mode</legend>
+        <div class="modes"><label><input type="radio" name="mode" value="single" checked>Single test</label>
+          <label><input type="radio" name="mode" value="compare">Comparison</label></div>
+        <small id="mode-help"></small>
+      </fieldset>
+      <div id="single"><label for="profile">Testing profile</label><select id="profile"></select></div>
+      <fieldset id="multi" hidden><legend>Profiles to compare</legend><div id="profiles"></div></fieldset>
+      <p class="muted" id="strategy"></p>
+      <fieldset class="case-levels" aria-describedby="case-level-description">
+        <legend>Complexity level</legend>
+        <div id="levels" class="case-level-options" data-case-complexity-options></div>
+        <p class="muted" id="case-level-description" role="status"></p>
+      </fieldset>
+      <label for="scenario">Case</label><select id="scenario" aria-describedby="case-issues"></select>
+      <div id="case-issues" role="status" class="muted"></div>
+      <label for="reply">Where does the reply come from?</label>
+      <select id="reply" autocomplete="off" aria-describedby="reply-help"></select>
+      <p id="reply-help" class="muted"></p>
+      <div id="recordings" hidden><label for="source-choice">Offline evidence</label>
+        <select id="source-choice"></select></div>
+      <strong id="complexity"></strong><p id="coverage" class="muted"></p>
+      <a href="#case-evidence">Why this level?</a>
+    </section>
+    <section class="panel">
+      <h2 id="setup">Single test</h2>
+      <details><summary>Profile estimates</summary><p class="muted" id="sample"></p><div id="estimates"></div></details>
+      <div id="live" hidden>
+        <label for="review-profile">Review profile</label>
+        <select id="review-profile" autocomplete="off" aria-describedby="review-help">
+          <option value="rp1" selected>RP1 · Independent review</option>
+          <option value="">Off</option>
+        </select>
+        <div id="review-target" hidden><label for="review">Testing result for RP1 to verify</label><select id="review"></select></div>
+        <small id="review-help"></small>
+        <div class="note"><strong id="budget"></strong><small id="breakdown"></small></div>
+        <label><input type="checkbox" id="consent" autocomplete="off"> Use my configured provider</label>
+        <button id="run" disabled>Run single test</button>
+      </div>
+      <p class="note" id="offline">Offline mode · Use the local adapter to enable live comparisons.</p>
+      <p role="status" id="progress"></p>
+      <div id="saved" hidden><label for="history">Saved results</label><select id="history"></select></div>
+    </section>
+  </aside>
+  <div id="result">
+    <section class="panel" id="overview" hidden aria-live="polite">
+      <div class="tag" id="source"></div>
+      <h2 id="result-title">Results</h2>
+      <div class="scroll" id="headlines"></div>
+      <p class="muted" id="headline-help"></p>
+      <p class="note" id="note"></p>
+    </section>
+    <section class="panel" id="case-evidence">
+      <div class="tag" id="case-name"></div>
+      <h2 id="case-title">Case history</h2>
+      <p id="case-note"></p><div class="scroll" id="issues"></div>
+      <small id="history-help"></small>
+      <details id="oracle" hidden><summary id="oracle-heading">Expected outcomes</summary>
+        <p id="oracle-disputes" class="flag" hidden></p>
+        <p id="oracle-plan"></p><div class="scroll" id="oracle-table"></div>
+        <p id="oracle-reason"></p><small id="oracle-scope"></small>
+      </details>
+      <details><summary>Saved verification baseline</summary>
+        <p id="baseline-note"></p><div id="baseline-links"></div>
+      </details>
+    </section>
+    <section class="panel">
+      <div class="tag">Request · read only</div>
+      <h2 id="request">Loading cases…</h2>
+      <p class="muted" id="constraints"></p>
+      <details><summary id="inventory">Inventory and rules</summary>
+        <div class="scroll" id="slots"></div><ul id="rules"></ul></details>
+      <details><summary>Response requirements</summary><ul id="requirements"></ul></details>
+    </section>
+    <section class="panel" id="response" hidden>
+      <h2 id="reply-title">Reply and requirement checks</h2>
+      <div class="reply"><p id="answer"></p><div id="why"></div><p id="action"></p></div>
+      <p class="muted" id="evidence-guide">Green means the verdict agrees with the reference. Orange marks a mismatch. A dash means the profile skipped the check or there is no reference.</p>
+      <div class="scroll" id="matrix"></div>
+      <p id="reference"></p>
+      <div id="findings"></div>
+      <section id="usage"><h2 style="margin-top:22px">Standalone profile costs</h2>
+        <p class="muted">Each profile includes the full cost and elapsed time of every call it needs. Changes compare with the preceding profile when both completed.</p>
+        <div class="scroll" id="costs"></div>
+        <h2 style="margin-top:20px" id="ledger-title">Execution summary</h2>
+        <div id="ledger"></div><p id="extra" class="muted"></p>
+        <h3>Tokens per call</h3>
+        <p id="token-alert" role="status" class="flag" hidden></p>
+        <div class="scroll" id="tokens"></div>
+        <small id="token-help"></small>
+      </section>
+      <details><summary>Full evidence</summary><a id="download" hidden>Open saved JSON</a><pre id="evidence"></pre></details>
+    </section>
+  </div>
+</main>
+<script type="module" src="/workshop-view.mjs"></script>
+</body>
+</html>

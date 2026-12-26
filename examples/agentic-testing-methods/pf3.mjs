@@ -1,9 +1,9 @@
-import { isDeepStrictEqual } from 'node:util';
+import { matchesAssessment } from './profile-policy.mjs';
 import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
 
 export const pf3Id = 'independent-reconciliation-v1';
 export const pf3Profile = {
-  id: pf3Id, label: 'PF3 · Independent assessment and reconciliation',
+  id: pf3Id, label: 'TP3 · Independent assessment and reconciliation',
   setup: pf3Id + '-r2', evaluator: evaluatorV4, calls: 3,
 };
 
@@ -54,12 +54,12 @@ export function makeReconciliationRequest(fixture, stages, revision = 2) {
 
 export function compatiblePF3(fixture, stages, revision = 2) {
   const [first, second, third] = stages;
-  if (stages.length > 3 || first?.role !== 'tester' || !isDeepStrictEqual(first.input, makeTestingRequest(fixture))) return false;
+  if (stages.length > 3 || first?.role !== 'tester' || !matchesAssessment(first, makeTestingRequest(fixture))) return false;
   if (!second) return !valid(assess(fixture, first).checks);
   if (!valid(assess(fixture, first).checks) || second.role !== 'independent'
-      || !isDeepStrictEqual(second.input, makeIndependentRequest(fixture, revision))) return false;
+      || !matchesAssessment(second, makeIndependentRequest(fixture, revision))) return false;
   const request = makeReconciliationRequest(fixture, stages, revision);
-  return request ? third?.role === 'reconciler' && isDeepStrictEqual(third.input, request) : !third;
+  return request ? third?.role === 'reconciler' && matchesAssessment(third, request) : !third;
 }
 
 // Each invocation receives only its own input. Neither the reference nor a previous

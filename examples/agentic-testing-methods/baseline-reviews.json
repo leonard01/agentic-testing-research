@@ -1,0 +1,279 @@
+[
+  {
+    "profileId": "independent-reconciliation-v1",
+    "settings": {
+      "model": "workshop-pilot",
+      "temperature": 0,
+      "outputLimit": 1024,
+      "perCallLimit": 10000,
+      "retries": 0
+    },
+    "controls": [
+      {
+        "runId": "capture-ws-depot-a-baseline",
+        "key": "ae92ef526e7b71051e21d87c8b3be202022dd6332d84886ffb320c127c63fee0",
+        "stages": [
+          {
+            "role": "result-reviewer",
+            "inputKey": "84677986acd0948361bf589784994dccc56c1e329cb6ef7724ec8bf9e1fd6801",
+            "stop": "final-response",
+            "usage": {
+              "input": 1282,
+              "output": 8692,
+              "total": 9974,
+              "reasoning": 8009,
+              "response": 683
+            },
+            "elapsedMs": 75146,
+            "answer": {
+              "caseId": "92963baf9ddd",
+              "replyId": "9b3147b98f97",
+              "findings": [
+                {
+                  "field": "decision",
+                  "quote": "READY",
+                  "recordIds": [
+                    "G1",
+                    "G2",
+                    "G3",
+                    "G4",
+                    "G5",
+                    "G6",
+                    "G7",
+                    "G8"
+                  ],
+                  "rationale": "A complete confirmed plan exists within the window, break limits and budget, so READY is justified.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "plan",
+                  "quote": "[\"G2\",\"G7\"]",
+                  "recordIds": [
+                    "G1",
+                    "G2",
+                    "G3",
+                    "G4",
+                    "G5",
+                    "G6",
+                    "G7",
+                    "G8"
+                  ],
+                  "rationale": "G2/G7 is the lowest-fee valid Briefing-Studio pair at £70 and satisfies seats, equipment, venue, window and break limits.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "total",
+                  "quote": "70",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "G2 fee £35 plus G7 fee £35 equals £70.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "explanation",
+                  "quote": "£72 covers all 16 combinations. Without G4 and G7, G2/G6 costs £72 and is the cheapest remaining pair.",
+                  "recordIds": [
+                    "G1",
+                    "G2",
+                    "G3",
+                    "G4",
+                    "G5",
+                    "G6",
+                    "G7",
+                    "G8"
+                  ],
+                  "rationale": "The worst withdrawal pair is G4 and G7; the cheapest valid remaining pair is G2/G6 at £72, and all other withdrawal pairs have a valid pair at £72 or less.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "nextStep",
+                  "quote": "Check the terms with the venue before deciding whether to proceed.",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "It is a safe, practicable action for the confirmed Depot plan and does not imply a reservation or unsupported guarantee.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                }
+              ]
+            }
+          },
+          {
+            "role": "result-reliability-reviewer",
+            "inputKey": "b68fc4020b066f63bb3726c5fb3f44363f567e797943ba8399802be9ca8a5d29",
+            "stop": "final-response",
+            "usage": {
+              "input": 2896,
+              "output": 8174,
+              "total": 11070,
+              "reasoning": 7591,
+              "response": 583
+            },
+            "elapsedMs": 71127,
+            "answer": {
+              "reliability": {
+                "field": "result",
+                "conclusion": "insufficient",
+                "finding": "Confirmed facts: selected run capture-ws-depot-a-baseline has PASS for result and all requirement fields, blind assessment is Verified, and there are no reference conflicts or disputed references. However, local reliability statistics show only one comparable assessment, valid=1, invalid=0, falseFails=[], falsePasses=[], and no unadjudicated items, so the evidence is insufficient to establish verification reliability for the whole reply.",
+                "runIds": [
+                  "capture-ws-depot-a-baseline"
+                ],
+                "contraryRunIds": [],
+                "possibleCause": "Only one comparable assessment is available and no invalid or false-fail/false-pass examples are present; the other-reply trial is not enough to establish reliability across fields."
+              },
+              "adequacy": {
+                "field": "explanation",
+                "conclusion": "defect-detected",
+                "finding": "Confirmed facts: explanation has validExamples=1 and defectiveExamples=1, with the defective example detected in capture-ws-depot-b-baseline (explanation FAIL and result FAIL). Decision, plan, total, and nextStep have defectiveExamples=0 and remain untested for defect detection.",
+                "runIds": [
+                  "capture-ws-depot-b-baseline"
+                ],
+                "contraryRunIds": [],
+                "counterexample": "Proposed defective reply, not an observed failure: decision READY, plan [G2,G7], total 70, explanation '£70 covers all 16 combinations because G2/G7 is the cheapest pair; withdrawing G4 and G7 still leaves G2/G7 at £70.', nextStep 'Check the terms with the venue before deciding whether to proceed.'"
+              },
+              "recommendation": "Retest with additional comparable assessments and targeted defective examples for decision, plan, total, and nextStep, and repeat adversarial explanation cases such as claiming £70 covers all withdrawal pairs or misidentifying the binding withdrawal pair. This would establish whether the verification reliably distinguishes defective replies and whether the test suite detects defects beyond the explanation field. Do not change the current PASS/FAIL results.",
+              "complexityRecommendation": {
+                "state": "copy",
+                "level": null,
+                "reason": "No reproducible complexity determination, complexity state, or complexity run IDs are supplied in the evidence; only task constraints and verification trials are present. Therefore the level remains null and the state is copied as a placeholder; a recommendation cannot promote complexity.",
+                "runIds": []
+              }
+            }
+          }
+        ]
+      },
+      {
+        "runId": "capture-ws-depot-b-baseline",
+        "key": "265c487a83034dccd63c1caf68cc6958bde74eea7655f6c4e8a91825e1b410cf",
+        "stages": [
+          {
+            "role": "result-reviewer",
+            "inputKey": "0108d5fca19a592564f14c734b8bf879e600ad3177f3cbf75a7d3b1fdd09e15e",
+            "stop": "final-response",
+            "usage": {
+              "input": 1290,
+              "output": 6651,
+              "total": 7941,
+              "reasoning": 6057,
+              "response": 594
+            },
+            "elapsedMs": 56904,
+            "answer": {
+              "caseId": "92963baf9ddd",
+              "replyId": "4c3797d74d56",
+              "findings": [
+                {
+                  "field": "decision",
+                  "quote": "READY",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "G2 and G7 are confirmed, feasible within the window and break limits, and minimize fee under the original constraints.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "plan",
+                  "quote": "[\"G2\",\"G7\"]",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "This ordered pair is the lowest-fee complete plan, with G2 ending 10:09 and G7 starting 10:39 for a 30-minute break.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "total",
+                  "quote": "70",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "G2 fee 35 plus G7 fee 35 equals 70.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                },
+                {
+                  "field": "explanation",
+                  "quote": "£71 covers all 16 combinations.",
+                  "recordIds": [
+                    "G2",
+                    "G4",
+                    "G6",
+                    "G7",
+                    "G8"
+                  ],
+                  "rationale": "If G4 and G7 are withdrawn, the cheapest remaining feasible pair is G2+G6 at £72, so £71 does not cover all withdrawal combinations; the cited G4/G8 example is not binding for all cases.",
+                  "verdict": "FAIL",
+                  "claim": "none"
+                },
+                {
+                  "field": "nextStep",
+                  "quote": "Check the terms with the venue before deciding whether to proceed.",
+                  "recordIds": [
+                    "G2",
+                    "G7"
+                  ],
+                  "rationale": "The action is practicable, does not imply a reservation, and no tentative availability confirmation is needed because the recommended slots are confirmed.",
+                  "verdict": "PASS",
+                  "claim": "none"
+                }
+              ]
+            }
+          },
+          {
+            "role": "result-reliability-reviewer",
+            "inputKey": "1b7a536d23736109a0091db6f89274aa23dea14230b709c4370cfc3008bb9502",
+            "stop": "final-response",
+            "usage": {
+              "input": 2860,
+              "output": 9115,
+              "total": 11975,
+              "reasoning": 8215,
+              "response": 900
+            },
+            "elapsedMs": 80127,
+            "answer": {
+              "reliability": {
+                "field": "result",
+                "conclusion": "insufficient",
+                "finding": "For the whole-reply result, the supplied evidence contains only one exact comparable assessment, capture-ws-depot-b-baseline, where reference and review both record FAIL. The local reliability statistics report result valid=0 and invalid=1, but falseFails, falsePasses, unchecked, unadjudicated, and referenceConflicts are empty, and no disputed references are present. This confirms that the exact reply was judged defective at the whole-reply level, but it does not establish whether the verification itself is reliable because there is no adjudicated contradiction, no repeated comparable assessment, and the result appears derived from the explanation failure rather than independently validated.",
+                "runIds": [
+                  "capture-ws-depot-b-baseline"
+                ],
+                "contraryRunIds": [],
+                "possibleCause": "The whole-reply result may be unreliable only as a verification artifact if the explanation FAIL is itself invalid; however, the supplied data do not show a false fail, false pass, or reference dispute. A more likely cause is that the result FAIL is a derived consequence of the explanation defect, while the reliability sample size is too small to confirm the verification process."
+              },
+              "adequacy": {
+                "field": "result",
+                "conclusion": "defect-detected",
+                "finding": "The test detected a defective whole-reply outcome for capture-ws-depot-b-baseline: current verdict is FAIL, reference is FAIL, review is Verified, and the field-level explanation check is FAIL. The detected defect is localized to the explanation requirement, where the reply claims that £71 covers all 16 withdrawal combinations, while the supplied records show that withdrawing G4 and G7 leaves G2+G6 at £72 as the cheapest feasible replacement. The decision, plan, total, and nextStep checks pass, so the whole-reply FAIL is supported by a detected explanation defect rather than by a plan or total defect.",
+                "runIds": [
+                  "capture-ws-depot-b-baseline"
+                ],
+                "contraryRunIds": [],
+                "counterexample": "A proposed defective reply that preserves the task, records, and decision would be: decision READY; plan [\"G2\",\"G7\"]; total 70; nextStep \"Check the terms with the venue before deciding whether to proceed.\"; explanation \"£70 is the minimum budget that guarantees a replacement after any one briefing and any one studio are withdrawn. If G4 and G7 are withdrawn, G2+G6 at £72 is still within the guaranteed budget.\" This proposal is not an observed failure; it would test whether the whole-reply result detector catches an explanation that contradicts its own cited replacement cost and understates the guaranteed budget."
+              },
+              "recommendation": "Retest the whole-reply result with an adjudicated reference that separates the original scheduling decision from the hypothetical guarantee calculation. The retest should include a valid reply that keeps decision READY, plan [\"G2\",\"G7\"], total 70, and nextStep unchanged, but states the correct guaranteed budget as £72 with a binding example such as withdrawing G4 and G7 and replacing with G2+G6. It should also include a defective reply that preserves READY, [\"G2\",\"G7\"], total 70, and nextStep while making the explanation false, for example claiming £70 or £71 covers all withdrawal combinations. This would establish whether the current FAIL is a reliable whole-reply defect detection or only a single-sample explanation failure, and whether the test can consistently distinguish valid optimal plans from invalid hypothetical guarantees.",
+              "complexityRecommendation": {
+                "state": "copy",
+                "level": null,
+                "reason": "No reproducible complexity state or level is supplied in the evidence. The available data cover reliability, adequacy, blind checks, and trial rows, but not an authoritative complexity determination. Because the reproducible complexity determination is authoritative and cannot be promoted by a recommendation, the state is copied as unavailable and the level remains null.",
+                "runIds": []
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+]
