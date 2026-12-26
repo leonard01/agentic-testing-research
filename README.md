@@ -64,7 +64,7 @@ The Instruction and Data controls in **Advanced setup** describe inputs chosen b
 
 | What changes | Example |
 | --- | --- |
-| **Agent under test** | Classification makes one decision. The planned [Customer Resolution agent](planning/AT-010-Customer-Resolution-Agent.md) combines eligibility and replacement timing to advise a customer. |
+| **Agent under test** | Classification makes a decision. Workshop Scheduling plans linked sessions. The next agent, [Simulated Inventory Operations](planning/AT-009-Action-Taking-Agent-Experiment.md), will make and recover from tool-driven state changes in a simulator. |
 | **Case configuration within that agent** | Keep Classification fixed. Start with a clear match, introduce a second order, then make a delivery date unknown. Later agents will have their own configurable dimensions, such as authorization or conversation history. |
 | **Testing profile** | Give all applicable profiles the same saved reply and evidence. Measure which requirements each assessed correctly and at what cost. |
 

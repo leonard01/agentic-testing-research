@@ -1,6 +1,6 @@
 # AT-010 — Customer Resolution agent
 
-**Status** [Planned next agent under test](https://github.com/leonard01/agentic-testing-research/issues/13). First build and validate the [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10). Use its [comparison by configuration](https://github.com/leonard01/agentic-testing-research/issues/12) to confirm that meaningful Classification cases have been explored and residual verification issues are acceptable for the agreed scope. Progress is possible without PF3.
+**Status** [Optional read-only experiment](https://github.com/leonard01/agentic-testing-research/issues/13). [Simulated Inventory Operations](AT-009-Action-Taking-Agent-Experiment.md) is the next agent under test. Revisit Customer Resolution if linked decisions or changing conversation constraints need a separate read-only experiment.
 
 ## Goal
 

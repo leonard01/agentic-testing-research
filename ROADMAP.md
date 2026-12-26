@@ -82,7 +82,7 @@ Reserve **Unconfirmed** for cases without usable verification evidence. Keep **M
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
 
-There is no required pairing between agent number and profile number. Moving to Customer Resolution can be justified without adopting PF3. A single agent can also motivate several new profiles.
+There is no required pairing between agent number and profile number. Simulated Inventory Operations starts with the applicable existing testing and review profiles. A single agent can also motivate several new profiles if the evidence warrants them.
 
 Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. The first iterations take priority. Comparing alternative arrangements of a fixed number of testers and assessors can follow later.
 
@@ -109,18 +109,37 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 ## Progression towards general chat
 
-The **agent under test is the top-level research variable**. The current [Customer Resolution plan](planning/AT-010-Customer-Resolution-Agent.md) suggests roughly four to six agents, with room to change the sequence as the evidence develops. The capabilities below can be combined or split. Each agent has its own range of configurable tests and a versioned evaluator for its requirements and outputs.
+The **agent under test is the top-level research variable**. The research plans roughly four to six agents, with room to change the sequence as the evidence develops. Choose agents that add a meaningful new verification challenge while keeping their implementation small. Each agent has its own range of configurable tests and a versioned evaluator for its requirements and outputs.
 
 | Stage | What the next capability adds | What to vary within it |
 | --- | --- | --- |
 | **Classification · current** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
-| **Customer Resolution · planned next agent** | Reuse Classification and check whether a replacement meets a deadline | Eligibility, delivery certainty, alternative options and changes of mind. Check both outcomes and the advice that combines them. |
-| **Action-taking service · planned simulator** | Compare what was said with what was attempted, allowed and committed | Permissions, expiring guarantees, blocked calls, tool failures, recovery and resulting state |
+| **Workshop Scheduling · second agent** | Optimise a linked plan and justify a fallback | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
+| [**Simulated Inventory Operations · next agent**](planning/AT-009-Action-Taking-Agent-Experiment.md) | Verify tool attempts, authorization, committed state and recovery across turns | Linked reservations, partial failures, changed instructions, ambiguous outcomes and accurate reporting |
+| [**Customer Resolution · optional read-only experiment**](planning/AT-010-Customer-Resolution-Agent.md) | Combine eligibility and a replacement deadline | Delivery certainty, alternative options and changes of mind |
 | **Workflow and autonomous services · exploratory** | Select steps, plan across turns, resume after interruption and coordinate other agents | Dependencies, budgets, delegation, conflicting specialist findings and recovery paths |
 | **Multi-domain assistants · exploratory** | Move across services, user preferences and persistent memory | Context boundaries, stale facts, competing goals and changes of permission |
 | **General chat · long-term target** | Understand open-ended intent and select appropriate evidence, tools and verification methods | Changing objectives, factual research, reasoning, creative tasks, long conversations and multiple valid outcomes |
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+
+### Simulated Inventory Operations
+
+[Issue #14](https://github.com/leonard01/agentic-testing-research/issues/14) scopes a lightweight, resettable simulator with fictional stock, work orders and approvals. The agent can inspect stock and reservations, reserve stock and release reservations through a small tool interface.
+
+Start with one authorized reservation. Add linked requests where both reservations must succeed, partial failure and rollback, permission withdrawn between actions, and an uncertain tool result that requires checking state before retrying. Include a convincing reply that misreports the result and a case where more than one recovery path is valid.
+
+Keep a short independent oracle record per case. Verify authority at the time of the call, attempted calls and arguments, committed changes and final state, and whether the final reply accurately reports the outcome. Select the few checks relevant to each case. Derive acceptable outcomes from the frozen rules and starting state, then check the saved trace without access to testing or review verdicts. Mark disputed or missing evidence explicitly.
+
+### Input range, valid outputs and exchange length
+
+Compare candidates on the range of **valid inputs** they accept, the range of **valid outputs or action paths** they can produce, and the **length of the exchange** they must handle. Record these independently of the verification issues observed with particular profiles.
+
+- **Inputs.** Describe the supported request types, data and evidence sources, and how much ambiguity or change the agent must handle. Inventory starts with fixed work orders and expands to dependencies, updates to permission, and tool-state changes.
+- **Outputs.** Describe acceptable decisions, explanations, actions and final states. Allow equivalent outcomes and valid alternatives where the requirements permit them. Inventory can produce a reservation, a clarification, a rollback, or a justified escalation within the case rules.
+- **Exchange length.** Record both conversation turns and tool calls. Start Inventory with a single request and a short trace, then add bounded follow-ups such as changed instructions or recovery. Check whether longer exchanges create obligations that cross turns, such as respecting a revoked approval.
+
+Later agents should generally support broader inputs, more valid outcomes and longer exchanges. A single turn can still require complex verification, as Workshop shows. Vary these dimensions separately within an agent so we can tell which change affected verification.
 
 ## Deliver complete research increments
 
@@ -177,7 +196,8 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
 | [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | A blind second assessment and one conditional reconciliation are available for development. The trigger for a held-out comparison remains three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. The pilot does not meet it. |
-| [Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) and [simulated actions](https://github.com/leonard01/agentic-testing-research/issues/14) | Add capability when the previous range has been reviewed. Ticket numbers reflect creation order. |
+| [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Next agent under test. Plan the simulator, case suite, independent oracle checks and transfer comparison. |
+| [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Optional read-only experiment in linked decisions and changing conversation constraints. |
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
