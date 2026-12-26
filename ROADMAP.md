@@ -1,5 +1,7 @@
 # Research roadmap
 
+**The aim is to help organisations build justified trust in their own processes.** For each decision, ask what the evidence supports, what could still go wrong undetected and what would most usefully reduce that uncertainty. The current proof of concept tests the methods. The [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) will apply them to users’ own services. Its [hosted Overseer](#optional-hosted-overseer) will be an optional adviser.
+
 **Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep the active TP3 as the baseline for the [first TP4 experiment](docs/workshop-case-design.md#first-tp4-experiment).
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
@@ -264,6 +266,40 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 
 **Decide what can transfer later.** For each candidate, [review the evidence for handover](https://github.com/leonard01/agentic-testing-research/issues/17). Support comparative claims with independent references, valid controls, fresh repetitions and results on unseen families. Include counterexamples and limits. A scripted illustration may explain a mechanism if clearly labelled. Keep a one-off observation such as the T08 miss in discovery until confirmed. Neither a new profile nor a particular agent milestone is a prerequisite for the future project.
 
+### Evaluating testing networks in the follow-on project
+
+Teams should be able to bring an existing service and its testing process. A **testing network** describes who creates the tests, which checks and testing agents run, what evidence each role sees, when additional checks activate and how results are reviewed. Evaluate both the service and the network used to assess it. Preserve useful parts of the team's existing process.
+
+1. **Connect and scope.** Use a [subject adapter](https://github.com/leonard01/agentic-testing-research/issues/38) to identify capabilities, permissions, available evidence, state changes and reset limits. The owner supplies the intended behaviour, acceptance criteria, risk tolerance and budget. Record unknowns.
+2. **Establish a baseline.** Start with the existing process and a small calibration suite. Include valid alternatives and known defects. Distinguish the complexity of the service, the request and the verification task. Use observed performance to refine the starting configuration.
+3. **Compare designs.** Configure roles, evidence access, escalation rules and limits. Compare fixed configurations with case-specific selection under equivalent budgets. When comparing evaluators, keep the same replies and traces. When comparing whole networks, allow each to create its own suite and report differences in coverage and effort.
+4. **Run and inspect batches.** Preview case counts, repetitions, projected calls, time and cost. Distinguish fresh subject responses, fresh assessments of frozen replies and offline replay. Preserve versions and paired trials. Show the subject outcome, the test verdict and the correctness of that verdict separately.
+5. **Decide and reassess.** Report assurance by requirement and risk. Link each claim to evidence, exceptions, untested conditions, unresolved disputes and costs. For example, reliable eligibility checks do not establish that an agent honours revoked approval. Identify the next useful test or explain why no change is warranted. Compare subsequent batches against the retained baseline.
+
+### Optional hosted Overseer
+
+[Research ticket #39](https://github.com/leonard01/agentic-testing-research/issues/39) proposes a server-side adviser for the follow-on project. A team could submit a question through a conversation or API, select the evidence to share and ask for configuration advice, a diagnosis of a change between batches, or a plan for a controlled retest. Advice should cite evidence, explain limitations, estimate cost and offer alternatives, including taking no action.
+
+**Every other feature must work without the Overseer.** No Overseer account, subscription, API key or connection is required to connect an agent, choose profiles, create suites, execute batches, review results, compare runs, replay evidence or export reports. Verify the same workflows with the adviser disabled and unavailable. The user's chosen subject or model provider may have separate requirements.
+
+The owner controls scope, configurations, spending and execution. The Overseer cannot change approved requirements, references or recorded verdicts. It operates separately from the testing profiles, independent oracle and results reviewers. Send no data to it by default. A user can request advice without contributing data to training. Require separate permission and review for any customer contribution.
+
+### What to record now
+
+Extend the [experiment record](https://github.com/leonard01/agentic-testing-research/issues/16) with a short, linked decision record whenever a significant recommendation is made. Start with approved fictional research examples. This supports reproducibility today and provides candidate material for future retrieval, training and evaluation. The current project requires no hosted adviser or training pipeline.
+
+| When | What to preserve |
+| --- | --- |
+| Before the decision | The question, risk, requirements, budget, versions, available evidence and gaps. Freeze this snapshot before later results are known. |
+| At recommendation | Who proposed what, alternatives considered, evidence cited, expected benefit, cost, uncertainty and a way to test the advice. Retain rejected options and recommendations to make no change. |
+| At human review | The owner's decision, rationale, corrections and any disagreement. Distinguish acceptance of advice from evidence that it worked. |
+| After follow-up | Link the subsequent batch, actual changes, benefit, regressions, costs and repeatability. Leave unknown or untried outcomes explicit. |
+| Before reuse | Record provenance, redaction review and separate permissions for retrieval, training and evaluation. Exclude private traces and credentials. Reserve unseen case families for independent tests. |
+
+For example, preserve the evidence that motivated the [Classification challenge](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) separately from the later finding that extra review cost more and produced no observed corrections. That separation lets a future evaluation ask what an adviser would have recommended at the time.
+
+The follow-on project should compare curated evidence retrieval, simple rules and expert advice before considering fine-tuning. Evaluate recommendations on held-out decisions, including failures and appropriate abstentions. Version the knowledge library, tools, instructions and models. Check changes against measured outcomes before releasing them.
+
 ### Batch review in the follow-on research project
 
 The current POC can invoke the Test Results Review Agent for an individual live result. The follow-on research project will implement batch-only review for real-world use.
@@ -288,6 +324,8 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
+| [Swappable subject backends](https://github.com/leonard01/agentic-testing-research/issues/38) | Vary the service under test independently of testing and review methods. |
+| [Optional hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) | Capture decision evidence now. Investigate hosted advice and API access in the follow-on project. Keep all other workflows independent. |
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | Change the reference twice on saved judgments. Preserve the original verdicts and hand deeper oracle questions to the separate project. |
 | [Shared scoring fixes](https://github.com/leonard01/agentic-testing-research/issues/21), [C3 and C4 evidence](https://github.com/leonard01/agentic-testing-research/issues/27) and [Classification closeout experiment](https://github.com/leonard01/agentic-testing-research/issues/30) | Retain paired controls and distinguish shared scoring defects from independent tester errors. |

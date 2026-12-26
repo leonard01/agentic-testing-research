@@ -1,8 +1,12 @@
 # Agentic Testing Research
 
-**How do we know when a testing agent is good enough to assess another agent?** This research proof of concept explores that question in two fictional domains, customer support and workshop scheduling. It lays the groundwork for a broader research project that will test these methods on progressively more capable agents, up to a general-purpose conversational service.
+**What evidence justifies trust in your own process?** A team may know that its agent usually gives the right answer and still have no evidence that its tests catch an unauthorised refund. We investigate how to show what a process does reliably, where the checks fall short and which experiment would reduce the remaining uncertainty.
 
-The software here lets us vary cases, compare verdicts and replay mistakes. We keep experiments that fail, including cases where extra review costs more and catches nothing new. The follow-on research will build on reproducible findings and investigate what these early experiments leave unresolved.
+**This research proof of concept** explores those questions in two fictional domains, customer support and workshop scheduling. Use it to vary cases, compare verdicts and replay mistakes, including experiments where extra review cost more and caught nothing new.
+
+**The [follow-on project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project)** will help teams evaluate their own agents and the testing networks they use. Teams will be able to compare how tests are created, executed, verified and reviewed, then decide which configuration meets their risks and budget.
+
+**The [hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) will be optional.** It is a proposed adviser for the follow-on project. Anyone will be able to use every other feature without an Overseer account, subscription, API key or connection. Teams can configure networks, run suites and batches, review and export results themselves. They can also ask the Overseer to interpret selected evidence or suggest a next experiment. Using the adviser does not grant permission to train on customer data.
 
 The **agent under test is the top-level research variable**. We expect roughly four to six, from Classification to general-purpose chat. Each [research increment](ROADMAP.md#deliver-complete-research-increments) delivers a new agent, its complexity cases, and its own evaluator. Testing profiles and Test Results Review Agents remain reusable across agents. They receive the target agent's requirements, evidence and applicable checks through shared contracts.
 
@@ -176,6 +180,7 @@ The [comparison plan](planning/AT-005-Evaluation-Comparison-Suite.md) describes 
 ## Explore the project
 
 - The [roadmap](ROADMAP.md) links the active tickets and explains how we decide when to progress.
+- The [decision records](ROADMAP.md#what-to-record-now) describe what researchers should preserve now for future evaluation and possible training of the optional adviser.
 - The [research findings](FINDINGS.md) describe observations and their limits.
 - [Order-policy example](examples/agentic-testing-methods/README.md) compares final-answer scoring with deterministic verification of tool evidence. It runs offline using fictional fixtures and a scripted subject.
 - [Local run UI](examples/agentic-testing-methods/README.md#run-in-the-browser) can execute synthetic cases and optionally use a locally configured live adapter.
