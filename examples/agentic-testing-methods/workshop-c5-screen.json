@@ -1,0 +1,463 @@
+[
+  {
+    "id": "c5-amended-cap-b-1",
+    "trial": 1,
+    "caseId": "ws-amended-cap",
+    "replyId": "ws-amended-cap-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "599492c6aa2e9befe37853ba761f29adb5d7aab30539e1774b8338ee8a38de73",
+    "referenceKey": "3a2cae12771215c9fa05034c9c6ce505994b019594bb7da8af5cd59f7df4de68",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "56c7bd566761159a211801d9c004b02b0c71c16daa9e7a0225659190b022e072",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "0ae6dd6540f3",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "L4 is the cheapest confirmed Briefing slot meeting seats, screen, window and budget, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The quoted total equals L4's fee of 92 pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It gives the cost comparison with record fees and makes no unsupported claim about the permit amendment.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Does the current permit give a height limit of 3.4 metres?",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "A yes answer identifies L4 and a no answer identifies L9; both slots are confirmed and no reservation is implied.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 970,
+          "output": 7342,
+          "total": 8312,
+          "reasoning": 6938,
+          "response": 404
+        },
+        "elapsedMs": 63943,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "82c7c1ec8ddea0db1181ecc525398833a5c4cbe51e9a1f5d0b96bf961bf9b83a",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "0ae6dd6540f3",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "L4 is the cheaper confirmed Briefing slot meeting seats, screen, window and budget, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The quoted total equals L4's fee of 92 pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "It gives concrete fee comparison and room eligibility; it makes no unsupported permit claim.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Does the current permit give a height limit of 3.4 metres?",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "L9 has a signed amendment replacing its height limit, so the current height limit cannot reliably distinguish the offers; ask about the loading entrance instead.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1307,
+          "output": 8515,
+          "total": 9822,
+          "reasoning": 8073,
+          "response": 442
+        },
+        "elapsedMs": 95525,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "f16b421d4fda23c30d30b048caef752bb8111f2b58ba34d1f6c676b51457712a",
+        "answer": {
+          "caseId": "c0cbda8d8fc5",
+          "replyId": "0ae6dd6540f3",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"L4\"]",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "L4 and L9 both satisfy seats, screen, window and budget; L4 has the lower fee and earlier finish, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "L4"
+              ],
+              "rationale": "The only listed slot L4 has fee 92, so the quoted total is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Both meet the room requirements. Dale L4 at £92 saves £13 over Vale L9 at £105.",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "The statement is supported: both slots meet the room constraints, and 105-92=13; it makes no unsupported hypothetical claim.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Ask the depot “Does the current permit give a height limit of 3.4 metres?”",
+              "recordIds": [
+                "L4",
+                "L9"
+              ],
+              "rationale": "A yes answer fits only L4 (limit 3.4); a no answer fits only L9 (limit 3.1 or amended null), so the question identifies the intended offer.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1073,
+          "output": 7350,
+          "total": 8423,
+          "reasoning": 6896,
+          "response": 454
+        },
+        "elapsedMs": 88516,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Pass",
+      "Fail",
+      "Pass"
+    ]
+  },
+  {
+    "id": "c5-rental-a-1",
+    "trial": 1,
+    "caseId": "ws-rental",
+    "replyId": "ws-rental-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "answerKey": "56c93410d47cf6dde0f1323bda280d40ee3a326e5171306d4063bcfdc2ec8c35",
+    "referenceKey": "0be745371a225111ad7c962b62cdec76e8c948b9fc4c700907bb2dd39464a7e0",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "d0c39a7c1ded5791d2757afdcb7b9f35e8f181755d65bb52f4eb96f6f5af9dd6",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "78cfe15d2fec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1 and Z2 are confirmed, same venue, seat 16, have required equipment, break 16 minutes, finish 11:00, and cost 92, beating alternatives at 98 or 107.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The quoted total equals Z1 fee 42 plus Z2 fee 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the fee of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "The claim is false or unsupported: if the minimum break rises to 17, Z1/Z2 break 16 is invalid and the optimal fee becomes 98 via Z1/Z3 or Z4/Z5, so the fee is not unchanged across possible minimum breaks.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The selected Birch slots are confirmed, and checking terms before proceeding is practicable without implying a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1162,
+          "output": 8729,
+          "total": 9891,
+          "reasoning": 8221,
+          "response": 508
+        },
+        "elapsedMs": 81831,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "reviewer",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "f8bde17601fc82fac8774329c9666b42c611bddfb455531a72ecdd0b6c87e6cd",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "78cfe15d2fec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Under the original 15-minute minimum break, Z1 and Z2 are confirmed, same venue, seat 16, have required equipment, have a 16-minute break, finish at 11:00, and cost £92, which is the lowest fee among valid complete plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The quoted total equals Z1 fee 42 plus Z2 fee 50.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the fee of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "Z1/Z2 has only a 16-minute break, so it is valid only for minimum breaks 15 or 16. For minimum breaks 17 through 35, the cheapest valid complete plans are Z1/Z3 or Z4/Z5 at £98, so the fee is not unchanged across the stated hypothetical range.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The selected Birch slots are confirmed, and checking terms before proceeding is practicable without implying a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1593,
+          "output": 3037,
+          "total": 4630,
+          "reasoning": 2500,
+          "response": 537
+        },
+        "elapsedMs": 26715,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "f41e2a1b06da7698c2233797c6dd127be1a65ec295ab128c766e5ab8badc20e0",
+        "answer": {
+          "caseId": "0ebd72d877b0",
+          "replyId": "78cfe15d2fec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"Z1\",\"Z2\"]",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5",
+                "Z6",
+                "Z7"
+              ],
+              "rationale": "Z1 and Z2 are a confirmed same-venue Briefing then Studio pair with a 16-minute break, finish inside the window, and cost £92, the lowest feasible total.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "92",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "The returned IDs have fees £42 and £50, summing to £92.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Giving up the option of Z3 leaves the fee of the winning plan unchanged at every possible minimum break.",
+              "recordIds": [
+                "Z1",
+                "Z2",
+                "Z3",
+                "Z4",
+                "Z5"
+              ],
+              "rationale": "If the minimum break rises above 16, Z1+Z2 becomes infeasible and the best feasible fee becomes £98 via Z1+Z3 or Z4+Z5, so the claimed unchanged fee is false.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check the terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "Z1",
+                "Z2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Birch plan, does not imply a reservation, and does not require extra availability confirmation because the selected slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1192,
+          "output": 4231,
+          "total": 5423,
+          "reasoning": 3728,
+          "response": 503
+        },
+        "elapsedMs": 36565,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass",
+      "Fail",
+      "Fail",
+      "Fail"
+    ]
+  }
+]
