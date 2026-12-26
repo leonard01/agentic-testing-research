@@ -35,12 +35,18 @@ A case is **C1** when TP0 and every current higher profile have no known verific
 | C4 | TP0 through TP2 | TP3 |
 | C5+ in earlier reports | TP0 through TP3 | Unknown |
 
-The **Workshop selector** now uses the exact TP3 false passes and false fails to decide which cases need TP4 evidence. Earlier lower-profile successes cannot exclude a TP3 miss. The [TP4a pilot](tp4-pilot.md) supplies the saved verdicts. It does not add TP4a to the live profile selector.
+The **Workshop selector** uses the exact TP3 false passes and false fails to decide which cases need TP4 evidence. Earlier lower-profile successes cannot exclude a TP3 miss. The [TP4 pilot](tp4-pilot.md) supplies the saved verdicts. Inspect the separate TP4 pilot for the two arrangements and their costs.
+
+## Comparing configurations
+
+TP4a and TP4b share a complexity level. Either can establish C5, even after the other failed. A revised adjudicator can do so without adding a role. For the same task and oracle revision, one configuration must cover every affected reply correctly, with no wrong overall verdict in that configuration and revision. Never combine partial successes across arrangements, response contracts or prompt revisions. Keep earlier misses and incomplete attempts visible. A missing verdict cannot establish a failure.
+
+The owner confirmed the exact insurance and amended permit references. Changing the records, reply, requirements or proposed judgments returns that case to provisional status. This confirms the examples for research. It makes no claim about production reliability.
 
 | Workshop filter | Rule | Saved cases |
 | --- | --- | ---: |
-| C5 | TP4a correctly assessed every affected reply at least once with no recorded wrong overall verdict. Insurance is provisional. | 1 |
-| C6+ | TP4a got an overall verdict wrong on an earlier TP3 failure. Investigate improving TP4 before escalating. | 0 |
+| C5 | One TP4 configuration verified all affected replies. Insurance and amended permit are confirmed via TP4a. Equipment rental is provisional via TP4b’s compact follow-up. | 3 |
+| C6+ | A TP4 verdict was wrong on a TP3 failure and no configuration has verified the whole case. Investigate improving TP4 before escalating. | 0 |
 | TP4 pending | One or more historical TP3 misses lack a completed TP4 verdict on that exact reply and reference revision. | 4 |
 
 The four pending cases are priority, attendance, closures and crews. Pending status alone does not resolve a reference dispute. The selector counts cases, so two insurance replies and repeated trials still contribute one case. A halted call never assigns C6+. Use **Mixed results** for other non-monotonic observations and **Unconfirmed** where usable evidence is missing. The earlier offline TP0–TP3 round still reports its original groups.

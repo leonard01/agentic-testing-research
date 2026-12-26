@@ -1,6 +1,6 @@
 # Handover · Find Workshop C5 candidates
 
-**Updated stopping point.** The original discovery assignment below has produced a [pool of candidates](https://github.com/leonard01/agentic-testing-research/blob/77e5ef20be6a1af9f677a685862e55a709917ffd/docs/workshop-c5-discovery.md). Stop this round after one additional provisional C5 case beyond insurance. Use existing evidence before considering new cases.
+**Discovery complete for this round.** Insurance and amended permit are confirmed C5 cases. The original assignment below produced a [pool of candidates](https://github.com/leonard01/agentic-testing-research/blob/77e5ef20be6a1af9f677a685862e55a709917ffd/docs/workshop-c5-discovery.md). See the [TP4 comparison](tp4-pilot.md) for subsequent decisions. The original instructions below are historical.
 
 ## Original discovery assignment
 

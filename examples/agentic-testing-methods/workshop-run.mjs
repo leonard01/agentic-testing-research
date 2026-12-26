@@ -20,7 +20,7 @@ import { candidateProfileIds, compareProfiles, pairedProfiles, selectedProfiles 
 import { classifyCaseComplexity } from './case-complexity.mjs';
 import { reviewProfileRun } from './profile-run.mjs';
 import { workshopAgent, workshopAssessment, workshopRequest } from './workshop-scheduling.mjs';
-import { workshopCases, workshopFixture, clarifiedCrewPair } from './workshop-cases.mjs';
+import { workshopCases, workshopMenuCases, workshopPilotCases, workshopFixture, clarifiedCrewPair } from './workshop-cases.mjs';
 
 export const workshopSchema = 'workshop-comparison@1';
 export const fixtureVersion = 'workshop-cases-v2';
@@ -36,7 +36,7 @@ function scripted(role, input) {
 
 export function workshopOptions({ caseId, replyId, mode, reviewProfile, profileIds }) {
   selectedProfiles(profileIds, reviewProfile);
-  const item = workshopCases.find(row => row.caseId === caseId);
+  const item = workshopMenuCases.find(row => row.caseId === caseId);
   const fresh = replyId === 'fresh';
   const saved = item?.replies.find(row => row.id === replyId);
   if (!item || (!saved && !fresh) || !['offline', 'live'].includes(mode)
@@ -114,6 +114,11 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     run.trial = trial ?? 'pilot';
     return run;
   }));
+}
+
+export function pilotCaptures() {
+  const records = [...transfers.development, ...round.research];
+  return replayWorkshops(records.filter(r => workshopPilotCases.some(c => c.caseId === r.caseId)));
 }
 
 export async function workshopCapturesWithReviews() {
@@ -223,15 +228,15 @@ export function workshopComplexity(item, history) {
 }
 
 export async function reviewWorkshop(run, profileId, adapter, history, checkpoint, options) {
-  const item = workshopCases.find(row => row.caseId === run.caseId);
+  const item = workshopMenuCases.find(row => row.caseId === run.caseId);
   return reviewProfileRun(run, profileId, adapter, history, checkpoint, {
     ...options, assessment: workshopAssessment,
     complexity: workshopComplexity(item, [run, ...history.filter(r => r.id !== run.id)]),
   });
 }
 
-export async function workshopControls() {
-  return Promise.all(workshopCases.flatMap(c => c.replies.map(r =>
+export async function workshopControls(cases = workshopCases) {
+  return Promise.all(cases.flatMap(c => c.replies.map(r =>
     runWorkshop(r.id, { caseId: c.caseId, replyId: r.id, mode: 'offline' }))));
 }
 

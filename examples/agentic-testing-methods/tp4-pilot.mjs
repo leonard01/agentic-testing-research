@@ -106,8 +106,8 @@ export async function runPilot(adapter, replyIds, checkpoint = () => {}, timeout
   return archive;
 }
 
-function restore(saved, id, role, request) {
-  const format = ['tester', 'independent', 'reconciler'].includes(role) ? formatRevision : undefined;
+export function restore(saved, id, role, request) {
+  const format = ['tester', 'independent', 'reconciler', 'challenger'].includes(role) ? formatRevision : undefined;
   const input = format ? formatAssessment(request) : request;
   if (!saved || saved.role !== role || saved.formatRevision !== format || saved.inputKey !== fingerprint(input)) {
     throw new Error('TP4 pilot call order or input changed.');

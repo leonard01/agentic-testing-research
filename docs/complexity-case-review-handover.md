@@ -55,15 +55,15 @@ The table is a **discovery rule**. It says where to look for a failure and which
 | C2 | TP0 gives a wrong overall verdict | TP1 uses one tester, 1 call |
 | C3 | TP1 gives a wrong overall verdict | TP2 reviews that tester’s exact finding, 2 calls total |
 | C4 | TP2 gives a wrong overall verdict | TP3 uses two independent testers and reconciles only disputed requirements, 2–3 calls |
-| C5 | TP3 gives a wrong overall verdict | TP4a pilot uses two testers, an independent solver and an adjudicator, 4 calls |
-| C6+ | TP4a gives a wrong overall verdict on a prior TP3 failure | Investigate TP4 first. The higher level remains open. |
+| C5 | TP3 gives a wrong overall verdict | Two testers, an independent solver (TP4a) or third blind tester (TP4b), then an adjudicator, 4 calls |
+| C6+ | A TP4 arrangement fails and none has verified all affected replies | Investigate TP4 first. A different TP4 arrangement can still establish C5. |
 
 **Only the immediately preceding TP needs to fail for nomination.** A TP2 miss can nominate a C4 candidate even if TP1 was correct. A correct TP3 verdict with internal disagreement is a lead for a rerun. A checked TP3 false pass or false fail makes the exact reply a C5 candidate. Test a new TP first on its predecessor’s failures. Use matched controls to check the change for regressions.
 
 ### Three claims to distinguish
 
 1. **Observed failure.** One genuine miss shows that the failure can occur. Label findings against unapproved references provisional.
-2. **Displayed case level.** The [general grouping code][groups] looks for issues in every lower profile and no known issues from the first clear profile upwards. It can include requirement-level issues and show Mixed results or Unconfirmed. [Workshop history][history] can record a single-profile issue without assigning a new level. The [Workshop pilot rule][levels] shows TP4 pending for missing coverage, C5 when TP4a correctly assessed every affected reply at least once with no wrong verdict, and C6+ for a TP4a miss. The reference revision must match. Older reports use C5+ as a lower bound.
+2. **Displayed case level.** The [general grouping code][groups] looks for issues in every lower profile and no known issues from the first clear profile upwards. It can include requirement-level issues and show Mixed results or Unconfirmed. [Workshop history][history] can record a single-profile issue without assigning a new level. The [original pilot rule][levels] tested TP4a alone. In the current comparison either TP4a or TP4b can establish C5. One configuration and revision must correctly assess all affected replies with no wrong overall verdict. We retain the misses from other configurations. The reference revision must match. Older reports use C5+ as a lower bound.
 3. **Demonstrated improvement.** Credit a correction only when the predecessor is wrong and the next profile is right in a paired comparison on the same evidence. Reliability needs further independent trials. A historical miss followed by both profiles succeeding establishes no paired correction.
 
 **Review concern.** The [roadmap][roadmap] and legacy grouping expect an ordered pattern across profiles. Discovery permits a higher TP to fail after a lower TP succeeds. Report this explicitly. A profile that succeeded once, or was never tested, has no demonstrated reliability from that fact alone.
@@ -80,6 +80,8 @@ The table is a **discovery rule**. It says where to look for a failure and which
 **Different questions need different runs.** For a new agent, separately establish a baseline across applicable TPs on prepared valid and defective replies, with linked independent RP evidence. Repeat a frozen trace, including tool results and final state, to study verifier consistency. Generate new traces from the same initial state to study agent behaviour. As capability increases, cover distinct risky paths and interactions. Move to a richer agent once the current scope is well covered and residual issues are understood. Retain earlier cases for regression testing.
 
 ## What the saved evidence shows
+
+The [current comparison](tp4-pilot.md#four-matched-replies) reuses the original tester findings from four TP3 errors. Insurance and amended permit are now confirmed C5 via TP4a. Rental is provisional C5 via TP4b after a format follow-up. Check the two incomplete TP4b attempts separately. The table below describes the earlier snapshots linked for independent review.
 
 **Invoice example.** A identifies either workshop. B fails because “yes” fits both M7 and M8. A truthful “no” rules out M7. TP2 accepted B. Within TP3 the first tester accepted it, the blind tester rejected it for the wrong reason about “no”, and reconciliation identified the ambiguous “yes”. The final rejection was correct. This is a strong lead for **one TP3-only repeat**. It remains C4 on this evidence.
 

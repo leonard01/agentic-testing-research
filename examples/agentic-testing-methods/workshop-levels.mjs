@@ -6,7 +6,7 @@ import { pf3Id } from './pf3.mjs';
 export function workshopGroups() {
   const groups = complexityGroups(4);
   return [...groups.slice(0, 4),
-    { id: '5', label: 'C5', description: 'One TP4 configuration verified every affected reply correctly. Pilot evidence is provisional.' },
+    { id: '5', label: 'C5', description: 'One TP4 configuration verified every affected reply correctly. Check the reference status for each case.' },
     { id: '6+', label: 'C6+', description: 'A TP4 verdict was wrong and no tested configuration has verified the whole case. Investigate TP4 before escalating.' },
     { id: 'pending', label: 'TP4 pending', description: 'A TP3 failure needs a completed TP4 assessment before choosing C5 or C6+.' },
     ...groups.slice(5)];
@@ -20,6 +20,7 @@ export function workshopLevel(base, oracle, runs) {
       levelNote: 'Check the recorded field errors. No wrong TP3 overall verdict qualifies this case for TP4.' };
   }
   const eligible = runs.filter(r => r.caseId === base.caseId && r.revision === oracle.revision
+    && oracle.replies.some(reply => reply.id === r.replyId && reply.overall === r.expected)
     && failed.has(r.replyId) && r.historicalTP3 && ['False pass', 'False fail'].includes(r.historicalTP3.assessment));
   // Keep all attempts, but require one arrangement and revision to cover
   // every affected reply. Never assemble a win from different configurations.
@@ -45,8 +46,10 @@ export function workshopLevel(base, oracle, runs) {
       if (headline.verdict.toUpperCase() !== run.expected) {
         variant.wrong++;
         wrong++;
-      } else if (run.results.some(r => r.profile.id === pf3Id
-          && ['False pass', 'False fail'].includes(r.headline.assessment))) variant.corrections++;
+      } else {
+        const paired = run.results.find(r => r.profile.id === pf3Id);
+        if (['False pass', 'False fail'].includes(paired?.headline.assessment)) variant.corrections++;
+      }
     }
   }
   const qualified = [...variants.values()].filter(v => !v.wrong && v.replies.size === failed.size)
@@ -54,11 +57,12 @@ export function workshopLevel(base, oracle, runs) {
   const pilot = { completed, incomplete, wrong, qualified,
     required: failed.size, covered: covered.size, provisional: oracle.status !== 'Confirmed' };
   if (qualified.length) {
-    const names = qualified.map(v => v.configuration + (v.adjudication ? ' (' + v.adjudication + ')' : ''));
+    const names = qualified.map(v => v.configuration + (v.adjudication === 'original' ? ' (original)'
+      : v.adjudication === 'claim-scope-compact-v1' ? ' (compact format)' : ' (revised)'));
     const corrections = qualified.reduce((sum, v) => sum + v.corrections, 0);
     return { ...base, pilot, group: '5', state: 'Observed', level: 5, minimumProfile: qualified[0].id,
       levelNote: [...new Set(names)].join(', ') + ' verified every affected reply. '
-        + corrections + ' paired TP3 errors corrected by the qualifying configurations. '
+        + corrections + ' paired TP3 ' + (corrections === 1 ? 'error' : 'errors') + ' corrected. '
         + (pilot.provisional ? 'The reference is provisional.' : 'The reference is confirmed.') };
   }
   if (wrong) {

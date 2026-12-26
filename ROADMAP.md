@@ -22,7 +22,9 @@ The Test Results Review Agent examines completed results outside the testing pro
 
 ## TP4 development experiment
 
-The [first TP4a comparison](docs/tp4-pilot.md) checks every usable pair of findings with an independent solver and an adjudicator. [Start each new profile with verified false passes or false fails from the immediately preceding profile](docs/case-complexity.md#choosing-the-next-experiment). The insurance failures did not reproduce on paired TP3 reruns. Preserve TP3 as the active baseline and investigate its remaining failures before testing the alternative arrangements in [#36](https://github.com/leonard01/agentic-testing-research/issues/36). Compare activation policies separately.
+[Start each new profile with verified false passes or false fails from the immediately preceding profile](docs/case-complexity.md#choosing-the-next-experiment). The [TP4a and TP4b comparison](docs/tp4-pilot.md#four-matched-replies) reuses the two blind assessments from four actual TP3 errors. Both arrangements add a third role and an adjudicator. TP4a uses an independent solver and verified two confirmed C5 cases. TP4b’s third blind tester and a compact adjudication produced a correct verdict on equipment rental, a provisional C5. The incomplete first attempts remain visible.
+
+Keep TP3 as the baseline. Check the rental reference, investigate each arrangement’s remaining error and agree limits for unseen evaluations before choosing a default. Compare activation policies separately under [#36](https://github.com/leonard01/agentic-testing-research/issues/36).
 
 ## Test and oracle relationships
 

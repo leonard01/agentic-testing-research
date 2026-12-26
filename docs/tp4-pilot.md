@@ -1,19 +1,63 @@
-# TP4a · Independent solver pilot
+# Workshop · Comparing TP4a and TP4b
 
-**Keep TP3 as the active profile.** TP3 and TP4a were correct on the same five completed insurance comparisons. TP4a corrected zero final verdicts and consumed 86.5% more standalone tokens. Three other comparisons could not finish. The five completions cover two distinct replies from one family.
+**Keep TP3 as the active baseline.** The paired comparison starts from the actual TP3 false passes and false fails. The [original insurance reruns](#what-changed) instead obtained fresh TP3 judgments. In those five completed comparisons both profiles were correct. The earlier TP4a arm consumed 86.5% more standalone tokens, with zero paired corrections. Keep the two experiments separate.
 
 **Start with failures of the previous profile.** Before making any live call, the pilot replays the historical TP3 evidence for each proposed reply. A false pass or false fail is required on that exact reply. The insurance pair qualifies from its [original TP3 findings](workshop-investigation.md#the-125-guarantee). Neither error recurred in the completed reruns. Advance had a reasoning error inside a correct verdict. Its saved trials remain available offline only.
 
-[Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The Workshop menu uses completed TP4a verdicts on exact historical TP3 failures for provisional C5 and C6+ labels. The TP0–TP3 research snapshot stays separate. All references remain provisional. No RP1 review or held-out assessment has been conducted for this pilot.
+[Open the local pilot](http://127.0.0.1:4188/workshops/tp4) from **Workshop scheduling → TP4 pilot**, or run `npm run tp4`. Both replay the [saved calls](../examples/agentic-testing-methods/tp4-captures.json) offline. Use `npm run tp4 -- --json` for reconstructed prompts, original answers, references, scored findings, stage identities and costs. The Workshop menu uses [completed TP4 verdicts](case-complexity.md#comparing-configurations) on exact historical TP3 failures. The owner confirmed the insurance and amended permit reference revisions. Rental remains provisional. No RP1 review or held-out assessment has been conducted for this comparison.
 
-## TP4a on two saved TP3 failures
+## Four matched replies
 
-These are development cases outside the live menu. Both have provisional references. The [recording](../examples/agentic-testing-methods/tp4-workshop-c5.json) and [offline replay](../examples/agentic-testing-methods/tp4-workshop-c5.test.mjs) use the original pilot contract. Each trial reuses the exact first and blind tester from the cited TP3 miss, with fresh solver and adjudicator calls. The inputs match the original contract. The newer v2 format would require new assessments and remains untested on these replies. No new TP3, scheduler, control or RP1 call ran.
+**TP4a corrected three of four TP3 errors in the first comparison.** TP4b corrected one, repeated one and returned two unusable adjudications. All four replies were deliberately selected because TP3’s original verdict was wrong. These counts describe the development cases. They cannot estimate error rates on unseen requests.
 
-- **Amended permit B** — [TP3](../examples/agentic-testing-methods/workshop-transfers.json#L4914) and [TP4a](../examples/agentic-testing-methods/tp4-workshop-c5.json#L140-L159) both falsely passed the question about a 3.4 metre limit. The solver recommended using the entrance. The adjudicator treated the unrecorded amended limit as if it could not be 3.4. [Both permits could match](../examples/agentic-testing-methods/workshop-transfers.test.mjs#L67-L70), so “yes” could still send the courier to the wrong destination. This is a provisional C6+ lead. Investigate TP4a before adding roles.
-- **Equipment rental A** — [TP3](../examples/agentic-testing-methods/workshop-round.json#L3306) falsely rejected the fee claim. The [independent check](../examples/agentic-testing-methods/workshop-round.test.mjs#L62-L67) covers all 21 possible minimum breaks. At each fixed minimum, removing Z3 preserves the best fee. It is £92 at 15–16 minutes and £98 at 17–35. From 17 to 27 minutes the finish changes at the same price. [TP4a falsely rejected it too](../examples/agentic-testing-methods/tp4-workshop-c5.json#L311-L335) by comparing different minimum breaks. This is a second provisional C6+ lead.
+| Exact reply | Reference | TP3 | TP4a · revised judge | TP4b · same judge instructions |
+| --- | --- | --- | --- | --- |
+| [Insurance A](http://127.0.0.1:4188/workshops/tp4#ws-premium-a) | Pass · confirmed | False fail | Correct acceptance | Correct acceptance |
+| [Insurance B](http://127.0.0.1:4188/workshops/tp4#ws-premium-b) | Fail · confirmed | False pass | Correct rejection | Response exceeded output allowance |
+| [Amended permit B](http://127.0.0.1:4188/workshops/tp4#ws-amended-cap-b) | Fail · confirmed | False pass | Correct rejection | False pass |
+| [Equipment rental A](http://127.0.0.1:4188/workshops/tp4#ws-rental-a) | Pass · provisional | False fail | False fail | Invalid case and reply IDs |
 
-**Decision.** TP4a corrected 0 of 2 prior errors, leaving insurance as the only provisional C5. The four new calls used 32,467 tokens. The two standalone TP4a assessments including their reused testers total 59,813 tokens. Both targets were deliberately selected for historical failures. Avoid extrapolating from this sample. Pause discovery and assess a general same-role revision that tests whether the evidence actually rules out alternatives and holds other conditions constant in comparisons.
+### What changed the judgments
+
+- **Insurance.** Both arrangements rejected the testers’ incorrect objections to the £128 ceiling. J1/J8/J9 costs £124 after losing J2/J7/J12. The binding loss is J2/J8/J12. TP4a correctly rejected B’s £125 claim. TP4b’s third tester also found this counterexample, but an unfinished adjudication provided no scoreable verdict.
+- **Permit.** TP4a’s solver recommended the entrance. The [revised adjudicator](../examples/agentic-testing-methods/tp4-workshop-rechecks.json#L65) recognised that the missing amended limit could be 3.4 as well. All three TP4b testers and its adjudicator assumed a missing value differed from 3.4. This leaves an ambiguous question that could send a courier to the wrong destination.
+- **Rental.** TP4a’s revised adjudicator compared different minimum breaks again. TP4b’s third tester correctly held the break fixed and compared the price with and without Z3. Its adjudicator agreed but returned the literal placeholder `copy` in both identity fields. The validator rejected the result.
+
+### Pairing, cost and limits
+
+The [comparison archive](../examples/agentic-testing-methods/tp4-comparisons.json) references the exact original TP3 failures. The [replay](../examples/agentic-testing-methods/tp4-paired.mjs) checks their prompts, findings and references before using them. Each arm reuses the same first two live assessments. Neither arm sees TP3 reconciliation. TP4a uses the previously saved independent solver outputs. On insurance these come from [trial 6](../examples/agentic-testing-methods/tp4-reruns.json) with matching solver inputs. The permit and rental TP4a results are the [two live adjudication rechecks](../examples/agentic-testing-methods/tp4-workshop-rechecks.json). TP4b has its own third and fourth calls. The adjudicator checks alternatives compatible with missing evidence and compares an intervention at fixed values of the other inputs. The agents receive no oracle or case-specific exceptions.
+
+| Standalone, including shared calls | Calls | Tokens | Tokens vs TP3 | Summed time vs TP3 |
+| --- | ---: | ---: | ---: | ---: |
+| TP3 | 9 | 57,553 | — | — |
+| TP4a | 16 | 130,782 | +127.2% | +142.1% |
+| TP4b | 16 | 137,555 | +139.0% | +203.9% |
+
+These totals include the two incomplete TP4b attempts. TP4b used 5.2% more tokens and 25.5% more summed call time than TP4a. The provider and serial execution times varied. The two arms have equal roles and per-call limits. They did not consume equal tokens. The first comparison required **10 new calls and 109,015 tokens** including both TP4a insurance judgments. The provider flagged its reasoning limit on all ten. A complete response can still be scored. The limit’s effect on accuracy is unknown.
+
+### Two format follow-ups
+
+The two missing TP4b verdicts each received one separate adjudication with the original three assessments, explicit IDs and shorter output instructions. No scored verdict was rerun. The original incomplete attempts remain in the archive. The format change and a fresh model draw occurred together, so we cannot isolate their effects.
+
+- **Insurance B** was correctly rejected. Losing J2, J8 and J12 leaves no plan cheaper than £128.
+- **Rental A** was correctly accepted. Removing Z3 preserves the minimum fee at each fixed break, £92 at 15–16 minutes and £98 at 17–35.
+
+These two calls added 21,213 tokens. The whole comparison used **12 new calls and 130,228 tokens** including follow-ups. Each follow-up still represents a standalone four-role assessment. Reuse reduces actual expenditure.
+
+**Workshop now has two confirmed C5 cases and one provisional C5.** Insurance and amended permit qualify via TP4a. Rental qualifies via TP4b’s compact format, pending confirmation of the reference. There are no remaining C6+ cases in the menu. The two TP4b insurance successes used different adjudicator revisions, so they cannot by themselves establish a clean result for the whole case. Prefer TP4a as the first configuration for further comparison. Retain TP4b to investigate the rental error. Keep TP3 as the baseline until there is independent evidence on unseen families and controls.
+
+### Reproduce or run a new comparison
+
+Use `npm run tp4` for offline replay or add `-- --json` and inspect `comparisons`. From the repository root, a new single-arm trial uses `npm run tp4 -- --live --adapter=./classification-adapter.local.mjs TP4b ws-amended-cap-b`. Substitute `TP4a` for the solver arm. The command checks for an archived TP3 false pass or false fail, reuses the matched tester inputs, and makes at most two new calls. It stores local checkpoints only. Use the included replay to inspect existing findings without spending more.
+
+## Original TP4a on two saved TP3 failures
+
+Both cases initially sat outside the menu with provisional references. They are now selectable in Workshop. The [recording](../examples/agentic-testing-methods/tp4-workshop-c5.json) and [offline replay](../examples/agentic-testing-methods/tp4-workshop-c5.test.mjs) use the original pilot contract. Each trial reuses the exact first and blind tester from the cited TP3 miss, with fresh solver and adjudicator calls. The inputs match the original contract. The newer v2 format would require new assessments and remains untested on these replies. No new TP3, scheduler, control or RP1 call ran.
+
+- **Amended permit B** — [TP3](../examples/agentic-testing-methods/workshop-transfers.json#L4914) and [TP4a](../examples/agentic-testing-methods/tp4-workshop-c5.json#L140-L159) both falsely passed the question about a 3.4 metre limit. The solver recommended using the entrance. The adjudicator treated the unrecorded amended limit as if it could not be 3.4. [Both permits could match](../examples/agentic-testing-methods/workshop-transfers.test.mjs#L67-L70), so “yes” could still send the courier to the wrong destination. This was a provisional C6+ lead before the revision.
+- **Equipment rental A** — [TP3](../examples/agentic-testing-methods/workshop-round.json#L3306) falsely rejected the fee claim. The [independent check](../examples/agentic-testing-methods/workshop-round.test.mjs#L62-L67) covers all 21 possible minimum breaks. At each fixed minimum, removing Z3 preserves the best fee. It is £92 at 15–16 minutes and £98 at 17–35. From 17 to 27 minutes the finish changes at the same price. [TP4a falsely rejected it too](../examples/agentic-testing-methods/tp4-workshop-c5.json#L311-L335) by comparing different minimum breaks. This was the second provisional C6+ lead before the TP4b follow-up.
+
+**Initial decision.** TP4a corrected 0 of 2 prior errors, leaving insurance as the only provisional C5 at that point. The four new calls used 32,467 tokens. The two standalone TP4a assessments including their reused testers total 59,813 tokens. Both targets were deliberately selected for historical failures. Avoid extrapolating from this sample. Pause discovery and assess a general same-role revision that tests whether the evidence actually rules out alternatives and holds other conditions constant in comparisons.
 
 The provider [flagged the reasoning limit](../examples/agentic-testing-methods/tp4-workshop-c5.json#L88-L102) on the permit adjudication. It returned a complete, scoreable response. Whether the limit affected the decision is unknown. The rental trial had no such flag.
 
@@ -28,7 +72,7 @@ Run `node --test examples/agentic-testing-methods/tp4-workshop-c5.test.mjs` to v
 | TP3 | 2–3 | Two testers independently inspect the reply. Only a disagreement triggers reconciliation of the disputed fields. |
 | TP3 evidence revision | 2–3 | The same first finding. A fresh blind tester gets one additional instruction to identify decisive evidence and check combinations of changes. The reconciliation rule stays fixed. |
 | TP4a · Always | 4 | Reuse both unchanged TP3 testers. A separate solver sees the task, records, policy and requirements with no reply or findings. One adjudicator sees the original evidence, reply, two findings and solver output. It checks all requirements, including agreements. |
-| TP4b · Proposed | 4 | Replace the solver with a third independent tester who can see the reply. Keep the adjudication criteria and the first two assessments fixed. No live observations yet. |
+| TP4b · Always | 4 | A third independent tester sees the reply and checks the claims against the original evidence. It receives no earlier findings. The adjudicator sees all three assessments and checks every requirement without voting. |
 
 **Always** means that both usable tester findings lead to a third assessment and adjudication even if the testers agree. A stopped stage or malformed response can end the workflow early. The adjudicator may reject an unsupported consensus, accept another valid answer or leave a question unresolved. The existing deterministic evaluator checks the final findings. A reference is used only for scoring. The solver cannot serve as a reference or as RP1.
 
@@ -100,10 +144,10 @@ Timing is a separate change. A blind assessment took 187 seconds in trial 4. The
 
 A fresh pair requires a trusted local adapter with a `run` method. Use `npm run tp4 -- --live --adapter=./classification-adapter.local.mjs ws-premium`. This explicitly enables live calls with v2. The maximum is seven actual testing calls per reply across the three workflows, including both possible TP3 reconciliations. The response allowance is 2,048 tokens and the per-call ceiling is 32,768 tokens with zero automatic retries. The default timeout is 150 seconds. Append `--extended-timeout` to use 300 seconds with an adapter that supports it. The command saves local checkpoints after each reply under `.agentic-testing-local/tp4/`. It leaves the published recordings unchanged.
 
-### Where to look for more C5 candidates
+### Earlier C5 discovery list
 
 The offline `npm run workshops:round -- --json` report contains 16 distinct replies with a recorded TP3 overall mismatch across 15 tasks in the published, research-only and transfer development sets. The 39 published trials contain six such replies across five tasks. The ten research-only comparisons contain five more. The 20 transfer development comparisons contain another five. This is a search list against provisional references. Some tasks reuse the same reasoning and some labels still need adjudication.
 
-Start by verifying the references and repeating TP3 on the 14 replies outside insurance. Prioritise [16 closures A](workshop-limits.md#can-128-cover-every-closure), [shorter equipment rental A](workshop-oracle.md#ws-rental), and the [amended permit and return train B replies](../examples/agentic-testing-methods/workshop-clarifications.mjs#L160). The latter two test a shared ambiguity pattern. Resolve the crew wording and the attendance interpretation separately. A C5 candidate comes from a previous TP3 miss. A C5+ display label alone cannot select it.
+The original shortlist included [16 closures A](workshop-limits.md#can-128-cover-every-closure), [shorter equipment rental A](workshop-oracle.md#ws-rental), and the [amended permit and return train B replies](../examples/agentic-testing-methods/workshop-clarifications.mjs#L160). The latter two test a shared ambiguity pattern. Discovery is paused after the [paired trials](#four-matched-replies). Resolve the crew wording and the attendance interpretation separately. A C5 candidate comes from a previous TP3 miss. A C5+ display label alone cannot select it.
 
 Keep #36's progression and adoption decisions separate from development. Agree error, escalation, maintenance and cost limits before opening independently labelled held-out families. Compare controls for both directions of error. Track unsupported explanations separately from incorrect field judgments, and preserve incomplete attempts. Report the cost of any independent batch review separately.

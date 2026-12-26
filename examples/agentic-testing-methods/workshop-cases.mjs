@@ -219,6 +219,14 @@ export const workshopCases = [...designs, ...probes.filter(p => added.includes(p
   ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase)
   .concat(contingencyCases, publishedTransfers);
 
+// Extend the interactive catalogue without changing the earlier research
+// round's case counts or counting the same captured judgments twice.
+export const workshopPilotCases = [
+  followups.find(c => c.caseId === 'ws-amended-cap'),
+  makeWorkshopCase(challengeCases.find(c => c.caseId === 'ws-rental')),
+];
+export const workshopMenuCases = [...workshopCases, ...workshopPilotCases];
+
 export function workshopFixture(item, reply) {
   const { replies, ...task } = item;
   return { ...task, ...reply, assessment: workshopAssessment };

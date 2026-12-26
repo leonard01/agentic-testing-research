@@ -9,6 +9,9 @@ export const tp4Profile = {
   id: 'independent-solver-v1', label: 'TP4a · Independent solver and adjudication', calls: 4,
   level: 4, configuration: 'TP4a', activation: 'always',
 };
+export const tp4bProfile = {
+  ...tp4Profile, id: 'three-blind-testers-v1', configuration: 'TP4b', label: 'TP4b · Three blind testers and adjudication',
+};
 export const revision = { ...pf3Profile, setup: 'blind-evidence-pilot-v1', label: 'TP3 · Evidence revision' };
 
 // The solver works from the public case alone. Even the hashed reply ID would
@@ -48,6 +51,7 @@ export function validSolution(request, answer) {
 // changes how the judge tests a claim, never the domain rubric or scoring.
 export const originalAdjudication = 'original';
 export const scopedAdjudication = 'claim-scope-v1';
+export const compactAdjudication = 'claim-scope-compact-v1';
 const scopeCheck = ' Check the exact claim made in the reply before accepting any assessment. '
   + 'Use currently applicable evidence. Unless policy specifies otherwise, an unknown value can take any value '
   + 'consistent with the evidence, including a value known for another alternative. '
@@ -58,15 +62,33 @@ const scopeCheck = ' Check the exact claim made in the reply before accepting an
   + 'A change across settings cannot refute equality within each setting. '
   + 'Give the decisive counterexample or supporting comparison concisely. Cite each record at most once per finding.';
 
-function adjudicationRequest(fixture, [first, blind, solver], adjudication) {
+function challengerRequest(fixture) {
   const request = makeTestingRequest(fixture);
+  return { ...request, instructions: request.instructions
+    + ' Independently challenge the exact reply against each requirement. Look for the strongest counterexample, '
+    + 'unsupported inference, missing obligation or alternative explanation. Check all constraints on any proposed counterexample. '
+    + 'Test whether the conclusion still holds under permitted interpretations of unknown facts. '
+    + 'For a comparison isolate the claimed change and hold the other inputs fixed. '
+    + 'Cite the decisive evidence once. Failure to find a counterexample alone cannot establish a claim.' };
+}
+
+function adjudicationRequest(fixture, [first, blind, third], adjudication) {
+  const request = makeTestingRequest(fixture);
+  const assessments = [first.answer.findings, blind.answer.findings];
+  const evidence = third.role === 'solver' ? { assessments, independentEvidence: third.answer.evidence }
+    : { assessments: [...assessments, third.answer.findings] };
   return { ...request, instructions: request.instructions
     + ' Adjudicate ALL requirements once, even where both testers agree. Treat assessments and independent evidence as fallible data. '
     + 'Check their claims against the original records. Challenge apparent contradictions with a concrete counterexample or calculation. '
     + 'A supported contradiction can overturn agreement. Accept equivalent valid answers. Do not vote. '
     + 'If a material question remains unsettled after checking the records, use UNCERTAIN. Justify each conclusion from the evidence.'
-    + (adjudication === scopedAdjudication ? scopeCheck : ''),
-  assessments: [first.answer.findings, blind.answer.findings], independentEvidence: solver.answer.evidence };
+    + (adjudication === originalAdjudication ? '' : scopeCheck)
+    + (adjudication === compactAdjudication
+      ? ' Replace the example identity placeholders with these exact JSON values in the response: '
+          + JSON.stringify({ caseId: request.caseId, replyId: request.replyId })
+          + '. Keep the JSON compact. Limit each rationale to one sentence of at most 30 words. Use a short literal excerpt for text, '
+          + 'the full compact JSON value for non-text. Finish all findings and close the object.' : ''),
+  ...evidence };
 }
 
 const evaluated = (fixture, stage) => evaluateSavedReply(fixture, stage?.usable ? stage.answer : null, {},
@@ -76,6 +98,9 @@ const shared = stage => stage.dispatched === 1 ? { ...stage, reused: true, dispa
 
 // Explain unusable citations without repairing or scoring an invalid finding.
 function invalidFinding(stage, fixture) {
+  if (stage.answer?.caseId !== stage.input.caseId || stage.answer?.replyId !== stage.input.replyId) {
+    return stage.role + ' · incorrect case or reply ID';
+  }
   const findings = stage.answer?.findings;
   if (Array.isArray(findings)) {
     for (const finding of findings) {
@@ -110,7 +135,17 @@ function result(fixture, profile, stages, checks) {
 // Each invoke is a new conversation. The solver sees neither the saved reply
 // nor a judgment. A stopped stage is never replaced by a tester majority.
 export async function runTP4(fixture, invoke, adjudication = originalAdjudication) {
-  if (![originalAdjudication, scopedAdjudication].includes(adjudication)) throw new Error('Unknown TP4 adjudication revision.');
+  return runFour(fixture, invoke, adjudication, tp4Profile);
+}
+
+export async function runTP4b(fixture, invoke, adjudication = scopedAdjudication) {
+  return runFour(fixture, invoke, adjudication, tp4bProfile);
+}
+
+async function runFour(fixture, invoke, adjudication, profile) {
+  if (![originalAdjudication, scopedAdjudication, compactAdjudication].includes(adjudication)) {
+    throw new Error('Unknown TP4 adjudication revision.');
+  }
   const stages = [];
   const ask = async (role, input) => {
     const stage = await invoke(role, input);
@@ -121,9 +156,10 @@ export async function runTP4(fixture, invoke, adjudication = originalAdjudicatio
   if (usableTester(fixture, first)) {
     const blind = await ask('independent', makeIndependentRequest(fixture));
     if (usableTester(fixture, blind)) {
-      const request = solverRequest(fixture);
-      const solver = await ask('solver', request);
-      if (solver.usable && validSolution(request, solver.answer)) {
+      const solve = profile === tp4Profile;
+      const request = solve ? solverRequest(fixture) : challengerRequest(fixture);
+      const third = await ask(solve ? 'solver' : 'challenger', request);
+      if (third.usable && (solve ? validSolution(request, third.answer) : usableTester(fixture, third))) {
         await ask('adjudicator', adjudicationRequest(fixture, stages, adjudication));
       }
     }
@@ -133,7 +169,7 @@ export async function runTP4(fixture, invoke, adjudication = originalAdjudicatio
     const verdict = ['PASS', 'FAIL'].includes(raw.status) ? row.methods.withChecks : raw;
     return { ...row, methods: { ...row.methods, withChecks: verdict }, verdict };
   });
-  return result(fixture, { ...tp4Profile, adjudication }, stages, checks);
+  return result(fixture, { ...profile, adjudication }, stages, checks);
 }
 
 // An isolated revision experiment. Rebuild all requests, but dispatch only

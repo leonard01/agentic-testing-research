@@ -193,7 +193,7 @@ function renderHistory(item, level) {
     : c.state === 'Observed' ? 'TP' + (c.level - 1) + ' is the first profile with no known issues in the evidence used for this level.'
     : c.state === 'Mixed results' ? 'A higher profile has an issue where a lower profile has none recorded.' : 'More evidence is needed.'));
   if (c.pilot?.completed || c.pilot?.incomplete) {
-    const link = el('a', 'Inspect TP4a evidence');
+    const link = el('a', 'Inspect TP4 evidence');
     link.href = '/workshops/tp4#' + item.caseId;
     byId('case-note').append(' ', link);
   }
@@ -306,6 +306,7 @@ function renderResults(run) {
   set('note', !live ? 'Scripted testers accept every field. This isolates deterministic checks. No model calls or evidence for case complexity.'
     : incomplete ? 'Run incomplete. A stopped or unresolved check cannot establish a verification failure.'
     : !reference ? 'Fresh reply without an independent reference. Correctness of the testers is unconfirmed.'
+    : selected()?.oracle?.status === 'Confirmed' ? 'Compared with the confirmed reference for this case.'
     : 'Compared with a provisional hand-written reference. Inspect any differences below.');
   set('evidence', json(run));
   byId('download').hidden = !live;
@@ -342,7 +343,7 @@ function renderResults(run) {
         if (check.disagreement) detail.append(el('p', 'Reconciliation · ' + raw.status + ' · ' + raw.reason));
       } else detail.append(el('p', 'TP' + i + ' · ' + raw.status + ' · ' + raw.reason));
       if (differences?.includes(field)) {
-        detail.append(el('p', 'TP' + i + ' differs from the provisional reference. Check the wording and evidence.'));
+        detail.append(el('p', 'TP' + i + ' differs from the reference. Check the wording and evidence.'));
         detail.open = true;
       }
       if (verdict.source !== 'testing-agent') detail.append(el('p', 'Final · ' + verdict.status + ' · ' + verdict.reason));
@@ -642,7 +643,7 @@ function showCase(reply, trial) {
   const c = item.complexity;
   const labelOnly = !item.requirements.length;
   caseWarnings();
-  set('complexity', 'Case complexity · ' + levelText(c) + (c.pilot?.provisional && c.level ? ' · Provisional' : ''));
+  set('complexity', 'Case complexity · ' + levelText(c) + (c.pilot && c.level ? (c.pilot.provisional ? ' · Provisional' : ' · Confirmed') : ''));
   set('coverage', labelOnly ? 'This case checks the decision label only.' : classification ? item.replies.length + ' prepared replies.'
     : c.pilot ? 'TP4 history · ' + c.pilot.covered + ' of ' + c.pilot.required + ' affected replies assessed. '
       + c.pilot.completed + ' completed trials · ' + c.pilot.wrong + ' wrong verdicts · ' + c.pilot.incomplete + ' incomplete.'

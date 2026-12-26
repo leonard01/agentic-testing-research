@@ -166,7 +166,7 @@ export function blindSpotMenu(adapter, liveObservations = [], pairEvidence = { p
 }
 
 export async function completion(adapter, { id, role, input, outputLimit = profileOutputLimit, tokenLimit = perCallLimit, timeoutMs = profileTimeoutMs }) {
-  const assessment = ['tester', 'tester-b', 'reviewer', 'independent', 'reconciler', 'result-reviewer'].includes(role)
+  const assessment = ['tester', 'tester-b', 'reviewer', 'independent', 'challenger', 'reconciler', 'result-reviewer'].includes(role)
     && Array.isArray(input.requirements);
   if (assessment) input = formatAssessment(input);
   const stage = { id, role, input, ...(assessment ? { formatRevision } : {}), dispatched: null, answer: null, outputText: null, usage: null };

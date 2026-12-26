@@ -163,10 +163,19 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   const premium = workshops.cases.find(c => c.caseId === 'ws-premium').complexity;
   assert.equal(premium.group, '5');
   const { qualified, ...totals } = premium.pilot;
-  assert.deepEqual(totals, { completed: 5, incomplete: 7, wrong: 0, covered: 2, required: 2, provisional: true });
-  assert.deepEqual(qualified.map(v => [v.configuration, v.contract, v.corrections]), [
+  assert.equal(totals.provisional, false);
+  assert.equal(totals.covered, 2);
+  assert.equal(totals.required, 2);
+  assert.deepEqual(qualified.filter(v => v.adjudication === 'original').map(v => [v.configuration, v.contract, v.corrections]), [
     ['TP4a', 'bounded-findings-v1', 0], ['TP4a', 'bounded-findings-v2', 0],
   ]);
+  const confirmed = workshops.cases.filter(c => c.oracle.status === 'Confirmed');
+  assert.deepEqual(confirmed.map(c => c.caseId).sort(), ['ws-amended-cap', 'ws-premium']);
+  assert.ok(confirmed.every(c => c.complexity.group === '5' && !c.complexity.pilot.provisional));
+  for (const id of ['ws-amended-cap', 'ws-rental']) {
+    assert.equal(workshops.captures.filter(r => r.caseId === id).length, 2);
+    assert.equal(workshops.controls.filter(r => r.caseId === id).length, 2);
+  }
   assert.equal(workshops.cases.find(c => c.caseId === 'ws-closure').complexity.group, 'pending');
   assert.equal((await post({ profileIds: [ids[1]], reviewProfile: ids[2] })).status, 400);
   assert.equal((await post({ profileIds: [ids[0]], replyId: 'fresh', confirmLive: false })).status, 403);

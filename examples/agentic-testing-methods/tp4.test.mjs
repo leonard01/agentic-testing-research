@@ -7,7 +7,7 @@ import { proposeOracle } from './workshop-oracle.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
-import { compareTP4, runTP4, rejudgeTP4, scopedAdjudication, solverRequest, validSolution } from './tp4.mjs';
+import { compareTP4, runTP4, runTP4b, rejudgeTP4, scopedAdjudication, solverRequest, validSolution } from './tp4.mjs';
 import { boundedContract, currentContract, extendedTimeoutMs, originalContract, pilotFixture, runPilot, replayPilot } from './tp4-pilot.mjs';
 import { recordedPilot } from './tp4-report.mjs';
 import { tp4Page } from './tp4-view.mjs';
@@ -72,6 +72,28 @@ test('four independent calls can overturn agreement, with original deterministic
       assert.equal(row.checks[0].methods.agentOnly.status, 'FAIL');
       assert.equal(row.checks[0].verdict.status, 'PASS');
     }
+  }
+});
+
+test('TP4b has three blind testers and the same final criteria as revised TP4a across domains', async () => {
+  for (const fixture of [classify, a, b]) {
+    const left = await runTP4(fixture, scripted, scopedAdjudication);
+    const right = await runTP4b(fixture, scripted);
+    assert.equal(right.profile.configuration, 'TP4b');
+    assert.deepEqual(right.stages.map(s => s.role), ['tester', 'independent', 'challenger', 'adjudicator']);
+    const [first, blind, challenge, judge] = right.stages;
+    assert.deepEqual(right.stages.slice(0, 2), left.stages.slice(0, 2));
+    assert.deepEqual({ ...challenge.input, instructions: first.input.instructions }, first.input);
+    assert.equal(judge.input.instructions, left.stages[3].input.instructions);
+    assert.deepEqual(judge.input.assessments, [first, blind, challenge].map(s => s.answer.findings));
+    assert.ok(!('independentEvidence' in judge.input));
+    const stopped = await runTP4b(fixture, (role, input) => {
+      const stage = scripted(role, input);
+      if (role === 'challenger') stage.answer.caseId = 'wrong';
+      return stage;
+    });
+    assert.equal(stopped.stages.length, 3);
+    assert.equal(stopped.headline.cannotComplete, true);
   }
 });
 

@@ -8,11 +8,11 @@ import { classificationSchema, classificationCases, classificationOptions, class
 import { reviewProfileRun } from './profile-run.mjs';
 import { execFile } from 'node:child_process';
 import { localRuns } from './request-comparison.mjs';
-import { workshopCases } from './workshop-cases.mjs';
+import { workshopMenuCases } from './workshop-cases.mjs';
 import { replayWording, replacementAudit } from './workshop-study.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
 import { pairedProfiles } from './paired-profiles.mjs';
-import { workshopSchema, workshopControls, replayWorkshops, workshopCapturesWithReviews, replayCrewClarification, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
+import { workshopSchema, workshopControls, replayWorkshops, pilotCaptures, workshopCapturesWithReviews, replayCrewClarification, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
 import { profileTiming } from './profile-timing.mjs';
 import { testerReviewerId } from './tester-reviewer.mjs';
@@ -186,7 +186,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path === '/api/workshops') {
       try {
         const history = localRuns([workshopSchema]);
-        const captures = await workshopCapturesWithReviews();
+        const captures = [...await workshopCapturesWithReviews(), ...await pilotCaptures()];
         const pilot = await recordedPilot();
         const totals = i => captures.reduce((sum, run) => {
           const { calls, tokens, elapsedMs } = run.results[i].cost.standalone;
@@ -195,16 +195,16 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         }, { calls: 0, reportedTokens: 0, elapsedMs: 0 });
         json(response, 200, {
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
-          captures, baseline: verificationBaseline(workshopCases, captures), wording: [...await replayWording(), await replayCrewClarification()].filter(Boolean), replacements: replacementAudit(),
+          captures, baseline: verificationBaseline(workshopMenuCases, captures), wording: [...await replayWording(), await replayCrewClarification()].filter(Boolean), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
-          cases: workshopCases.map(item => {
+          cases: workshopMenuCases.map(item => {
             const oracle = proposeOracle(item);
             const baseline = workshopComplexity(item, [...captures, ...history]);
-            return { ...item, oracle, complexity: workshopLevel(baseline, oracle, pilot.runs) };
+            return { ...item, oracle, complexity: workshopLevel(baseline, oracle, [...pilot.runs, ...pilot.comparisons]) };
           }),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          controls: await workshopControls(), profiles: pairedProfiles, complexityGroups: workshopGroups(),
+          controls: await workshopControls(workshopMenuCases), profiles: pairedProfiles, complexityGroups: workshopGroups(),
           perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled,
           liveEnabled: typeof classificationAdapter?.run === 'function',
         });
@@ -511,7 +511,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
               renameSync(temp, file);
             };
             if (workshop) await reviewWorkshop(result, body.reviewProfile, reviewAdapter,
-              [...await replayWorkshops(), ...localRuns([workshopSchema])], checkpoint);
+              [...await replayWorkshops(), ...await pilotCaptures(), ...localRuns([workshopSchema])], checkpoint);
             else await reviewProfileRun(result, body.reviewProfile, reviewAdapter, localRuns([classificationSchema]),
               checkpoint, { complexity: caseDecision(body.caseId), issues: issueStore.records().filter(
                 r => r.caseId === body.caseId && r.profileId === body.reviewProfile) });
