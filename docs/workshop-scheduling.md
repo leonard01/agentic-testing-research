@@ -33,6 +33,8 @@ RP1 agreed with the five TP3 checks on both replies. It found insufficient evide
 
 ## Verification round
 
+**Classification transfers.** [Three C4 examples](workshop-transfers.md) now appear in the menu. Their recorded questions must distinguish room offers, invoices or collection instructions. The initial adaptations and other development evidence are available in the offline report.
+
 **Repeat study.** [Five rounds of four fixed pairs](workshop-repeats.md) test whether fresh judgments reveal further issues. The [next case designs](workshop-case-design.md) vary information, commitments and recovery options within the scheduling domain.
 
 **Contingency cases.** [Three new cases](workshop-contingencies.md) give six more prepared replies across TP0–TP3, with RP1 on every TP1–TP3 result. The [additional worksheet](workshop-contingency-review.md) is separate from the 62 replies already under review. The original search figures below describe the earlier snapshot. The live menu and the command include the new pairs.

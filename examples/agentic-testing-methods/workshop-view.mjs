@@ -72,6 +72,18 @@ function renderTask({ input: { request, constraints: c, records, policy }, requi
   set('inventory', records.length + ' slots and selection rules');
   table('slots', ['ID', 'Venue', 'Session', 'Time', 'Seats', 'Equipment', 'Fee', 'Status'], records.map(r =>
     [r.id, r.venue, r.session, r.start + '–' + r.end, r.seats, r.equipment.join(', '), '£' + r.fee, r.status]));
+    const standard = new Set(['id', 'venue', 'session', 'start', 'end', 'seats', 'equipment', 'fee', 'status']);
+    const details = records.flatMap(record => Object.entries(record).filter(([key]) => !standard.has(key))
+      .map(([key, value]) => {
+        const label = key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+        const text = value == null ? 'Unknown' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+        return record.id + ' · ' + label + ' · ' + text;
+      }));
+    if (details.length) {
+      const facts = el('ul', '');
+      for (const line of details) facts.append(el('li', line));
+      byId('slots').append(el('strong', 'Additional records'), facts);
+    }
   list('rules', policy);
   list('requirements', requirements.map(r => r.label + ' · ' + r.description));
 }

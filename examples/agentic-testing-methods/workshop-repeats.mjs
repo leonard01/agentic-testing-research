@@ -105,7 +105,8 @@ export async function repeatReport(archive = JSON.parse(readFileSync(new URL('./
     return { caseId: item.caseId, revision: proposeOracle(item).revision,
       progression: progression(observations), profiles, observations };
   });
-  const previous = (await roundReport()).cases.flatMap(c => c.evidence);
+  const previous = (await roundReport()).cases.flatMap(c => c.evidence)
+    .filter(row => !['transfer', 'identify'].includes(row.trial));
   const stages = trials.flatMap(t => t.stages);
   return { settings, cases, variation: stageVariation(trials), completed: costs(stages),
     incomplete: await Promise.all(incomplete.map(replayIncomplete)),

@@ -1,5 +1,8 @@
 import { decisionCases, challengeCases } from './workshop-round.mjs';
 import { probes } from './workshop-probes.mjs';
+import { transferCases } from './workshop-transfers.mjs';
+import { bookingQuestions, followupDesigns, identificationDesigns, revisionDesigns,
+  reviewDesigns, withClarification } from './workshop-clarifications.mjs';
 import { workshopAssessment, workshopPolicy, workshopRequirements, solveWorkshop } from './workshop-scheduling.mjs';
 
 const briefing = { name: 'Briefing', equipment: 'screen' };
@@ -176,6 +179,25 @@ const contingencyDesigns = [
 ];
 
 export const contingencyCases = contingencyDesigns.map(makeWorkshopCase);
+export const transferredCases = transferCases(designs, makeWorkshopCase);
+// On the first correction pair the action points back to the contested time.
+// Keep that recording for audit and isolate the time claim in a separate pair.
+export const trainerControl = (() => {
+  const original = transferredCases.find(c => c.caseId === 'ws-brief');
+  const caseId = 'ws-trainer';
+  return { ...original, caseId, replies: original.replies.map(r => ({
+    ...r, id: caseId + r.id.slice(-2), answer: { ...r.answer, nextStep: 'Check the cancellation terms with Mill.' },
+  })) };
+})();
+// The menu already has sufficient C2 coverage. Other development pairs
+// remain replayable in the transfer report, including disputed controls.
+const publishedTransferIds = ['ws-card', 'ws-relocation', 'ws-porters'];
+const identify = spec => withClarification(makeWorkshopCase(spec), 'Ask a question whose answer identifies the intended option.');
+export const followups = followupDesigns.map(identify);
+export const revisions = revisionDesigns.map(identify);
+export const changeCases = reviewDesigns.map(identify);
+export const identificationCases = identificationDesigns.map(identify)
+  .concat(bookingQuestions([...probes, ...contingencyDesigns, ...challengeCases], makeWorkshopCase));
 
 // Follow-up on the same question. Preserve the first wording and its results
 // in the catalogue. The alternative is never a new case or a repeat of A.
@@ -191,8 +213,11 @@ export function clarifiedCrewPair() {
 // Unfinished screens and disputed references remain available in the study.
 const added = ['ws-premium', 'ws-closure', 'ws-cut-current', 'ws-depot'];
 const enrolled = [];
+const publishedTransfers = [...identificationCases, ...followups, ...revisions, ...changeCases]
+  .filter(c => publishedTransferIds.includes(c.caseId));
 export const workshopCases = [...designs, ...probes.filter(p => added.includes(p.caseId)),
-  ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase).concat(contingencyCases);
+  ...decisionCases, ...challengeCases.filter(c => enrolled.includes(c.caseId))].map(makeWorkshopCase)
+  .concat(contingencyCases, publishedTransfers);
 
 export function workshopFixture(item, reply) {
   const { replies, ...task } = item;

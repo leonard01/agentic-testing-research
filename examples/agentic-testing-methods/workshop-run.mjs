@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import contingencies from './workshop-contingencies.json' with { type: 'json' };
+import transfers from './workshop-transfers.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
 import reviews from './baseline-reviews.json' with { type: 'json' };
 import { replayControlReviews } from './baseline-review.mjs';
@@ -88,7 +89,8 @@ export function recordedStage(stage, id, role, input) {
 
 const catalogue = [...captures, ...followup.comparisons,
   ...followup.discovery.filter(d => workshopCases.some(item => item.caseId === d.caseId)),
-  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId)), ...round.trials, ...contingencies.trials];
+  ...limits.paired.filter(d => workshopCases.some(item => item.caseId === d.caseId)), ...round.trials,
+  ...contingencies.trials, ...transfers.trials];
 
 // Rebuild every conversation before using the sanitised findings. A replay makes zero new calls.
 export async function replayWorkshops(archive = catalogue, resolve) {
@@ -100,7 +102,7 @@ export async function replayWorkshops(archive = catalogue, resolve) {
     const run = await compareWorkshop(id, item, saved, 'captured', null,
       (role, input) => recordedStage(stages[index++], id, role, input));
     if (index !== stages.length || run.status !== 'complete') throw new Error('Invalid workshop recording.');
-    if (trial === 'round' || trial === 'contingency') {
+    if (['round', 'contingency', 'transfer', 'identify'].includes(trial)) {
       if (stages.some(s => s.formatRevision !== formatRevision)) throw new Error('Expected the current response format.');
       run.perCallLimit = perCallLimit;
     }

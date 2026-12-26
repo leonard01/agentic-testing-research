@@ -1,6 +1,6 @@
 # Workshop case designs
 
-These proposals use existing inventories to isolate new reasoning questions. The calculations below are offline checks. None of these variants has a live verdict or an assigned C level. Keep them separate from the five repeats of the original replies.
+These proposals use existing inventories to isolate new reasoning questions. The calculations below are offline checks. The [transfer study](workshop-transfers.md) subsequently screened the early-warning question and tested the Hill confirmation. The variants remain separate from the five repeats of the original replies.
 
 Keep the original booking decision, plan, total and next step fixed for each pair. Ask the new question about a future booking and vary only the explanation. Score the claim against the records even when both replies recommend the right plan today.
 

@@ -1,8 +1,13 @@
 import contingencies from './workshop-contingencies.json' with { type: 'json' };
+import transfers from './workshop-transfers.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
-import { workshopCases, workshopFixture, makeWorkshopCase, clarifiedCrewPair } from './workshop-cases.mjs';
+import { workshopCases, workshopFixture, makeWorkshopCase, clarifiedCrewPair, transferredCases,
+  identificationCases, followups, revisions as revisionCases, changeCases, trainerControl } from './workshop-cases.mjs';
+import { pairedProfiles } from './paired-profiles.mjs';
+import { formatRevision, perCallLimit, profileOutputLimit } from './profile-policy.mjs';
 import { challengeCases } from './workshop-round.mjs';
-import { workshopCapturesWithReviews, replayWorkshops, workshopComplexity, recordedStage, replayCrewClarification } from './workshop-run.mjs';
+import { compareWorkshop, fixtureVersion, workshopCapturesWithReviews, replayWorkshops, workshopComplexity,
+  recordedStage, replayCrewClarification } from './workshop-run.mjs';
 import { makeTestingRequest, evaluateSavedReply } from './testing-profile.mjs';
 import { proposeOracle } from './workshop-oracle.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
@@ -47,6 +52,49 @@ function batchUsage(batch) {
     rp1: measure(reviews, batch.stops.filter(s => s.role.startsWith('result-'))),
     total: measure([...testing, ...reviews], batch.stops), stops: batch.stops,
   };
+}
+
+// The first trainer message and TP2-only searches are available for audit
+// without allowing them to set a menu level or inflate paired counts.
+async function transferReport(runs) {
+  const { settings, trials, development, screens, stops } = transfers;
+  if (settings.formatRevision !== formatRevision || settings.perCallLimit !== perCallLimit
+    || settings.outputLimit !== profileOutputLimit || settings.retries !== 0 || settings.temperature !== 0) {
+    throw new Error('Changed transfer settings.');
+  }
+  const items = [...workshopCases, ...transferredCases, trainerControl, ...identificationCases, ...followups, ...revisionCases, ...changeCases];
+  const resolve = (id, replyId) => {
+    const item = items.find(c => c.caseId === id);
+    const saved = item?.replies.find(r => r.id === replyId);
+    if (!saved) throw new Error('Unknown transfer reply.');
+    return { item, saved };
+  };
+  const all = [...trials, ...development, ...screens];
+  const seen = new Set();
+  for (const t of all) {
+    const { item, saved } = resolve(t.caseId, t.replyId);
+    if (seen.has(t.replyId) || proposeOracle(item).revision !== t.revision
+      || t.fixtureVersion !== fixtureVersion || t.referenceKey !== fingerprint(saved.reference)
+      || t.stages.some(s => s.formatRevision !== formatRevision)) throw new Error('Changed or duplicate transfer.');
+    seen.add(t.replyId);
+  }
+  const original = await replayWorkshops(development, resolve);
+  const scored = run => assessment(run, proposeOracle(resolve(run.caseId, run.replyId).item));
+  const screened = [];
+  for (const t of screens) {
+    const { item, saved } = resolve(t.caseId, t.replyId);
+    let i = 0;
+    const run = await compareWorkshop('screen-' + t.replyId, item, saved, 'captured', null,
+      (role, input) => recordedStage(t.stages[i++], t.replyId, role, input),
+      pairedProfiles.slice(0, 3).map(p => p.id));
+    if (i !== t.stages.length || run.status !== 'complete') throw new Error('Invalid TP2 screen.');
+    run.trial = t.trial;
+    screened.push(scored(run));
+  }
+  const paired = runs.filter(r => trials.some(t => t.replyId === r.replyId && t.trial === r.trial)).map(scored);
+  if (paired.length !== trials.length) throw new Error('Missing transfer comparison.');
+  return { paired, development: original.map(scored), screened,
+    usage: measure(all.flatMap(t => t.stages), stops), stops };
 }
 
 // Only fully paired trials contribute to this round's target counts. Historical
@@ -116,7 +164,7 @@ export async function roundReport() {
   const clarification = alternative ? { ...batchUsage(contingencies.clarification),
     source: alternative.originalReplyId, answer: alternative.answer,
     evidence: assessment(alternative, proposeOracle(clarifiedCrewPair())) } : null;
-  return { totals, targets, cases, discovery, screens, revisions, stops: round.stops,
+  return { totals, targets, cases, discovery, screens, revisions, stops: round.stops, transfers: await transferReport(runs),
     usage: measure(calls, round.stops), contingency, clarification };
 }
 
@@ -144,6 +192,12 @@ if (import.meta.main) {
       RP1: r.profiles.slice(1).map(p => p.profile + ' ' + (p.review?.conflicts.length ? 'disputed'
         : p.review?.status ?? 'not reviewed')).join(' · ') })));
     console.log('Targeted contingency calls', report.contingency);
+    console.log('Classification transfers and follow-up questions');
+    console.table(['paired', 'development', 'screened'].flatMap(group => report.transfers[group].map(r => ({
+      group, reply: r.replyId, draft: r.expected, ...Object.fromEntries(r.profiles.map(p => [p.profile, p.actual])),
+      fieldErrors: r.profiles.flatMap(p => p.differences.map(d => p.profile + ' ' + d)).join(', '),
+    }))));
+    console.log('Transfer calls', report.transfers.usage);
     if (report.clarification) {
       console.log('Separate wording check · no additional case', report.clarification.total);
       console.table(report.clarification.evidence.profiles.map(p => ({ profile: p.profile, actual: p.actual,

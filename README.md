@@ -16,6 +16,8 @@ Run `npm run workshops:round` for live evidence replay and gaps against the thre
 
 The [five-round study](docs/workshop-repeats.md) separates repeatability of verdicts from the quality of the testers’ reasoning. Run `npm run workshops:repeats` to replay those comparisons offline. The [next experiments](docs/workshop-case-design.md) use decisions specific to scheduling and selected lessons from Classification.
 
+The [Classification transfer study](docs/workshop-transfers.md) found three Workshop C4 cases. In each, TP2 accepted a question that could identify the wrong booking. TP3 rejected it and accepted the matched valid control. Use `npm run workshops:round` to replay the results offline.
+
 Run `npm run workshops:limits` for the [earlier TP3 experiments](docs/workshop-limits.md). The original claim-check experiment projected C4 on [attendance](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-a). The repeat rejected the valid reply, as did a follow-up that explicitly compared the same headcount. The active level stays C5+.
 
 Run `npm run workshops:study` for the [earlier investigation](docs/workshop-investigation.md). The six original pairs produced four C2 cases and two mixed results. In a [replacement guarantee case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b), TP3 accepted £125 and rejected the correct £128. Expand the recorded TP3 experiments to compare the effect of changing instructions or supplying feasible plans.
