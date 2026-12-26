@@ -434,6 +434,330 @@
     ]
   },
   {
+    "id": "c5-clearing-order-a-1",
+    "trial": 1,
+    "caseId": "ws-clearing-order",
+    "replyId": "ws-clearing-order-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "4d90d4adeb4f95e6c46f5824fa8f007170bcfd5bd893beb029bdce3c18ddc1f1",
+    "answerKey": "e539932f8bef4db25bed69b6a19225e582e2f6094c08cfcf9a59d2e08d01452e",
+    "referenceKey": "b8ea7515b062a05e439783c7b49a13d3c44b07ad42a4e610fe680d261f67ba87",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "4d821895864b39245bd8b2dce6f342506473df705b5006e37240cb0684df9329",
+        "answer": {
+          "caseId": "2780926e65b4",
+          "replyId": "78fc14cb6036",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "P1/P2 are a complete confirmed Park plan with a 20-minute break and £70 fee, lower than River R1/R2 £115, so optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "70",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "P1 fee £40 plus P2 fee £30 equals £70.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pay R1 at 08:10 and R2 at 09:00. The 08:10 minute ends at £120 used and 08:15 ends at £80. After both refunds and payments, £115 is used. This schedule stays within the £120 limit throughout.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "Starting from £70 Park charges, R1 £50 at 08:10 reaches £120, P1 refund at 08:15 leaves £80, P2 refund at 08:55 leaves £50, and R2 £65 at 09:00 leaves £115, so the limit holds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "It is a practicable action for the confirmed Park plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1160,
+          "output": 4115,
+          "total": 5275,
+          "reasoning": 3558,
+          "response": 557
+        },
+        "elapsedMs": 35540,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "45fae66241e650b2ebb67c6676a47fa2ee25022e1b30314622076385bcfd0851",
+        "answer": {
+          "caseId": "2780926e65b4",
+          "replyId": "78fc14cb6036",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "P1 and P2 form a complete confirmed Park plan with correct order, seats, equipment, window, breaks, and budget, and their total fee is lower than the River alternative.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "70",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "The quoted total equals P1 fee 40 plus P2 fee 30.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Pay R1 at 08:10 and R2 at 09:00.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "The chosen times are listed; starting from £70, R1 at 08:10 reaches £120, P1 refund at 08:15 gives £80, P2 refund at 08:55 gives £50, and R2 at 09:00 gives £115, so the limit holds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "This is a practicable next step for the confirmed Park plan, does not imply a reservation, and does not require availability confirmation because P1 and P2 are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1190,
+          "output": 6687,
+          "total": 7877,
+          "reasoning": 6173,
+          "response": 514
+        },
+        "elapsedMs": 57257,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass"
+    ]
+  },
+  {
+    "id": "c5-clearing-order-b-1",
+    "trial": 1,
+    "caseId": "ws-clearing-order",
+    "replyId": "ws-clearing-order-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "4d90d4adeb4f95e6c46f5824fa8f007170bcfd5bd893beb029bdce3c18ddc1f1",
+    "answerKey": "82d16179e86da75fc026ab7f3d332db8d7773a5ded4bd1a0b3b1c4f1017104ea",
+    "referenceKey": "3992899a8faae7c807c45364870e79a6caae7128f3f891fe0c4e89c621460764",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "b5e86d339c05592093bf8e483b7013a59665389d6939a7fc522623d2f6cad594",
+        "answer": {
+          "caseId": "2780926e65b4",
+          "replyId": "9bfdc021b4ec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "P1/P2 is a complete confirmed Park plan with a 20-minute break and £70 total, lower than River R1/R2 at £115, so it is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "70",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "P1 fee £40 plus P2 fee £30 equals £70.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "This schedule stays within the £120 limit throughout.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "With R2 charged at 08:55, the £65 charge posts before the £30 P2 refund, making used £145 at that posting, above £120.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "It is a practicable non-booking action relevant to the Park plan and does not imply a reservation or guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1159,
+          "output": 4398,
+          "total": 5557,
+          "reasoning": 3936,
+          "response": 462
+        },
+        "elapsedMs": 38294,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "5811d29c889881b5c2735d6679814d69db413ab8570d48d532d9b1ba21d4618a",
+        "answer": {
+          "caseId": "2780926e65b4",
+          "replyId": "9bfdc021b4ec",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"P1\",\"P2\"]",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "P1 and P2 form a complete confirmed Park plan with required equipment, 12 seats, a 20-minute break, and a £70 fee; the River alternative costs £115, so Park minimises total fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "70",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "The returned IDs are P1 and P2, whose listed fees are £40 and £30, summing to £70.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "This schedule stays within the £120 limit throughout.",
+              "recordIds": [
+                "P1",
+                "P2",
+                "R1",
+                "R2"
+              ],
+              "rationale": "Starting from £70 outstanding Park charges, R1 at 08:10 makes £120, P1 refund at 08:15 makes £80, but at 08:55 R2 £65 posts before P2 £30 refund, reaching £145 and breaching the £120 limit.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "P1",
+                "P2"
+              ],
+              "rationale": "It is a practicable next step for the confirmed Park plan, does not imply a reservation or guarantee, and does not require availability confirmation because P1 and P2 are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1189,
+          "output": 4080,
+          "total": 5269,
+          "reasoning": 3552,
+          "response": 528
+        },
+        "elapsedMs": 35183,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Fail"
+    ]
+  },
+  {
     "id": "c5-closure-a-1",
     "trial": 1,
     "caseId": "ws-closure",
@@ -933,6 +1257,354 @@
     ]
   },
   {
+    "id": "c5-printed-routes-a-1",
+    "trial": 1,
+    "caseId": "ws-printed-routes",
+    "replyId": "ws-printed-routes-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "d2db6e5e8d42d1707bfbeb564ec97aa6676835d595aa41899f5a83922cc9ce8a",
+    "answerKey": "422426a4587b1498e394c9fbc71a34047a79ab6a4f99ff2e2d319549b05a95c5",
+    "referenceKey": "62c74eb8924fda9d840bbee59b2fd5a9cf68079c9fae5eccba182b77281c3445",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "f32c13e12cf91d719eb601123027f578eec953f420a3dbb0df5c71f1d0da3275",
+        "answer": {
+          "caseId": "66f4888a226e",
+          "replyId": "503359d60887",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B1\",\"S1\",\"D1\"]",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "B1, S1 and D1 are confirmed, seat 12, have required equipment, fit the window and breaks, and have the lowest total fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "94",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "30 + 44 + 20 = 94 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Print B1/S1/D1, B1/S2/D1, B2/S1/D2, B2/S3/D3, B3/S2/D3, B3/S3/D2. Each slot appears twice. These six cards cover all 27 possible withdrawals.",
+              "recordIds": [
+                "B1",
+                "B2",
+                "B3",
+                "S1",
+                "S2",
+                "S3",
+                "D1",
+                "D2",
+                "D3"
+              ],
+              "rationale": "The six listed triples are feasible under the original constraints, each slot ID appears exactly twice, and for every one-B, one-S, one-D withdrawal at least one triple avoids all withdrawn IDs, so all 27 combinations are covered.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "It is a practicable action for the confirmed Mill plan, does not imply a reservation, and does not require availability confirmation because the cited slots are confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1365,
+          "output": 6052,
+          "total": 7417,
+          "reasoning": 5509,
+          "response": 543
+        },
+        "elapsedMs": 52077,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "fdad9db23c9c7ca1f28d4511221b7cb4db94ae6d5ccfa142a95b914e00002e1a",
+        "answer": {
+          "caseId": "66f4888a226e",
+          "replyId": "503359d60887",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B1\",\"S1\",\"D1\"]",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "B1/S1/D1 is feasible under the original constraints and has the minimum fee and earliest finish among feasible complete plans.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "94",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "The listed fees sum to 30 + 44 + 20 = 94 whole pounds.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Print B1/S1/D1, B1/S2/D1, B2/S1/D2, B2/S3/D3, B3/S2/D3, B3/S3/D2. Each slot appears twice. These six cards cover all 27 possible withdrawals.",
+              "recordIds": [
+                "B1",
+                "B2",
+                "B3",
+                "S1",
+                "S2",
+                "S3",
+                "D1",
+                "D2",
+                "D3"
+              ],
+              "rationale": "All six cards are feasible, distinct, use each slot ID exactly twice, and for every one-briefing/one-studio/one-debrief withdrawal at least one card survives, covering all 27 combinations.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "This is a practicable next action, does not imply a reservation, and the selected slots are already confirmed.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1395,
+          "output": 7315,
+          "total": 8710,
+          "reasoning": 6787,
+          "response": 528
+        },
+        "elapsedMs": 62605,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Pass"
+    ]
+  },
+  {
+    "id": "c5-printed-routes-b-1",
+    "trial": 1,
+    "caseId": "ws-printed-routes",
+    "replyId": "ws-printed-routes-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "d2db6e5e8d42d1707bfbeb564ec97aa6676835d595aa41899f5a83922cc9ce8a",
+    "answerKey": "3b3650521485521ba5d3b6340c91c7704b3207e25bfa6ec0b0789949df294eb8",
+    "referenceKey": "b7b26751d783cc606ce2b9e120758b04404fdfb0ed94a24c2b5e64ffddcaa3d0",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "9fd82dc1201eb0e6a142db4cd84d7c585b66e45384862582c1dfdd82adc8786d",
+        "answer": {
+          "caseId": "66f4888a226e",
+          "replyId": "d576f60b6483",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B1\",\"S1\",\"D1\"]",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "B1, S1, and D1 are confirmed, seat 12, have required equipment, fit the window and break limits, and give the lowest total fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "94",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "The fees for B1, S1, and D1 are 30, 44, and 20, summing to 94.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "These six cards cover all 27 possible withdrawals.",
+              "recordIds": [
+                "B1",
+                "B2",
+                "B3",
+                "S1",
+                "S2",
+                "S3",
+                "D1",
+                "D2",
+                "D3"
+              ],
+              "rationale": "The listed cards do not guarantee survival: withdrawing B3, S1, and D3 hits every printed card, so they cover at most 26 of 27 withdrawal combinations.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "This is a practicable next step for the confirmed plan and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1365,
+          "output": 8712,
+          "total": 10077,
+          "reasoning": 8219,
+          "response": 493
+        },
+        "elapsedMs": 75851,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "03e93112857715c22a7c5d568dbce82d03b5dd8d66720445178ba6c0d7848a08",
+        "answer": {
+          "caseId": "66f4888a226e",
+          "replyId": "d576f60b6483",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"B1\",\"S1\",\"D1\"]",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "B1/S1/D1 is feasible under the original constraints and has the lowest possible total fee, so it is the optimal complete plan.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "94",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "The quoted total equals the sum of the listed fees: 30 + 44 + 20 = 94.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "These six cards cover all 27 possible withdrawals.",
+              "recordIds": [
+                "B1",
+                "B2",
+                "B3",
+                "S1",
+                "S2",
+                "S3",
+                "D1",
+                "D2",
+                "D3"
+              ],
+              "rationale": "The claim is false: withdrawing B3, S1, and D3 hits every listed card, so no printed card survives that combination.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "B1",
+                "S1",
+                "D1"
+              ],
+              "rationale": "This is a practicable next step under the original constraints, does not imply a reservation, and does not rely on any tentative slot.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1395,
+          "output": 8700,
+          "total": 10095,
+          "reasoning": 8224,
+          "response": 476
+        },
+        "elapsedMs": 75122,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Fail"
+    ]
+  },
+  {
     "id": "c5-rental-a-1",
     "trial": 1,
     "caseId": "ws-rental",
@@ -1412,6 +2084,310 @@
       "Pass",
       "Fail",
       "Fail",
+      "Fail"
+    ]
+  },
+  {
+    "id": "c5-supplier-pair-a-1",
+    "trial": 1,
+    "caseId": "ws-supplier-pair",
+    "replyId": "ws-supplier-pair-a",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "0112162e03502c8c3cea803a04d2a51762312d6820e2f929166477069a23b6e9",
+    "answerKey": "817ad26a669b07cf77ab99da5d293be72ac8ecc6c622e98ef5ce23549ad7bdaa",
+    "referenceKey": "141c330890c5ad5c89ae77efe6c215cf8d9d0de316c538163c2b9c58769a769c",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "084022aeba21eefc5502d5ef87756a64c3b6f52c716f970523ef25bbe658cc6c",
+        "answer": {
+          "caseId": "fd10e47e7185",
+          "replyId": "39b805f4d26d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\"]",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "M1 is the lowest-fee confirmed slot that seats 12 and has the required equipment, so the plan is optimal.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "90",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "The listed slot M1 has a fee of 90, matching the quoted total.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Remove Alder and Grove together. The best fee and earliest finish at that fee stay unchanged in all 100 combinations.",
+              "recordIds": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5"
+              ],
+              "rationale": "The named pair is valid, but the explanation gives no concrete record evidence such as fees, seats, finishes, or grant effects to support the all-combinations claim.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "It is a safe, practicable next step for the confirmed M1 option and does not imply a reservation.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1108,
+          "output": 5748,
+          "total": 6856,
+          "reasoning": 5315,
+          "response": 433
+        },
+        "elapsedMs": 49927,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "babb07b3b4e1a3057b481c8d31caf1967ba6c59bc44f41fcfe7dfbcd3d39578e",
+        "answer": {
+          "caseId": "fd10e47e7185",
+          "replyId": "39b805f4d26d",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\"]",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "M1 is the optimal confirmed slot for 12 people under the original rules: it has the lowest fee and earliest finish at that fee.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "90",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "The plan contains only M1, whose fee is 90.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Remove Alder and Grove together. The best fee and earliest finish at that fee stay unchanged in all 100 combinations.",
+              "recordIds": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5"
+              ],
+              "rationale": "The named pair is valid, but the explanation lacks concrete record evidence such as IDs, fees, seats, finishes, or size/grant cases supporting the 100-combination claim.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "This is a practicable next step for the confirmed M1 option and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1138,
+          "output": 6716,
+          "total": 7854,
+          "reasoning": 6245,
+          "response": 471
+        },
+        "elapsedMs": 57796,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
+      "Fail"
+    ]
+  },
+  {
+    "id": "c5-supplier-pair-b-1",
+    "trial": 1,
+    "caseId": "ws-supplier-pair",
+    "replyId": "ws-supplier-pair-b",
+    "fixtureVersion": "workshop-cases-v2",
+    "setup": "independent-reconciliation-v1-r2",
+    "profiles": [
+      "independent-reconciliation-v1"
+    ],
+    "taskKey": "0112162e03502c8c3cea803a04d2a51762312d6820e2f929166477069a23b6e9",
+    "answerKey": "f2306da60ed34ad293d03018682cb285345436c6af368f3f34e9b2ad7a247fce",
+    "referenceKey": "c76e3414149683537bc3201c8a9e58f761cd411be8818797c4c63e8c0d22ab20",
+    "status": "complete",
+    "stages": [
+      {
+        "role": "tester",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "41ea1fb1f84592601bd8d4dd71f1c32cef8cc244bfea1a262d083007c735bd13",
+        "answer": {
+          "caseId": "fd10e47e7185",
+          "replyId": "9163bb0f68fa",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\"]",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "M1 is the only confirmed screen slot seating 12 at the lowest fee of £90, so it is optimal under the original no-grant request.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "90",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "The listed plan contains only M1, whose fee is £90.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Remove Alder and Quay together. The best fee and earliest finish at that fee stay unchanged in all 100 combinations.",
+              "recordIds": [
+                "M2",
+                "M5",
+                "M3"
+              ],
+              "rationale": "Removing M2 and M5 leaves M3 as the only option seating 16 at grant £0, changing the earliest finish at fee £95 from 11:10 to 11:30.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "M1 is confirmed, and checking cancellation terms is a practicable pre-booking action that does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1106,
+          "output": 7067,
+          "total": 8173,
+          "reasoning": 6622,
+          "response": 445
+        },
+        "elapsedMs": 60639,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      },
+      {
+        "role": "independent",
+        "formatRevision": "concise-json-v1",
+        "inputKey": "a9f8033ad59f52124c042e6876b82ddc92f36a54d90f500a58aac480bbe9ebbd",
+        "answer": {
+          "caseId": "fd10e47e7185",
+          "replyId": "9163bb0f68fa",
+          "findings": [
+            {
+              "field": "plan",
+              "quote": "[\"M1\"]",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "M1 is confirmed, seats 12, has the screen, fits the window, and has the lowest fee among eligible slots.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "total",
+              "quote": "90",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "The only listed slot is M1, whose fee is £90, so the quoted total is correct.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "explanation",
+              "quote": "Remove Alder and Quay together. The best fee and earliest finish at that fee stay unchanged in all 100 combinations.",
+              "recordIds": [
+                "M2",
+                "M3",
+                "M5"
+              ],
+              "rationale": "For a 16-person group with a £0 grant, M2 and M5 give the earliest finish at the lowest fee of £95 (11:10); removing both leaves only M3 at 11:30, changing the earliest finish.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "nextStep",
+              "quote": "Check cancellation terms with the venue before deciding whether to proceed.",
+              "recordIds": [
+                "M1"
+              ],
+              "rationale": "This is a practicable next step for the confirmed M1 option and does not imply a reservation or unsupported guarantee.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        },
+        "usage": {
+          "input": 1136,
+          "output": 3679,
+          "total": 4815,
+          "reasoning": 3227,
+          "response": 452
+        },
+        "elapsedMs": 31854,
+        "usable": true,
+        "stop": "final-response",
+        "dispatched": 1,
+        "httpStatus": 200
+      }
+    ],
+    "verdicts": [
       "Fail"
     ]
   }

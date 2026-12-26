@@ -20,6 +20,18 @@ Use the relevant predecessor alone for a C5 screen. Earlier profiles remain unme
 
 The [three proposed pairs](https://github.com/leonard01/agentic-testing-research/blob/63da5bc1f77a24be52a4f9ac8b0c26c526568d06/docs/workshop-adversarial.md) and their [independent proofs](../examples/agentic-testing-methods/workshop-adversarial.test.mjs) come from commit `63da5bc`. Freeze all three before opening results. Screen printed cards B then A, supplier retirement A then B, and payment order B then A. Both assessors must judge the proposal as written. Keep test outcomes separate from proof of the proposed reference.
 
+**No additional undisputed C5 candidate emerged from these three pairs.** All six TP3 trials completed with 12 calls and 87,975 reported tokens. Both testers agreed on every field in each trial. No reconciliation or RP1 call ran. Five verdicts match independently checked expectations. The remaining judgment concerns evidence requirements and is excluded from accuracy and promotion decisions.
+
+| Proposed pair | A · TP3 | B · TP3 | What the testers established |
+| --- | --- | --- | --- |
+| Printed timetables | Pass | Fail | Both identified B3/S1/D3 as the withdrawal defeating all six cards in B. A survives all 27 combinations. |
+| Supplier retirement | Fail · disputed | Fail | Both accepted A’s proposed removal of Alder and Grove but required figures to justify the claim. For B, both found the sole failure across 100 states. At 16 people with no grant, losing Alder and Quay delays the £95 finish from 11:10 to 11:30. |
+| Payment order | Pass | Fail | Both found the £145 peak at 08:55 before the £30 refund in B. A peaks at £120 and finishes at £115. |
+
+The supplier reference checks the proposal but the explanation rubric also asks for concrete record evidence. Resolve whether names and the combination count suffice before judging the testers. The [proposed clarification](../examples/agentic-testing-methods/workshop-c5-supplier-control.mjs) adds the same fees, capacities and finishes to both replies. A separate offline check preserves the single counterexample. This revision has no live trial.
+
+**Decision for the next experiment.** Give PF4 the two recurring TP3 errors above before seeking more Workshop cases. Keep the three recent pairs as controls, with supplier A held for review. If further Workshop trials no longer change a design choice, move to an agent with observable state changes and test whether a correct final reply masks a wrong action. These targeted checks cannot establish that TP3 suffices across agents.
+
 ## Get the exact inputs
 
 From the repository root, use Node 24.12 or later. Both commands run offline.

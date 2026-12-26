@@ -67,9 +67,10 @@ export async function replay(row, fresh=false) {
   assert.equal(saved.reference[field].status,expected.toUpperCase());
   const verdict=tp3.headline.verdict;
   const mismatch=['Pass','Fail'].includes(verdict) && verdict!==expected;
+  const referenceStatus=key==='supplier-pair-a' ? 'Disputed' : 'Provisional';
   const fields=tp3.checks.filter(c=>c.verdict.status!==saved.reference[c.field].status).map(c=>c.field);
   const stages=tp3.stages.map(s=>s.answer.findings.find(f=>f.field===field));
-  return {id,key,field,expected,verdict,mismatch,fields,disputed,labels,
+  return {id,key,field,expected,verdict,mismatch,referenceStatus,fields,disputed,labels,
     profiles:onlyTP3?['TP3']:['TP0','TP1','TP2','TP3'],
     routing:row.stages.map(s=>s.role), assessments:stages.map(s=>s?.verdict??null),
     reasons:stages.map(s=>s?.rationale??null),finalField:tp3.checks.find(c=>c.field===field).verdict.status,
@@ -114,7 +115,7 @@ if(import.meta.main) {
   else {
     console.table([...result.saved,...result.fresh].map(r=>({id:r.id,expected:r.expected,
       profiles:r.labels.join('/'),field:r.field,assessments:r.assessments.join('/'),
-      TP3:r.verdict,miss:r.mismatch,tokens:r.tp3Cost.tokens,ms:r.tp3Cost.elapsedMs})));
+      TP3:r.verdict,draftMismatch:r.mismatch,reference:r.referenceStatus,tokens:r.tp3Cost.tokens,ms:r.tp3Cost.elapsedMs})));
     console.log({incomplete:result.incomplete,previousStops:result.previousStops,callsOnReplay:0});
   }
 }

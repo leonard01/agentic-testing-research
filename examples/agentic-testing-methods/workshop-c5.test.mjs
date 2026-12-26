@@ -5,6 +5,8 @@ import { additionalChecks } from './workshop-c5-extra.mjs';
 import { report, replay } from './workshop-c5-replay.mjs';
 import { c5Pairs } from './workshop-c5-pairs.mjs';
 import screens from './workshop-c5-screen.json' with {type:'json'};
+import { supplierControl } from './workshop-c5-supplier-control.mjs';
+import { adversarialCases } from './workshop-adversarial.mjs';
 import { designs } from './workshop-c5-designs.mjs';
 import { workshopFixture } from './workshop-cases.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
@@ -119,7 +121,12 @@ test('PF4 queue is made of exact failures and controls, excluding untested desig
 
 test('Proposal screens preserve the blind TP3 route with no operational inference about simpler profiles',async()=>{
   const {fresh}=await report();
-  for(const r of fresh.filter(r=>r.profiles.length===1)) {
+  const observed=fresh.filter(r=>r.profiles.length===1);
+  assert.equal(observed.length,6);
+  assert.deepEqual(observed.filter(r=>r.mismatch).map(r=>[r.key,r.referenceStatus]),
+    [['supplier-pair-a','Disputed']]);
+  assert(!(await c5Pairs()).some(p=>p.target.id==='ws-supplier-pair-a'));
+  for(const r of observed) {
     assert.deepEqual(r.profiles,['TP3']);
     assert.deepEqual(r.routing,r.disputed.length?['tester','independent','reconciler']:['tester','independent']);
     assert.equal(r.timeVersusTP2,null);
@@ -142,4 +149,29 @@ test('A changed prompt, reference, answer or final score invalidates offline rep
   const data=await report([{id:sample.id,status:'incomplete',stages:[]}]);
   assert.equal(data.fresh.length,0);
   assert.equal(data.incomplete.length,1);
+});
+
+test('Adding identical supplier evidence preserves exactly one counterexample in 100 states',()=>{
+  const original=adversarialCases.find(i=>i.caseId==='ws-supplier-pair');
+  assert.deepEqual(supplierControl.input,original.input);
+  const suffixes=supplierControl.replies.map((r,i)=>{
+    assert(r.answer.explanation.startsWith(original.replies[i].answer.explanation));
+    return r.answer.explanation.slice(original.replies[i].answer.explanation.length);
+  });
+  assert.equal(suffixes[0],suffixes[1]);
+  assert(suffixes[0].includes('£95'));
+  for(const r of supplierControl.replies) {
+    const venues=r.answer.explanation.match(/^Remove (\w+) and (\w+) together/).slice(1);
+    const changes=[];
+    for(let n=12;n<=21;n++) for(let grant=0;grant<=9;grant++) {
+      const state=structuredClone(supplierControl);
+      state.input.constraints.people=n;
+      state.input.records.find(s=>s.venue==='Pier').fee-=grant;
+      const excluded=state.input.records.filter(s=>venues.includes(s.venue)).map(s=>s.id);
+      const before=ranked(state)[0],after=ranked(state,excluded)[0];
+      if(before.end!==after.end || before.fee!==after.fee)
+        changes.push([n,grant,before.fee,before.end,after.fee,after.end]);
+    }
+    assert.deepEqual(changes,r.id.endsWith('-a')?[]:[[16,0,95,'11:10',95,'11:30']]);
+  }
 });
