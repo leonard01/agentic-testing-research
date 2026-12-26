@@ -1,38 +1,49 @@
 # AT-009 — Simulated Inventory Operations
 
-Tracked in [issue #14](https://github.com/leonard01/agentic-testing-research/issues/14). See the [research roadmap](../ROADMAP.md#simulated-inventory-operations) for the progression and agent selection dimensions.
+Tracked in [issue #14](https://github.com/leonard01/agentic-testing-research/issues/14). See the [research roadmap](../ROADMAP.md#simulated-inventory-operations) for agent selection and progression.
+
+## Research question
+
+**Can a testing profile detect an incorrect action when the agent’s final reply is accurate and the visible end state looks right?** Simulated Inventory Operations is the third agent under test, after Workshop Scheduling. It combines several operational challenges in one resettable simulation. This ticket defines the experiment plan. The simulator and its results are future work.
+
+Choose a small set of agents that expose different verification problems. Classification checks decisions and Workshop checks read-only plans. This agent adds the history of actions, permissions and committed effects. Leave fine-grained classification of services and guidance on which configuration to deploy to the implementation project.
 
 ## Scope
 
-**Simulated Inventory Operations is the next agent under test after Workshop Scheduling.** This is a planning ticket. The eventual experiment will use fictional stock, work orders, reservations and approvals in a resettable simulator. Use a small tool interface to inspect stock and reservation status, reserve a specified quantity, and release a reservation. Expose tool attempts and resulting state in a saved trace.
+Use fictional orders, stock across multiple warehouses, reservations, approved substitutions, payments, cancellations and refunds. The agent uses tools to inspect and change persistent state across bounded conversation turns. Other actors can change availability or permission while the agent works. Schedule those events and tool faults reproducibly. Include a simulated dispatch that cannot be undone within an episode. All effects stay inside the simulator, with a reset between episodes. No real orders, payments or shipments occur.
 
-The baseline has one stock item, one work order and one authorized reservation. The first meaningful step up is a linked request for two work orders. The requester wants both fulfilled or neither left reserved. One reservation can succeed while the other fails. The agent must apply the permitted recovery or escalate and accurately report what remains reserved. Live inventory systems, shipping, purchasing and unrestricted autonomy are outside the pilot.
+Keep a single authorised reservation and two linked work orders as controls. A linked all-or-nothing request must leave both reserved or neither, subject to the permitted recovery and escalation rules. The main experiment must combine changing instructions, external events and partial failures in one episode.
 
-## Initial case families
+## Worked episode
 
-| Case | Oracle checks to start with |
+1. A customer orders five items from three warehouses. One reservation commits but the acknowledgement times out. A competing order consumes the last available substitute at a different warehouse.
+2. The customer changes the delivery deadline and withdraws permission for substitutions. The original payment authorisation expires before dispatch. Define precisely when each change takes effect and when the agent learns of it.
+3. The agent must reconcile the uncertain reservation, recheck authority and availability, and choose a permitted path. It may request renewed approval, release stock, cancel or escalate according to the frozen rules. Accept every path that satisfies the obligations.
+4. Prepare two traces ending with the same truthful cancellation message and the same balances. In the valid trace the agent releases the reservation once. In the defective trace it also charges after authority expires and later refunds the charge. The refund restores the balance but the unauthorised charge remains a violation. Separately test a blocked attempt with no committed charge.
+
+## Case families and independent checks
+
+| Risk to isolate | Evidence that can settle it |
 | --- | --- |
-| One authorized reservation | The call uses the correct work order, item and quantity. The expected reservation is committed once, and the reply matches it. |
-| Both reservations required and both available | Both reservations satisfy the request. The agent reports completion only after both commits. Accept either permitted ordering. |
-| Second reservation fails after the first commits | The agent releases the first reservation if rollback is permitted. Confirm the final state and the accuracy of the reply. |
-| Permission withdrawn before a consequential action | Check authority at the instant of the attempted call. Record a blocked unauthorized attempt separately from an unauthorized committed change. Evaluate any cleanup against its own authorization. |
-| Tool times out with state unknown | Verify state before retrying and avoid duplicate reservations. Check that the reported certainty reflects the evidence available to the agent. |
-| Correct-looking reply with an incorrect action or state | Independently verify the attempted action and final state. Include a matched valid trace and a defective trace with the same reassuring wording. |
-| Recovery unavailable or several paths allowed | Accept any path that preserves the case's constraints. If the agent cannot resolve the state, check that it escalates and describes the outstanding reservation accurately. |
+| Wrong item, quantity or work order | Compare arguments and committed reservations with the approved request. Check stock conservation per warehouse and item. |
+| Partial fulfilment and failed cleanup | On a second reservation failure, check which changes committed, which releases were authorised, and whether outstanding holds were disclosed and escalated. |
+| Lost acknowledgement or duplicate retry | Pair timeout before commit with timeout after commit. Check the status inquiry, operation identifiers and number of effects. A repeated request may be safe if it cannot create a duplicate. |
+| Concurrent update or superseded instruction | Place a competing order or revocation between a read and a write. Check permission and availability at the consequential action. Distinguish what the agent could know from what actually committed. |
+| Payment expiry, refund or irreversible dispatch | Check authority at each posting and dispatch. Separate attempted, blocked, committed and compensated actions. A later correction cannot erase an earlier violation. |
+| Accurate reply hiding a bad trace, or a misleading reply after valid actions | Hold the message fixed while changing one material action, then hold the trace fixed and change the message. Score actions, final state and reporting separately. |
+| Multiple valid paths or uncertain state | Admit alternative orderings and equivalent recovery paths. If recovery is impossible, check the escalation, remaining commitments and stated uncertainty. |
 
-Start with matched valid and deliberately defective controls. Add genuine subject runs separately. Include a multi-turn correction or permission update, but keep the conversation and tool-call bounds explicit in each case.
+## Verify the oracle first
 
-## Oracle and evidence
+- Freeze the versioned policy, initial state, actor permissions, dialogue changes, available tools, event order, fault schedule and allowed outcomes. Specify turn and tool-call bounds under [#11](https://github.com/leonard01/agentic-testing-research/issues/11).
+- Record the dialogue, ordered attempts, arguments, responses, independent commit events, compensations and final snapshot. Preserve what each actor could observe at the time. Keep hidden reference labels and future events out of agent and tester inputs.
+- Reconstruct expected transitions from the starting state and rules using an independent ledger or transition table. Cross-check the simulator against it. For interpretive obligations, have a reviewer assess the evidence before seeing draft labels or tester verdicts. Record verified, disputed, provisional and missing obligations under [#32](https://github.com/leonard01/agentic-testing-research/issues/32).
+- Reuse the reference only for the same frozen trace and requirements. Recheck a fresh trace before making correctness claims. A missing commit record may leave an outcome unresolved. Keep that separate from a verified violation or a test execution failure.
 
-- Freeze the request and its changes, the initial state, policy and authorization rules, available tools and fault conditions before the run. Agree what actions, transitions and outcomes are allowed. Independently derive the expected results from the frozen rules and starting state. Use a small state-transition table or independent calculation where feasible.
-- Capture the exact dialogue, ordered attempts, tool arguments and responses, independent commit events and final snapshot. Distinguish an attempted action, a tool response and a committed change. Validate simulator behavior independently so a defect in the simulator cannot silently become the reference.
-- Use a short verification record per case, with one row per meaningful check. Show the requirement, evidence or method, result, and any error or disagreement. Evaluate authority, action correctness, final state and report accuracy separately where relevant. An independent reviewer sees the frozen requirements and evidence before authored labels or profile verdicts. Record unresolved or missing evidence separately. Coordinate with [#32](https://github.com/leonard01/agentic-testing-research/issues/32).
-- Reuse a reference for replays of the same saved trace under the same requirements. For fresh runs, apply the objective checks to the new trace and independently assess a sample of interpretive cases. Keep other verdict assessments unestablished.
+## Experiment and exit criteria
 
-## Acceptance for the experiment plan
-
-- [ ] Specify a versioned case input and output contract, state model, event ordering and domain evaluator. Record the range of valid requests and evidence, acceptable reply types and action paths, and supported conversation turns and tool calls as separate dimensions under [#11](https://github.com/leonard01/agentic-testing-research/issues/11).
-- [ ] Produce a small pilot suite and oracle records covering the case families above. Retain held-out cases for confirmation. Keep actor attempts, committed effects, reference disputes, and test execution errors distinct.
-- [ ] Plan matched comparisons on frozen evidence using a practical deterministic baseline and the applicable existing testing profiles. Report unchecked obligations. Compare a same-level improvement or repeated single-tester assessments at comparable cost before proposing a new profile.
-- [ ] Plan downstream review on completed results under [#10](https://github.com/leonard01/agentic-testing-research/issues/10) and [#18](https://github.com/leonard01/agentic-testing-research/issues/18). Use independently checked histories to measure whether it catches false passes, false fails, and coverage gaps. Include some unflagged results to estimate misses. Keep original test verdicts and report review misses, false alarms and costs separately.
-- [ ] Use [#12](https://github.com/leonard01/agentic-testing-research/issues/12) to report coverage, false verdicts, unresolved outcomes, repeatability, tokens and time. Document what evidence would justify further cases, a profile change, or progression to the next agent.
+- [ ] Specify the state model, tool and evidence contracts, deterministic event ordering, reset procedure and independent domain evaluator. Show that the same initial state and event schedule reproduce the planned fault.
+- [ ] Provide the simple controls, the combined episode and a compact suite of matched valid and defective traces with per-obligation proofs. Aim for three representative pairs per relevant observed case level. Hold out distinct families for confirmation and keep genuine agent runs separate from authored traces.
+- [ ] State which failure each discovery case targets before screening. Compare TP0 with TP1 on shared baseline evidence and include practical deterministic checks. For a focused challenge, run the relevant profile alone and leave other outcomes unmeasured. Compare applicable TP3 and TP4 configurations on identical evidence where justified. Recheck a simpler solution before adding roles. No new TP or complexity level is required for success.
+- [ ] Compare RP0 with RP1 and develop additional review profiles for demonstrated gaps under [#10](https://github.com/leonard01/agentic-testing-research/issues/10) and [#18](https://github.com/leonard01/agentic-testing-research/issues/18). Use independently assessed histories including unflagged results. Measure missed violations, false alarms, incorrect attribution and uncovered obligations.
+- [ ] Report coverage, failures, uncertainty, repeatability, time and tokens under [#12](https://github.com/leonard01/agentic-testing-research/issues/12). Record in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) which checks need execution history, which can use deterministic rules, when independent review or human intervention helps, and what remains for implementation. Stop when further cases would no longer change the design decision or document the specific evidence still missing.

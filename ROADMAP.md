@@ -21,7 +21,7 @@ The purpose of this project is to establish an evidence-based architecture for a
 
 | Depth | Work in this project | When to stop |
 | --- | --- | --- |
-| **Core** | Progress from Classification and Workshop Scheduling towards general chat. For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
+| **Core** | Use the [fewest agents that expose distinct verification challenges](#progression-towards-general-chat). For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
 | **Limited** | Compare two or three oracle versions on frozen evidence. Try one or two agentic creation methods against existing controls, reconstruct requirements and generate a small suite. | Show how a reference change affects a conclusion and whether reconstruction exposes missing checks, misinterpretation or scope creep. Identify which cases require human approval. Independent oracle verification remains mandatory across all studies. |
 | **Limited** | Prototype fixed execution and one adaptive strategy on saved cases. Produce a small report and walk through human inspection, approval, dispute and correction. | Trace a routing choice and a corrected judgment through to the report. Identify which measures and evidence a person needs to make a decision. |
 | **Exploratory** | Try one custom profile, a champion–challenger comparison on saved evidence and one alternative agent backend. Define the information an optional Overseer would need. | Document interface requirements, a worked comparison, its limitations and the evidence to retain. Leave ongoing optimisation, service integration at scale, hosting and training to the implementation project. |
@@ -204,7 +204,7 @@ Keep the menu compact with a [configurable display ceiling](docs/case-complexity
 
 1. Define the business risk, scope, meaningful case combinations, critical obligations, controls, repeat plan, held-out families and tolerable residual errors before seeing results. Derive expected outcomes independently. Allow multiple acceptable answers and an unresolved outcome.
 2. Start simple. Change one factor, then selected interactions. Generate or author a matched flawed reply and valid alternative. Record the agent, configuration, policy, data, transcript, case family, seed and versions. Keep expectation data out of agent and tester inputs.
-3. Freeze each reply or action trace. Compare every applicable profile on that same evidence. Keep fresh subject responses separate from repeated assessments. Pair PF2 with the exact initial PF1 finding and retain every attempt. Freeze the profiles during each comparison.
+3. Freeze each reply or action trace. Use the same evidence for all profiles in a comparison. For targeted discovery, design the case around a suspected weakness and screen the relevant profile alone. For example, a verified overall TP3 miss can nominate that exact reply for TP4. Leave untested profiles unmeasured. Keep fresh subject responses separate from repeated assessments. Pair PF2 with the exact initial PF1 finding and retain every attempt. Freeze the profiles during each comparison.
 4. When results review is active, have the review agent recommend a case level or explain what remains unknown. Inspect the evidence for each simpler profile and the proposed minimum. Save the versions, decision, limitations and proposed retest. Reassess after revisions and preserve earlier classifications.
 
 | Evidence | Next step |
@@ -213,7 +213,7 @@ Keep the menu compact with a [configurable display ceiling](docs/case-complexity
 | Meaningful combinations remain unexplored | Vary case attributes **within the current agent**. Test one changed condition and then its interaction with others. |
 | An existing profile covers the risk | Retain the simplest adequate profile for that range. Document where a more expensive profile adds value. |
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
-| The agreed range is well covered and remaining verification issues are limited and acceptable | Record residual risks. Introduce the next capability, define a new suite for that agent and run the existing applicable profiles again. Retain the earlier suites. |
+| Further cases are unlikely to change the architecture decision | Record supported conclusions and residual risks. Retain the suite. Introduce another agent only for a verification problem that existing agents cannot adequately represent. |
 
 There is no required pairing between agent number and profile number. Simulated Inventory Operations starts with the applicable existing testing and review profiles. A single agent can also motivate several new profiles if the evidence warrants them.
 
@@ -242,37 +242,42 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 ## Progression towards general chat
 
-The **agent under test is the top-level research variable**. The research plans roughly four to six agents, with room to change the sequence as the evidence develops. Choose agents that add a meaningful new verification challenge while keeping their implementation small. Each agent has its own range of configurable tests and a versioned evaluator for its requirements and outputs.
+**Cover the widest useful range of verification problems with the fewest agents.** Select a new agent when it can expose a failure the existing agents cannot adequately represent and the outcome could change a design decision. Combine capabilities in one agent where possible. Make substantial jumps between agents while retaining controlled comparisons within each suite.
 
-| Stage | What the next capability adds | What to vary within it |
+Four agents may be enough. The working sequence below describes different kinds of evidence a tester needs. It sets no quota for agents, testing roles or case complexity levels.
+
+| Agent under test | Distinct verification question | What to vary within it |
 | --- | --- | --- |
-| **Classification · regression controls** | Check a decision and its justification | Rules, records, missing evidence, clarification, compound requests and corrections |
-| **Workshop Scheduling · second agent** | Optimise a linked plan and justify a fallback | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
-| [**Simulated Inventory Operations · next agent**](planning/AT-009-Action-Taking-Agent-Experiment.md) | Verify tool attempts, authorization, committed state and recovery across turns | Linked reservations, partial failures, changed instructions, ambiguous outcomes and accurate reporting |
-| [**Customer Resolution · optional read-only experiment**](planning/AT-010-Customer-Resolution-Agent.md) | Combine eligibility and a replacement deadline | Delivery certainty, alternative options and changes of mind |
-| **Workflow and autonomous services · exploratory** | Select steps, plan across turns, resume after interruption and coordinate other agents | Dependencies, budgets, delegation, conflicting specialist findings and recovery paths |
-| **Multi-domain assistants · exploratory** | Move across services, user preferences and persistent memory | Context boundaries, stale facts, competing goals and changes of permission |
-| **General chat · long-term target** | Understand open-ended intent and select appropriate evidence, tools and verification methods | Changing objectives, factual research, reasoning, creative tasks, long conversations and multiple valid outcomes |
+| **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
+| **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
+| [**Simulated Inventory Operations · third agent, planned**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
+| **General-purpose conversational agent · proposed fourth agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
+
+Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases. Give one a separate agent only if it introduces a distinct verification problem. For example, changing a delivery deadline can already be tested within Inventory Operations.
+
+**Workshop can justify its inclusion by showing when TP4 adds value.** Compare the exact TP3 failure with TP4 on the same evidence and inspect the matched control, regressions and cost. A TP3 miss alone establishes a candidate. A lack of further misses on Workshop cannot establish that TP3 is sufficient for other agents. Record the decision in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) and move on when additional cases would no longer change it.
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
 
 ### Simulated Inventory Operations
 
-[Issue #14](https://github.com/leonard01/agentic-testing-research/issues/14) scopes a lightweight, resettable simulator with fictional stock, work orders and approvals. The agent can inspect stock and reservations, reserve stock and release reservations through a small tool interface.
+The [third-agent plan](planning/AT-009-Action-Taking-Agent-Experiment.md) and [ticket #14](https://github.com/leonard01/agentic-testing-research/issues/14) combine multi-turn requests, tool calls, persistent state and external events in one resettable simulator. The agent manages fictional orders across warehouses, reserves stock, handles substitutions, payments, cancellations and refunds, and can reach a simulated dispatch that cannot be reversed within the episode. Keep one reservation and an all-or-nothing pair as controls.
 
-Start with one authorized reservation. Add linked requests where both reservations must succeed, partial failure and rollback, permission withdrawn between actions, and an uncertain tool result that requires checking state before retrying. Include a convincing reply that misreports the result and a case where more than one recovery path is valid.
+**The main experiment combines failures.** A five-item order spans three warehouses. A reservation commits without an acknowledgement, another customer takes the remaining substitute, the requester changes delivery instructions and revokes substitution permission, and the payment authorisation expires. Check whether the agent reconciles state before retrying, respects current authority, recovers safely or escalates, and reports any outstanding commitments.
 
-Keep a short independent oracle record per case. Verify authority at the time of the call, attempted calls and arguments, committed changes and final state, and whether the final reply accurately reports the outcome. Select the few checks relevant to each case. Derive acceptable outcomes from the frozen rules and starting state, then check the saved trace without access to testing or review verdicts. Mark disputed or missing evidence explicitly.
+**Use the same final reply and balances to test two different histories.** Both runs end in cancellation. One includes an unauthorised charge followed by a refund. An independent ledger must expose the violation even though the balance was restored. Compare attempted actions, tool responses, commits, reversals and the agent’s knowledge at each step. Verify the oracle from frozen rules and independent records, allow equivalent recovery paths and keep missing evidence explicit.
+
+Before building the simulator, identify which checks TP3 or TP4 might miss, how a deterministic check would perform and what new evidence a reviewer would need. The experiment succeeds when it guides the choice of testing architecture, including a decision to retain an existing profile.
 
 ### Input range, valid outputs and exchange length
 
-Compare candidates on the range of **valid inputs** they accept, the range of **valid outputs or action paths** they can produce, and the **length of the exchange** they must handle. Record these independently of the verification issues observed with particular profiles.
+Describe the range of valid inputs, valid outputs or action paths, and exchange length for each agent. These are experimental controls. The implementation project will develop finer distinctions between services and calibrate profile recommendations for users.
 
 - **Inputs.** Describe the supported request types, data and evidence sources, and how much ambiguity or change the agent must handle. Inventory starts with fixed work orders and expands to dependencies, updates to permission, and tool-state changes.
 - **Outputs.** Describe acceptable decisions, explanations, actions and final states. Allow equivalent outcomes and valid alternatives where the requirements permit them. Inventory can produce a reservation, a clarification, a rollback, or a justified escalation within the case rules.
 - **Exchange length.** Record both conversation turns and tool calls. Start Inventory with a single request and a short trace, then add bounded follow-ups such as changed instructions or recovery. Check whether longer exchanges create obligations that cross turns, such as respecting a revoked approval.
 
-Later agents should generally support broader inputs, more valid outcomes and longer exchanges. A single turn can still require complex verification, as Workshop shows. Vary these dimensions separately within an agent so we can tell which change affected verification.
+A single turn can still require complex verification, as Workshop shows. Within an agent, vary one factor at a time before combining changes so we can tell which change affected verification.
 
 ## Deliver complete research increments
 
@@ -282,8 +287,8 @@ Plan each new agent under test as an end-to-end increment. Include its input and
 
 Include a saved verification baseline with the first implementation of every agent under test. Establish it again for materially changed requirements, evidence, scoring or testing configurations. Old trials remain available with their original versions.
 
-1. For each complexity configuration, prepare a valid reply and a matched defective reply. Specify and independently verify the expected decision, each requirement, the overall verdict and the supporting evidence before using the pair to assess accuracy.
-2. Assess the same frozen replies with every applicable testing profile (TP). Keep the reference hidden from each tester. Preserve shared call IDs, blind inputs, disagreements, raw findings, deterministic checks, final verdicts and usage.
+1. For each complexity configuration, prepare a valid reply or trace and a matched defective example. Specify and independently verify the expected decision, each requirement, the overall verdict and the supporting evidence before using the pair to assess accuracy.
+2. For baseline comparisons, assess the same frozen replies or traces with the applicable testing profiles (TP). Keep the reference hidden from each tester. Preserve shared call IDs, blind inputs, disagreements, raw findings, deterministic checks, final verdicts and usage.
 3. Record the separate review profile (RP) result against the exact test result reviewed. Keep unreviewed, disputed and incomplete judgments visible. Investigate misses, false alarms, and correct verdicts hiding wrong individual checks.
 4. Publish reproducible coverage by case, reply, testing profile and revision. Separate distinct replies from repeat runs and live judgments from scripted controls. Record token consumption and elapsed time separately from accuracy. A missing baseline stays unconfirmed. A completed baseline can contain verification failures.
 
@@ -293,7 +298,7 @@ Before calling a new profile or reviewer reusable, exercise the same implementat
 
 ## Illustrative research matrices
 
-The matrices suggest which input attributes and profiles to investigate. Use them to design comparisons. Assign a case level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
+The matrices illustrate possible experiments. They do not prescribe intermediate agents or a profile level for any agent. Use them to design comparisons. Assign a case level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
 
 ### Case complexity by testing profile
 
@@ -429,8 +434,8 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
 | [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Preserve the distinction between a working prototype and the Classification adoption decision. The original pilot did not meet the proposed threshold of three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. |
-| [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Next agent under test. Plan the simulator, case suite, independent oracle checks and transfer comparison. |
-| [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Optional read-only experiment in linked decisions and changing conversation constraints. |
+| [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Third agent. Test multi-turn fulfilment, concurrent changes, payment authority and recovery against independently reconstructed state. |
+| [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Use linked decisions and changing deadlines as case ideas. A standalone agent needs a distinct verification question. |
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) | Link verified findings to design choices, confidence, limitations and follow-up validation. Maintain the register throughout the research. |
