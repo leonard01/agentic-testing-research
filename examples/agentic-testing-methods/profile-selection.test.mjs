@@ -162,7 +162,11 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.deepEqual(workshops.complexityGroups.slice(4, 7).map(g => g.label), ['C5', 'C6+', 'TP4 pending']);
   const premium = workshops.cases.find(c => c.caseId === 'ws-premium').complexity;
   assert.equal(premium.group, '5');
-  assert.deepEqual(premium.pilot, { completed: 5, incomplete: 7, wrong: 0, covered: 2, required: 2, provisional: true });
+  const { qualified, ...totals } = premium.pilot;
+  assert.deepEqual(totals, { completed: 5, incomplete: 7, wrong: 0, covered: 2, required: 2, provisional: true });
+  assert.deepEqual(qualified.map(v => [v.configuration, v.contract, v.corrections]), [
+    ['TP4a', 'bounded-findings-v1', 0], ['TP4a', 'bounded-findings-v2', 0],
+  ]);
   assert.equal(workshops.cases.find(c => c.caseId === 'ws-closure').complexity.group, 'pending');
   assert.equal((await post({ profileIds: [ids[1]], reviewProfile: ids[2] })).status, 400);
   assert.equal((await post({ profileIds: [ids[0]], replyId: 'fresh', confirmLive: false })).status, 403);

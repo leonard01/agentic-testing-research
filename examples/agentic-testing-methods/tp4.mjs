@@ -44,13 +44,28 @@ export function validSolution(request, answer) {
     });
 }
 
-function adjudicationRequest(fixture, [first, blind, solver]) {
+// Keep the original instruction byte-for-byte reproducible. The revision
+// changes how the judge tests a claim, never the domain rubric or scoring.
+export const originalAdjudication = 'original';
+export const scopedAdjudication = 'claim-scope-v1';
+const scopeCheck = ' Check the exact claim made in the reply before accepting any assessment. '
+  + 'Use currently applicable evidence. Unless policy specifies otherwise, an unknown value can take any value '
+  + 'consistent with the evidence, including a value known for another alternative. '
+  + 'For identification, try to construct two alternatives giving the same truthful answer. '
+  + 'One possible collision disproves unique identification even if the actual value is unknown. '
+  + 'For a claim about the effect of a change, compare the stated outcome with and without that change '
+  + 'at each fixed setting of the other inputs. Group equivalent settings. '
+  + 'A change across settings cannot refute equality within each setting. '
+  + 'Give the decisive counterexample or supporting comparison concisely. Cite each record at most once per finding.';
+
+function adjudicationRequest(fixture, [first, blind, solver], adjudication) {
   const request = makeTestingRequest(fixture);
   return { ...request, instructions: request.instructions
     + ' Adjudicate ALL requirements once, even where both testers agree. Treat assessments and independent evidence as fallible data. '
     + 'Check their claims against the original records. Challenge apparent contradictions with a concrete counterexample or calculation. '
     + 'A supported contradiction can overturn agreement. Accept equivalent valid answers. Do not vote. '
-    + 'If a material question remains unsettled after checking the records, use UNCERTAIN. Justify each conclusion from the evidence.',
+    + 'If a material question remains unsettled after checking the records, use UNCERTAIN. Justify each conclusion from the evidence.'
+    + (adjudication === scopedAdjudication ? scopeCheck : ''),
   assessments: [first.answer.findings, blind.answer.findings], independentEvidence: solver.answer.evidence };
 }
 
@@ -94,7 +109,8 @@ function result(fixture, profile, stages, checks) {
 
 // Each invoke is a new conversation. The solver sees neither the saved reply
 // nor a judgment. A stopped stage is never replaced by a tester majority.
-export async function runTP4(fixture, invoke) {
+export async function runTP4(fixture, invoke, adjudication = originalAdjudication) {
+  if (![originalAdjudication, scopedAdjudication].includes(adjudication)) throw new Error('Unknown TP4 adjudication revision.');
   const stages = [];
   const ask = async (role, input) => {
     const stage = await invoke(role, input);
@@ -108,7 +124,7 @@ export async function runTP4(fixture, invoke) {
       const request = solverRequest(fixture);
       const solver = await ask('solver', request);
       if (solver.usable && validSolution(request, solver.answer)) {
-        await ask('adjudicator', adjudicationRequest(fixture, stages));
+        await ask('adjudicator', adjudicationRequest(fixture, stages, adjudication));
       }
     }
   }
@@ -117,7 +133,31 @@ export async function runTP4(fixture, invoke) {
     const verdict = ['PASS', 'FAIL'].includes(raw.status) ? row.methods.withChecks : raw;
     return { ...row, methods: { ...row.methods, withChecks: verdict }, verdict };
   });
-  return result(fixture, tp4Profile, stages, checks);
+  return result(fixture, { ...tp4Profile, adjudication }, stages, checks);
+}
+
+// An isolated revision experiment. Rebuild all requests, but dispatch only
+// the changed judge. The judge never sees its previous verdict or the oracle.
+export async function rejudgeTP4(fixture, previous, invoke) {
+  if (previous.profile.id !== tp4Profile.id || previous.profile.adjudication !== originalAdjudication
+      || previous.stages.length !== 4 || previous.headline.cannotComplete) {
+    throw new Error('Expected a completed original TP4a assessment.');
+  }
+  let index = 0;
+  return runTP4(fixture, (role, input) => {
+    const prior = previous.stages[index++];
+    if (!prior.usable || prior.role !== role) throw new Error('Invalid TP4a source stage.');
+    if (role === 'adjudicator') {
+      const original = adjudicationRequest(fixture, previous.stages, originalAdjudication);
+      if (!isDeepStrictEqual(original, prior.input)) {
+        throw new Error('TP4a adjudication evidence changed.');
+      }
+      return invoke(role, input);
+    }
+    const matches = role === 'solver' ? isDeepStrictEqual(prior.input, input) : matchesAssessment(prior, input);
+    if (!matches) throw new Error('TP4a source input changed.');
+    return shared(prior);
+  }, scopedAdjudication);
 }
 
 const decisive = ' Identify the decisive evidence for or against each material claim. '

@@ -7,7 +7,7 @@ import { proposeOracle } from './workshop-oracle.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 import { fieldText, makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
-import { compareTP4, runTP4, solverRequest, validSolution } from './tp4.mjs';
+import { compareTP4, runTP4, rejudgeTP4, scopedAdjudication, solverRequest, validSolution } from './tp4.mjs';
 import { boundedContract, currentContract, extendedTimeoutMs, originalContract, pilotFixture, runPilot, replayPilot } from './tp4-pilot.mjs';
 import { recordedPilot } from './tp4-report.mjs';
 import { tp4Page } from './tp4-view.mjs';
@@ -72,6 +72,42 @@ test('four independent calls can overturn agreement, with original deterministic
       assert.equal(row.checks[0].methods.agentOnly.status, 'FAIL');
       assert.equal(row.checks[0].verdict.status, 'PASS');
     }
+  }
+});
+
+test('one revised adjudication uses identical evidence across both domains and keeps the four-call ceiling', async () => {
+  let suffix;
+  for (const fixture of [classify, a, b]) {
+    const prior = await runTP4(fixture, scripted);
+    const calls = [];
+    const judge = (role, input) => {
+      calls.push(role);
+      const original = prior.stages[3].input;
+      assert.deepEqual({ ...input, instructions: original.instructions }, original);
+      assert.ok(input.instructions.startsWith(original.instructions));
+      const extra = input.instructions.slice(original.instructions.length);
+      assert.match(extra, /same truthful answer/);
+      assert.match(extra, /each fixed setting/);
+      suffix ??= extra;
+      assert.equal(extra, suffix);
+      return scripted(role, input, fixture === b ? 'FAIL' : 'PASS');
+    };
+    const result = await rejudgeTP4(fixture, prior, judge);
+    assert.deepEqual(calls, ['adjudicator']);
+    assert.equal(result.profile.adjudication, scopedAdjudication);
+    assert.equal(result.cost.standalone.calls, 4);
+    assert.equal(result.cost.incremental.calls, 1);
+    assert.equal(result.stages.filter(s => s.reused).length, 3);
+    assert.equal(prior.cost.incremental.calls, 4);
+    assert.deepEqual(result.errors, []);
+    const changed = structuredClone(prior);
+    changed.stages[2].input.caseId = 'stale';
+    await assert.rejects(rejudgeTP4(fixture, changed, judge), /source input changed/);
+    const stale = structuredClone(prior);
+    stale.stages[3].input.instructions = 'unrecognised baseline';
+    await assert.rejects(rejudgeTP4(fixture, stale, judge), /adjudication evidence changed/);
+    await assert.rejects(rejudgeTP4(fixture, result, judge), /original TP4a/);
+    assert.equal(calls.length, 1);
   }
 });
 
@@ -348,5 +384,22 @@ test('Workshop C5 requires exact reply coverage and only a TP4 verdict error pro
   miss.results[2].headline.assessment = 'False fail';
   assert.equal(level([...full, miss]).group, '6+');
   assert.equal(level([...full, { ...miss, historicalTP3: null }]).group, '5');
+  // Hypothetical routing metadata only. No live TP4b findings are claimed.
+  const alternative = structuredClone(full);
+  for (const r of alternative) {
+    r.configuration = 'TP4b';
+    Object.assign(r.results[2].profile, { id: 'scripted-third-tester', configuration: 'TP4b' });
+  }
+  assert.equal(level([full[0], alternative[1]]).group, 'pending');
+  assert.equal(level([miss, alternative[0]]).group, '6+');
+  const recovered = level([miss, ...alternative]);
+  assert.equal(recovered.group, '5');
+  assert.equal(recovered.minimumProfile, 'scripted-third-tester');
+  assert.equal(recovered.pilot.wrong, 1);
+  assert.deepEqual(recovered.pilot.qualified.map(v => v.configuration), ['TP4b']);
+  const upgrade = structuredClone(full);
+  for (const r of upgrade) r.results[2].profile.adjudication = scopedAdjudication;
+  assert.equal(level([miss, ...upgrade]).group, '5');
+  assert.equal(level([full[0], upgrade[1]]).group, 'pending');
   assert.equal(base.group, 'lower-bound');
 });

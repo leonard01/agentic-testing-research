@@ -225,7 +225,7 @@ function renderHistory(item, level) {
     issues.append(more);
   }
   set('history-help', classification ? 'The case level uses current Classification evidence. Follow an issue to inspect its source.'
-    : c.pilot ? 'The table shows TP0–TP3 history. C5 and C6+ also use completed TP4a verdicts on the same replies. Stopped runs remain unresolved.'
+    : c.pilot ? 'The table shows TP0–TP3 history. C5 and C6+ also use completed TP4 verdicts on the same replies. Stopped runs remain unresolved.'
     : 'Open a trial to see its exact reply. Only complete comparisons of all four profiles on referenced replies set the level. One trial can expose several profile errors.');
 }
 
@@ -644,7 +644,7 @@ function showCase(reply, trial) {
   caseWarnings();
   set('complexity', 'Case complexity · ' + levelText(c) + (c.pilot?.provisional && c.level ? ' · Provisional' : ''));
   set('coverage', labelOnly ? 'This case checks the decision label only.' : classification ? item.replies.length + ' prepared replies.'
-    : c.pilot ? 'TP4a · ' + c.pilot.covered + ' of ' + c.pilot.required + ' affected replies assessed. '
+    : c.pilot ? 'TP4 history · ' + c.pilot.covered + ' of ' + c.pilot.required + ' affected replies assessed. '
       + c.pilot.completed + ' completed trials · ' + c.pilot.wrong + ' wrong verdicts · ' + c.pilot.incomplete + ' incomplete.'
     : c.covered + ' of ' + c.required + ' replies with complete live comparisons. ' + c.trials + ' distinct trials.');
   renderHistory(item, levelText(c));

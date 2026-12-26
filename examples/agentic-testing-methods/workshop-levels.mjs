@@ -1,13 +1,13 @@
 import { complexityGroups } from './case-complexity.mjs';
-import { tp4Profile } from './tp4.mjs';
+import { pf3Id } from './pf3.mjs';
 
 // The TP0–TP3 research snapshot stays reproducible. Project the extra level
 // only for the Workshop menu, using the separately replayed pilot evidence.
 export function workshopGroups() {
   const groups = complexityGroups(4);
   return [...groups.slice(0, 4),
-    { id: '5', label: 'C5', description: 'TP3 previously gave a wrong verdict. TP4a verified each affected reply correctly. Pilot evidence is provisional.' },
-    { id: '6+', label: 'C6+', description: 'TP4a gave a wrong overall verdict on a previous TP3 failure. Investigate TP4 before escalating.' },
+    { id: '5', label: 'C5', description: 'One TP4 configuration verified every affected reply correctly. Pilot evidence is provisional.' },
+    { id: '6+', label: 'C6+', description: 'A TP4 verdict was wrong and no tested configuration has verified the whole case. Investigate TP4 before escalating.' },
     { id: 'pending', label: 'TP4 pending', description: 'A TP3 failure needs a completed TP4 assessment before choosing C5 or C6+.' },
     ...groups.slice(5)];
 }
@@ -21,25 +21,50 @@ export function workshopLevel(base, oracle, runs) {
   }
   const eligible = runs.filter(r => r.caseId === base.caseId && r.revision === oracle.revision
     && failed.has(r.replyId) && r.historicalTP3 && ['False pass', 'False fail'].includes(r.historicalTP3.assessment));
-  const completed = eligible.filter(r => {
-    const result = r.results.find(p => p.profile.id === tp4Profile.id);
-    return result && !result.headline.cannotComplete && ['Pass', 'Fail'].includes(result.headline.verdict)
-      && ['PASS', 'FAIL'].includes(r.expected);
-  });
-  const wrong = completed.filter(r => r.results.find(p => p.profile.id === tp4Profile.id).headline.verdict.toUpperCase() !== r.expected);
-  const covered = new Set(completed.map(r => r.replyId)).size;
-  const pilot = { completed: completed.length, incomplete: eligible.length - completed.length, wrong: wrong.length,
-    required: failed.size, covered, provisional: oracle.status !== 'Confirmed' };
-  if (wrong.length) {
+  // Keep all attempts, but require one arrangement and revision to cover
+  // every affected reply. Never assemble a win from different configurations.
+  const variants = new Map();
+  const covered = new Set();
+  let completed = 0, incomplete = 0, wrong = 0;
+  for (const run of eligible) {
+    for (const { profile, headline } of run.results) {
+      if (profile.level !== 4 || !profile.configuration || !profile.id) continue;
+      if (headline.cannotComplete || !['Pass', 'Fail'].includes(headline.verdict)
+          || !['PASS', 'FAIL'].includes(run.expected)) {
+        incomplete++;
+        continue;
+      }
+      const { id, configuration, activation, setup, adjudication } = profile;
+      const key = JSON.stringify([id, configuration, activation, setup, adjudication, run.contract]);
+      if (!variants.has(key)) variants.set(key, { id, configuration, activation, setup, adjudication,
+        contract: run.contract, replies: new Set(), wrong: 0, corrections: 0 });
+      const variant = variants.get(key);
+      completed++;
+      covered.add(run.replyId);
+      variant.replies.add(run.replyId);
+      if (headline.verdict.toUpperCase() !== run.expected) {
+        variant.wrong++;
+        wrong++;
+      } else if (run.results.some(r => r.profile.id === pf3Id
+          && ['False pass', 'False fail'].includes(r.headline.assessment))) variant.corrections++;
+    }
+  }
+  const qualified = [...variants.values()].filter(v => !v.wrong && v.replies.size === failed.size)
+    .map(({ replies, wrong, ...version }) => version);
+  const pilot = { completed, incomplete, wrong, qualified,
+    required: failed.size, covered: covered.size, provisional: oracle.status !== 'Confirmed' };
+  if (qualified.length) {
+    const names = qualified.map(v => v.configuration + (v.adjudication ? ' (' + v.adjudication + ')' : ''));
+    const corrections = qualified.reduce((sum, v) => sum + v.corrections, 0);
+    return { ...base, pilot, group: '5', state: 'Observed', level: 5, minimumProfile: qualified[0].id,
+      levelNote: [...new Set(names)].join(', ') + ' verified every affected reply. '
+        + corrections + ' paired TP3 errors corrected by the qualifying configurations. '
+        + (pilot.provisional ? 'The reference is provisional.' : 'The reference is confirmed.') };
+  }
+  if (wrong) {
     return { ...base, pilot, group: '6+', state: 'Lower bound', level: 6, minimumProfile: null,
-      levelNote: 'TP4a gave a wrong overall verdict on a reply TP3 previously misjudged. Review TP4a before considering a higher profile.' };
+      levelNote: 'A TP4 configuration misjudged a previous TP3 failure. Review TP4 before considering a higher profile.' };
   }
-  if (covered < failed.size) {
-    return { ...base, pilot, group: 'pending', state: 'TP4 pending', level: null, minimumProfile: null,
-      levelNote: 'A prior TP3 false pass or false fail has no completed TP4a assessment on the same reply. No C5 or C6+ assignment yet.' };
-  }
-  const corrections = completed.filter(r => ['False pass', 'False fail'].includes(r.results[0].headline.assessment)).length;
-  return { ...base, pilot, group: '5', state: 'Observed', level: 5, minimumProfile: tp4Profile.id,
-    levelNote: 'TP4a correctly verified each reply with a historical TP3 failure. ' + corrections +
-      ' paired TP3 errors corrected by TP4a in these runs. ' + (pilot.provisional ? 'The reference is provisional.' : 'The reference is confirmed.') };
+  return { ...base, pilot, group: 'pending', state: 'TP4 pending', level: null, minimumProfile: null,
+    levelNote: 'No single TP4 configuration has completed every affected reply. The level remains open.' };
 }
