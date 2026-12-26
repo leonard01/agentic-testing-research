@@ -15,6 +15,8 @@ These are development cases outside the live menu. Both have provisional referen
 
 **Decision.** TP4a corrected 0 of 2 prior errors, leaving insurance as the only provisional C5. The four new calls used 32,467 tokens. The two standalone TP4a assessments including their reused testers total 59,813 tokens. Both targets were deliberately selected for historical failures. Avoid extrapolating from this sample. Pause discovery and assess a general same-role revision that tests whether the evidence actually rules out alternatives and holds other conditions constant in comparisons.
 
+The provider [flagged the reasoning limit](../examples/agentic-testing-methods/tp4-workshop-c5.json#L88-L102) on the permit adjudication. It returned a complete, scoreable response. Whether the limit affected the decision is unknown. The rental trial had no such flag.
+
 Run `node --test examples/agentic-testing-methods/tp4-workshop-c5.test.mjs` to verify these separate trials offline. The insurance pilot totals below are unchanged.
 
 ## What changed
