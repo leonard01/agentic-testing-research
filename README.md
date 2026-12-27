@@ -96,7 +96,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 
 The aim is to give the implementation team an evidence-based architecture for agentic testing. We stop investigating a question when we can explain which design to use, where it fails and what still needs validation. If the evidence falls short, we record the gap and the next test that could change the decision.
 
-**Four agents under test (AUTs), aiming for TP6 and TC7.** [The research sequence](ROADMAP.md#four-agents-under-test) moves from Classification and Workshop Scheduling to Simulated Inventory Operations (AUT3) and one more bounded agent (AUT4). Each new agent must expose a distinct verification problem that justifies at least one new numeric Testing Profile (TP) level. Inventory targets TP5. AUT4’s domain is open.
+**Four agents under test (AUTs), aiming for TP6 and TC7.** [The research sequence](ROADMAP.md#four-agents-under-test) moves from Classification and Workshop Scheduling to Simulated Inventory Operations (AUT3) and [Simulated AML Investigation (AUT4)](https://github.com/leonard01/agentic-testing-research/issues/31). Each new agent must expose a distinct verification problem that justifies at least one new numeric Testing Profile (TP) level. Inventory targets TP5 and AML targets TP6.
 
 | Depth | What we plan to do here |
 | --- | --- |
@@ -133,6 +133,12 @@ Track [unique verification contribution](docs/case-complexity.md#unique-verifica
 
 The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comparing no agentic review (RP0) with the current reviewer (RP1). The first new design, **RP2c**, gives one reviewer responsibility for checking verdicts and another for finding gaps in test coverage. We’ll later test whether the same approach catches mistakes hidden in an order’s execution history.
 
+### Planned fourth and final agent — Simulated AML Investigation
+
+Can a tester spot an investigation that reached the right decision but missed a required inquiry? The [anti-money laundering (AML) agent](ROADMAP.md#simulated-aml-investigation) will choose which fictional records to inspect, follow links between parties and decide when it has enough evidence to close an alert, request information or escalate for human review.
+
+In one planned test, two investigations correctly escalate the same payment. Only one checks a related supplier after the evidence triggers that duty under the fictional policy. We’ll test whether TP5 catches the omission and accepts other valid ways to establish the same facts. If a gap persists, the TP6 experiment will independently derive the required inquiries and compare them with the trace.
+
 ### Planned batch execution and results comparison
 
 [Ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) brings the batch runner into this research project. Select cases by level, family, previous issues or individual ID. Choose testing and review configurations independently. Set separate repetition counts for the agent under test, testers and reviewers. Batch work will share the two Pendra slots with interactive runs.
@@ -154,7 +160,7 @@ Save, clone, pause or resume a batch, compare it with an earlier run, or [test d
 
 ## Planned for the follow-on project
 
-The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
+The four-agent R&D scope is set. Service planning comes next, while the remaining experiments and baseline campaign supply evidence for design decisions. The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
 
 - **Production batch scheduling and adaptive routing** will build on the research runner. The follow-on service will evaluate when a lighter check or escalation is justified and use batch-only results review.
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
