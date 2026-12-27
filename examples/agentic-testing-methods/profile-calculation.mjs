@@ -1,0 +1,133 @@
+// Model output is data. Interpret a small integer expression language with no
+// property traversal, executable code, filesystem, networking or oracle access.
+export const calculationFormat = [
+  'When a numerical check matters, supply one JSON array expression for a local integer calculator. It runs AFTER your report. Do not guess its output. Use UNRESOLVED for a pending calculation and explain what the result measures. Otherwise calculation is null.',
+  'Expression syntax: integer literals, variable names as strings, or ["operator",arguments...]. Bind with ["let","v",value,body]. Read an original numeric scalar or array with ["data","record ID","property"]. Never transcribe an array of records. Index from zero with ["at",array,index] or ["at",matrix,row,column].',
+  '["range",start,end] excludes end. ["choose",array,k] generates all unordered k-element combinations, each an array. ["map","x",array,body] returns one body value per element bound to "x". ["filter","x",array,test] keeps matching elements. ["len",array] counts. ["in",value,array] tests membership. ["if",test,yes,no] selects.',
+  'Use ["sum",array], ["sort",array] ascending, ["min",array], ["max",array], or arithmetic ["+",a,b], ["-",a,b], ["*",a,b], ["min",a,b], ["max",a,b]. Tests: =, !=, <, <=, >, >=. Return an integer or a flat list of up to 128 integers. Example summing a column: ["sum",["map","r",["data","R","items"],["at","r",0]]].',
+  'For a distribution return the sorted measurements over all alternatives, preserving multiplicities. For a counterexample test the original constraints. Provide a formula, not a precomputed answer. Stop after the JSON.',
+].join(' ');
+
+function requireValue(ok,reason='Invalid calculation') {
+  if (!ok) throw Error(reason);
+}
+function integer(n) {
+  requireValue(Number.isSafeInteger(n),'Expected a safe integer');
+  return n;
+}
+function array(list) {
+  requireValue(Array.isArray(list) && list.length<=10000,'Expected a bounded array');
+  return list;
+}
+function condition(value) {
+  requireValue(typeof value==='boolean','Expected a comparison');
+  return value;
+}
+
+export function calculate(expression,records) {
+  let remaining=4_000_000;
+  const used = new Set();
+  function charge(units=1) {
+    remaining-=units;
+    requireValue(remaining>=0,'Calculation limit exceeded');
+  }
+  function run(node,env,depth) {
+    charge();
+    requireValue(depth<=40,'Calculation depth exceeded');
+    if (typeof node==='number') return integer(node);
+    if (typeof node==='string') {
+      requireValue(env.has(node),'Unbound variable');
+      return env.get(node);
+    }
+    const [op,a,b,c]=array(node);
+    const argc=node.length-1;
+    const get = arg=>run(arg,env,depth+1);
+    if (op==='data' && argc===2) {
+      requireValue(typeof a==='string' && typeof b==='string');
+      const row=records.find(r=>r.id===a);
+      requireValue(row && Object.hasOwn(row,b),'Unknown record or column');
+      used.add(a);
+      return Array.isArray(row[b]) ? array(row[b]) : integer(row[b]);
+    }
+    if (['let','map','filter'].includes(op) && argc===3) {
+      requireValue(typeof a==='string' && /^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(a));
+      const inner=new Map(env);
+      const apply=value=>{inner.set(a,value);return run(c,inner,depth+1)};
+      const value=get(b);
+      if(op==='let')return apply(value);
+      charge(array(value).length);
+      return op==='map' ? value.map(apply) : value.filter(x=>condition(apply(x)));
+    }
+    if (op==='if' && argc===3) return get(condition(get(a))?b:c);
+    if (op==='at' && (argc===2 || argc===3)) {
+      const at=(xs,k)=>{
+        requireValue(k>=0 && k<array(xs).length,'Index out of range');
+        return xs[k];
+      };
+      const x=at(get(a),integer(get(b)));
+      return argc===2 ? x : at(x,integer(get(c)));
+    }
+    if (op==='range' && argc===2) {
+      const start=integer(get(a)), length=integer(get(b))-start;
+      requireValue(length>=0 && length<=10000,'Range limit exceeded');
+      charge(length);
+      return Array.from({length},(_,i)=>start+i);
+    }
+    if (op==='choose' && argc===2) {
+      const xs=array(get(a)), k=integer(get(b)), out=[];
+      requireValue(k>=0 && k<=Math.min(10,xs.length),'Combination size out of range');
+      function visit(offset,prefix) {
+        charge();
+        if (prefix.length===k) {
+          requireValue(out.length<10000,'Too many combinations');
+          out.push(prefix);
+        } else for(let i=offset;i<=xs.length-k+prefix.length;i++) visit(i+1,[...prefix,xs[i]]);
+      }
+      visit(0,[]);
+      return out;
+    }
+    if (op==='in' && argc===2) {
+      const x=integer(get(a)), values=array(get(b));
+      charge(values.length);
+      return values.includes(x);
+    }
+    if (argc===1) {
+      const xs=array(get(a));
+      charge(xs.length);
+      if (op==='len') return xs.length;
+      const numbers=xs.map(integer);
+      if (op==='sort') return numbers.sort((x,y)=>x-y);
+      if (op==='sum') return numbers.reduce((s,x)=>integer(s+x),0);
+      if (op==='min') return integer(Math.min(...numbers));
+      if (op==='max') return integer(Math.max(...numbers));
+    }
+    if (argc===2) {
+      const x=integer(get(a)),y=integer(get(b));
+      switch (op) {
+        case '+': return integer(x+y);
+        case '-': return integer(x-y);
+        case '*': return integer(x*y);
+        case 'min': return Math.min(x,y);
+        case 'max': return Math.max(x,y);
+        case '=': return x===y;
+        case '!=': return x!==y;
+        case '<': return x<y;
+        case '<=': return x<=y;
+        case '>': return x>y;
+        case '>=': return x>=y;
+      }
+    }
+    throw Error('Unsupported operation or argument count');
+  }
+  try {
+    const value=run(expression,new Map(),0);
+    requireValue(used.size,'No source record read');
+    if (Array.isArray(value)) {
+      requireValue(value.length<=128,'Result too large');
+      value.forEach(integer);
+    } else integer(value);
+    return {status:'evaluated',recordIds:[...used],value};
+  } catch (error) {
+    return {status:'unavailable',reason:error.message};
+  }
+}

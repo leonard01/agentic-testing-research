@@ -96,7 +96,7 @@ The reliability warnings concern TP0 on `inventory-reserve-b` and `inventory-lin
 
 The three baseline pairs are **observed TC2**. See [the separate discovery study](inventory-discovery.md) for TC1 controls and higher-level challenges. Its traces, usage and targeted profile selections are kept out of this denominator.
 
-The [TP5 study](inventory-tp5.md) covers three selected pairs. Its [TP5a revision](inventory-tp5.md#tp5a-revision-experiment) keeps the four input reports and replaces only the adjudication. Each experiment has its own capture archive. The original six-profile baseline and all RP1 histories are unchanged.
+The [TP5 study](inventory-tp5.md) covers three selected pairs. Its [TP5a revision](inventory-tp5.md#tp5a-revision-experiment) keeps the four input reports and replaces only the adjudication. The [TP5b and TP5c experiment](inventory-tp5bc.md) adds a bounded calculator for reviewer expressions. Each experiment has its own capture archive. The original six-profile baseline and all RP1 histories are unchanged.
 
 ## Reproduction
 

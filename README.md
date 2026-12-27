@@ -85,7 +85,7 @@ All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:41
 
 In Classification and Workshop, comparison starts with TP0–TP3. Opt in to TP4 or TP5 configurations. Both TP4s together require up to six calls. The three TP5s together require up to ten. All five together require up to twelve. Each profile includes the full cost of its own stages. Matching tester, solver and challenger inputs are shared and adjudicators are separate. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
-In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. All three TP5 configurations also rejected the correct answer of 155, leaving TC6 unconfirmed. Inspect [the TC6 candidate](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5a) alongside two TC5 readiness checks in the [recorded TP5 study](docs/inventory-tp5.md). The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
+In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. All three original TP5 configurations also rejected 155. [TP5b v2 with a local calculator](docs/inventory-tp5bc.md) accepted 155 and rejected 152, establishing the first [observed Inventory TC6 pair](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5b). Its second trace needed JSON mode after an incomplete response. The original [TP5 study](docs/inventory-tp5.md) remains available. The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
 
 ### Verification baseline for each agent under test
 
@@ -111,6 +111,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
+| `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |
 | `npm run inventory -- --tp5a-revision` | [TP5a calculation checks with four reused reports](docs/inventory-tp5.md#tp5a-revision-experiment) |
 | `npm run tp4` | [TP4a and TP4b verdicts, follow-ups and costs](docs/tp4-pilot.md) |
 

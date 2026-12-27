@@ -1,7 +1,7 @@
 import { replayInventory } from './inventory-archive.mjs';
 import { replayRevisions } from './inventory-tp5a.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
-import { discoveryReport } from './inventory-screen.mjs';
+import { discoveryWithAudits, replayAudits } from './inventory-tp5bc.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
 import { livePlan, saveInventoryRun } from './inventory-live.mjs';
@@ -181,7 +181,8 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const session = await replayInventory();
         const screens = await replayStudies();
         const revisions = await replayRevisions(undefined,screens);
-        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(screens),
+        const audits = await replayAudits(undefined,screens);
+        json(response, 200, { ...inventorySummary(session), discovery:discoveryWithAudits(screens,audits),
           tp5aRevisions:revisions.map(r=>r.summary),
           controls: diagnosticControls().map(({ id }) => id),
           exercises: Object.entries(exercises).map(([id, s]) => ({ id, title: s.title })),
@@ -194,9 +195,13 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path.startsWith('/api/inventory/evidence/')) {
       try {
         const id = path.slice('/api/inventory/evidence/'.length);
-        const run = id.startsWith('inv-')
-          ? (await replayStudies()).flatMap(s=>s.runs).find(r=>r.id===id)
-          : (await replayInventory()).runs.find(r=>r.id===id);
+        const screens=id.startsWith('inv-') ? await replayStudies() : null;
+        const runs=screens ? screens.flatMap(s=>s.runs) : (await replayInventory()).runs;
+        const run=runs.find(r=>r.id===id);
+        if (screens && (run?.byName?.TP5b || run?.byName?.TP5c)) {
+          const rows=(await replayAudits(undefined,screens)).filter(r=>r.replyId===id);
+          run.audits=rows.map(({arm,format,result})=>({arm,format,result}));
+        }
         json(response, run ? 200 : 404, run ?? { error: 'Unknown trace.' });
       } catch { json(response, 500, { error: 'Invalid Inventory evidence.' }); }
       return;

@@ -81,7 +81,7 @@ Keep TP3 as the baseline. Check the rental reference, investigate each arrangeme
 
 ## TP5 development experiment
 
-[TP5a, TP5b and TP5c](docs/inventory-tp5.md) use five roles each. They combine a solver and challenger, check proposed examples independently, or divide evidence review by direction. They share compatible assessments across configurations. The Inventory comparison covers the delayed-release TC6 candidate and two optional TC5 readiness cases. All three configurations rejected the valid allowance of 155. Inventory currently has **zero verified TC6 cases** and one candidate. The [TP5a revision](docs/inventory-tp5.md#tp5a-revision-experiment) retained five roles. One false fail and two answer-length stops leave that candidate open. A successful TC5 check alone cannot verify TP5.
+[TP5a, TP5b and TP5c](docs/inventory-tp5.md) use five roles each. They combine a solver and challenger, check proposed examples independently, or divide evidence review by direction. They share compatible assessments across configurations. The Inventory comparison covers the delayed-release TC6 candidate and two optional TC5 readiness cases. All three configurations rejected the valid allowance of 155. The [TP5a revision](docs/inventory-tp5.md#tp5a-revision-experiment) produced one false fail and two answer-length stops. The [TP5b and TP5c revisions](docs/inventory-tp5bc.md) let reviewers propose a calculation against the supplied records. Inventory now has **one observed TC6 pair out of three targeted**. TP5b v2 got both traces right with calculator assistance and a JSON-mode follow-up on the defective reply. TP5c v2 stopped without a verdict. Keep delivery failures separate from verification errors. A successful TC5 check alone cannot verify TP5.
 
 ## Test and oracle relationships
 
@@ -322,7 +322,7 @@ Include a saved verification baseline with the first implementation of every age
 
 **Make every active testing profile selectable for every agent under test.** Add new profiles to the shared catalogue and runner together. Check selection, execution, costs, saved results and review on each agent. Keep historical comparisons tied to the configurations actually recorded.
 
-An exploratory agent earns its place in the progression when a valid case demonstrates the need for a higher TP level than the previous agent required. TP4a and TP4b are two configurations of one level. Workshop demonstrated a need for TP4. Inventory is investigating whether TP5 is warranted. Availability alone establishes no need for a profile.
+An exploratory agent earns its place in the progression when a valid case demonstrates the need for a higher TP level than the previous agent required. TP4a and TP4b are two configurations of one level. Workshop demonstrated a need for TP4. Inventory has one observed TP5b v2 correction with calculator assistance. Compare the same capability at a lower level before attributing the improvement to a fifth role. Availability alone establishes no need for a profile.
 
 **Every testing profile and review agent must be agent-agnostic.** Supply domain rules, requirement identifiers, permitted evidence and the applicable evaluator through versioned case configurations or adapters. The testing profile coordinates how to assess the saved reply or trace. The separate Test Results Review Agent examines completed evaluation records, reference status and trial history. Both should work with a new agent under test through the shared contracts, without embedding its business rules or case IDs in their core logic.
 

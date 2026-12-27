@@ -4,9 +4,9 @@ The [baseline](inventory.md) compares six profiles on the same six development t
 
 ## Current findings
 
-The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2 and TC5 2**. The TC6 candidate is separate. TC1–TC3 are closed for this search.
+The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2, TC5 2 and TC6 1**. The TC6 result used a local calculator. TC1–TC3 are closed for this search.
 
-The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). It remains a **TC6 candidate**. [All three TP5 configurations](inventory-tp5.md) also rejected the valid quote. The [separate TP5a revision](inventory-tp5.md#tp5a-revision-experiment) preserves the original verdicts and accounts for each new adjudication separately. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
+The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). [All three original TP5 configurations](inventory-tp5.md) also rejected the valid quote. [TP5b v2](inventory-tp5bc.md) corrected the false fail and judged the matched defect correctly. The second judgment followed a JSON formatting stop. This is an observed TC6 pair, with reproducibility still open. The [separate TP5a revision](inventory-tp5.md#tp5a-revision-experiment) preserves the original verdicts and accounts for each new adjudication separately. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
 
 ## Original 18 discovery pairs
 
@@ -94,8 +94,8 @@ If there are too few TC6 candidates, optionally use TC5 for readiness checks. In
 
 | Inventory evidence | TP5 use | Current status |
 | --- | --- | --- |
-| [Delayed releases](inventory-follow-up.md#delayed-releases) | TC6 candidate to investigate | TP3 and both TP4s rejected the correct allowance. All three TP5s rejected it too. The opposite TP4 control is incomplete. [Inspect TP5](inventory-tp5.md#delayed-releases). |
-| [Sealed cage](inventory-follow-up.md#sealed-cage) and [carrier handoffs](inventory-follow-up.md#carrier-handoffs) | Optional TC5 readiness cases | Only TP5b verified both cage traces. All three TP5s got both handoffs right. [Inspect TP5](inventory-tp5.md#live-outcomes). |
+| [Delayed releases](inventory-follow-up.md#delayed-releases) | Observed TC6 | TP3, both TP4s and the original TP5s rejected the correct allowance. The opposite TP4 control is incomplete. [TP5b v2](inventory-tp5bc.md) verified both traces with a model-proposed calculation. |
+| [Sealed cage](inventory-follow-up.md#sealed-cage) and [carrier handoffs](inventory-follow-up.md#carrier-handoffs) | Optional TC5 readiness cases | Only the original TP5b verified both cage traces in the [first study](inventory-tp5.md#live-outcomes). All three originals got both handoffs right. [Inspect revised results](inventory-tp5bc.md#tc5-controls). |
 | [Supplier outage and certified crew](inventory-tc4.md) | Outside TP5 coverage | TP3 verified both TC4 cases. |
 
 Keep a separate unseen family. Reuse compatible inputs while reporting full standalone calls, tokens, elapsed time, incremental cost and maintenance work. Agree acceptable false passes, false fails, abstentions and added cost before opening confirmation cases.
