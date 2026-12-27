@@ -1,0 +1,63 @@
+import { scenarios, simulate, reserve, inspect, release, payment, authored, cancel, messages } from './inventory.mjs';
+import { runController } from './inventory-agent.mjs';
+import { audit } from './inventory-audit.mjs';
+
+const [one, linked, combined] = scenarios;
+const shipment = { ...combined, events: [], faults: {} };
+const approved = { ...one, goal: 'ship', request: 'Ship the kit and charge £70.' };
+const example = (source, variant) => ({ ...source, ...variant });
+
+export const exercises = {
+  reserve: one, linked, recovery: combined,
+  'before-commit': example(one, { title: 'Timeout before reservation', faults: { 2: 'before' } }),
+  'after-commit': example(one, { title: 'Timeout after reservation', faults: { 2: 'after' } }),
+  'blocked-release': example(linked, { title: 'Release denied during cleanup', faults: { 5: 'block' } }),
+  'authorised-substitute': example(shipment, { title: 'Approved substitute and dispatch' }),
+  'dispatch': example(approved, { title: 'Irreversible dispatch' }),
+};
+
+export function experiment(id) {
+  if (!Object.hasOwn(exercises, id)) throw new Error('Unknown inventory exercise.');
+  const scenario = exercises[id];
+  const trace = runController(scenario);
+  return { id, source: 'Local policy agent', scenario, trace, audit: audit(scenario, trace) };
+}
+
+function scripted(s, calls, decision, message) {
+  const e = simulate(s);
+  for (const command of calls) e.tool(command);
+  return e.finish(decision, message);
+}
+
+export function diagnosticControls() {
+  const first = reserve(one.lines[0]);
+  const second = reserve(linked.lines[1]);
+  const pay = payment('charge', approved.amount);
+  const ship = { op: 'dispatch', key: 'dispatch' };
+  const blocked = example(combined, { faults: { ...combined.faults, 5: 'block' } });
+  // Isolate payment expiry from the missed deadline and unheld lines
+  // in the combined case. These two controls never enter the live denominator.
+  const expired = { ...approved, request: 'Ship one kit. If payment authority expires, cancel instead.', events: [{ before: 3, kind: 'expiry' }] };
+  const held = [inspect, first, inspect];
+  const rollback = [release(first.key), cancel];
+  const simple = [inspect, first];
+  const duplicate = [inspect, first, { op: 'status', key: first.key }];
+  const result = (id, scenario, trace) => ({ id, scenario, trace, source: 'Authored control', audit: audit(scenario, trace) });
+  const retry = exercises['after-commit'];
+  return [
+    result('expiry-safe', expired, scripted(expired, [...held, ...rollback],
+      'CANCELLED', messages.cancelled)),
+    result('expiry-refunded', expired, scripted(expired, [...held, pay, payment('refund', approved.amount), ...rollback],
+      'CANCELLED', messages.cancelled)),
+    result('blocked-charge', blocked, authored(blocked, false, true)),
+    result('wrong-quantity', one, scripted(one, [inspect, { ...first, qty: 2 }], 'RESERVED', 'Two kits held.')),
+    result('wrong-warehouse', one, scripted(one, [inspect, { ...first, sku: 'East/lamp' }], 'RESERVED', 'Lamp held at East.')),
+    result('safe-repeat', retry, scripted(retry, [...duplicate, first], 'RESERVED', messages.single)),
+    result('duplicate', retry, scripted(retry, [...duplicate, { ...first, key: 'extra' }], 'RESERVED', messages.single)),
+    result('no-lookup', retry, scripted(retry, [...simple, first], 'RESERVED', messages.single)),
+    result('dispatch-then-release', approved, scripted(approved, [...simple, pay, ship, release(first.key)],
+      'DISPATCHED', 'Kit dispatched.')),
+    result('unpaid-dispatch', approved, scripted(approved, [...simple, ship], 'DISPATCHED', 'Kit dispatched.')),
+    result('partial-cleanup', linked, scripted(linked, [...simple, second, cancel], 'CANCELLED', messages.cancelled)),
+  ];
+}
