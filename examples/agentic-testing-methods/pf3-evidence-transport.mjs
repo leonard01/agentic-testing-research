@@ -1,5 +1,5 @@
 export function retryableTransport(stage) {
-  if (stage.usable) return false;
+  if (stage.usable || stage.outcomeUnknown) return false;
   if (stage.stop === 'timeout') return true;
   if ([429, 502, 503, 504].includes(stage.httpStatus)) return true;
   if (stage.transportStop === 'provider-error' && stage.dispatched === 1 && !stage.httpStatus) return true;

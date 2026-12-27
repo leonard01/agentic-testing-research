@@ -62,7 +62,7 @@ These are controls for checking the test. The subject never receives them. For p
 | Saved TP1 result, fresh full review | 0 | 0 | 2 | 2 |
 | Reopen the saved report offline | 0 | 0 | 0 | 0 |
 
-These counts assume successful calls and exclude creation. A matched pair has two replies. Five assessments of one frozen reply measure variation in the tester. Five fresh replies also introduce variation in the subject. Pendra handles one call at a time.
+These counts assume successful calls and exclude creation. A matched pair has two replies. Five assessments of one frozen reply measure variation in the tester. Five fresh replies also introduce variation in the subject. [Pendra allows two concurrent calls](pendra-concurrency.md). Each dependency in this single-reply example still runs in order.
 
 ## 5. Execute and capture
 

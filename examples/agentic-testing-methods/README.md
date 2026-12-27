@@ -29,6 +29,8 @@ The capture command runs the local scripted subject. Rescoring evaluates the sav
 
 ## Run in the browser
 
+**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Independent requests can overlap. Dependent steps wait for their inputs. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](../../docs/pendra-concurrency.md).
+
 From the repository root, run `npm run ui` and open `http://127.0.0.1:4188/`. Choose a case and testing profile in **Run tests**, then replay a saved reply offline or run a fresh case with a configured adapter. Expand **Advanced setup** for custom classification configurations and the fixed refund suite. Results and full local traces are saved in the ignored `.agentic-testing-local/` directory.
 
 Running `npm run ui` again reopens the runner from this checkout on the same port. After pulling updates or changing adapter options, use `npm run ui:restart` to replace the idle runner so it loads the new settings. Restart leaves active runs and unrecognized listeners alone. If another service uses the port, choose a different one with `npm run ui -- --port=4191`.

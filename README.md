@@ -55,6 +55,8 @@ The [case complexity rules](docs/case-complexity.md) group cases by where profil
 
 <a id="try-the-demo"></a>
 
+**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Independent requests can overlap. Dependent steps wait for their inputs. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
+
 ## Run the research UI
 
 From the repository root with Node.js 24.12 or later, run
@@ -125,9 +127,9 @@ The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comp
 
 ### Planned batch execution and results comparison
 
-[Ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) brings the batch runner into this research project. Select cases by level, family, previous issues or individual ID. Choose testing and review configurations independently. Set separate repetition counts for the agent under test, testers and reviewers. **Pendra will process one model call at a time across all runs.**
+[Ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) brings the batch runner into this research project. Select cases by level, family, previous issues or individual ID. Choose testing and review configurations independently. Set separate repetition counts for the agent under test, testers and reviewers. Batch work will share the two Pendra slots with interactive runs.
 
-For example, once TP5 is available, compare TP4 and TP5 on saved C4 and C5 replies for five rounds, with RP1 reviewing each completed round. Preview the workload, tokens and serial duration before starting. The [results view](ROADMAP.md#read-the-report) will compare verification issues, consistency, review findings, time and cost. Open a cell to inspect the underlying trials.
+For example, once TP5 is available, compare TP4 and TP5 on saved C4 and C5 replies for five rounds, with RP1 reviewing each completed round. Preview the workload, tokens and expected duration at the configured concurrency before starting. The [results view](ROADMAP.md#read-the-report) will compare verification issues, consistency, review findings, time and cost. Open a cell to inspect the underlying trials.
 
 Save, clone, pause or resume a batch, compare it with an earlier run, or [test different reviewers](https://github.com/leonard01/agentic-testing-research/issues/43) on its frozen results without repeating subject or tester calls. Replaying a saved report offline requires no model calls.
 

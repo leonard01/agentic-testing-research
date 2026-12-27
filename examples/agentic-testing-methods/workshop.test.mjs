@@ -118,6 +118,30 @@ test('objective checks keep raw findings, independent totals and abstentions, va
   }
 });
 
+test('parallel TP2 and TP3 keep one parent, blind inputs and stable output order', async () => {
+  for (const fixture of [example('fallback', 1), savedReplies.find(f => f.requirements.length > 0)]) {
+    let parent = 0;
+    const both = Promise.withResolvers();
+    const invoke = async (role, input) => {
+      if (role === 'tester') parent++;
+      if (role === 'reviewer') await both.promise;
+      if (role === 'independent') {
+        assert.equal(input.initialAssessment, undefined);
+        both.resolve();
+      }
+      return { id: randomUUID(), role, input, answer: answerFor(input), usable: true,
+        dispatched: 1, elapsedMs: 20, usage: { total: 50 }, stop: 'final-response' };
+    };
+    invoke.concurrent = true;
+    const results = await compareProfiles(fixture, invoke);
+    assert.equal(parent, 1);
+    assert.equal(results[2].stages[1].role, 'reviewer');
+    assert.equal(results[3].stages[1].role, 'independent');
+    assert.equal(results[3].stages[0].id, results[1].stages[0].id);
+    assert.equal(results[3].stages[0].dispatched, 0);
+  }
+});
+
 test('shared PF1 parent, blind PF3 and one scoped reconciliation work in both domains', async () => {
   for (const fixture of [example('fallback', 1), savedReplies.find(f => f.requirements.length > 0)]) {
     const target = fixture.requirements.at(-1).field;

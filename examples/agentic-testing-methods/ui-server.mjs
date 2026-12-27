@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { createServer } from 'node:http';
 import { complexityGroups } from './case-complexity.mjs';
 import { resolve } from 'node:path';
+import { loadLiveAdapter } from './pendra-pool.mjs';
 import { pathToFileURL } from 'node:url';
 import { collect, rescore } from './demo.mjs';
 import { renderReport } from './viewer.mjs';
@@ -87,6 +88,19 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
   const nonce = randomBytes(24).toString('hex');
   const accepted = new Set();
   let active = null;
+  const liveProfiles = new Map();
+  function startProfile(id, mode) {
+    active = { id, mode };
+    liveProfiles.set(id, active);
+  }
+  function finishProfile(id) {
+    liveProfiles.delete(id);
+    active = liveProfiles.values().next().value ?? null;
+  }
+  function profileBusy(live) {
+    return active && !(live && classificationAdapter?.managedPendra && classificationAdapter.capacity === 2
+      && liveProfiles.size === 1 && active.mode === 'live');
+  }
   let latest = null;
   let stopping = false;
   function caseDecision(caseId, archive = requestResultArchive(), observed, issueRecords = issueStore.records()) {
@@ -463,11 +477,11 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         return;
       }
       const file = new URL(`${body.id}.json`, runDirectory);
-      if (stopping || active || accepted.has(body.id) || existsSync(file)) {
+      if (stopping || profileBusy(live) || liveProfiles.has(body.id) || accepted.has(body.id) || existsSync(file)) {
         json(response, 409, { error: stopping ? 'The UI is restarting' : active ? 'A run is already active' : 'This run request was already used' });
         return;
       }
-      active = { id: body.id, mode: body.mode ?? 'offline' };
+      startProfile(body.id, body.mode ?? 'offline');
       if (live) accepted.add(body.id);
       try {
         let result;
@@ -540,7 +554,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         if (error.code === 'EEXIST') json(response, 409, { error: 'This run request was already used' });
         else json(response, 500, { error: 'Could not save the comparison' });
       } finally {
-        active = null;
+        finishProfile(body.id);
       }
       return;
     }
@@ -609,12 +623,12 @@ if (import.meta.main) {
     const { url, reused } = await launchUi({
       port, restart: flags.includes('--restart'), instanceDirectory: new URL('../', runDirectory),
       async create(instanceToken) {
-        const adapter = paths[0] ? (await import(pathToFileURL(resolve(paths[0].slice(10))).href)).default : undefined;
+        const adapter = paths[0] ? await loadLiveAdapter(paths[0].slice(10)) : undefined;
         const localClassificationPath = new URL('../../classification-adapter.local.mjs', import.meta.url);
         const classificationPath = classificationPaths[0]
           ? pathToFileURL(resolve(classificationPaths[0].slice('--classification-adapter='.length)))
           : existsSync(localClassificationPath) ? localClassificationPath : null;
-        const classificationAdapter = classificationPath ? (await import(classificationPath.href)).default : undefined;
+        const classificationAdapter = classificationPath ? await loadLiveAdapter(classificationPath) : undefined;
         if (paths.length && typeof adapter?.complete !== 'function') {
           throw new UiLaunchError('The local adapter must export a default object with a complete method');
         }

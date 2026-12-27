@@ -80,9 +80,9 @@ RP1 is one role with two calls. Keep the first judgment and original TP verdict 
 
 | Condition | Action |
 | --- | --- |
-| Pendra is busy | Wait. Allow one outstanding call across interactive runs, batches and retries. Keep independent contexts isolated. |
+| Pendra is busy | Wait. Share [two slots](pendra-concurrency.md) across interactive runs, batches and retries. Queue a third call until a slot is free. Keep independent contexts isolated. |
 | Pause, cancellation or exhausted budget | Stop new dispatches. Save completed work and account for any in-flight call. Report remaining work against the original plan. |
-| Timeout or uncertain side effect | Record the attempt. Reconcile its status before retrying or releasing the shared slot. Resume only unfinished work. |
+| Timeout or uncertain side effect | Record the attempt. Reconcile its status before retrying or releasing its slot. Resume only unfinished work. |
 | RP1 analysis fails after the blind call | Retain the blind result. An authorised retry can reuse it for the analysis call. Keep both attempts. |
 | Missing or disputed reference | Route the obligation to human adjudication. Continue reporting verified obligations separately. Agreement alone cannot settle the dispute. |
 | Blind role saw hidden material | Flag the affected assessment. Preserve it for audit and exclude it from blind comparisons. Use a fresh isolated context for an authorised rerun. |

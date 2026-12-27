@@ -182,7 +182,7 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
   try {
     execution = await adapter.run({ side: 'run', input }, {
       id, experiment: role === 'subject' ? 'at-005-subject' : 'at-005-tester',
-      retries: 0, maxCompletions: 1, outputLimit, tokenLimit, timeoutMs, signal: AbortSignal.timeout(timeoutMs),
+      retries: 0, maxCompletions: 1, outputLimit, tokenLimit, timeoutMs, ...(adapter.managedPendra ? { role } : { signal: AbortSignal.timeout(timeoutMs) }),
     });
   } catch {
     return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'adapter-error',
@@ -192,6 +192,11 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
     return { ...stage, elapsedMs: Math.round(performance.now() - started), stop: 'invalid-adapter-result',
       error: 'The live adapter returned an invalid result.' };
   }
+  if (adapter.managedPendra) {
+    stage.queueMs = execution.queueMs;
+    stage.attemptId = execution.attemptId;
+    if (execution.outcomeUnknown) stage.outcomeUnknown = true;
+  }
   const entry = execution.entries[0];
   const usage = usageBreakdown(entry?.usage);
   const counts = Object.fromEntries(['input', 'output', 'total'].map((key) =>
@@ -199,7 +204,7 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
   const error = execution.error ?? (execution.dispatched === 1 && entry?.stop === 'final-response'
     ? stopForUsage(counts, tokenLimit) : null);
   const answer = entry?.answer;
-  return { ...stage, elapsedMs: Math.round(performance.now() - started), dispatched: execution.dispatched,
+  return { ...stage, elapsedMs: Math.max(0, Math.round(performance.now() - started) - (stage.queueMs ?? 0)), dispatched: execution.dispatched,
     answer: answer ?? null, outputText: entry?.outputText ?? null,
     ...(entry?.stop === 'provider-error' ? { transportStop: entry.stop } : {}),
     ...(Number.isInteger(entry?.httpStatus) ? { httpStatus: entry.httpStatus } : {}),

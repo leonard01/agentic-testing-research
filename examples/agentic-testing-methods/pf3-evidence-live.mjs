@@ -1,3 +1,4 @@
+import { loadLiveAdapter } from './pendra-pool.mjs';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ if (import.meta.main) {
     'Usage: node pf3-evidence-live.mjs <baseline|retest|controls|audit|audit-resume|recover> <local adapter> <private output directory> --confirm-live [source run directories]');
   const output = pathToFileURL(resolve(privateDirectory) + '/');
   assert(!existsSync(output), 'Use a new output directory for this experiment.');
-  const adapter = (await import(pathToFileURL(resolve(adapterPath)).href)).default;
+  const adapter = await loadLiveAdapter(adapterPath);
   assert(typeof adapter?.run === 'function' && typeof adapter?.preview === 'function');
   const tokenLimit = 20_000;
   const timeoutMs = 90_000;

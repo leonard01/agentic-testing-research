@@ -1,6 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { loadLiveAdapter } from './pendra-pool.mjs';
 import { recordedComparisons, runPairedTrial } from './tp4-paired.mjs';
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -21,7 +20,7 @@ async function main(args) {
     const [live, module, name, argument] = options;
     if (options.length === 4 && live === '--live' && module.startsWith('--adapter=') && module.slice(10)
         && ['TP4a', 'TP4b'].includes(name)) {
-      const adapter = (await import(pathToFileURL(resolve(module.slice(10))).href)).default;
+      const adapter = await loadLiveAdapter(module.slice(10));
       const dir = new URL('../../.agentic-testing-local/tp4/', import.meta.url);
       mkdirSync(dir, { recursive: true });
       const id = randomUUID();
@@ -40,7 +39,7 @@ async function main(args) {
         || !pilotCases.includes(name)) {
       throw new Error('Use --json for replay, or --live --adapter=<trusted module path> ws-premium [--extended-timeout] for the eligible pair, or --live --adapter=<trusted module path> TP4a|TP4b <reply-id> for a paired trial.');
     }
-    const adapter = (await import(pathToFileURL(resolve(module.slice(10))).href)).default;
+    const adapter = await loadLiveAdapter(module.slice(10));
     const dir = new URL('../../.agentic-testing-local/tp4/', import.meta.url);
     mkdirSync(dir, { recursive: true });
     const id = randomUUID();
