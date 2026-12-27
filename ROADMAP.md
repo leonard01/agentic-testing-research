@@ -113,6 +113,8 @@ Use the existing captures and the configuration fields already available. Expand
 
 ## Research plan across the test lifecycle
 
+Follow the [nine-stage walkthrough](docs/test-lifecycle.md) for a worked example or the [agent execution guide](docs/test-lifecycle-agent.md) for inputs, responsibilities and handoffs. A scenario describes a situation. An executable test specifies how to exercise it and what evidence to check. The guides use **Test Complexity (TC)** for the existing [case complexity groups](docs/case-complexity.md). The current UI and historical results retain their C labels.
+
 The main research compares **Testing Profiles (TP)** and **Review Profiles (RP)**. Two smaller studies vary how tests are created and how the reference is established. These are research configurations. The current UI supports a subset.
 
 | Stage | What changes | What stays fixed |
@@ -130,7 +132,7 @@ The owner approves requirements, acceptance criteria and changes to scope. In th
 
 **Make acceptance criteria the primary comparison for tests.** Keep this chain traceable in both directions.
 
-> Approved requirement → acceptance criteria → cases → executable checks → recorded evidence
+> Approved requirement → acceptance criteria → scenarios → executable tests and checks → recorded evidence
 
 Version requirements and criteria independently. Record each test’s preconditions, intended scope, actual checks, evidence needs and exclusions. Check the approved criteria against business intent, even if every test implements them faithfully. Track changes in meaning such as “may escalate” becoming “must escalate”. When only requirements exist, propose criteria for approval. For legacy tests with no approved specification, document the inferred behaviour and leave alignment open.
 

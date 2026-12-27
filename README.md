@@ -7,6 +7,8 @@
 >
 > [Record exactly what was verified](ROADMAP.md#verify-the-oracle-first). Where the reference is missing, provisional or disputed, report what the testers did, where they disagreed and what it cost. Reserve accuracy claims and recommendations for the verified scope.
 
+**Follow a test from scenario to decision.** The [human walkthrough](docs/test-lifecycle.md) follows a customer request through TP1 and RP1 with a human-verified reference. The [agent execution guide](docs/test-lifecycle-agent.md) covers the same nine stages, including what each role sees, what to save and how to resume.
+
 **Taking part in the independent Workshop review?** [Start with the handover](docs/workshop-review.md) and assess the unlabelled replies before reading the findings.
 
 **Default for all research runs** — Use the fewest new model calls needed to establish the claim. Start with saved evidence and offline checks. For [candidate discovery](docs/case-complexity.md#screening-candidates), test each prepared reply once with the relevant profile alone. Move on after a clean result. Add a repeat, another profile or an independent review only when it answers a specific open question. A full verification baseline has a separate purpose.
