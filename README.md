@@ -112,18 +112,22 @@ If TP4a fails and TP4b qualifies, the case can be **C5 · configuration-dependen
 
 Track [unique verification contribution](docs/case-complexity.md#unique-verification-contribution) to see which cases only one configuration handles successfully. Report time, cost and regressions alongside it.
 
-## Planned work in this research project
+<a id="planned-work-in-this-research-project"></a>
 
-Our next step is to complete the [independent Workshop review](docs/workshop-review.md), resolve disputed interpretations and revisit any results affected by corrections.
+## Current research and planned work
+
+**The Workshop TP4 pilot is complete. Two research streams are now running in parallel.** We’re developing [Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14), the third agent under test, and investigating [new Review Profiles](https://github.com/leonard01/agentic-testing-research/issues/43) using saved Classification and Workshop results. The review study can begin before the simulator produces its first trace.
+
+The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comparing no agentic review (RP0) with the current reviewer (RP1). The first new design, **RP2c**, gives one reviewer responsibility for checking verdicts and another for finding gaps in test coverage. We’ll later test whether the same approach catches mistakes hidden in an order’s execution history.
 
 | Planned capability | Research question |
 | --- | --- |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | If we change the reference twice on a small, fixed set of results, which conclusions survive? Deeper oracle design belongs to a separate project. |
-| [Testing profile configurations](https://github.com/leonard01/agentic-testing-research/issues/36) | Does an independent solver who cannot see the reply (TP4a) catch shared mistakes more often than a third tester (TP4b)? A later candidate (TP4c) asks whether the checks themselves cover the requirements. [Keep each configuration visible](docs/case-complexity.md#comparing-configurations) when results differ. |
-| [Review accuracy](https://github.com/leonard01/agentic-testing-research/issues/18) and [fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) | Can a reviewer detect a missed obligation even when all testers agree? Compare its findings with independently assessed histories and measure the extra cost. |
+| [Workshop TP4 evidence](https://github.com/leonard01/agentic-testing-research/issues/36) | Where did the completed TP4a and TP4b pilot find different results? Keep [independent reference review](docs/workshop-review.md) and unresolved comparisons visible when interpreting the findings. |
+| [Review Profiles](https://github.com/leonard01/agentic-testing-research/issues/43) and [fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) | Do independent reviewers (RP2a), a reviewer and challenger (RP2b), or specialists (RP2c) catch more verified mistakes than RP1? Consider RP3 adjudication if disagreements persist. |
 | [Test creation and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) | Can a separate agent infer the acceptance criteria and wider requirements from the tests alone? Compare with the originals to expose omissions, misinterpretations and scope creep. Keep exploratory edge cases separate from approved failure criteria. |
 | [Inspectable tests](https://github.com/leonard01/agentic-testing-research/issues/33) and [human oversight](https://github.com/leonard01/agentic-testing-research/issues/34) | Can people trace a check to the requirement and evidence, resolve a dispute and see how a correction changes the findings? |
-| [Simulated Inventory Operations · third agent](https://github.com/leonard01/agentic-testing-research/issues/14) | Can a tester catch an unauthorised charge that was later refunded, even when the final balance and cancellation message are correct? The [planned simulator](planning/AT-009-Action-Taking-Agent-Experiment.md) combines multi-turn orders across warehouses, competing stock changes, expiring permissions, payments and recovery from partial failures. |
+| [Simulated Inventory Operations · third agent](https://github.com/leonard01/agentic-testing-research/issues/14) | Can a tester catch an unauthorised charge that was later refunded, even when the final balance and cancellation message are correct? The [simulator under development](planning/AT-009-Action-Taking-Agent-Experiment.md) combines multi-turn orders across warehouses, competing stock changes, expiring permissions, payments and recovery from partial failures. |
 
 ## Planned for the follow-on project
 
