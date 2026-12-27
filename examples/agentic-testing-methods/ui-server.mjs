@@ -703,12 +703,12 @@ if (import.meta.main) {
     const { url, reused } = await launchUi({
       port, restart: flags.includes('--restart'), instanceDirectory: new URL('../', runDirectory),
       async create(instanceToken) {
-        const adapter = paths[0] ? await loadLiveAdapter(paths[0].slice(10)) : undefined;
+        const adapter = paths[0] ? await loadLiveAdapter(paths[0].slice(10), { interactive: true }) : undefined;
         const localClassificationPath = new URL('../../classification-adapter.local.mjs', import.meta.url);
         const classificationPath = classificationPaths[0]
           ? pathToFileURL(resolve(classificationPaths[0].slice('--classification-adapter='.length)))
           : existsSync(localClassificationPath) ? localClassificationPath : null;
-        const classificationAdapter = classificationPath ? await loadLiveAdapter(classificationPath) : undefined;
+        const classificationAdapter = classificationPath ? await loadLiveAdapter(classificationPath, { interactive: true }) : undefined;
         if (paths.length && typeof adapter?.complete !== 'function') {
           throw new UiLaunchError('The local adapter must export a default object with a complete method');
         }

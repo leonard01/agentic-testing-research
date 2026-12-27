@@ -17,10 +17,12 @@ $env:PENDRA_CONCURRENCY = '2'
 npm run --silent pendra:metrics -- --cohort $env:PENDRA_COHORT
 ```
 
+UI calls take the next available slot ahead of waiting background calls. Calls already running finish normally. Within each queue the oldest request goes first. With no user waiting, research can use both slots. This priority is assigned when the UI server loads the adapter. A model request cannot select its own priority.
+
 The default is two. One makes the process request exclusive access for each call. Other values are rejected. Without a cohort ID, each adapter launch gets its own random UUID. Use `npm run --silent pendra:metrics` to see all cohorts and unresolved work. Reporting makes no model calls.
 
-- **Classification and Workshop.** With TP2 and TP3 both selected, each receives the same initial tester finding where applicable. The TP2 reviewer can run while the TP3 independent tester assesses the original evidence blind. Only disputed checks proceed to reconciliation. The paired TP4 pilot can process two different replies together.
-- **Inventory.** Screen both traces together within a profile. The second trace waits for the first to establish or skip a shared solver. Complete each profile before any promotion. Baseline work uses independent case families in parallel and freezes all results before review.
+- **Classification and Workshop.** With TP2 and TP3 both selected, each receives the same initial tester finding where applicable. The TP2 reviewer can run while the TP3 independent tester assesses the original evidence blind. Only disputed checks proceed to reconciliation. When TP3 runs without TP2, the two blind reads can start together. If the first read is unusable, account for the other in-flight read and stop before reconciliation. When both TP4 configurations run, they share their two initial reads. Their solver and challenger can then overlap and each adjudicator waits for its own evidence. The paired TP4 pilot can process two different replies together.
+- **Inventory.** Screen both traces together within the starting profile. Complete the pair before deciding whether to promote. At the TP4 gate, both eligible configurations can start together. The second trace waits for the first to establish or skip a shared solver. A standalone live TP3 assessment can also overlap its two blind reads. Baseline work uses independent case families in parallel and freezes all results before review.
 - **Interactive work.** Two distinct managed live profile runs can overlap. Duplicate IDs remain blocked. Operations that update shared records, such as retrying a saved review, retain their UI lock. The older order-policy UI retains one active run and can share the pool with other processes.
 - **Dependencies.** Keep turns of a stateful conversation in order. Wait for subject evidence before verification and for a closed result before reviewing it. Freeze RP1’s blind assessment before its analysis. Offline replay, previews and reused findings consume no slots.
 - **Custom scripts.** Import `loadLiveAdapter` from [pendra-pool.mjs](../examples/agentic-testing-methods/pendra-pool.mjs) and pass the returned adapter to the existing runner. Calls run in isolated Node workers because some private adapters temporarily replace global transport settings. Adapters must use serialisable inputs and results, respect cancellation and disable internal retries. Each `run` or `complete` must perform at most one completion. Legacy `compare` must keep its two calls serial within one reservation.
@@ -33,11 +35,14 @@ Use a fixed, independently checked set of matched tasks or comparable preassigne
 
 | Field | Interpretation |
 | --- | --- |
+| `aggregateMs` | Sum of the durations of occupied reservations. Counts each physical call once, including any time overlapping another call. Excludes queueing. |
 | `spanMs` | First enqueue to last completed reservation. Includes gaps between runs. Use a fresh cohort per experiment. |
 | `busyMs`, `overlapMs`, `peak` | Union of occupied intervals, time with two occupied slots, and highest simultaneous occupancy among recorded ended attempts. Includes adapter startup. A client overlap cannot establish GPU scheduling. |
 | `medianSingleCallMs` | Time from adapter invocation through worker exit for single-dispatch attempts. Legacy two-call reservations contribute counts and tokens, without invented individual timings. |
 | `acceptedResponses` | Adapter final responses before semantic checks. Review saved evidence to determine correctness and completed pairs. |
 | `measuredTokens`, `usageRecords`, `missingUsage` | Known token sum, count of valid usage records and missing records. Treat partial sums as lower bounds. A missing breakdown stays null in the row. |
+
+The UI shows combined call time and elapsed time including the queue for measured runs. Saved Inventory discovery pairs use relative time within each collection batch. If a case advances later, elapsed time adds the batch spans and excludes the gap between experiments. Historical calls without intervals have no inferred wall time. Standalone profile comparisons keep their full call costs, including shared reads. Overlap describes this run. Measuring speedup or a change in quality requires a matched control.
 
 The local SQLite ledger stores timing, generated IDs, role, capacity and bounded usage and status fields. It omits prompts, answers, provider identifiers, credentials and private reasoning. Share only reviewed aggregates and sanitised rows. Keep one original observation per dispatch even if several profiles reuse it.
 

@@ -5,6 +5,7 @@ import { audit } from './inventory-audit.mjs';
 import { baselines } from './inventory-fixtures.mjs';
 import { names } from './inventory-baseline.mjs';
 import { replayInventory } from './inventory-archive.mjs';
+import { executionTiming } from './profile-usage.mjs';
 import { percentChange } from './profile-timing.mjs';
 
 const count = (xs, f) => xs.filter(f).length;
@@ -151,7 +152,7 @@ export function inventorySummary({ runs, calls }) {
     covered: count(trials, t => t.outcomes.every(o => !o.cannotComplete)),
     paired: count(coverage, c => c.paired), reviewed: count(coverage, c => c.reviewedBy.length === names.length),
     rp0: { reviewed: 0, unchangedErrors: sum(profiles, p => p.falsePasses + p.falseFails) },
-    usage: { testing: physical(calls.filter(r => !reviewRole(r))), review: physical(calls.filter(reviewRole)),
+    usage: { timing: executionTiming(calls), testing: physical(calls.filter(r => !reviewRole(r))), review: physical(calls.filter(reviewRole)),
       total: physical(calls), standalone: rollup(profiles.map(p => p.standalone)) } };
 }
 

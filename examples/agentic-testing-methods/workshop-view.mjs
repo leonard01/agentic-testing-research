@@ -1,6 +1,6 @@
 import { profileCatalogue, profileCode } from './profile-catalogue.mjs';
 import { testComplexityLabel } from './case-complexity.mjs';
-import { callPlan, executionCosts, executionStages, usageBreakdown, usageText, warningThreshold, profileLabel } from './profile-usage.mjs';
+import { callPlan, executionCosts, executionStages, executionTiming, usageBreakdown, usageText, warningThreshold, profileLabel } from './profile-usage.mjs';
 import { issueHeadline, historyIssues, caseIssueLabels } from './verification-issues-view.mjs';
 import { reviewDetails } from './result-verification-view.mjs';
 
@@ -256,7 +256,7 @@ function renderCosts(run) {
   const usage = executionCosts(run);
   renderTokens(run);
   byId('usage').hidden = mode === 'offline';
-  table('costs', ['Profile', 'Agents', 'Calls', 'Tokens', 'Elapsed', 'Checks matching reference'], results.map(r => {
+  table('costs', ['Profile', 'Agents', 'Calls', 'Tokens', 'Call time', 'Checks matching reference'], results.map(r => {
     const { profile, cost, timing, headline } = r;
     const rows = [{ expected: r.referenceDecision?.status, status: r.baseline.decision.status },
       ...r.checks.map(c => ({ expected: c.reference?.status, status: c.verdict.status }))];
@@ -270,6 +270,9 @@ function renderCosts(run) {
   }));
   set('ledger-title', mode === 'captured' ? 'Original trial costs · replay adds no calls' : 'Execution summary');
   const metrics = [['Total calls', count(usage.total.calls)], ['Total tokens', count(usage.total.tokens)]];
+  const timing = executionTiming(executionStages(run));
+  if (timing) metrics.push(['Combined call time', count(timing.aggregateMs) + ' ms'],
+    ['Elapsed incl. queue', count(timing.wallMs) + ' ms']);
   if (results.length > 1) metrics.push(['Standalone tests combined', count(usage.standalone.tokens)],
     ['Test tokens after sharing', count(usage.testing.tokens)],
     ['Test tokens saved', count(usage.savedTokens) + (usage.savedPercent == null ? '' : ' (' + usage.savedPercent + '%)')]);

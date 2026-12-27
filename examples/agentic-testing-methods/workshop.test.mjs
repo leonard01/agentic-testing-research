@@ -7,7 +7,7 @@ import { workshopCases, workshopFixture } from './workshop-cases.mjs';
 import { solveWorkshop, workshopRequest, workshopAssessment } from './workshop-scheduling.mjs';
 import recordings from './workshop-pilot.json' with { type: 'json' };
 import { runWorkshop, workshopControls, workshopComplexity, replayWorkshops } from './workshop-run.mjs';
-import { compareProfiles } from './paired-profiles.mjs';
+import { compareProfiles, testingProfiles } from './paired-profiles.mjs';
 import { makeTestingRequest, evaluateSavedReply, fieldText } from './testing-profile.mjs';
 import { savedReplies } from './testing-profile-fixtures.mjs';
 import { compatiblePF3, pf3Id } from './pf3.mjs';
@@ -248,4 +248,44 @@ test('local UI accepts only consented, in-catalog comparisons, persists results 
   assert.deepEqual(await (await fetch(origin + '/runs/' + id + '.json')).json(), run);
   const menu = await (await fetch(origin + '/api/workshops')).json();
   assert.ok(menu.history.some(r => r.id === id));
+});
+
+test('two-slot TP3 starts blind reads together and accounts for both on an unusable first read', async () => {
+  const fixture = example('fallback',1);
+  for (const usable of [true,false]) {
+    const started = [];
+    const invoke = async (role,input) => {
+      started.push(role);
+      return {id:randomUUID(),role,input,usable:usable || role!=='tester',answer:answerFor(input),
+        dispatched:1,elapsedMs:10,usage:{total:15},stop:'final-response'};
+    };
+    invoke.concurrent = true;
+    const pending = compareProfiles(fixture,invoke,[pf3Id]);
+    assert.deepEqual(started,['tester','independent']);
+    const [r] = await pending;
+    assert.equal(r.stages.length,2);
+    assert.equal(r.cost.standalone.tokens,30);
+    assert.equal(Boolean(r.headline.cannotComplete),!usable);
+  }
+});
+
+test('TP4 arms share two reads, then start the solver and challenger independently', async () => {
+  const fixture = example('fallback',1);
+  const seen = [];
+  const invoke = async (role,input) => {
+    seen.push(role);
+    const usable = ['tester','independent'].includes(role);
+    if (!usable) {
+      await new Promise(resolve=>setImmediate(resolve));
+      assert.ok(seen.includes('solver') && seen.includes('challenger'));
+    }
+    return {id:randomUUID(),role,input,usable,answer:usable ? answerFor(input) : null,
+      dispatched:1,elapsedMs:10,usage:{total:15},stop:usable?'final-response':'invalid-json'};
+  };
+  invoke.concurrent = true;
+  const rows = await compareProfiles(fixture,invoke,testingProfiles.slice(4).map(p=>p.id));
+  assert.deepEqual(seen.slice(0,2),['tester','independent']);
+  assert.deepEqual(seen.slice(2).sort(),['challenger','solver']);
+  assert.deepEqual(rows.map(r=>r.profile.configuration),['TP4a','TP4b']);
+  assert.deepEqual(rows[1].stages.map(s=>s.dispatched),[0,0,1]);
 });

@@ -75,6 +75,25 @@ export function executionStages(run) {
   return [...subject, ...tests, ...reviews];
 }
 
+// Pass unique physical calls. Each saved capture batch has a separate clock
+// so promoting a case tomorrow does not add a day of wait time.
+export function executionTiming(stages) {
+  const batches = new Map();
+  let aggregateMs = 0, queueMs = 0;
+  if (!stages?.length) return null;
+  for (const stage of stages) {
+    const { batch, queued, started, ended } = stage.interval ?? {};
+    if (![queued, started, ended].every(valid) || queued > started || started > ended
+        || ended - started !== stage.elapsedMs) return null;
+    const b = batches.get(batch) ?? { first: queued, last: ended };
+    batches.set(batch, { first: Math.min(b.first, queued), last: Math.max(b.last, ended) });
+    aggregateMs += ended - started;
+    queueMs += started - queued;
+  }
+  const wallMs = [...batches.values()].reduce((sum, b) => sum + b.last - b.first, 0);
+  return { aggregateMs, wallMs, queueMs, batches: batches.size };
+}
+
 export function executionCosts(run) {
   const recorded = run.mode === 'captured';
   const { subject, tests, reviews, all } = stagesForRun(run);

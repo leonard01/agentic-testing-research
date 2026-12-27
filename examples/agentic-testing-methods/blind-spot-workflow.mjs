@@ -194,6 +194,7 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
   }
   if (adapter.managedPendra) {
     stage.queueMs = execution.queueMs;
+    if (execution.interval) stage.interval = execution.interval;
     stage.attemptId = execution.attemptId;
     if (execution.outcomeUnknown) stage.outcomeUnknown = true;
   }
@@ -204,7 +205,8 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
   const error = execution.error ?? (execution.dispatched === 1 && entry?.stop === 'final-response'
     ? stopForUsage(counts, tokenLimit) : null);
   const answer = entry?.answer;
-  return { ...stage, elapsedMs: Math.max(0, Math.round(performance.now() - started) - (stage.queueMs ?? 0)), dispatched: execution.dispatched,
+  return { ...stage, elapsedMs: stage.interval ? stage.interval.ended - stage.interval.started
+    : Math.max(0, Math.round(performance.now() - started) - (stage.queueMs ?? 0)), dispatched: execution.dispatched,
     answer: answer ?? null, outputText: entry?.outputText ?? null,
     ...(entry?.stop === 'provider-error' ? { transportStop: entry.stop } : {}),
     ...(Number.isInteger(entry?.httpStatus) ? { httpStatus: entry.httpStatus } : {}),

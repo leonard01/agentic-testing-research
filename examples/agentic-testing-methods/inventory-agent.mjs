@@ -117,7 +117,7 @@ export async function liveSubject(s, adapter, checkpoint = () => {}) {
   return runSubject(s, async input => {
     const stage = await completion(adapter, { id: crypto.randomUUID(), role: 'subject', input, timeoutMs: 300000 });
     const { answer, stop, usage, elapsedMs, dispatched, settings, id } = stage;
-    await checkpoint({ id, answer, input, stop, usage, elapsedMs, dispatched, settings });
+    await checkpoint({ id, answer, input, stop, usage, elapsedMs, dispatched, settings, interval: stage.interval });
     if (!stage.usable) throw new Error('Subject stopped: ' + stop);
     return answer;
   });

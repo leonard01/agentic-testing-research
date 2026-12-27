@@ -26,8 +26,8 @@ export async function liveInventory(plan, adapter, reviewAdapter, checkpoint = (
   const { fixture, scenario, index, review } = plan;
   const calls = [];
   const save = stage => {
-    const { id, role, input, answer, settings, usage, dispatched, stop, elapsedMs } = stage;
-    calls.push({ id, role: role ?? 'subject', input, answer, settings, usage, dispatched, stop, elapsedMs });
+    const { id, role, input, answer, settings, usage, dispatched, stop, elapsedMs, interval } = stage;
+    calls.push({ id, role: role ?? 'subject', input, answer, settings, usage, dispatched, stop, elapsedMs, interval });
     checkpoint(calls);
   };
   if (scenario) {
@@ -42,6 +42,7 @@ export async function liveInventory(plan, adapter, reviewAdapter, checkpoint = (
     save(stage);
     return stage;
   };
+  invoke.concurrent = adapter?.managedPendra && adapter.capacity === 2;
   const [result] = await compareProfiles(fixture, invoke, [testingProfiles[index].id]);
   const record = { id: randomUUID(), mode: 'live', replyId: fixture.id, caseId: fixture.caseId,
     request: { input: fixture.input, agent: inventoryAgent, fixtureVersion: inventoryVersion, requirements: fixture.requirements },

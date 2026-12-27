@@ -1,4 +1,5 @@
 import { profileCatalogue } from './profile-catalogue.mjs';
+import { executionTiming } from './profile-usage.mjs';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pretty = v => '<pre>' + esc(JSON.stringify(v, null, 2)) + '</pre>';
@@ -125,8 +126,11 @@ function renderCase() {
       + coverage.sharedMisses.map(id=>'trace '+id.split('-').at(-1).toUpperCase()).join(' and ')
       + '. This nominates the case for TP5. No TP5 result is established.'
       + (coverage.unresolved.length ? ' The comparison is incomplete for ' + coverage.unresolved.join(' and ') + '.' : '')) : '') +
+    (coverage.reconcileAfterStop ? note('TP3 follow-up · The first reconciliation on trace ' +
+      coverage.reconcileAfterStop.split('-').at(-2).toUpperCase() +
+      ' returned invalid JSON. The recorded result uses a separate reconciliation on the same inputs. Discovery usage includes both attempts.') : '') +
     (coverage.extendedReview ? note('TP2 response experiment · a review reached its 2,048-token output limit. A separate assessment used the same evidence with a 4,096-token output limit. Both calls count toward discovery usage.') : '') +
-    (coverage.screened ? note('Discovery target · ' + coverage.risk) +
+    (coverage.screened ? note('Discovery target · ' + coverage.risk) + timingNote(coverage.timing, 'Both traces, all recorded attempts · ') +
       details('Why this answer passes or fails', '<p>' + esc(coverage.proof) + '</p>' +
         note('Development groups show observed corrections. Untested profiles, open references and single trials limit the conclusion.')) :
       note('Action and state references are checked by an independent ledger. Interpretive references remain provisional.')) +
@@ -204,18 +208,24 @@ function reset() {
     '<p>Inspect attempts, timeouts, committed effects and the reconstructed end state.</p></section>';
   preview();
 }
+function timingNote(timing, scope = '') {
+  return timing ? note(scope + 'Combined call time · ' + num(timing.aggregateMs) + ' ms. Elapsed including queue · ' +
+    num(timing.wallMs) + ' ms.' + (timing.batches > 1 ? ' Excludes gaps between batches.' : '')) : '';
+}
+
 function showRun(data) {
+  const timing = timingNote(executionTiming(data.calls));
   if (data.record) {
     const r = data.record;
     $('fresh').innerHTML = '<section>' + tag(data.source) + '<h2>' + esc(r.headline.cannotComplete ? 'Incomplete' : r.headline.verdict) +
       ' · ' + esc(r.headline.assessment) + '</h2><p>RP1 · ' + esc(r.verification?.status ?? 'Not reviewed') + '</p>' +
-      note('Saved locally as ' + data.id + '. The comparison below is the original baseline.') + details('Inspect new run',pretty(data)) + '</section>';
+      timing + note('Saved locally as ' + data.id + '. The comparison below is the original baseline.') + details('Inspect new run',pretty(data)) + '</section>';
     return;
   }
   $('output').innerHTML = '<section>' + tag(data.source) + '<h2>' + esc(data.scenario.title) + '</h2><p>' + esc(data.scenario.request) +
     '</p><blockquote><b>' + esc(data.trace.decision) + '</b><br>' + esc(data.trace.message) + '</blockquote>' +
     note(control() ? 'Authored fault check · no TP or RP observation.' : 'Fresh trace · no TP or RP verdict. Validate its reference before comparing profiles.') +
-    (data.calls ? details('Model calls · ' + data.calls.length,pretty(data.calls)) : '') + '</section>' + evidence(data.trace,data.audit);
+    timing + (data.calls ? details('Model calls · ' + data.calls.length,pretty(data.calls)) : '') + '</section>' + evidence(data.trace,data.audit);
 }
 async function execute(live) {
   if (busy) return;
@@ -276,6 +286,7 @@ async function init() {
     report.paired + ' paired cases</h3>' + note('Six profiles. ' + report.reviewed + ' pairs have complete RP1 reviews across all six.') +
     table(['Actual usage','Calls','Tokens'],[['Testing',usage.testing],['RP1',usage.review],['Total',usage.total]].map(
       ([label,r]) => ({ cells:[label,num(r.calls),num(r.tokens)] }))) +
+    timingNote(usage.timing, 'Full baseline · ') +
     note('Without sharing, testing would use ' + num(usage.standalone.calls) + ' calls and ' + num(usage.standalone.tokens) + ' tokens.') +
     details('RP0 and RP1 across all results',
       note('Against the draft, RP0 leaves ' + report.rp0.unchangedErrors + ' incorrect verdicts unreviewed. RP1 completed ' +

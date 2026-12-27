@@ -15,6 +15,13 @@ export const reviewArchive = new URL('./inventory-reviews.json', import.meta.url
 const schema = 'inventory-baseline@1';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 
+// Publish relative offsets only. A later promotion gets its own time origin.
+export function batchIntervals() {
+  const batch = randomUUID(), origin = Date.now();
+  return ({interval}) => interval ? {interval:{batch, queued:interval.queued-origin,
+    started:interval.started-origin, ended:interval.ended-origin}} : {};
+}
+
 export function validateInventoryCall(row, role, input, revision, outputLimit = profileOutputLimit) {
   assert.equal(row.role, role);
   assert.equal(row.revision, revision);
@@ -22,6 +29,11 @@ export function validateInventoryCall(row, role, input, revision, outputLimit = 
   assert.equal(row.formatRevision, formattedRoles.has(role) ? formatRevision : undefined);
   const { usage, settings } = row;
   assert.ok(integer(row.elapsedMs) && [0, 1, null].includes(row.dispatched));
+  if (row.interval) {
+    const { batch, queued, started, ended } = row.interval;
+    assert.ok(typeof batch === 'string' && /^[a-f0-9-]{36}$/.test(batch) &&
+      [queued,started,ended].every(integer) && queued <= started && ended-started === row.elapsedMs);
+  }
   assert.equal(row.usable, row.stop === 'final-response' && row.dispatched === 1 && row.answer !== null);
   if (row.usable) assert.ok(usage && settings?.model && settings.retries === 0
     && settings.perCallLimit === perCallLimit && settings.outputLimit === outputLimit);
@@ -99,13 +111,14 @@ export async function replayInventory(archive, { reviews = true } = {}) {
 // This is the only live path for baseline collection. Exclusive markers
 // prevent a restart from paying for an uncertain dispatch a second time.
 export async function captureInventory(adapter, dir) {
+  const captureInterval = batchIntervals();
   mkdirSync(dir, { recursive: true });
   const result = await inventorySession(async ({ fixture, key, role, request }) => {
     const path = new URL(key + '.json', dir);
     if (existsSync(path)) return read(path);
     writeFileSync(new URL(key + '.started', dir), new Date().toISOString(), { flag: 'wx' });
     const stage = await completion(adapter, { id: randomUUID(), role, input: request, timeoutMs: 300000 });
-    const saved = { key, ...captureCall(stage), settings: stage.settings ?? null, revision: fixture.revision };
+    const saved = { key, ...captureCall(stage), ...captureInterval(stage), settings: stage.settings ?? null, revision: fixture.revision };
     writeFileSync(path, JSON.stringify(saved, null, 2) + '\n', { flag: 'wx' });
     if (!stage.usable) throw new Error('Provider stopped at ' + key + ' · ' + stage.stop);
     return saved;

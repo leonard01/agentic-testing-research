@@ -1,6 +1,6 @@
 import { profileId, makeTestingRequest, evaluateSavedReply, evaluatorV3, evaluatorV4 } from './testing-profile.mjs';
 import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tester-reviewer.mjs';
-import { pf3Profile, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
+import { pf3Profile, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming } from './profile-timing.mjs';
 import { compactAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
@@ -33,13 +33,27 @@ export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProf
   return profiles;
 }
 
+// Finish recording all in-flight calls even when a sibling fails.
+async function together(tasks) {
+  const results = await Promise.allSettled(tasks.map(task => task()));
+  const failure = results.find(r => r.status === 'rejected');
+  if (failure) throw failure.reason;
+  return results.map(r => r.value);
+}
+
 // One reply and one initial assessment. Neither downstream path receives the other's work.
 export async function compareProfiles(fixture, invoke, profileIds) {
   const profiles = selectedProfiles(profileIds);
   const includes = i => profiles.includes(testingProfiles[i]);
   const evaluator = fixture.assessment?.evaluator ?? evaluatorV3;
   const blindEvaluator = fixture.assessment?.evaluator ?? evaluatorV4;
-  const first = profiles.some(p => p.calls) ? await invoke('tester', makeTestingRequest(fixture)) : null;
+  const test = () => invoke('tester', makeTestingRequest(fixture));
+  // A live TP3 run can start both blind reads together. Discovery instead
+  // overlaps matched traces and commissions only the calls needed at its gate.
+  const dualRead = invoke.concurrent && includes(3) && !includes(2);
+  const [first, earlyBlind] = dualRead
+    ? await together([test, () => invoke('independent', makeIndependentRequest(fixture))])
+    : [profiles.some(p => p.calls) ? await test() : null];
   const initial = evaluateSavedReply(fixture, first?.usable ? first.answer : null, {}, evaluator);
   // The first selected AI profile owns the actual dispatch even when PF1 isn't displayed.
   let used = false;
@@ -83,34 +97,45 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   }
   let parallelBlind;
   if (includes(2)) {
-    if (parallel) [, parallelBlind] = await Promise.all([review(), runPF3(fixture, parent(), invoke)]);
+    if (parallel) [, parallelBlind] = await together([review, () => runPF3(fixture, parent(), invoke)]);
     else await review();
     add(2, reviewStages, assessTesterReview(fixture, first, reviewStages[1], evaluator).checks);
   }
   let independent;
   if (includes(3)) {
-    const blind = parallelBlind ?? await runPF3(fixture, parent(), invoke);
+    const blind = parallelBlind ?? await runPF3(fixture, parent(), (role, input) =>
+      role === 'independent' && earlyBlind ? earlyBlind : invoke(role, input));
+    // An unusable first read still incurs the concurrent blind read's cost.
+    if (earlyBlind && blind.length === 1) blind.push(earlyBlind);
     independent = blind[1];
     add(3, blind, assessPF3(fixture, blind, blindEvaluator).checks);
   }
-  for (const [profile, execute] of [[tp4Profile, runTP4], [tp4bProfile, runTP4b]]) {
-    if (!profiles.includes(profile)) continue;
+  const arms = [[tp4Profile, runTP4], [tp4bProfile, runTP4b]].filter(([p]) => profiles.includes(p));
+  let sharedBlind = independent && Promise.resolve(independent);
+  async function runArm([profile, execute]) {
     const result = await execute(fixture, async (role, input) => {
       if (role === 'tester') {
         if (!matchesAssessment(first, input)) throw new Error('Mismatched shared tester.');
         return parent();
       }
       if (role === 'independent') {
-        if (!independent) {
-          independent = await invoke(role, input);
-          return independent;
+        if (!sharedBlind) {
+          sharedBlind = Promise.resolve(invoke(role, input));
+          return sharedBlind;
         }
+        const independent = await sharedBlind;
         if (!matchesAssessment(independent, input)) throw new Error('Mismatched shared blind assessment.');
         return { ...independent, reused: true, dispatched: 0 };
       }
       return invoke(role, input, profile.configuration);
     }, compactAdjudication);
-    append({ ...result, baseline, referenceDecision, differences: result.errors }, profile.level);
+    return { ...result, baseline, referenceDecision, differences: result.errors };
+  }
+  if (invoke.concurrent && arms.length === 2) {
+    const paired = await together(arms.map(arm => () => runArm(arm)));
+    for (const row of paired) append(row, row.profile.level);
+  } else {
+    for (const arm of arms) append(await runArm(arm), arm[0].level);
   }
   return results;
 }

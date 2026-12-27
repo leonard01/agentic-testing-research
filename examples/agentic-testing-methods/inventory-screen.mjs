@@ -1,3 +1,4 @@
+import { executionTiming } from './profile-usage.mjs';
 import { testComplexityLabel } from './case-complexity.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { captureCall } from './tp4-pilot.mjs';
 import { resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { inventoryAgent, inventoryVersion } from './inventory.mjs';
 import { challenges, challengeAssessment } from './inventory-discovery.mjs';
-import { callKey, formattedRoles, validateInventoryCall } from './inventory-archive.mjs';
+import { callKey, formattedRoles, validateInventoryCall, batchIntervals } from './inventory-archive.mjs';
 import { names } from './inventory-baseline.mjs';
 import { referenceScope } from './inventory-reference.mjs';
 import { describeResult } from './inventory-report.mjs';
@@ -72,6 +73,7 @@ export async function screenPair(plan, fetchCall, parallel = false) {
   assert.ok(c && profiles[0]===c.target && profiles.every(p=>names.includes(p)) &&
     new Set(profiles).size===profiles.length && reviews.every(p=>profiles.includes(p)));
   const calls = new Map();
+  const pending = new Map();
   let invalid;
   async function invoke(f, role, request, arm) {
     try {
@@ -87,12 +89,26 @@ export async function screenPair(plan, fetchCall, parallel = false) {
         await solverReady.promise;
         if (invalid) throw invalid;
       }
-      const prior = calls.get(key);
-      let row = prior ?? await fetchCall({key,fixture:f,role,request});
+      const prior = calls.get(key) ?? pending.get(key);
+      if (!prior) pending.set(key, Promise.resolve(fetchCall({key,fixture:f,role,request})));
+      let row = await (prior ?? pending.get(key));
+      pending.delete(key);
       assert.equal(row.key,key);
-      validateInventoryCall(row,role,input,prior && role==='solver'?prior.revision:f.revision);
+      validateInventoryCall(row,role,input,prior && role==='solver'?c.fixtures[0].revision:f.revision);
       calls.set(key,row);
       if (role === 'solver') solverReady.resolve();
+      // An explicitly commissioned follow-up can complete a malformed
+      // reconciliation. Retain the interruption and never replace a verdict.
+      if (key === plan.reconcileAfterStop) {
+        const stopped = row;
+        assert.ok(role==='reconciler' && arm==='TP3' && !row.usable && row.stop==='invalid-json' && row.dispatched===1);
+        key += '-follow-up';
+        row = await fetchCall({key,fixture:f,role,request});
+        assert.equal(row.key,key);
+        assert.deepEqual(row.settings,stopped.settings);
+        validateInventoryCall(row,role,input,f.revision);
+        calls.set(key,row);
+      }
       // A separately requested response-budget experiment can extend one previously
       // truncated TP2 review. Keep both calls, with identical evidence and prompts.
       if (key === plan.extendedReview) {
@@ -117,7 +133,7 @@ export async function screenPair(plan, fetchCall, parallel = false) {
   const runs = c.fixtures.map(f=>({id:f.id,caseId:f.caseId,mode:'captured',capturedLive:true,revision:f.revision,
     reference:f.reference,answer:f.answer,request:{agent:inventoryAgent,fixtureVersion:inventoryVersion,input:f.input,
       requirements:f.requirements,expectedDecision:f.expectedDecision},byName:{}}));
-  for (const [i,name] of profiles.entries()) {
+  async function runProfile(name,i,pairedArms=false) {
     const rescore = i>0 && name==='TP1' && ['TP2','TP3'].includes(c.target);
     // A TP3 disagreement on an otherwise clean pair can motivate a targeted
     // TC4 screen. The original first assessment is already paid for. Only
@@ -128,7 +144,7 @@ export async function screenPair(plan, fetchCall, parallel = false) {
       const lower = previous(name);
       assert.ok(runs.some(r=>miss(r.byName[lower])), 'An actual preceding-profile miss is required for '+name);
     }
-    await both(c.fixtures, async (f,j) => {
+    const visit = async (f,j) => {
       if (rescore || investigate) assert.ok(calls.has(callKey(f,'tester')), 'Cannot infer a missing first assessment');
       const countBefore = calls.size;
       try {
@@ -137,8 +153,19 @@ export async function screenPair(plan, fetchCall, parallel = false) {
         if (j === 0 && name === 'TP4a') solverReady.resolve();
       }
       if (rescore) assert.equal(calls.size,countBefore,'Reconstruct TP1 using existing calls only');
-    });
+    };
+    if (pairedArms) {
+      for (const [j,f] of c.fixtures.entries()) await visit(f,j);
+    } else await both(c.fixtures, visit);
     if (rescore) assert.ok(runs.some(r=>miss(r.byName.TP1)), 'No first-tester error to investigate');
+  }
+  for (let i=0; i<profiles.length; i++) {
+    // Both configurations must independently clear the same TP3 gate.
+    // Use one lane per arm so the solver and challenger can overlap.
+    if (parallel && profiles[i]==='TP4a' && profiles[i+1]==='TP4b') {
+      await both(profiles.slice(i,i+2), (name,j)=>runProfile(name,i+j,true));
+      i++;
+    } else await runProfile(profiles[i],i);
   }
   for (const name of reviews) {
     const targets = runs.map(r=>resultReviewTarget({...r,...r.byName[name]},r.id,challengeAssessment));
@@ -149,28 +176,40 @@ export async function screenPair(plan, fetchCall, parallel = false) {
       if (invalid) throw invalid;
     });
   }
+  if (plan.reconcileAfterStop) {
+    const stopped = calls.get(plan.reconcileAfterStop);
+    assert.ok(stopped && calls.has(stopped.key+'-follow-up'));
+    const trial = runs.find(r=>r.id+'-reconciler'===stopped.key);
+    trial.byName.TP3.priorAttempts = [stopped];
+  }
   if (plan.extendedReview) assert.ok(calls.has(plan.extendedReview+'-'+extendedOutput));
   return {plan,runs,calls:[...calls.values()],summary:classifyScreen(c,runs)};
 }
 
 export async function captureScreen(plan, adapter, dir, progress=()=>{}) {
   mkdirSync(dir,{recursive:true});
+  if (plan.reconcileAfterStop) {
+    const key = plan.reconcileAfterStop;
+    assert.ok(plan.profiles.includes('TP3') && challenges.find(c=>c.id===plan.id)?.fixtures.some(f=>callKey(f,'reconciler')===key));
+    assert.equal(read(new URL(key+'.json',dir)).stop,'invalid-json');
+  }
   if (plan.extendedReview) {
     assert.ok(challenges.find(c=>c.id===plan.id)?.fixtures.some(f=>callKey(f,'reviewer')===plan.extendedReview));
     assert.equal(read(new URL(plan.extendedReview+'.json',dir)).stop,'length');
   }
+  const captureInterval = batchIntervals();
   return screenPair(plan,async ({key,fixture,role,request,outputLimit})=>{
     const file = new URL(key+'.json',dir);
     if (existsSync(file)) return read(file);
     if (!adapter?.run) throw new Error('Missing saved call '+key);
     writeFileSync(new URL(key+'.started',dir),new Date().toISOString(),{flag:'wx'});
     const stage = await completion(adapter,{id:randomUUID(),role,input:request,outputLimit,timeoutMs:300000});
-    const saved = {key,...captureCall(stage),settings:stage.settings??null,revision:fixture.revision};
+    const saved = {key,...captureCall(stage),...captureInterval(stage),settings:stage.settings??null,revision:fixture.revision};
     writeFileSync(file,JSON.stringify(saved,null,2)+'\n',{flag:'wx'});
     progress(saved);
     // Preserve malformed model output as incomplete. A transport stop halts
     // collection so a provider outage cannot consume the remaining budget.
-    if (!stage.usable && !['invalid-json','output-limit'].includes(stage.stop)) {
+    if (!stage.usable && !['invalid-json','output-limit','length'].includes(stage.stop)) {
       throw new Error('Execution stopped at '+key+' · '+stage.stop);
     }
     return saved;
@@ -205,9 +244,10 @@ export function discoveryReport(screens) {
   const all = screens.flatMap(s=>s.calls);
   const review = c=>c.role.startsWith('result-');
   return { usage:{testing:usage(all.filter(c=>!review(c))),review:usage(all.filter(review)),total:usage(all)},
-    cases:screens.map(({plan,summary,runs})=>{
+    cases:screens.map(({plan,summary,runs,calls})=>{
       const c = challenges.find(item=>item.id===plan.id);
-      return {...summary,extendedReview:plan.extendedReview,issues:summary.incorrect,paired:!summary.unresolved.length,
+      return {...summary,timing:executionTiming(calls),extendedReview:plan.extendedReview,
+        reconcileAfterStop:plan.reconcileAfterStop,issues:summary.incorrect,paired:!summary.unresolved.length,
         reviewedBy:summary.reviewed,risk:c.risk,proof:c.proof,trials:runs.map((r,j)=>{
         const f = c.fixtures[j];
         const rows = names.map(n=>r.byName[n]);

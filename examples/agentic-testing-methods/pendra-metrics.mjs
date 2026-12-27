@@ -42,6 +42,7 @@ export function summarise(rows) {
     tokensPerAcceptedResponse: known && dispatched===measured.length && usable.length ? tokens/usable.length : null,
     medianQueueMs: median(finished.map(r=>r.started-r.queued)),
     medianSingleCallMs: median(single.map(r=>r.ended-r.details.started)),
+    aggregateMs: finished.reduce((n,r)=>n+r.ended-r.started,0),
     busyMs: busy, overlapMs: overlap, peak, spanMs: finished.length ?
       Math.max(...finished.map(r=>r.ended))-Math.min(...finished.map(r=>r.queued)) : null };
 }

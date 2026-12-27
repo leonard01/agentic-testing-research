@@ -26,14 +26,45 @@ export function openLedger(directory = poolDirectory) {
       queued INTEGER, started INTEGER, ended INTEGER, state TEXT, details TEXT
     );
     CREATE INDEX IF NOT EXISTS active_attempts ON attempts(state);`);
-  return db;
+  // Upgrade existing ledgers without resetting outstanding reservations.
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (!db.prepare('PRAGMA table_info(attempts)').all().some(c => c.name === 'interactive')) {
+      db.exec('ALTER TABLE attempts ADD COLUMN interactive INTEGER NOT NULL DEFAULT 0');
+    }
+    db.exec('COMMIT');
+    return db;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    db.close();
+    throw error;
+  }
+}
+
+const queueLimit = 300000;
+
+// Only queued work can lose its place. Crashed running owners still require reconciliation.
+function nextWaiting(db) {
+  const rows = db.prepare(`SELECT id,pid FROM attempts WHERE state='queued' AND queued>=?
+    ORDER BY interactive DESC, queued, rowid`).all(Date.now() - queueLimit);
+  for (const row of rows) {
+    try {
+      process.kill(row.pid, 0); // Existence check, no signal sent.
+    } catch (error) {
+      if (error.code === 'ESRCH') {
+        db.prepare("UPDATE attempts SET state='cancelled', ended=? WHERE id=?").run(Date.now(),row.id);
+        continue;
+      }
+    }
+    return row.id;
+  }
 }
 
 function reserve(db, id, capacity) {
   db.exec('BEGIN IMMEDIATE');
   try {
     const active = db.prepare("SELECT capacity FROM attempts WHERE state IN ('running','unknown')").all();
-    const available = active.length < capacity && active.every(row => row.capacity === 2);
+    const available = active.length < capacity && active.every(row => row.capacity === 2) && nextWaiting(db) === id;
     if (available) db.prepare("UPDATE attempts SET started=?, state='running' WHERE id=?").run(Date.now(), id);
     db.exec('COMMIT');
     return available;
@@ -93,17 +124,17 @@ function measure(result, method, started) {
 }
 
 async function execute(config, method, input, { signal, role, ...options }) {
-  const { directory, href, capacity, cohort } = config;
+  const { directory, href, capacity, cohort, interactive } = config;
   const db = openLedger(directory);
   const id = randomUUID();
   const queued = Date.now();
-  let state = 'cancelled', details = null;
+  let state = 'cancelled', details = null, ended;
   // Profile deadlines start at dispatch. Caller-provided cancellation still applies in the queue.
-  const waiting = AbortSignal.timeout(300000);
+  const waiting = AbortSignal.timeout(queueLimit);
   const queueSignal = signal ? AbortSignal.any([waiting, signal]) : waiting;
   try {
-    db.prepare(`INSERT INTO attempts(id,pid,cohort,role,capacity,queued,state)
-      VALUES(?,?,?,?,?,?,'queued')`).run(id, process.pid, cohort, roles.has(role) ? role : method, capacity, queued);
+    db.prepare(`INSERT INTO attempts(id,pid,cohort,role,capacity,queued,state,interactive)
+      VALUES(?,?,?,?,?,?,'queued',?)`).run(id, process.pid, cohort, roles.has(role) ? role : method, capacity, queued, Number(interactive));
     while (true) {
       queueSignal.throwIfAborted();
       if (reserve(db, id, capacity)) break;
@@ -117,7 +148,10 @@ async function execute(config, method, input, { signal, role, ...options }) {
     if (stop.aborted && details.dispatched !== 0 && !details.calls.every(c => c.http)) details.unknown = true;
     state = details.unknown ? 'unknown' : 'finished';
     if (method === 'run' && result) {
-      result.queueMs = db.prepare('SELECT started-queued AS ms FROM attempts WHERE id=?').get(id).ms;
+      ended = Date.now();
+      const { started } = db.prepare('SELECT started FROM attempts WHERE id=?').get(id);
+      result.queueMs = started - queued;
+      result.interval = { queued, started, ended };
       result.attemptId = id;
       result.outcomeUnknown = details.unknown;
     }
@@ -125,7 +159,7 @@ async function execute(config, method, input, { signal, role, ...options }) {
   } finally {
     try {
       db.prepare('UPDATE attempts SET state=?, ended=?, details=? WHERE id=?')
-        .run(state, Date.now(), JSON.stringify(details), id);
+        .run(state, ended ?? Date.now(), JSON.stringify(details), id);
       if (state === 'unknown') console.error('Pendra outcome unknown. Reconcile before releasing slot:', id);
     } finally {
       db.close();
@@ -135,7 +169,7 @@ async function execute(config, method, input, { signal, role, ...options }) {
 
 // A trusted adapter's compare method owns one slot for its serial, bounded legacy pair.
 // Individual profile, review and tool calls use run or complete, one completion per invocation.
-export async function loadLiveAdapter(path, { directory = poolDirectory,
+export async function loadLiveAdapter(path, { directory = poolDirectory, interactive = false,
   capacity = Number(process.env.PENDRA_CONCURRENCY ?? 2), cohort = process.env.PENDRA_COHORT ?? randomUUID() } = {}) {
   if (![1, 2].includes(capacity)) throw new Error('PENDRA_CONCURRENCY must be 1 or 2.');
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(cohort)) throw new Error('Use a UUID for PENDRA_COHORT.');
@@ -144,7 +178,7 @@ export async function loadLiveAdapter(path, { directory = poolDirectory,
   const wrapped = { ...adapter, capacity, cohort, managedPendra: true };
   for (const method of ['run', 'compare', 'complete']) {
     if (typeof adapter?.[method] === 'function') {
-      wrapped[method] = (input, options) => execute({ directory, href, capacity, cohort }, method, input, options);
+      wrapped[method] = (input, options) => execute({ directory, href, capacity, cohort, interactive }, method, input, options);
     }
   }
   for (const method of ['preview', 'saveBlindSpotRun']) {

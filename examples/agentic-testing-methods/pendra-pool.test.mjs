@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { loadLiveAdapter, openLedger } from './pendra-pool.mjs';
+import { executionTiming } from './profile-usage.mjs';
 import { metrics, reconcile } from './pendra-metrics.mjs';
 import { completion } from './blind-spot-workflow.mjs';
 import { retryableTransport } from './pf3-evidence-transport.mjs';
@@ -100,4 +101,31 @@ test('unknown outcomes survive restart, prevent retry and need explicit reconcil
   assert.throws(()=>reconcile(db,trial.attemptId));
   await next;
   assert.equal(metrics(db).totals.unconfirmed,1);
+});
+
+test('interactive work takes the next slot, then waiting research stays FIFO', async t => {
+  const { directory,path,db,adapter } = setup(t);
+  const background = await adapter(2);
+  const ui = await loadLiveAdapter(path, { directory, capacity:2, interactive:true });
+  // Hold one slot for the duration of the test. Nobody may displace it.
+  db.prepare("INSERT INTO attempts(id,pid,capacity,state) VALUES('hold',?,2,'unknown')").run(process.pid);
+  const run = (a,id) => completion(a,{ id, role:'tester', input:{id, ms:80} });
+  const stages = await Promise.all([run(background,'first'), run(background,'second'),
+    run(background,'third'),run(ui,'ui')]);
+  const ordered = stages.toSorted((a,b)=>a.interval.started-b.interval.started);
+  assert.deepEqual(ordered.map(s=>s.id),['first','ui','second','third']);
+  const summary = metrics(db).totals;
+  const timing = executionTiming(stages);
+  assert.equal(timing.aggregateMs,summary.aggregateMs);
+  assert.equal(timing.wallMs,summary.spanMs);
+  assert.equal(timing.queueMs,stages.reduce((sum,s)=>sum+s.queueMs,0));
+  assert.equal(summary.peak,1);
+  assert.equal(summary.unconfirmed,1);
+});
+
+test('elapsed time counts overlap once, queueing and separate capture batches', () => {
+  const call = (batch,queued,started,ended) => ({interval:{batch,queued,started,ended}, elapsedMs:ended-started});
+  assert.deepEqual(executionTiming([call('a',0,1,10),call('a',0,0,8),call('b',10,11,18)]),
+    {aggregateMs:24,wallMs:18,queueMs:2,batches:2});
+  assert.equal(executionTiming([{elapsedMs:10}]),null);
 });
