@@ -9,9 +9,9 @@
 
 ## MeasureTrue preview
 
-**The test passed. The customer got the wrong answer.** In this [1 minute 52 second walkthrough](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4), a human catches a missing check, compares six testing configurations and chooses between the two that verified correctly. See how a cheaper option can take longer.
+**The test passed. The customer got the wrong answer.** In this [Customer Returns walkthrough](docs/measuretrue/README.md), a human catches a missing check, compares six testing configurations and chooses between the two that verified correctly. See how a cheaper option can take longer.
 
-[Watch or download the MP4](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4) · [Explore the network diagram](docs/measuretrue/README.md#the-testing-network) · [Read the transcript](docs/measuretrue/MeasureTrue-Walkthrough.md)
+[Download the video · MP4 · 1:52](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4) · [Explore the network diagram](docs/measuretrue/README.md#the-testing-network) · [Read the transcript](docs/measuretrue/MeasureTrue-Walkthrough.md)
 
 MeasureTrue is the follow-on implementation project. Its code remains private during development. The walkthrough illustrates the planned v0.3 experience using synthetic data. See [research findings](FINDINGS.md) for measured results and their limits.
 
@@ -172,7 +172,7 @@ Save, clone, pause or resume a batch, compare it with an earlier run, or [test d
 
 The [MeasureTrue customer journey](docs/measuretrue/README.md) applies this research to one decision. Which testing and review profiles should a team use for a given test, based on verified outcomes and the resources each combination used?
 
-The four-agent R&D scope is set. Service planning comes next, while the remaining experiments and baseline campaign supply evidence for design decisions. The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
+The four-agent R&D scope is set. Service planning is under way while the remaining experiments and baseline campaign supply evidence for design decisions. The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
 
 - **Production batch scheduling and adaptive routing** will build on the research runner. The follow-on service will evaluate when a lighter check or escalation is justified and use batch-only results review.
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
