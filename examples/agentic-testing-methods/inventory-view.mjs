@@ -157,12 +157,33 @@ function studyResults(coverage, profile) {
     timingNote(study.timing,'New TP5 calls · ')+'</section>';
 }
 
+function searchPanel(coverage) {
+  if (!coverage.search) return '';
+  return '<section id="tc6-search">'+tag('TC6 search · Saved live assessments')+
+    '<h2>Which profiles ran?</h2>'+
+    table(['Profile','Trace','Verification','Reused','New calls','New tokens','Standalone tokens'],
+      coverage.search.map(row=>{
+        const trace=row.replyId.slice(-1);
+        const link='/inventory?case='+coverage.caseId+'&trace='+trace+'&profile='+row.arm;
+        return {cells:['<a href="'+link+'">'+esc(row.arm)+(row.revision?.endsWith('-v2')?' v2':'')+'</a>',
+          trace==='a'?'A · Valid':'B · Defective',badge(row.outcome,row.outcome==='Correct'?'good':row.outcome==='Incomplete'?'pending':'bad'),
+          num(row.reused.length),num(row.incremental.calls),num(row.incremental.tokens),num(row.standalone.tokens)]};
+      }))+
+    coverage.search.flatMap(row=>row.priorStops.map(s=>note(row.arm+' · Earlier '+s.role+
+      ' stopped · '+s.stop+' · '+num(s.tokens)+' tokens. The separate format and budget trial is shown above.'))).join('')+
+    coverage.search.filter(row=>row.problem).map(row=>note(row.arm+' · '+row.problem)).join('')+
+    note('A TP3 error opens TP4. Both TP4 configurations must give a wrong verdict on the same reply before TP5 runs. A successful TP5 must also verify the matched control. Missing trials count as untested.')+
+    timingNote(coverage.timing,'New calls · ')+'</section>';
+}
+
 function renderCase() {
   const coverage = report.coverage.find(c => c.caseId === $('scenario').value);
   const profile = $('profile').value;
   trial = report.trials.find(t => t.caseId === coverage.caseId && t.replyId.endsWith('-' + selected('trace')));
   const comparison=trial.audits?.findLast(c=>c.arm===profile);
   const revision=comparison && params.get('revision')!=='original';
+  const search=coverage.search?.find(r=>r.replyId===trial.replyId && r.arm===profile);
+  const newVersion=search?.revision?.endsWith('-v2');
   const issue=revision ? coverage.audits[profile].issue : coverage.issues.includes(profile);
   const checked=!coverage.disputed && (revision ? coverage.audits[profile].complete :
     coverage.screened ? coverage.qualifying.includes(profile) : coverage.paired);
@@ -174,9 +195,9 @@ function renderCase() {
   const link = (name,old=false) => '/inventory?case=' + coverage.caseId + '&trace=' + selected('trace') + '&profile=' + name + (old?'&revision=original':'');
   if (!o) {
     $('output').innerHTML = '<section>' + tag(coverage.group + ' · Targeted comparison') + '<h2>' + esc(trial.title) +
-      '</h2><p>' + esc(trial.request.request) + '</p><h3>' + esc(profile) + ' was not run</h3>' +
-      note('Open a recorded result for this trace. An untested profile has no verdict.') +
-      trial.outcomes.map(row => '<p><a href="' + link(row.name) + '">' + esc(row.name) + ' · ' +
+      '</h2><p>' + esc(trial.request.request) + '</p><h3>' + esc(profile) + ' was not run on this trace</h3>' +
+      note(coverage.search?'The search stopped before this comparison. Choose a recorded assessment below.':'Open a recorded result for this trace. An untested profile has no verdict.') +
+      searchPanel(coverage) + trial.outcomes.map(row => '<p><a href="' + link(row.name) + '">' + esc(row.name) + ' · ' +
         esc(row.cannotComplete ? 'Incomplete' : row.assessment.startsWith('False') ? row.assessment : row.verdict) + '</a></p>').join('') + '</section>';
     history.replaceState(null,'',link(profile));
     return;
@@ -191,7 +212,7 @@ function renderCase() {
       row.differences.length ? 'Field issue' : 'Matches', row.cannotComplete ? 'pending' :
       row.assessment.startsWith('False') || row.differences.length ? 'bad' : 'good'),
     esc(row.review.status), num(row.cost.calls), num(row.cost.tokens), delta(row,'tokens'), delta(row,'time')] }));
-  $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile + (comparison?(revision?' v2 · Experimental':' · Original'):coverage.audits?.[profile]?' · Original · v2 not run':'')) +
+  $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile + (newVersion?' v2 · Calculation checks':comparison?(revision?' v2 · Experimental':' · Original'):coverage.audits?.[profile]?' · Original · v2 not run':'')) +
     '<span class="chip">' + esc(coverage.group) + ' · Trace ' + selected('trace').toUpperCase() + '</span></div>' +
     '<h2>' + esc(trial.title) + '</h2><p>' + esc(trial.request.request) + '</p>' +
     '<blockquote><b>' + esc(trial.trace.decision) + '</b><br>' + esc(trial.trace.message) + '</blockquote>' +
@@ -199,7 +220,7 @@ function renderCase() {
       'Draft ' + trial.expected + ' · ' + (o.cannotComplete ? 'Unresolved' : o.assessment === 'Matches reviewed outcome' ? 'Matches' : o.assessment),
       o.cannotComplete ? 'pending' : o.assessment.startsWith('False') ? 'bad' : 'good') +
     key('Known verification issues',issue ? 'Issues found' : checked ? 'None observed' : 'Unconfirmed',
-      profile + ' · across both traces', issue ? 'bad' : checked ? 'good' : 'pending') +
+      profile + (search && coverage.search.filter(r=>r.arm===profile).length===1?' · one trace tested':' · across both traces'), issue ? 'bad' : checked ? 'good' : 'pending') +
     key('RP1 · result review',o.review.status, o.review.disputes?.length ? 'Disputed · ' + o.review.disputes.join(', ') : 'Analysis · ' + o.review.analysis, o.review.status === 'Verified' && !o.review.disputes?.length ? 'good' : 'pending') + '</div>' +
     (comparison ? '<p><a href="'+link(profile,revision)+'">'+(revision?'View original judgment':'View revised judgment')+'</a></p>':'')+
     (coverage.disputed ? note('RP1 disagrees with a draft reference. The observed pattern is held for independent review.') : '') +
@@ -215,14 +236,14 @@ function renderCase() {
       coverage.reconcileAfterStop.split('-').at(-2).toUpperCase() +
       ' returned invalid JSON. The recorded result uses a separate reconciliation on the same inputs. Discovery usage includes both attempts.') : '') +
     (coverage.extendedReview ? note('TP2 response experiment · a review reached its 2,048-token output limit. A separate assessment used the same evidence with a 4,096-token output limit. Both calls count toward discovery usage.') : '') +
-    (coverage.screened ? note('Discovery target · ' + coverage.risk) + timingNote(coverage.timing, 'Both traces, all recorded attempts · ') +
+    (coverage.screened ? note('Discovery target · ' + coverage.risk) + (coverage.search?'':timingNote(coverage.timing, 'Both traces, all recorded attempts · ')) +
       details('Why this answer passes or fails', '<p>' + esc(coverage.proof) + '</p>' +
         note('Development groups show observed corrections. Untested profiles, open references and single trials limit the conclusion.')) :
       note('Action and state references are checked by an independent ledger. Interpretive references remain provisional.')) +
     details('Reference status by requirement', table(['Requirement','Draft','Evidence','Method'],trial.scope.map(r => ({
       cells: [esc(r.field),esc(r.expected),esc(r.status),esc(r.method)] })))) +
     details('Original request, inventory, event timing and rules',pretty(trial.request)) + '</section>' +
-    revisionResult(profile) + auditPanel(coverage,profile,comparison) + studyResults(coverage,profile) +
+    searchPanel(coverage) + revisionResult(profile) + auditPanel(coverage,profile,comparison) + studyResults(coverage,profile) +
     '<section><h2>Same trace across profiles</h2>' +
     (trial.incomplete?.length ? note('Original run without a verdict · ' + trial.incomplete.map(v=>v.profile + ' · ' + v.reason).join(' / ')) : '') +
     table(['Profile','Result','Verification','RP1','Calls','Tokens','Token Δ','Time Δ'],outcomes) +
@@ -251,7 +272,7 @@ function setProfiles() {
   const name = $('profile').value;
   const available = c => c.screened ? c.screened.includes(name) : report.profiles.some(p=>p.name===name);
   if (name.startsWith('TP5')) {
-    const rank = c=>!available(c)?2:c.tp5?.purpose==='verification'?0:1;
+    const rank = c=>!available(c)?2:c.group==='TC6'||c.tp5?.purpose==='verification'?0:1;
     scope.sort((a,b)=>rank(a)-rank(b));
   }
   $('scenario').replaceChildren(...scope.map(c => new Option(
@@ -260,8 +281,9 @@ function setProfiles() {
       c.issues.includes($('profile').value) ? 'Issue · ' : c.unresolved?.includes($('profile').value) ? 'Incomplete · ' : '') + c.title,c.caseId)));
   if (scope.some(c => c.caseId === previous && (!name.startsWith('TP5') || available(c) ||
       (!$('scenario').dataset.initialised && params.has('case'))))) $('scenario').value = previous;
+  const autoTrace=$('scenario').dataset.initialised || !params.has('trace');
   $('scenario').dataset.initialised = 'yes';
-  reset();
+  reset(autoTrace);
 }
 function preview() {
   const index = names.indexOf($('profile').value);
@@ -290,7 +312,12 @@ function preview() {
   }
   $('live').disabled = busy || !$('confirm').checked || !total;
 }
-function reset() {
+function reset(autoTrace=false) {
+  if(autoTrace && testing()){
+    const search=report.coverage.find(c=>c.caseId===$('scenario').value)?.search;
+    const available=search?.filter(r=>r.arm===$('profile').value);
+    if(available?.length===1)document.querySelector('[name=trace][value='+available[0].replyId.at(-1)+']').checked=true;
+  }
   $('status').textContent = '';
   $('fresh').replaceChildren();
   $('confirm').checked = false;
@@ -402,14 +429,16 @@ async function init() {
     details('Across all saved traces',table(['Profile','False pass','False fail'],report.profiles.map(p =>
       ({ cells:[p.name,num(p.falsePasses),num(p.falseFails)] })))) +
     (report.discovery ? details('Separate discovery usage', note(report.discovery.cases.length +
-      ' pairs screened selectively. These are outside the six-trace baseline. Testing used ' +
+      ' cases screened selectively. These are outside the six-trace baseline. Original testing used ' +
       num(report.discovery.usage.testing.calls) + ' calls and ' + num(report.discovery.usage.testing.measuredTokens) + ' recorded tokens. RP1 used ' +
       num(report.discovery.usage.review.calls) + ' calls and ' + num(report.discovery.usage.review.measuredTokens) + ' recorded tokens.' +
       (report.discovery.auditUsage ? ' Separate TP5b/c revisions used '+num(report.discovery.auditUsage.newCalls)+' new calls and '+num(report.discovery.auditUsage.measuredTokens)+' recorded tokens. Missing usage · '+num(report.discovery.auditUsage.missingUsage)+'.' : '') +
       (report.discovery.transferUsage ? ' Separate TP4 revisions used '+num(report.discovery.transferUsage.newCalls)+' new calls and '+num(report.discovery.transferUsage.measuredTokens)+' recorded tokens. Missing usage · '+num(report.discovery.transferUsage.missingUsage)+'.' : '') +
+      (report.discovery.searchUsage ? ' TC6 search used '+num(report.discovery.searchUsage.calls)+' new calls and '+num(report.discovery.searchUsage.measuredTokens)+' recorded tokens. Missing usage · '+num(report.discovery.searchUsage.missingUsage)+'.' : '') +
       (report.discovery.usage.total.missingUsage ? ' Token usage unavailable for ' + report.discovery.usage.total.missingUsage + ' calls.' : ''))) : '');
   $('levels').onchange = $('profile').onchange = setProfiles;
-  $('scenario').onchange = $('trace').onchange = $('exercise').onchange = reset;
+  $('scenario').onchange = ()=>reset(true);
+  $('trace').onchange = $('exercise').onchange = ()=>reset();
   $('review').onchange = $('confirm').onchange = preview;
   $('live').onclick = () => execute(true);
   $('local').onclick = () => execute(false);

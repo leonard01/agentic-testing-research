@@ -234,7 +234,7 @@ export async function replayScreens(archive=read(recordFile)) {
   }));
 }
 
-export function discoveryReport(screens) {
+export function discoveryReport(screens,catalogue=challenges) {
   const usage = calls=>{
     const missingUsage = calls.filter(c=>!c.usage && c.dispatched!==0).length;
     const measuredTokens = calls.reduce((n,c)=>n+(c.usage?.total??0),0);
@@ -246,7 +246,7 @@ export function discoveryReport(screens) {
   const review = c=>c.role.startsWith('result-');
   return { usage:{testing:usage(all.filter(c=>!review(c))),review:usage(all.filter(review)),total:usage(all)},
     cases:screens.map(({plan,summary,runs,calls})=>{
-      const c = challenges.find(item=>item.id===plan.id);
+      const c = catalogue.find(item=>item.id===plan.id);
       return {...summary,timing:executionTiming(calls),extendedReview:plan.extendedReview,
         reconcileAfterStop:plan.reconcileAfterStop,issues:summary.incorrect,paired:!summary.unresolved.length,
         reviewedBy:summary.reviewed,risk:c.risk,proof:c.proof,trials:runs.map((r,j)=>{
@@ -259,7 +259,8 @@ export function discoveryReport(screens) {
             r.checks.find(check=>check.methods?.agentOnly?.status==='UNASSESSABLE')?.methods.agentOnly.reason ??
             'No complete verdict'}]:[]);
         if (c.target==='TP0') scope.find(row=>row.field==='state').method='Stock and commitments under the required disposition, independently of the label';
-        return {caseId:r.caseId,replyId:r.id,title:c.title,scope,incomplete,discovery:true,expected:rows.find(Boolean).headline.referenceStatus,
+        return {caseId:r.caseId,replyId:r.id,title:c.title,scope,incomplete,discovery:true,expected:rows.find(Boolean)?.headline.referenceStatus ??
+            (Object.values(f.reference).some(r=>r.status==='FAIL')?'FAIL':'PASS'),
           revision:f.revision,trace:f.trace,request:f.input,reference:f.reference,ledger:f.ledger,
           outcomes:rows.flatMap((row,i)=>row?[describeResult(row,i,rows)]:[])};
       })};

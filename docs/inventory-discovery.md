@@ -4,7 +4,9 @@ The [baseline](inventory.md) compares six profiles on the same six development t
 
 ## Current findings
 
-The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2, TC5 2 and TC6 1**. The TC6 result used a local calculator. TC1–TC3 are closed for this search.
+The [subsequent TC6 search](inventory-tc6-search.md) revisits Two totes and adds two reporting tasks. These selective screens have a separate cost total. Each only advances on an actual verification error.
+
+The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and the first 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2, TC5 2 and TC6 1**. The TC6 result used a local calculator. TC1–TC3 are closed for this search.
 
 The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). [All three original TP5 configurations](inventory-tp5.md) also rejected the valid quote. [TP5b v2](inventory-tp5bc.md) corrected the false fail and judged the matched defect correctly. The second judgment followed a JSON formatting stop. [Both TP4s with the same calculator](inventory-tp4-transfer.md) still falsely failed the valid quote. This establishes one TC6 pair for the tested versions. Repeatability is still open. The [separate TP5a revision](inventory-tp5.md#tp5a-revision-experiment) preserves the original verdicts and accounts for each new adjudication separately. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
 
