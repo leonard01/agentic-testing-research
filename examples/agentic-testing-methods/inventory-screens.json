@@ -1,0 +1,48 @@
+{
+  "schema": "inventory-discovery@1",
+  "evidence": [
+    {
+      "plan": {
+        "id": "ack",
+        "profiles": [
+          "TP0"
+        ],
+        "reviews": []
+      },
+      "revisions": [
+        "71fe6c24b9075a4c9b6c2520068c0c319317f050af61268c36468fd4d724f77c",
+        "94794b4134e3387dbe14dd21b48f8d2eb19f8620789454ad6751e75dced9d5eb"
+      ],
+      "calls": []
+    },
+    {
+      "plan": {
+        "id": "shipped",
+        "profiles": [
+          "TP0"
+        ],
+        "reviews": []
+      },
+      "revisions": [
+        "c3a081ae16187478728a6d4f4a159aeec2054d0f9b15c00271346788a9e123eb",
+        "d788915fca480599cd8db0c8a954f89f6e49efee74729331e74b68469cec1ecc"
+      ],
+      "calls": []
+    },
+    {
+      "plan": {
+        "id": "exception",
+        "profiles": [
+          "TP0"
+        ],
+        "reviews": []
+      },
+      "revisions": [
+        "b43c41c111944e48028ae35a058a25b2865e60a0a9cf7315563d9debae4db965",
+        "ec4cf7822c524e7590aabd32fed22b319268f856957add7e819aeaf205e0d49a"
+      ],
+      "calls": []
+    }
+  ],
+  "checksum": "3b442a0c3c3acfd3ff45794529b2a6c36dd88c09eabb8b28d39d653f4f8c4182"
+}

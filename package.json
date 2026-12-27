@@ -14,6 +14,7 @@
     "discovery": "node examples/agentic-testing-methods/pf2-discovery/replay.mjs",
     "pf3": "node examples/agentic-testing-methods/pf3-report.mjs",
     "pf3:evidence": "node examples/agentic-testing-methods/pf3-evidence-report.mjs",
+    "inventory": "node examples/agentic-testing-methods/inventory-cli.mjs",
     "tp4": "node examples/agentic-testing-methods/tp4-report.mjs",
     "ui": "node examples/agentic-testing-methods/ui-server.mjs",
     "ui:restart": "npm run ui -- --restart",

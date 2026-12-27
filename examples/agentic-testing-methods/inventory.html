@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ui-session" content="%%SESSION%%">
+<title>Simulated Inventory Operations · Agentic Testing</title>
+<style>
+:root { font:15px/1.5 "Segoe UI",sans-serif; color:#193044; background:#f3f6f9; --line:#d5e1e9; --muted:#506678; --ink:#102e42; --teal:#146862 }
+* { box-sizing:border-box }
+body,h1,h2,h3,p { margin:0 }
+.wrap { max-width:1270px; margin:auto; padding:0 24px }
+header { background:#122a3e; color:white; padding:20px 0 23px; border-bottom:4px solid #4ab6aa }
+header .wrap>div, .spread { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between }
+nav { display:flex; gap:18px; flex-wrap:wrap }
+header a { color:#c0e6e2; font-size:14px; text-underline-offset:3px }
+h1 { font-size:clamp(25px,3vw,37px); line-height:1.18; font-weight:670; letter-spacing:-.035em; margin-top:12px }
+h2 { font-size:22px; line-height:1.2; letter-spacing:-.025em }
+h3 { font-size:17px; letter-spacing:-.015em }
+p { margin-top:7px }
+main.wrap { display:grid; grid-template-columns:minmax(276px,315px) minmax(0,1fr); gap:18px; padding-block:20px }
+aside, article { min-width:0 }
+section { padding:19px; border:1px solid var(--line); background:white; margin-bottom:15px; border-radius:12px }
+label,legend,summary { font-weight:625 }
+label { display:block; margin-top:13px }
+label:first-child { margin-top:0 }
+select,button { font:inherit; border-radius:6px; color:inherit; width:100%; background:white; padding:9px 10px; border:1px solid #9aaebe }
+select { margin-top:5px }
+button,summary { cursor:pointer }
+button { background:#195568; border-color:#195568; color:white; font-weight:600; margin-top:12px }
+button:disabled { opacity:.6; cursor:progress }
+button:hover:not(:disabled) { background:#0a4348 }
+input { accent-color:var(--teal) }
+fieldset { padding:0; margin:14px 0 0; border:0; min-width:0 }
+legend { padding:0 }
+fieldset label { font-weight:480; margin:4px 0 0; display:inline-block; margin-right:8px }
+small,.note { color:var(--muted); font-size:13px; line-height:1.5 }
+small { display:block }
+.tag { color:var(--teal); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px }
+.rule { background:#eef6f6; padding:11px 12px; border-radius:7px; margin-top:12px }
+.results { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); margin-top:18px; gap:2px; background:#e4edf1; overflow:hidden; border-radius:8px; border:1px solid #e4edf1 }
+.results>div { padding:13px; background:#f5f8fb }
+.results strong { font-size:19px; display:block; margin:2px 0 4px; letter-spacing:-.02em }
+.good { color:#086358 }
+.bad { color:#a43513; font-weight:650 }
+.pending { color:#87540b }
+.chip { background:#e4f3f1; padding:4px 10px; border-radius:15px; color:#115951; font-size:13px; font-weight:650 }
+.scroll { overflow-x:auto; margin-top:10px }
+table { width:100%; text-align:left; font-size:14px; border-collapse:collapse; font-variant-numeric:tabular-nums }
+th,td { padding:9px 10px; border-bottom:1px solid #dfe7ed; vertical-align:top }
+thead th { background:#f3f6f9; color:#405869; font-size:13px }
+tr.selected { background:#e5f4f2 }
+tr.alert { background:#fff3e9 }
+tr:last-child td,tr:last-child th { border-bottom:0 }
+td small { max-width:360px }
+.details,details { border-top:1px solid var(--line); padding-top:11px; margin-top:14px }
+details:first-child { margin:0; border:none; padding:0 }
+summary { color:#185067 }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; background:#f3f6f9; border-radius:6px; max-height:440px; overflow:auto; font-size:13px; line-height:1.5 }
+[hidden] { display:none!important }
+#output,#status,#fresh { overflow-wrap:anywhere }
+#status { min-height:0; margin-top:12px }
+#status:empty { display:none }
+blockquote { margin:10px 0 0; border-left:3px solid #409f94; padding:8px 14px; background:#f2f8f7 }
+a { color:#135c77 }
+aside .scroll table { font-size:13px }
+aside th,aside td { padding:8px 5px }
+@media(max-width:870px) { main.wrap { grid-template-columns:1fr } .wrap { padding-inline:14px } section { padding:15px } main.wrap { gap:0 } }
+@media(max-width:550px) { .results { grid-template-columns:1fr } .results>div { padding:8px 12px } .results strong { font-size:17px } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><b>Agentic Testing Research</b><nav><a href="/profiles">Classification</a><a href="/workshops">Workshop scheduling</a><a href="/request-results">Request results</a></nav></div>
+<h1>Simulated Inventory Operations</h1></div></header>
+<main class="wrap">
+<aside>
+<section>
+<label for="agent">Agent under test</label>
+<select id="agent"><option value="/profiles">Classification</option><option value="/workshops">Workshop scheduling</option><option value="/inventory" selected>Simulated Inventory Operations</option></select>
+<label for="mode">Evidence source</label>
+<select id="mode"><option value="baseline">Saved baseline and complexity cases</option><option value="simulation">New simulation</option><option value="control">Authored fault controls</option></select>
+<div id="saved">
+<label for="profile">Testing profile</label><select id="profile"></select>
+<fieldset id="levels"><legend>Observed complexity</legend></fieldset>
+<label for="scenario">Case · selected profile history</label><select id="scenario"></select>
+<fieldset id="trace"><legend>Frozen trace</legend>
+<label><input name="trace" type="radio" value="a"> A · Valid</label>
+<label><input name="trace" type="radio" value="b" checked> B · Defective</label></fieldset>
+<p class="note" id="selection"></p>
+</div>
+<div id="simulation" hidden>
+<label for="exercise">Exercise</label><select id="exercise"></select>
+<p class="note" id="source-help">Each run starts from fresh fictional stock. The local policy agent acts on returned observations. No real orders or charges.</p>
+<button id="local">Run local agent · no model calls</button>
+</div>
+<p class="rule note" id="explain">Inspect a prepared trace with saved live judgments. Replay adds no calls or trials.</p>
+</section>
+<section id="snapshot"></section>
+<section id="provider" hidden>
+<h3 id="provider-title">New live assessment</h3><p class="note" id="estimate"></p>
+<label id="review-choice"><input type="checkbox" id="review" checked> Include RP1 result review</label>
+<label><input type="checkbox" id="confirm"> Use my configured provider</label>
+<button id="live" disabled>Run live</button>
+<p class="note">New results are saved locally. Published baselines stay frozen.</p>
+</section>
+</aside>
+<article><div id="status" role="status">Checking recorded evidence…</div><div id="fresh"></div><div id="output"></div></article>
+</main>
+<script type="module" src="/inventory-view.mjs"></script>
+</body></html>

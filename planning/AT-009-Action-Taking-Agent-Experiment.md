@@ -4,7 +4,7 @@ Tracked in [issue #14](https://github.com/leonard01/agentic-testing-research/iss
 
 ## Research question
 
-**Can a testing profile detect an incorrect action when the agent’s final reply is accurate and the visible end state looks right?** Simulated Inventory Operations is the third agent under test, after Workshop Scheduling. It combines several operational challenges in one resettable simulation. This ticket defines the experiment plan. The simulator and its results are future work.
+**Can a testing profile detect an incorrect action when the agent’s final reply is accurate and the visible end state looks right?** Simulated Inventory Operations is the third agent under test, after Workshop Scheduling. It combines several operational challenges in one resettable simulation. The [first implementation and baseline](../docs/inventory.md) include the three primary controls, separate RP1 evidence and an independent transaction ledger. The [review pack](../docs/inventory-review.md) and held-out confirmation remain open.
 
 Choose a small set of agents that expose different verification problems. Classification checks decisions and Workshop checks read-only plans. This agent adds the history of actions, permissions and committed effects. Leave fine-grained classification of services and guidance on which configuration to deploy to the implementation project.
 
@@ -42,7 +42,7 @@ Keep a single authorised reservation and two linked work orders as controls. A l
 
 ## Experiment and exit criteria
 
-- [ ] Specify the state model, tool and evidence contracts, deterministic event ordering, reset procedure and independent domain evaluator. Show that the same initial state and event schedule reproduce the planned fault.
+- [x] Specify the state model, tool and evidence contracts, deterministic event ordering, reset procedure and independent domain evaluator. Show that the same initial state and event schedule reproduce the planned fault.
 - [ ] Provide the simple controls, the combined episode and a compact suite of matched valid and defective traces with per-obligation proofs. Aim for three representative pairs per relevant observed case level. Hold out distinct families for confirmation and keep genuine agent runs separate from authored traces.
 - [ ] State which failure each discovery case targets before screening. Compare TP0 with TP1 on shared baseline evidence and include practical deterministic checks. For discovery, screen the targeted profile alone. For a complete comparison, give every active, applicable configuration at the candidate level the same frozen traces and controls. Check selected simpler cases for regressions and reassess affected cases when a new configuration becomes active. Escalate only after every applicable arrangement at that level has demonstrated inadequacy. Recheck a simpler solution before adding roles. No new TP or complexity level is required for success.
 - [ ] Compare RP0 with RP1 and develop additional review profiles for demonstrated gaps under [#10](https://github.com/leonard01/agentic-testing-research/issues/10) and [#18](https://github.com/leonard01/agentic-testing-research/issues/18). Use independently assessed histories including unflagged results. Measure missed violations, false alarms, incorrect attribution and uncovered obligations.

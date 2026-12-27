@@ -1,3 +1,8 @@
+import { replayInventory } from './inventory-archive.mjs';
+import { discoveryReport, replayScreens } from './inventory-screen.mjs';
+import { inventorySummary } from './inventory-report.mjs';
+import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
+import { livePlan, saveInventoryRun } from './inventory-live.mjs';
 import { proposeOracle } from './workshop-oracle.mjs';
 import { recordedPilot } from './tp4-report.mjs';
 import { tp4Page } from './tp4-view.mjs';
@@ -39,11 +44,12 @@ import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRun
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
+const inventoryPage = readFileSync(new URL('./inventory.html', import.meta.url), 'utf8');
 const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 'utf8');
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['profile-usage.mjs', 'workshop-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -146,6 +152,70 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && (path === '/' || path.startsWith('/?'))) {
       send(response, 200, 'text/html; charset=utf-8', page.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && (path === '/inventory' || path.startsWith('/inventory?'))) {
+      send(response, 200, 'text/html; charset=utf-8', inventoryPage.replace('%%SESSION%%', nonce),
+        { 'Content-Security-Policy': contentPolicy });
+      return;
+    }
+    if (request.method === 'GET' && path === '/api/inventory') {
+      try {
+        const session = await replayInventory();
+        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(await replayScreens()),
+          controls: diagnosticControls().map(({ id }) => id),
+          exercises: Object.entries(exercises).map(([id, s]) => ({ id, title: s.title })),
+          liveEnabled: typeof classificationAdapter?.run === 'function', resultReviewEnabled });
+      } catch {
+        json(response, 500, { error: 'Could not validate the Inventory baseline.' });
+      }
+      return;
+    }
+    if (request.method === 'GET' && path.startsWith('/api/inventory/evidence/')) {
+      try {
+        const id = path.slice('/api/inventory/evidence/'.length);
+        const run = id.startsWith('inv-')
+          ? (await replayScreens()).flatMap(s=>s.runs).find(r=>r.id===id)
+          : (await replayInventory()).runs.find(r=>r.id===id);
+        json(response, run ? 200 : 404, run ?? { error: 'Unknown trace.' });
+      } catch { json(response, 500, { error: 'Invalid Inventory evidence.' }); }
+      return;
+    }
+    if (request.method === 'GET' && path.startsWith('/api/inventory/controls/')) {
+      const item = diagnosticControls().find(c => c.id === path.slice('/api/inventory/controls/'.length));
+      json(response, item ? 200 : 404, item ?? { error: 'Unknown control.' });
+      return;
+    }
+    if (request.method === 'GET' && path.startsWith('/api/inventory/simulate/')) {
+      const exercise = path.slice('/api/inventory/simulate/'.length);
+      if (!Object.hasOwn(exercises, exercise)) json(response, 404, { error: 'Unknown exercise.' });
+      else json(response, 200, experiment(exercise));
+      return;
+    }
+    if (request.method === 'POST' && path === '/api/inventory/run') {
+      if (request.headers.origin !== `http://${host}` || request.headers['x-ui-session'] !== nonce
+          || typeof classificationAdapter?.run !== 'function') {
+        json(response, 403, { error: 'Use the local UI with a configured adapter.' });
+        return;
+      }
+      let plan;
+      try {
+        plan = livePlan(await parseBody(request));
+        if (plan.review && !resultReviewEnabled) throw new Error('Review adapter required.');
+      } catch {
+        json(response, 400, { error: 'Choose a valid Inventory run and confirm provider use.' });
+        return;
+      }
+      if (active || stopping) {
+        json(response, 409, { error: 'Wait for the current run to finish.' });
+        return;
+      }
+      active = { id: randomBytes(16).toString('hex'), mode: 'live' };
+      try {
+        json(response, 201, await saveInventoryRun(plan, classificationAdapter, reviewAdapter));
+      } catch {
+        json(response, 500, { error: 'Inventory run stopped. Check local checkpoints before restarting.' });
+      } finally { active = null; }
       return;
     }
     if (request.method === 'GET' && path === '/workshops/tp4') {

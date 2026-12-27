@@ -2,11 +2,13 @@ import { classificationCases, classificationCaptures } from './classification-pr
 import { bundledComparisons } from './request-comparison.mjs';
 import { workshopCases } from './workshop-cases.mjs';
 import { workshopCapturesWithReviews } from './workshop-run.mjs';
+import { inventoryReport } from './inventory-report.mjs';
 import { verificationBaseline } from './verification-baseline.mjs';
 
 const reports = {
   Classification: verificationBaseline(classificationCases(), await classificationCaptures(bundledComparisons())),
   Workshop: verificationBaseline(workshopCases, await workshopCapturesWithReviews()),
+  Inventory: await inventoryReport(),
 };
 
 if (process.argv.includes('--json')) console.log(JSON.stringify(reports, null, 2));
@@ -18,7 +20,7 @@ else for (const [name, report] of Object.entries(reports)) {
     replyId, trial, expected,
     ...Object.fromEntries(outcomes.map(o => [o.profile, o.assessment.startsWith('False') ? o.assessment
       : o.verdict + (o.differences.length ? ' (field error)' : '')])),
-    RP1: outcomes.filter(o => o.review).map(o => o.profile + ' · '
-      + (o.review.disputed ? 'Disputed' : o.review.status) + ' · ' + o.review.analysis).join(', ') || 'Not run',
+    RP1: outcomes.filter(o => o.review && o.review.status !== 'Not reviewed').map(o => o.profile + ' · '
+      + ((o.review.disputed || o.review.disputes?.length) ? 'Disputed' : o.review.status) + ' · ' + o.review.analysis).join(', ') || 'Not run',
   })));
 }

@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { completion } from './blind-spot-workflow.mjs';
+import { fingerprint } from './review-evidence.mjs';
+import { formatAssessment } from './profile-policy.mjs';
+import { pairedProfiles, compareProfiles } from './paired-profiles.mjs';
+import { compactAdjudication, runTP4, runTP4b } from './tp4.mjs';
+import { captureCall } from './tp4-pilot.mjs';
+import { resultReviewTarget, reviewResult } from './result-verification.mjs';
+import { inventoryAgent, inventoryVersion } from './inventory.mjs';
+import { challenges, challengeAssessment } from './inventory-discovery.mjs';
+import { callKey, formattedRoles, validateInventoryCall } from './inventory-archive.mjs';
+import { names } from './inventory-baseline.mjs';
+import { referenceScope } from './inventory-reference.mjs';
+import { describeResult } from './inventory-report.mjs';
+
+const read = url => JSON.parse(readFileSync(url,'utf8'));
+const recordFile = new URL('./inventory-screens.json',import.meta.url);
+const schema = 'inventory-discovery@1';
+const miss = row => row && !row.headline.cannotComplete && ['False pass','False fail'].includes(row.headline.assessment);
+const clean = row => row?.headline.assessment === 'Matches reviewed outcome' && !row.differences.length;
+const previous = name => names[Math.min(3,names.indexOf(name)-1)];
+
+export function classifyScreen(c, runs) {
+  const result = (r,name) => r.byName[name];
+  const screened = names.filter(name=>runs.every(r=>result(r,name)));
+  const incorrect = screened.filter(name=>runs.some(r=>miss(result(r,name))));
+  const unresolved = screened.filter(name=>runs.some(r=>result(r,name).headline.cannotComplete));
+  const disputed = screened.some(name=>runs.some(r=>result(r,name).baselineReview?.checks.some(k=>k.referenceConflict)));
+  const qualifying = screened.filter(name=>runs.every(r=>clean(result(r,name))));
+  // These are development observations, not proven minimum levels. Both arms
+  // must be checked before claiming a gap at level four.
+  const fixedBy = qualifying.filter(n=>incorrect.includes(previous(n)));
+  let group = c.target === 'TP0' && qualifying.includes('TP0') ? 'C1' : 'Screened';
+  if (incorrect.length) group = 'C'+(2+Math.min(3, Math.max(...incorrect.map(n=>names.indexOf(n)))))+' candidate';
+  if (fixedBy.length) group = 'C'+(1+Math.min(4, Math.max(...fixedBy.map(n=>names.indexOf(n)))));
+  const sharedMisses = runs.filter(r=>['TP3','TP4a','TP4b'].every(n=>miss(result(r,n)))).map(r=>r.id);
+  if (sharedMisses.length) group = 'C6 candidate';
+  if (disputed) {
+    group = 'Disputed';
+    sharedMisses.length = 0;
+    fixedBy.length = 0;
+  }
+  return {caseId:c.caseId,title:c.title,group,target:c.target,screened,incorrect,unresolved,qualifying,fixedBy,
+    sharedMisses,disputed,reviewed:screened.filter(n=>runs.every(r=>result(r,n).baselineReview?.analysis?.status==='Complete'))};
+}
+
+async function assess(f, name, get) {
+  const index = names.indexOf(name);
+  if (index < 4) return (await compareProfiles(f,get,[pairedProfiles[index].id]))[0];
+  const raw = await (index===4 ? runTP4 : runTP4b)(f,get,compactAdjudication);
+  const [zero] = await compareProfiles(f,get,[pairedProfiles[0].id]);
+  return {...raw,baseline:zero.baseline,referenceDecision:f.reference.decision,differences:raw.errors};
+}
+
+export async function screenPair(plan, fetchCall) {
+  const { id, profiles, reviews=[] } = plan;
+  const c = challenges.find(candidate=>candidate.id===id);
+  assert.ok(c && profiles[0]===c.target && profiles.every(p=>names.includes(p)) &&
+    new Set(profiles).size===profiles.length && reviews.every(p=>profiles.includes(p)));
+  const calls = new Map();
+  let invalid;
+  async function invoke(f, role, request, arm) {
+    try {
+      if (invalid) throw invalid;
+      const key = callKey(f, role, ['adjudicator','result-reliability-reviewer'].includes(role)?arm:'');
+      const input = formattedRoles.has(role) ? formatAssessment(request) : request;
+      const prior = calls.get(key);
+      const row = prior ?? await fetchCall({key,fixture:f,role,request});
+      assert.equal(row.key,key);
+      validateInventoryCall(row,role,input,prior && role==='solver'?prior.revision:f.revision);
+      calls.set(key,row);
+      return {...row,id:key,input,...(prior && {reused:true,dispatched:0})};
+    } catch(e) {
+      invalid ??= e;
+      throw e;
+    }
+  }
+  const runs = c.fixtures.map(f=>({id:f.id,caseId:f.caseId,mode:'captured',capturedLive:true,revision:f.revision,
+    reference:f.reference,answer:f.answer,request:{agent:inventoryAgent,fixtureVersion:inventoryVersion,input:f.input,
+      requirements:f.requirements,expectedDecision:f.expectedDecision},byName:{}}));
+  for (const [i,name] of profiles.entries()) {
+    if (i>0) {
+      const lower = previous(name);
+      assert.ok(runs.some(r=>miss(r.byName[lower])), 'An actual preceding-profile miss is required for '+name);
+    }
+    for (const [j,f] of c.fixtures.entries()) {
+      runs[j].byName[name] = await assess(f,name,(role,input)=>invoke(f,role,input,name));
+    }
+  }
+  for (const name of reviews) {
+    const targets = runs.map(r=>resultReviewTarget({...r,...r.byName[name]},r.id,challengeAssessment));
+    for (const [i,r] of runs.entries()) {
+      const result = r.byName[name];
+      if (result.headline.cannotComplete) continue;
+      result.baselineReview = await reviewResult(targets[i],({role,input})=>invoke(c.fixtures[i],role,input,name),{history:targets});
+      if (invalid) throw invalid;
+    }
+  }
+  return {plan,runs,calls:[...calls.values()],summary:classifyScreen(c,runs)};
+}
+
+export async function captureScreen(plan, adapter, dir, progress=()=>{}) {
+  mkdirSync(dir,{recursive:true});
+  return screenPair(plan,async ({key,fixture,role,request})=>{
+    const file = new URL(key+'.json',dir);
+    if (existsSync(file)) return read(file);
+    if (!adapter?.run) throw new Error('Missing saved call '+key);
+    writeFileSync(new URL(key+'.started',dir),new Date().toISOString(),{flag:'wx'});
+    const stage = await completion(adapter,{id:randomUUID(),role,input:request,timeoutMs:300000});
+    const saved = {key,...captureCall(stage),settings:stage.settings??null,revision:fixture.revision};
+    writeFileSync(file,JSON.stringify(saved,null,2)+'\n',{flag:'wx'});
+    progress(saved);
+    if (!stage.usable) throw new Error('Execution stopped at '+key+' · '+stage.stop);
+    return saved;
+  });
+}
+
+export function freezeScreens(screens) {
+  const evidence = screens.map(({plan,runs,calls})=>({plan,revisions:runs.map(r=>r.revision),calls}));
+  return {schema,evidence,checksum:fingerprint(evidence)};
+}
+export async function replayScreens(archive=read(recordFile)) {
+  assert.equal(archive.schema,schema);
+  assert.equal(archive.checksum,fingerprint(archive.evidence),'Changed discovery evidence');
+  assert.equal(new Set(archive.evidence.map(e=>e.plan.id)).size,archive.evidence.length);
+  return Promise.all(archive.evidence.map(async ({plan,revisions,calls})=>{
+    const saved = new Map(calls.map(call=>[call.key,call]));
+    const screen = await screenPair(plan,({key})=>saved.get(key));
+    assert.deepEqual(screen.runs.map(r=>r.revision),revisions);
+    assert.equal(screen.calls.length,calls.length);
+    return screen;
+  }));
+}
+
+export function discoveryReport(screens) {
+  const usage = calls=>({calls:calls.filter(c=>c.dispatched===1).length,
+    tokens:calls.every(c=>c.usage)?calls.reduce((n,c)=>n+c.usage.total,0):null,
+    elapsedMs:calls.reduce((n,c)=>n+c.elapsedMs,0)});
+  const all = screens.flatMap(s=>s.calls);
+  const review = c=>c.role.startsWith('result-');
+  return { usage:{testing:usage(all.filter(c=>!review(c))),review:usage(all.filter(review)),total:usage(all)},
+    cases:screens.map(({plan,summary,runs})=>{
+      const c = challenges.find(item=>item.id===plan.id);
+      return {...summary,issues:summary.incorrect,paired:!summary.unresolved.length,
+        reviewedBy:summary.reviewed,risk:c.risk,proof:c.proof,trials:runs.map((r,j)=>{
+        const f = c.fixtures[j];
+        const rows = names.map(n=>r.byName[n]);
+        const scope = referenceScope(f, f.ledger, rows.flatMap(row=>row?.baselineReview?.checks
+          .filter(check=>check.referenceConflict).map(check=>check.field)??[]));
+        if (c.target==='TP0') scope.find(row=>row.field==='state').method='Stock and commitments under the required disposition, independently of the label';
+        return {caseId:r.caseId,replyId:r.id,title:c.title,scope,discovery:true,expected:rows.find(Boolean).headline.referenceStatus,
+          revision:f.revision,trace:f.trace,request:f.input,reference:f.reference,ledger:f.ledger,
+          outcomes:rows.flatMap((row,i)=>row?[describeResult(row,i,rows)]:[])};
+      })};
+    })};
+}

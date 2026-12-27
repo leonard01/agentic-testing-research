@@ -1,0 +1,64 @@
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { captureInventory, replayInventory } from './inventory-archive.mjs';
+import { reviewPack } from './inventory-reference.mjs';
+import { discoveryReport, replayScreens } from './inventory-screen.mjs';
+import { inventorySummary } from './inventory-report.mjs';
+import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
+import { livePlan, saveInventoryRun } from './inventory-live.mjs';
+
+const argv = process.argv.slice(2);
+const json = argv.includes('--json');
+const args = argv.filter(a => a !== '--json');
+const print = value => console.log(JSON.stringify(value, null, 2));
+async function main() {
+  if (args[0] === '--discovery' && args.length === 1) {
+    const screens = await replayScreens();
+    const report = discoveryReport(screens);
+    if (json) return print({report,screens});
+    console.table(report.cases.map(c=>({case:c.caseId,group:c.group,target:c.target,
+      screened:c.screened.join(', '),errors:c.incorrect.join(', '),incomplete:c.unresolved.join(', '),
+      corrections:c.fixedBy.join(', '),reviewed:c.reviewed.join(', ')})));
+    return console.table(report.usage);
+  }
+  if (args[0] === '--review-pack' && args.length === 1) return print(reviewPack());
+  if (args[0] === '--simulate' && args.length === 2) return print(experiment(args[1]));
+  if (args[0] === '--controls' && args.length === 1) {
+    const samples = [...Object.keys(exercises).map(experiment), ...diagnosticControls()];
+    if (json) return print(samples);
+    return console.table(samples.map(({ id, source, trace, audit }) => ({ id, source, decision: trace.decision,
+      calls: audit.attempts.length, ledger: audit.outcome, alerts: [...audit.actions.map(v => v.code), ...audit.state].join(', ') })));
+  }
+  if (args[0] === '--live' && args[1]?.startsWith('--adapter=') && args[1].length > 10) {
+    const adapter = (await import(pathToFileURL(resolve(args[1].slice(10))).href)).default;
+    const [mode, name, profile] = args.slice(2);
+    if (mode === 'baseline' && args.length === 3) {
+      const dir = new URL('../../.agentic-testing-local/inventory-' + randomUUID() + '/', import.meta.url);
+      console.error('New baseline directory', dir.href);
+      const session = await captureInventory(adapter, dir);
+      return print(inventorySummary(session));
+    }
+    if ((mode === 'subject' && args.length === 4) || (mode === 'assessment' && args.length === 5)) {
+      const plan = livePlan({ mode, exercise: name, replyId: name, profile, review: true, confirmLive: true });
+      return print(await saveInventoryRun(plan, adapter, adapter));
+    }
+  }
+  if (args.length) throw new Error('Choose --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, or baseline.');
+  const session = await replayInventory();
+  const report = inventorySummary(session);
+  if (json) return print({ report, runs: session.runs });
+  console.log('Simulated Inventory Operations · offline replay of live testing and RP1');
+  console.table(report.trials.map(t => ({ trace: t.replyId, draft: t.expected,
+    ...Object.fromEntries(t.outcomes.map(o => [o.name, o.cannotComplete ? 'Incomplete' :
+      o.assessment.startsWith('False') ? o.assessment : o.verdict + (o.differences.length ? ' *' : '')])) })));
+  console.table(report.profiles.map(({ name, completed, falsePasses, falseFails, masked, reviewed,
+    detected, falseAlarms, disputes, standalone, tokenChange, timeChange }) =>
+    ({ name, completed, falsePasses, falseFails, masked, reviewed, detected, falseAlarms, disputes,
+      calls: standalone.calls, tokens: standalone.tokens, tokenChange, timeChange })));
+  console.log('Actual calls count shared work once. Standalone counts shared work per profile. Changes are percentages.');
+  console.table(report.usage);
+  console.log('RP1 · one blind assessment per trace, one diagnosis per completed profile result');
+  console.table(report.review.blind);
+}
+await main();

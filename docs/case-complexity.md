@@ -137,6 +137,10 @@ Follow the [new agent verification checklist](../ROADMAP.md#establish-verificati
 
 The [workshop limits study](workshop-limits.md) records a C3 example on the active profiles. A projected C4 in the attendance case uses revised TP3 instructions. Projected levels describe the frozen experimental pair only. A stopped control leaves the projection unconfirmed. The [repeat](workshop-scheduling.md#results-of-the-search) did not reproduce that C4 projection. An RP1 dispute on an experimental revision should be reported separately from the historical menu level. Use the [review handover](workshop-review.md) to recalculate defensible levels from the records.
 
+## Simulated Inventory Operations
+
+The [initial baseline](inventory.md) uses one valid trace and a defective counterpart for each request. Compare both against every testing configuration. A trace records attempts, committed effects, notices and the resulting state. The label reflects observed verification errors across the pair. The size of the order and number of simulated tools do not determine the group. Keep TP4a and TP4b at one numeric level and preserve each outcome. Treat a gap or a disputed obligation as unresolved. Local policy runs and authored fault controls are separate from these observations.
+
 ## Examples from Classification
 
 - **C1** includes the day-30 decision-only boundary case.

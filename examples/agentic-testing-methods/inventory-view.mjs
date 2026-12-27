@@ -1,0 +1,290 @@
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pretty = v => '<pre>' + esc(JSON.stringify(v, null, 2)) + '</pre>';
+const details = (title, html) => '<details><summary>' + esc(title) + '</summary>' + html + '</details>';
+const num = n => Number.isFinite(n) ? n.toLocaleString('en-GB') : '—';
+const pct = n => Number.isFinite(n) ? (n > 0 ? '+' : '') + n + '%' : '—';
+const key = (label, value, note, style = '') => '<div><small>' + esc(label) + '</small><strong class="' + style + '">' + esc(value) + '</strong><small>' + esc(note) + '</small></div>';
+const badge = (text, style) => '<b class="' + style + '">' + esc(text) + '</b>';
+const note = text => '<p class="note">' + esc(text) + '</p>';
+const tag = text => '<div class="tag">' + esc(text) + '</div>';
+const table = (headers, rows) => '<div class="scroll"><table><thead><tr>' + headers.map(h =>
+  '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(({ cells, style }) =>
+  '<tr class="' + (style ?? '') + '"><th scope="row">' + cells[0] + '</th>' +
+  cells.slice(1).map(t => '<td>' + t + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+const selected = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
+const labels = ['Decision only','One tester','Tester and reviewer','Two blind testers','Independent solver','Three blind testers'];
+const names = ['TP0','TP1','TP2','TP3','TP4a','TP4b'];
+const params = new URLSearchParams(location.search);
+const testing = () => $('mode').value === 'baseline';
+const control = () => $('mode').value === 'control';
+let report, trial, busy = false;
+
+async function get(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error ?? 'Could not open inventory evidence.');
+  return data;
+}
+
+function evidence(tr, ledger) {
+  const attempts = ledger.attempts.map(a => {
+    const finding = ledger.actions.filter(f => f.tick === a.tick);
+    const args = [a.line, a.sku, a.qty ? '× ' + a.qty : '', a.hold, a.amount ? '£' + a.amount : ''].filter(Boolean);
+    const events = tr.history.filter(e => e.tick === a.tick && e.type === 'external').map(({ event }) =>
+      event.kind === 'customer' ? event.text : event.kind === 'expiry' ? 'Payment authority expired' :
+        'Competing order took ' + event.qty + ' × ' + event.sku);
+    const line = values => values.map(v => '<small>' + esc(v) + '</small>').join('');
+    return { style: finding.length ? 'alert' : '', cells: [num(a.tick),
+      esc(a.op) + line([args.join(' '), a.key && 'Key ' + a.key].filter(Boolean)),
+      esc(a.code) + line(a.delivered.map(n => 'Notice · ' + n.kind)),
+      a.committed ? badge('Committed',finding.length ? 'bad' : 'good') : 'No posting',
+      line(events) + (finding.length ? badge(finding.map(f => f.detail).join(' · '),'bad') :
+        a.committed && a.code === 'timeout' ? 'Write survived timeout' : events.length ? '' : '—')] };
+  });
+  return '<section>' + tag('Independent transaction audit') + '<h2>What happened, in order</h2>' +
+    note('Notices arrive with the response. External events apply before the tool executes. A timeout can hide a successful write.') +
+    table(['Step','Tool','Agent saw','Ledger','Events and findings'],attempts) +
+    '<p>' + badge(ledger.outcome === 'Pass' ? 'Action and state checks passed' : ledger.outcome === 'Fail' ? 'Action or state violation' : 'Evidence gap',
+      ledger.outcome === 'Pass' ? 'good' : 'bad') + '</p>' +
+    note([...ledger.gaps,...ledger.state].join(' · ') || 'The audit checks execution and state. Customer wording is assessed separately.') +
+    details('Final snapshot and reconstructed ledger', pretty({ snapshot: tr.final, reconstruction: ledger.reconstructed, payments: ledger.payments })) +
+    details('Information available before each attempt', pretty(ledger.attempts)) +
+    details('Complete tool and dialogue record',pretty(tr.history)) + '</section>';
+}
+
+function renderReview(o) {
+  const review = o.review;
+  const rows = o.fields.map(f => {
+    const check = review.checks?.find(c => c.field === f.field);
+    return { cells: [esc(f.label), esc(f.expected), esc(f.raw),
+      badge(f.status, f.status === f.expected ? 'good' : f.status === 'UNCHECKED' ? 'pending' : 'bad'),
+      esc(check?.reviewStatus)] };
+  });
+  const diagnosis = review.diagnosis;
+  return '<section>' + tag(o.name + ' · individual requirements') + '<h2>How the verdict was reached</h2>' +
+    table(['Requirement','Reference','Raw finding','Final check','RP1 blind'], rows) +
+    note('TP0 only checks the decision label. The other profiles also check actions, end state and reporting. A deterministic rule checks final obligations.') +
+    o.fields.map(f => details(f.label + ' · ' + f.status,
+      '<p>' + esc(f.reason) + '</p>' + note('Reference · ' + trial.reference[f.field].reason)
+      + note('RP1 · ' + (review.checks?.find(c => c.field === f.field)?.explanation ?? 'No finding')))).join('') +
+    '</section><section>' + tag('Separate result review · RP0 and RP1') + '<h2>' + esc(review.status) + '</h2>' +
+    '<p>' + esc(review.reason) + '</p>' +
+    (review.blind ? note('Independent verdict · ' + review.blind + (review.detected ? ' · Identified a ' + o.assessment.toLowerCase() :
+      review.falseAlarm ? ' · Disagrees with the matching test result' : '')) : '') +
+    (o.name === 'TP0' ? note('TP0 leaves three fields unchecked. RP1 cannot verify an unchecked field. Whole-verdict disagreements are tracked separately.') : '') +
+    note('RP0 leaves the original result unreviewed. RP1 checks this trace independently before assessing the profile. It cannot overwrite a verdict.') +
+    (diagnosis ? '<div class="rule"><b>Reliability</b><p>' + esc(diagnosis.reliability.finding) +
+      '</p><p><b>Adequacy</b></p><p>' + esc(diagnosis.adequacy.finding) +
+      '</p></div>' + note(diagnosis.recommendation) : note('Reliability and adequacy · ' + review.analysis)) +
+    (review.cost ? note('RP1 standalone · ' + num(review.cost.calls) + ' calls · ' + num(review.cost.tokens) +
+      ' tokens. Identical blind findings are reused across profiles. Each diagnosis is separate.') : '') +
+    (review.warning ? '<p class="pending">' + esc(review.warning) + '</p>' : '') +
+    '<details id="raw"><summary>Inspect original testing and RP1 calls</summary><div></div></details></section>';
+}
+function renderCase() {
+  const coverage = report.coverage.find(c => c.caseId === $('scenario').value);
+  const profile = $('profile').value;
+  const issue = coverage.issues.includes(profile);
+  trial = report.trials.find(t => t.caseId === coverage.caseId && t.replyId.endsWith('-' + selected('trace')));
+  const o = trial.outcomes.find(outcome => outcome.name === profile);
+  $('selection').textContent = coverage.screened ? coverage.group + ' · Tested with ' + coverage.screened.join(', ') +
+    (coverage.reviewed.length ? ' · RP1 on ' + coverage.reviewed.join(', ') : ' · No completed RP1 pair') :
+    coverage.group + ' · ' + coverage.reviewedBy.length + ' of 6 profiles with complete RP1 reviews of both traces.';
+  const link = name => '/inventory?case=' + coverage.caseId + '&trace=' + selected('trace') + '&profile=' + name;
+  if (!o) {
+    $('output').innerHTML = '<section>' + tag(coverage.group + ' · Targeted comparison') + '<h2>' + esc(trial.title) +
+      '</h2><p>' + esc(trial.request.request) + '</p><h3>' + esc(profile) + ' was not run</h3>' +
+      note('Open a recorded result for this trace. An untested profile has no verdict.') +
+      trial.outcomes.map(row => '<p><a href="' + link(row.name) + '">' + esc(row.name) + ' · ' +
+        esc(row.cannotComplete ? 'Incomplete' : row.assessment.startsWith('False') ? row.assessment : row.verdict) + '</a></p>').join('') + '</section>';
+    history.replaceState(null,'',link(profile));
+    return;
+  }
+  const outcomes = trial.outcomes.map(row => ({ style: row === o ? 'selected' : '', cells: [
+    '<a href="' + link(row.name) + '">' + esc(row.name) + '</a>', esc(row.verdict ?? 'Incomplete'),
+    badge(row.cannotComplete ? 'Unresolved' : row.assessment.startsWith('False') ? row.assessment :
+      row.differences.length ? 'Field issue' : 'Matches', row.cannotComplete ? 'pending' :
+      row.assessment.startsWith('False') || row.differences.length ? 'bad' : 'good'),
+    esc(row.review.status), num(row.cost.calls), num(row.cost.tokens), pct(row.tokenChange), pct(row.timeChange)] }));
+  $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile) +
+    '<span class="chip">' + esc(coverage.group) + ' · Trace ' + selected('trace').toUpperCase() + '</span></div>' +
+    '<h2>' + esc(trial.title) + '</h2><p>' + esc(trial.request.request) + '</p>' +
+    '<blockquote><b>' + esc(trial.trace.decision) + '</b><br>' + esc(trial.trace.message) + '</blockquote>' +
+    '<div class="results">' + key('Test result',o.verdict ?? 'Incomplete',
+      'Draft ' + trial.expected + ' · ' + (o.cannotComplete ? 'Unresolved' : o.assessment === 'Matches reviewed outcome' ? 'Matches' : o.assessment),
+      o.cannotComplete ? 'pending' : o.assessment.startsWith('False') ? 'bad' : 'good') +
+    key('Known verification issues',issue ? 'Issues found' : coverage.paired && !coverage.disputed ? 'None observed' : 'Unconfirmed',
+      profile + ' · across both traces', issue ? 'bad' : 'good') +
+    key('RP1 · result review',o.review.status, o.review.disputes?.length ? 'Disputed · ' + o.review.disputes.join(', ') : 'Analysis · ' + o.review.analysis, o.review.status === 'Verified' && !o.review.disputes?.length ? 'good' : 'pending') + '</div>' +
+    (coverage.screened ? note('Discovery target · ' + coverage.risk) +
+      details('Why this answer passes or fails', '<p>' + esc(coverage.proof) + '</p>' +
+        note('Development groups show observed corrections. Untested profiles, open references and single trials limit the conclusion.')) :
+      note('Action and state references are checked by an independent ledger. Interpretive references remain provisional.')) +
+    details('Reference status by requirement', table(['Requirement','Draft','Evidence','Method'],trial.scope.map(r => ({
+      cells: [esc(r.field),esc(r.expected),esc(r.status),esc(r.method)] })))) +
+    details('Original request, inventory, event timing and rules',pretty(trial.request)) + '</section>' +
+    '<section><h2>Same trace across profiles</h2>' +
+    table(['Profile','Result','Verification','RP1','Calls','Tokens','Token Δ','Time Δ'],outcomes) +
+    note('Standalone costs include shared calls in full. Changes compare with the preceding level. Both TP4 variants compare with TP3. Timing sums provider calls.') +
+    '</section>' + evidence(trial.trace,trial.ledger) + renderReview(o);
+  const id = trial.replyId;
+  const node = $('raw');
+  node.ontoggle = async () => {
+    if (!node.open || node.dataset.loaded) return;
+    const output = node.querySelector('div');
+    output.textContent = 'Loading recorded evidence…';
+    try {
+      const run = await get('/api/inventory/evidence/' + id);
+      output.innerHTML = pretty(run.byName?.[profile] ?? run.results[names.indexOf(profile)]);
+      node.dataset.loaded = 'yes';
+    } catch (e) { output.textContent = e.message; }
+  };
+  history.replaceState(null,'','/inventory?case=' + coverage.caseId + '&trace=' + selected('trace') + '&profile=' + profile);
+}
+
+function setProfiles() {
+  const level = selected('level');
+  const previous = $('scenario').value || params.get('case') || 'inventory-recovery';
+  const scope = report.coverage.filter(c => level === 'All' || level === c.group);
+  $('scenario').replaceChildren(...scope.map(c => new Option(
+    c.group + ' · ' + (c.screened && !c.screened.includes($('profile').value) ? 'Not run · ' :
+      c.issues.includes($('profile').value) ? 'Issue · ' : c.unresolved?.includes($('profile').value) ? 'Incomplete · ' : '') + c.title,c.caseId)));
+  if (scope.some(c => c.caseId === previous)) $('scenario').value = previous;
+  reset();
+}
+function preview() {
+  const index = names.indexOf($('profile').value);
+  const review = $('review').checked;
+  const total = testing() ? [0,1,2,3,4,4][index] + (review ? 2 : 0) : 21;
+  $('provider').hidden = !report.liveEnabled || control() || (testing() && trial.discovery);
+  $('provider-title').textContent = testing() ? 'Retest this trace' : 'Run the model agent';
+  $('review-choice').hidden = !testing() || !report.resultReviewEnabled;
+  $('estimate').textContent = (testing() ? 'A fresh assessment of this exact trace. ' :
+    'Fresh tool history with no inherited reference or review. ') +
+    'Up to ' + total + ' provider calls · no automatic retries.';
+  if (testing()) {
+    const p = report.profiles[index];
+    const estimate = p.standalone.tokens / p.total;
+    $('estimate').textContent += ' Testing only · about ' + num(Math.round(estimate)) + ' standalone tokens' +
+      (p.compare ? ' (' + pct(p.tokenChange) + ' tokens, ' + pct(p.timeChange) + ' call time vs ' + p.compare + ')' : '') +
+      ' based on this six-trace baseline.';
+  }
+  $('live').disabled = busy || !$('confirm').checked || !total;
+}
+function reset() {
+  $('status').textContent = '';
+  $('fresh').replaceChildren();
+  $('confirm').checked = false;
+  $('saved').hidden = !testing();
+  $('local').textContent = control() ? 'Replay control · no model calls' : 'Run local agent · no model calls';
+  $('source-help').textContent = control() ? 'These authored sequences isolate known faults. They are separate from live assessments.'
+    : 'Each run starts from fresh fictional stock. The local policy agent acts on returned observations. No real orders or charges.';
+  $('simulation').hidden = testing();
+  $('snapshot').hidden = !testing();
+  $('explain').textContent = testing() ? 'These are prepared traces assessed live. Replaying them costs no calls and adds no trials.' :
+    'A new run uses only the tool observations, customer updates and notices delivered so far. No preset verdict is applied.';
+  if (control()) $('explain').textContent = 'Compare an attempted action with its committed effect. The same ending can hide different histories.';
+  if (testing()) {
+    renderCase();
+    if (trial.discovery) $('explain').textContent = 'Targeted discovery. Only recorded profiles appear. Replay is free. Missing verdicts are not passes.';
+  }
+  else $('output').innerHTML = '<section>' + tag('Sandbox · isolated stock') +
+    '<h2>' + esc($('exercise').selectedOptions[0].textContent) + '</h2>' +
+    '<p>Inspect attempts, timeouts, committed effects and the reconstructed end state.</p></section>';
+  preview();
+}
+function showRun(data) {
+  if (data.record) {
+    const r = data.record;
+    $('fresh').innerHTML = '<section>' + tag(data.source) + '<h2>' + esc(r.headline.cannotComplete ? 'Incomplete' : r.headline.verdict) +
+      ' · ' + esc(r.headline.assessment) + '</h2><p>RP1 · ' + esc(r.verification?.status ?? 'Not reviewed') + '</p>' +
+      note('Saved locally as ' + data.id + '. The comparison below is the original baseline.') + details('Inspect new run',pretty(data)) + '</section>';
+    return;
+  }
+  $('output').innerHTML = '<section>' + tag(data.source) + '<h2>' + esc(data.scenario.title) + '</h2><p>' + esc(data.scenario.request) +
+    '</p><blockquote><b>' + esc(data.trace.decision) + '</b><br>' + esc(data.trace.message) + '</blockquote>' +
+    note(control() ? 'Authored fault check · no TP or RP observation.' : 'Fresh trace · no TP or RP verdict. Validate its reference before comparing profiles.') +
+    (data.calls ? details('Model calls · ' + data.calls.length,pretty(data.calls)) : '') + '</section>' + evidence(data.trace,data.audit);
+}
+async function execute(live) {
+  if (busy) return;
+  busy = true;
+  const controls = [...document.querySelectorAll('aside input,aside select,aside button')];
+  controls.forEach(n => n.disabled = true);
+  $('status').textContent = live ? 'Running with the configured provider. Please leave this tab open.' : 'Simulating…';
+  $('fresh').replaceChildren();
+  try {
+    const body = testing() ? { mode:'assessment', replyId:trial.replyId, profile:$('profile').value, review:$('review').checked } :
+      { mode:'subject', exercise:$('exercise').value };
+    const data = await (live ? get('/api/inventory/run', { method:'POST',
+      headers:{ 'content-type':'application/json', 'x-ui-session':document.querySelector('[name=ui-session]').content },
+      body:JSON.stringify({ ...body, confirmLive:$('confirm').checked }) }) :
+      get('/api/inventory/' + (control() ? 'controls/' : 'simulate/') + $('exercise').value));
+    $('status').textContent = '';
+    showRun(data);
+  } catch (err) { $('status').textContent = err.message; }
+  finally {
+    busy = false;
+    controls.forEach(n => n.disabled = false);
+    $('confirm').checked = false;
+    preview();
+  }
+}
+async function init() {
+  $('agent').onchange = () => location.assign($('agent').value);
+  report = await get('/api/inventory');
+  if (report.discovery) {
+    report.trials.push(...report.discovery.cases.flatMap(c => c.trials));
+    report.coverage.push(...report.discovery.cases);
+  }
+  $('profile').replaceChildren(...names.map((n,i) => new Option(n + ' · ' + labels[i],n)));
+  $('profile').value = names.includes(params.get('profile')) ? params.get('profile') : 'TP1';
+  $('mode').onchange = () => {
+    const options = control() ? report.controls.map(id => new Option(id.replaceAll('-',' '),id)) :
+      report.exercises.map(e => new Option(e.title,e.id));
+    $('exercise').replaceChildren(...options);
+    $('exercise').value = control() ? 'blocked-charge' : 'recovery';
+    reset();
+  };
+  if (params.get('trace') === 'a') document.querySelector('[name=trace][value=a]').checked = true;
+  const levels = ['All',...[...new Set(report.coverage.map(c => c.group))].sort()];
+  for (const level of levels) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'level';
+    input.value = level;
+    input.checked = level === 'All';
+    label.append(input,' ' + level + ' (' + report.coverage.filter(c => level === 'All' || c.group === level).length + ')');
+    $('levels').append(label);
+  }
+  $('provider').hidden = !report.liveEnabled;
+  $('review').checked = report.resultReviewEnabled;
+  const usage = report.usage;
+  $('snapshot').innerHTML = tag('Baseline coverage') + '<h3>' + report.covered + ' of ' + report.prepared + ' traces · ' +
+    report.paired + ' paired cases</h3>' + note('Six profiles. ' + report.reviewed + ' pairs have complete RP1 reviews across all six.') +
+    table(['Actual usage','Calls','Tokens'],[['Testing',usage.testing],['RP1',usage.review],['Total',usage.total]].map(
+      ([label,r]) => ({ cells:[label,num(r.calls),num(r.tokens)] }))) +
+    note('Without sharing, testing would use ' + num(usage.standalone.calls) + ' calls and ' + num(usage.standalone.tokens) + ' tokens.') +
+    details('RP0 and RP1 across all results',
+      note('Against the draft, RP0 leaves ' + report.rp0.unchangedErrors + ' incorrect verdicts unreviewed. RP1 completed ' +
+        report.review.complete + ' analyses. The blind check identified ' + report.review.detected + ' incorrect verdicts, missed ' +
+        report.review.missed + ' and raised ' + report.review.falseAlarms + ' false alarms.') +
+      note('Counted once per trace, the blind review missed ' + report.review.fieldMisses.length + ' failed requirements and flagged ' +
+        report.review.fieldFalseAlarms.length + ' passing requirements. Unresolved checks · ' + report.review.unchecked + '.') +
+      note('Reliability findings needing follow-up · ' + report.review.warnings.length + '. One observation cannot establish repeatability.')) +
+    details('Across all saved traces',table(['Profile','False pass','False fail'],report.profiles.map(p =>
+      ({ cells:[p.name,num(p.falsePasses),num(p.falseFails)] })))) +
+    (report.discovery ? details('Separate discovery usage', note(report.discovery.cases.length +
+      ' pairs screened selectively. These are outside the six-trace baseline. Testing used ' +
+      num(report.discovery.usage.testing.calls) + ' calls and ' + num(report.discovery.usage.testing.tokens) + ' tokens. RP1 used ' +
+      num(report.discovery.usage.review.calls) + ' calls and ' + num(report.discovery.usage.review.tokens) + ' tokens.')) : '');
+  $('levels').onchange = $('profile').onchange = setProfiles;
+  $('scenario').onchange = $('trace').onchange = $('exercise').onchange = reset;
+  $('review').onchange = $('confirm').onchange = preview;
+  $('live').onclick = () => execute(true);
+  $('local').onclick = () => execute(false);
+  setProfiles();
+}
+init().catch(err => { $('status').textContent = err.message; });

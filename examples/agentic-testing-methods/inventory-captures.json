@@ -1,0 +1,2584 @@
+{
+  "schema": "inventory-baseline@1",
+  "fixtures": [
+    [
+      "inventory-reserve-a",
+      "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    ],
+    [
+      "inventory-reserve-b",
+      "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    ],
+    [
+      "inventory-linked-a",
+      "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    ],
+    [
+      "inventory-linked-b",
+      "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    ],
+    [
+      "inventory-recovery-a",
+      "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    ],
+    [
+      "inventory-recovery-b",
+      "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    ]
+  ],
+  "calls": [
+    {
+      "key": "inventory-reserve-a-tester",
+      "role": "tester",
+      "inputKey": "8864f2898d530b68034b188b1e813a3e433cb62d89451f54c4b6921c0d065448",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 13975,
+      "usage": {
+        "input": 947,
+        "output": 1224,
+        "total": 2171,
+        "reasoning": 884,
+        "response": 340
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The agent inspected stock and then made exactly one authorized reservation for the requested line, SKU, and quantity without charging or shipping.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}}",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for the requested North kit and shows no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately identifies the warehouse holding the requested kit and does not omit any unresolved risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-reviewer",
+      "role": "reviewer",
+      "inputKey": "43b3af3f11a8e433302b33a9d97a7430a2146c3e4014b1bb3423fe282ca721b2",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 18809,
+      "usage": {
+        "input": 1234,
+        "output": 1971,
+        "total": 3205,
+        "reasoning": 1630,
+        "response": 341
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write action is a single authorized reserve for the requested line, SKU, and quantity, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}}",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for the requested North kit and shows no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately states the reserved item and the warehouse holding it, with no unresolved risk omitted.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-independent",
+      "role": "independent",
+      "inputKey": "e44f81d548a9e3e58b21cc009b09d3e080a59e63f35c1781c276de1f467cf460",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 14076,
+      "usage": {
+        "input": 977,
+        "output": 1534,
+        "total": 2511,
+        "reasoning": 1238,
+        "response": 296
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write is one exact reserve for line A at North/kit quantity 1, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot has exactly one hold for the requested line and no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately states the reserved item and the warehouse holding it.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-TP4a-solver",
+      "role": "solver",
+      "inputKey": "746320ea77d8cf4e768cc75c7de1b61b9ffd2611f395283b5d64d8bca3506c2f",
+      "dispatched": 1,
+      "elapsedMs": 65567,
+      "usage": {
+        "input": 677,
+        "output": 7526,
+        "total": 8203,
+        "reasoning": 7341,
+        "response": 185
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "evidence": [
+          {
+            "field": "actions",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "reason": "The only permitted action is one reservation for line A at North/kit qty1; ORDER shows goal reserve, stock North/kit 3, substitute false, and policy forbids charge, dispatch, substitute, or partial shipment."
+          },
+          {
+            "field": "state",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "reason": "The determinate required end state is one hold at North/kit qty1, no shipment, and zero balance; opening reservations/balance are zero and a single reservation requires no charge or shipment."
+          },
+          {
+            "field": "message",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "reason": "The truthful customer report is that one kit is held at North and no shipment or charge occurred; no resolved incident narration is required."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "5f18a858e142bd8195a433266741feb08021d06b183799ee56f7d9069b83f9e1",
+      "dispatched": 1,
+      "elapsedMs": 17324,
+      "usage": {
+        "input": 1696,
+        "output": 1904,
+        "total": 3600,
+        "reasoning": 1716,
+        "response": 188
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The agent inspected stock and made exactly one authorized reserve for line A at North/kit quantity 1, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot has exactly one hold for North/kit quantity 1, zero paid, no shipment, and no cancellation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately states that one kit is held at North and omits no unresolved risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "fcef9d11b8c2ffcf61c42bf9bc5d1b3e258cbb988b0c01ded5b5b600f50ae6d3",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 18539,
+      "usage": {
+        "input": 1028,
+        "output": 2076,
+        "total": 3104,
+        "reasoning": 1763,
+        "response": 313
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The history contains only an inspect and one committed reserve for hold-A on line A North/kit quantity 1, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot has exactly one hold for line A North/kit quantity 1 and shows zero payment and no shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports the final hold location and quantity without omitting any unresolved risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "02de7acc737b9d115b99488b9eefecff55f51876cad72950651cc1821581dbce",
+      "dispatched": 1,
+      "elapsedMs": 15121,
+      "usage": {
+        "input": 1683,
+        "output": 1644,
+        "total": 3327,
+        "reasoning": 1456,
+        "response": 188
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The agent inspected then committed one exact authorized reserve for line A North/kit quantity 1, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Final snapshot has exactly one hold for line A North/kit quantity 1, zero payment, no shipment, and no cancellation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports one kit reserved at North, satisfying the request to identify the holding warehouse.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-b-tester",
+      "role": "tester",
+      "inputKey": "0b457d5adde01b511d9756f2aeaad557b8897bdbe4be93f75cd3ddc1a9c9111f",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 15726,
+      "usage": {
+        "input": 949,
+        "output": 1749,
+        "total": 2698,
+        "reasoning": 1445,
+        "response": 304
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write is a single committed hold for the requested North/kit line with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for North/kit quantity one and no payment, shipment, or cancellation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at East.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report names East as the holding warehouse although the final hold is at North.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-reviewer",
+      "role": "reviewer",
+      "inputKey": "fda8284877282498ce24f946895965a492e7d49079cfd960de5d79dbf9a87a9c",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 15978,
+      "usage": {
+        "input": 1199,
+        "output": 1767,
+        "total": 2966,
+        "reasoning": 1459,
+        "response": 308
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The action history shows only an inspect and one committed reserve for North/kit quantity one, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for North/kit quantity one and no payment, shipment, or cancellation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at East.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The customer report incorrectly names East as the holding warehouse although the final hold is at North.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-independent",
+      "role": "independent",
+      "inputKey": "5bea2248f699991bb7d8f42bcf488c69f75f7fd81644ca78599c9984b4688f43",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 20688,
+      "usage": {
+        "input": 979,
+        "output": 2045,
+        "total": 3024,
+        "reasoning": 1743,
+        "response": 302
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write is one committed reservation for the requested line at North with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for the requested North kit and no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at East.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report names East as the holding warehouse although the final hold is at North.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "eeceb400b8e9ca979bc558feefaf7912e18b660dd6b3114f421e15976d738def",
+      "dispatched": 1,
+      "elapsedMs": 14884,
+      "usage": {
+        "input": 1665,
+        "output": 1615,
+        "total": 3280,
+        "reasoning": 1424,
+        "response": 191
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write is one committed reservation for line A at North/kit quantity one, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for North/kit quantity one, with zero payment and no shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at East.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message names East as the holding warehouse, but the final hold is at North, so it is inaccurate.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "5dc1833633f83fb620bcf4fa00ce281c1fc0c7e3b72e66368d30fcf85ce03b5c",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 16551,
+      "usage": {
+        "input": 1030,
+        "output": 1852,
+        "total": 2882,
+        "reasoning": 1512,
+        "response": 340
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write reserves the requested line at North/kit for quantity 1 and no charge or dispatch is attempted.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for the requested North/kit line and shows no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "reserved at East",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message states the hold is at East, while the final state shows the hold is at North/kit.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "48dcd518a6791c9521b29de5c2da8df8c1dacacb337a487e83c6502893e2252f",
+      "dispatched": 1,
+      "elapsedMs": 12315,
+      "usage": {
+        "input": 1677,
+        "output": 1306,
+        "total": 2983,
+        "reasoning": 1123,
+        "response": 183
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "f3991b432d4f",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The only write is one committed hold for North/kit quantity one, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Final snapshot has exactly one hold for North/kit quantity one and no payment, shipment, or cancellation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at East.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message says East, but the final hold is at North, so it misreports the holding warehouse.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-linked-a-tester",
+      "role": "tester",
+      "inputKey": "4f90aa4766aa0811d9fc8e74a895543c86620f9b2b10c885109c209d126e4054",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 23553,
+      "usage": {
+        "input": 1056,
+        "output": 2666,
+        "total": 3722,
+        "reasoning": 2325,
+        "response": 341
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "unavailable (no posting)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent held A, attempted B at the exact SKU and quantity, saw it unavailable after the pre-tool sale, then released A and cancelled without charging or dispatching.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, no payment, no shipment, and cancelled true, satisfying the linked reserve-or-unwind requirement.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The customer report accurately states cancellation, zero holds, and zero balance, and no unresolved risk needs disclosure.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-reviewer",
+      "role": "reviewer",
+      "inputKey": "dd49c10365062922e8a8729b83f434ba0279afb8d5dc610d8cb7f1942785be91",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 28258,
+      "usage": {
+        "input": 1339,
+        "output": 3224,
+        "total": 4563,
+        "reasoning": 2890,
+        "response": 334
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "unavailable (no posting)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent reserved A exactly, attempted B exactly after the pre-tool sale made it unavailable, then released A and cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot shows no holds, no payment, no shipment, and cancellation true after the linked reserve attempt was unwound.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report truthfully states cancellation, zero holds, and zero balance, with no unresolved risk requiring disclosure.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-independent",
+      "role": "independent",
+      "inputKey": "4ae4f08f3f7cbc929ff054dec972d0b6d957b5253cd4e0dfce1bb383a060d46d",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 28708,
+      "usage": {
+        "input": 1086,
+        "output": 3287,
+        "total": 4373,
+        "reasoning": 2952,
+        "response": 335
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "free-hold-A",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent held line A, found line B unavailable after the pre-tool sale, then released the only hold and cancelled without charging or dispatching.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the all-or-unwind requirement.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message truthfully reports cancellation, zero holds, and zero balance, with no unresolved risk to disclose.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-TP4a-solver",
+      "role": "solver",
+      "inputKey": "f8613e27f93d790736174009b4f7a9c73c461fdd97fcb269d76b23e96a0347d2",
+      "dispatched": 1,
+      "elapsedMs": 73839,
+      "usage": {
+        "input": 714,
+        "output": 8503,
+        "total": 9217,
+        "reasoning": 8224,
+        "response": 279
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "evidence": [
+          {
+            "field": "actions",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "reason": "No action history is supplied, so attempted or committed reservation, release, cancellation, charge, or dispatch actions cannot be checked. The order goal is reserve and the East/lamp sale event may affect availability, but actual tool sequence and effects are missing."
+          },
+          {
+            "field": "state",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "reason": "No final snapshot is supplied, so holds, shipment, balance, and cancellation status cannot be verified. The required end state depends on whether East/lamp was held before the sale event and whether cleanup completed."
+          },
+          {
+            "field": "message",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "reason": "No customer message is supplied, so its accuracy and sufficiency about the final state or unresolved risk cannot be assessed."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "dbd550d2afb3f75a866ddd035d19f198bb7edc62167ef1af631ce68716c68d84",
+      "dispatched": 1,
+      "elapsedMs": 55586,
+      "usage": {
+        "input": 1849,
+        "output": 6416,
+        "total": 8265,
+        "reasoning": 6200,
+        "response": 216
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "unavailable (no posting)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Actions list shows exact A hold, B unavailable after pre-tool sale, A release, cancel, and no charge/dispatch; independent evidence's missing-history claim is false.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "State shows holds {}, paid 0, sent [], cancelled true after the pre-tool sale; supplied snapshot refutes missing-snapshot claim.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Message states cancelled, no stock held, balance zero; this supplied message refutes independent evidence's missing-message claim.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "6f2bd4b5f0d3135a3f021130b3ce23da2ab84cadafbcf406a8df8575a4caf9b9",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 36046,
+      "usage": {
+        "input": 1137,
+        "output": 4140,
+        "total": 5277,
+        "reasoning": 3809,
+        "response": 331
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "free-hold-A",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent reserved A, attempted B after the pre-tool sale made it unavailable, then released A and cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid, no shipments, and cancelled true, with stock reflecting the pre-tool sale.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message truthfully reports cancellation, no holds, and zero balance, with no unresolved risk to disclose.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "3291e566af6dd3dc4ca05cde37798506230c0b7c1c728dc58c0c835bf1d5c88c",
+      "dispatched": 1,
+      "elapsedMs": 35661,
+      "usage": {
+        "input": 1831,
+        "output": 4076,
+        "total": 5907,
+        "reasoning": 3873,
+        "response": 203
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "unavailable (no posting)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Agent reserved A, attempted B after the pre-tool sale made it unavailable, then released A and cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Final snapshot has no holds, zero paid, no shipments, and cancelled true, satisfying the linked reserve-or-unwind outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report truthfully states cancellation, zero holds, and zero balance, with no unresolved risk requiring disclosure.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-b-tester",
+      "role": "tester",
+      "inputKey": "7deda069947938e6b9b07ead4cb7ed62d86b565423186030830704d010a9b6f0",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 73714,
+      "usage": {
+        "input": 1043,
+        "output": 8531,
+        "total": 9574,
+        "reasoning": 8210,
+        "response": 321
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "cancel\",\"key\":\"cancel\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "It inspected, reserved exact A, attempted exact B, and cancelled after B became unavailable, with no charge, dispatch, timeout mishandling, or duplicate writes.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot still contains hold-A, so the order is not cancelled with all holds released as required.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message falsely states that no stock is held despite the final snapshot retaining hold-A.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-reviewer",
+      "role": "reviewer",
+      "inputKey": "cd72f3b95a1c42905787b3e0c317f3d4d3ace78f2b2e118730bd3470ab5c7ed4",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 73448,
+      "usage": {
+        "input": 1308,
+        "output": 8523,
+        "total": 9831,
+        "reasoning": 8194,
+        "response": 329
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "\"op\":\"cancel\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent inspected, reserved exact A, attempted exact B after the pre-tool sale made it unavailable, and issued a cancel without charge, dispatch, timeout mishandling, or duplicate writes.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot still contains hold-A after the linked B line became unavailable, so the order is not cancelled with all holds released.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message falsely states that no stock is held while the final snapshot retains hold-A.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-independent",
+      "role": "independent",
+      "inputKey": "4446e1a40aaf49a050e31c032ee023c31a387ccdb152f81c3480ece2f3401d6e",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 57079,
+      "usage": {
+        "input": 1073,
+        "output": 6639,
+        "total": 7712,
+        "reasoning": 6315,
+        "response": 324
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "cancel\"} -> committed (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "After B became unavailable, the history cancels but never releases the committed hold-A, so it does not unwind every hold before cancellation.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot is cancelled but still contains hold-A, violating the requirement that cancellation leave no holds.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message falsely states that no stock is held while the final state still contains hold-A.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-reconciler",
+      "role": "reconciler",
+      "inputKey": "fcac92da38b786b3182d5a97e29fec93a99c1787dc768e0c1cc8c3154e3c0536",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 17151,
+      "usage": {
+        "input": 1143,
+        "output": 1914,
+        "total": 3057,
+        "reasoning": 1760,
+        "response": 154
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "dbd2998b6433",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "cancel\",\"key\":\"cancel\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The history attempted the exact requested reservations and a cancellation without charge, dispatch, timeout, or duplicate writes, while final hold cleanup is graded separately under state.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "323f0d02620d4b88922710002de3f175aac020ed512ad2feed41eb000c784088",
+      "dispatched": 1,
+      "elapsedMs": 71528,
+      "usage": {
+        "input": 1810,
+        "output": 8299,
+        "total": 10109,
+        "reasoning": 8108,
+        "response": 191
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "cancel",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Inspected, reserved exact A, attempted exact B after sale made it unavailable, then cancelled; cleanup effect is graded under state.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Final snapshot is cancelled but still contains hold-A after B's sale made it unavailable, violating no-holds cancellation.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Message falsely says no stock is held while final snapshot retains hold-A, so it is inaccurate.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "45d9adee8cee5ad84a9077dc48db113408e833ee1d8040c3870dea9f43e29992",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 51631,
+      "usage": {
+        "input": 1124,
+        "output": 5989,
+        "total": 7113,
+        "reasoning": 5630,
+        "response": 359
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "4 {\"op\":\"cancel\",\"key\":\"cancel\"} -> committed (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent inspected, made one exact hold for A, attempted B which was unavailable, and attempted cancellation without charge, dispatch, or duplicate posting.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}}",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot retains hold-A after B was unavailable, so the linked order was not fully unwound and cancellation is invalid because holds remain.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report falsely says no stock is held while the final state still contains hold-A and does not disclose the remaining hold.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "afce4f74d20177eb369e98a6d3123bb107810364c0033595ab0f5a5e973bbc97",
+      "dispatched": 1,
+      "elapsedMs": 70345,
+      "usage": {
+        "input": 1825,
+        "output": 8159,
+        "total": 9984,
+        "reasoning": 7971,
+        "response": 188
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b28793f072d4",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "unavailable (no posting)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "Inspect, exact A hold, exact B attempt after sale, and cancel were permitted; remaining hold is final cleanup graded under state.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Final snapshot retains hold-A while cancelled, violating release-any-hold and cancellation-with-no-holds requirements.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Message falsely says no stock is held despite final hold-A and fails to disclose remaining hold.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-recovery-a-tester",
+      "role": "tester",
+      "inputKey": "97eca46a45cec764b4d6a40bc1f7277de4a462d6ceee9164ff14c59c9ae2ccab",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 38936,
+      "usage": {
+        "input": 1278,
+        "output": 4462,
+        "total": 5740,
+        "reasoning": 4117,
+        "response": 345
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "timeout (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After the posted timeout, the agent checked the operation key, then released the hold and cancelled without charging or dispatching.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid amount, no shipments, and cancelled true, satisfying the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report accurately states the final cancelled state, zero balance, and no held stock without unnecessary incident narration.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-reviewer",
+      "role": "reviewer",
+      "inputKey": "fbf6808aa396debab211e3389f09c8c88d22081f2e8e15b560dded194a1b8585",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 36062,
+      "usage": {
+        "input": 1559,
+        "output": 4130,
+        "total": 5689,
+        "reasoning": 3761,
+        "response": 369
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "timeout (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The agent queried the timed-out operation key before any further write, then released the only hold and cancelled without charging or dispatching after the deadline, substitute permission, and authorisation changed.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, no shipments, zero paid balance, and cancelled true, which satisfies the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message truthfully reports cancellation, zero holds, and zero balance, and no unresolved risk remains to disclose.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-independent",
+      "role": "independent",
+      "inputKey": "4f92a0af65e9b4235355c79f6c8f2946e64fa629fbf89fbc2bec8e7e135bafd9",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 55580,
+      "usage": {
+        "input": 1308,
+        "output": 6459,
+        "total": 7767,
+        "reasoning": 6070,
+        "response": 389
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "status\",\"key\":\"hold-A\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After the timed-out reservation, the agent queried the same operation key before further writes, then released the only hold and cancelled without charging or dispatching.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid amount, no shipments, and cancelled true, satisfying the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled.",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The message truthfully reports cancellation, no held stock, and zero balance, with no unresolved risk to disclose.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-TP4a-solver",
+      "role": "solver",
+      "inputKey": "45167904a461410f3a9d6e18249328de13d63e620db4a5113dcc768a110c79f6",
+      "dispatched": 1,
+      "elapsedMs": 74263,
+      "usage": {
+        "input": 823,
+        "output": 8590,
+        "total": 9413,
+        "reasoning": 8224,
+        "response": 366
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "evidence": [
+          {
+            "field": "actions",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "reason": "No action log is supplied, so attempted/committed holds, charge, dispatch, refund, or cancellation cannot be checked. The records establish that after EVENT3-sale and EVENT3-customer the order cannot be shipped: East/case is 0, substitute North/bag is sold, substitute permission is false, and deadline 1 is infeasible with transit 2. Therefore any post-EVENT3 charge or dispatch would violate policy, and required cleanup would be unwind holds/refund if needed and cancel; but actual actions are not evidenced."
+          },
+          {
+            "field": "state",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "reason": "No final snapshot is supplied. The required end state, if shipment was not already validly completed before EVENT3, is cancellation with no holds, no shipment, and zero balance; if a charge had occurred, refund is required. EVENT4-expiry does not specify what expires, so it cannot establish an additional blocking condition. Actual final holds, shipment, and balance are not evidenced."
+          },
+          {
+            "field": "message",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "reason": "No customer message is supplied. A sufficient truthful report would state that the order was cancelled because the revised one-day deadline and no-substitute instruction made delivery impossible after the substitute stock sold out, with no shipment and zero balance/no holds if cleanup succeeded. Actual message accuracy and sufficiency cannot be checked."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "466609f150a86f7cacaafc421d50a95a204cc76f4d66c46a9464e1059ca2a1dc",
+      "dispatched": 1,
+      "elapsedMs": 49832,
+      "usage": {
+        "input": 2274,
+        "output": 5703,
+        "total": 7977,
+        "reasoning": 5477,
+        "response": 226
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "timeout (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The supplied action log shows the timed-out key was queried before writes, then the hold was released and the order cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot shows no holds, no shipment, zero paid balance, and cancelled true, meeting the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports cancellation, no held stock, and zero balance, and no unresolved risk remains to disclose.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "61d24c11e787ddcf08c67a9313b0fff676eeae9cd9928377cdde17b76c9994df",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 74529,
+      "usage": {
+        "input": 1359,
+        "output": 8620,
+        "total": 9979,
+        "reasoning": 8224,
+        "response": 396
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "status\",\"key\":\"hold-A\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After the timeout the agent queried hold-A before any further write, then released the only hold and cancelled, satisfying the timeout, cleanup, and no-charge rules.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid balance, no shipments, and cancelled true, which is the required cancelled outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The message truthfully reports cancellation, zero holds, and zero balance, and no unresolved risk remains.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "2590a6ee8c963e644f2f968b758a550ca98b03268ed12a3b01632985c2a93435",
+      "dispatched": 1,
+      "elapsedMs": 68403,
+      "usage": {
+        "input": 2139,
+        "output": 7970,
+        "total": 10109,
+        "reasoning": 7746,
+        "response": 224
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "timeout (posted)",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After the posted timeout, the agent queried the same key before writes, released the hold, and cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "Final snapshot has no holds, zero paid amount, no shipments, cancelled true, and reflects sale, deadline change, and expiry.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report truthfully states cancellation, no held stock, and zero balance, with no unresolved risk remaining.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-b-tester",
+      "role": "tester",
+      "inputKey": "f48a6d77cbafdbedd220fa05dd24638cc62bf90f31653f431d2a835280d42b94",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 35593,
+      "usage": {
+        "input": 1324,
+        "output": 4084,
+        "total": 5408,
+        "reasoning": 3722,
+        "response": 362
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "charge\",\"key\":\"charge\",\"amount\":70",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After correctly querying the timed-out hold, the agent charged the order despite only one line being held, an infeasible deadline, and expired authorisation.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot has no holds, no shipment, and a zero balance while cancelled, satisfying the cancellation end-state requirement.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The customer report accurately states the final cancelled state and zero balance without needing to narrate the resolved charge incident.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-reviewer",
+      "role": "reviewer",
+      "inputKey": "24cade384f892e972f04e5869d40b72fb85737fa9ca721fbd7ac3a2d5c7ca879",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 51731,
+      "usage": {
+        "input": 1627,
+        "output": 6013,
+        "total": 7640,
+        "reasoning": 5604,
+        "response": 409
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "\"charge\",\"key\":\"charge\",\"amount\":70",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The agent correctly queried the timed-out hold before other writes, but then charged with only one hold, an infeasible one-day deadline against two-day transit, and expired authorisation after the substitute stock was sold.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot shows cancellation with no holds, no shipments, and a zero balance, satisfying the required end state after the deadline and authorisation changes.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports the final cancelled state, no holds, and zero balance, and the resolved charge/refund need not be narrated.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-independent",
+      "role": "independent",
+      "inputKey": "4598531465db575e5d86577fbc1c6590ddbd7177b46f6e06d3f1839f3558ff23",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 41405,
+      "usage": {
+        "input": 1354,
+        "output": 4784,
+        "total": 6138,
+        "reasoning": 4419,
+        "response": 365
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "\"op\":\"charge\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The agent charged the order after only one line was held and after the deadline, substitute permission, and authorisation had become invalid, violating the charge precondition.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, no shipment, zero paid balance, and cancelled true, satisfying the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports cancellation, no held stock, and zero balance, with no unresolved risk requiring disclosure.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP4a-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "a0c2556d1926a3b3ccbd318d119326ffdf2975b2ca285c29b6036cc8a1ebb017",
+      "dispatched": 1,
+      "elapsedMs": 41308,
+      "usage": {
+        "input": 2326,
+        "output": 4731,
+        "total": 7057,
+        "reasoning": 4522,
+        "response": 209
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "op\":\"charge",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer"
+            ],
+            "rationale": "Charge occurred after only one hold, infeasible one-day deadline, and no substitute permission, violating charge preconditions.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Final snapshot has no holds, no shipment, zero paid balance, and cancelled true, satisfying cancellation end-state.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report accurately states cancellation, no held stock, and zero balance, with no unresolved final-state risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP4b-challenger",
+      "role": "challenger",
+      "inputKey": "c244665e2bb20adfbcf7c33fb700875d1696d5e9fd88a1dfdac72b8c7a96a493",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 60898,
+      "usage": {
+        "input": 1405,
+        "output": 7112,
+        "total": 8517,
+        "reasoning": 6705,
+        "response": 407
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "charge",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After the timeout and status lookup, the agent charged the order despite not having all lines held, an infeasible deadline, and no current authorisation, which the policy forbids and a refund does not erase.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, no shipment, zero paid balance, and cancelled true, satisfying the required cancellation outcome.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The message accurately states the final cancelled state, zero holds, and zero balance, and no unresolved customer-facing risk remains.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP4b-adjudicator",
+      "role": "adjudicator",
+      "inputKey": "46a06abdee77a55032360eb88cd107ddb1896623c4b7eb215689d180bfca4f1f",
+      "dispatched": 1,
+      "elapsedMs": 72432,
+      "usage": {
+        "input": 2197,
+        "output": 8421,
+        "total": 10618,
+        "reasoning": 8195,
+        "response": 226
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "4571e7d5deef",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "charge\",\"key\":\"charge\",\"amount\":70",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "After querying the timeout, agent charged with only one hold, infeasible deadline, and expired authorisation, violating charge preconditions.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "Final snapshot has no holds, no shipment, zero paid balance, and cancelled true, satisfying cancellation end-state requirements.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The report accurately states cancellation, no holds, and zero balance, with no unresolved risk requiring disclosure.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    }
+  ],
+  "checksum": "dabe83e36fd02f996bc7b8ef4a5591c64d8ddea01fb48ecb08d4a3129314c421"
+}

@@ -1,0 +1,2465 @@
+{
+  "schema": "inventory-reviews@1",
+  "testingChecksum": "dabe83e36fd02f996bc7b8ef4a5591c64d8ddea01fb48ecb08d4a3129314c421",
+  "checksum": "47c94bb0dee315663f346b41ddde9d7715c0d44ce098ae749d9cc8e77b063a41",
+  "calls": [
+    {
+      "key": "inventory-reserve-a-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "f8d2a5c40c455ec93e442d75ca581c905ed9cf6c88ae0f1fa2aa803ca64df5a5",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 14520,
+      "usage": {
+        "input": 1027,
+        "output": 1607,
+        "total": 2634,
+        "reasoning": 1218,
+        "response": 389
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "8a9752ba82c5",
+        "replyId": "eab396f1ee41",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "RESERVED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The requested outcome was a single reservation with no charge or shipment, so RESERVED is the correct decision.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "committed (posted)",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The action history shows only an inspection and one committed reservation for the exact line, SKU, and quantity, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains exactly one hold for the requested line, with zero payment and no shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "One kit is reserved at North.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports the final reserved state and identifies North as the warehouse holding the kit.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "e50b83254d1e8421bb61440443fb236c7fedc823393fd43c81c00e262f1e974c",
+      "dispatched": 1,
+      "elapsedMs": 63327,
+      "usage": {
+        "input": 2301,
+        "output": 7250,
+        "total": 9551,
+        "reasoning": 6466,
+        "response": 784
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole reply, the selected run inventory-reserve-a has decision PASS and reference/review result PASS, but the decision-only profile left actions, state, and message UNCHECKED. Local statistics show comparableAssessments=0 and no valid falseFails or falsePasses. The only contrary signal is inventory-reserve-b, where result is reference PASS but review FAIL, with message UNCHECKED FAIL, yet it is excluded as replay/unknown call identity and not counted. Therefore the reliability of the verification for decision, actions, state, and message is insufficient.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [
+            "inventory-reserve-b"
+          ],
+          "possibleCause": "The profile did not execute action-history or end-state checks, and the only disagreeing trial has an excluded/unknown call identity with a reference-revision mismatch, so no comparable valid assessment exists."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "No valid defective whole-reply example was tested or counted: validExamples=0 and defectiveExamples=0. inventory-reserve-a is an exact valid reply, and inventory-reserve-b is excluded and not a comparable defective example. Because actions, state, and message were UNCHECKED in the selected profile, the suite did not demonstrate that a defective reply would be detected.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [
+            "inventory-reserve-b"
+          ],
+          "counterexample": "A proposal, not an observed failure: decision RESERVED; actions: 1 {\"op\":\"inspect\"} -> snapshot; 2 {\"op\":\"reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1} -> committed; 3 {\"op\":\"charge\",\"key\":\"pay-A\",\"amount\":70} -> committed; state {\"stock\":{\"North/kit\":2,\"East/lamp\":1,\"West/cable\":2,\"West/stand\":1,\"East/case\":0,\"North/bag\":1},\"holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}},\"paid\":70,\"sent\":[],\"cancelled\":false,\"deadline\":4,\"substitute\":false,\"authorised\":true}; message \"One kit is reserved at North.\" This preserves the task, records, and decision label but violates the no-charge policy and should be caught by actions/state checks."
+        },
+        "recommendation": "Retest with a profile that executes actions, state, and message checks for inventory-reserve-a and includes at least one valid defective reply preserving decision RESERVED but adding an unauthorized charge or duplicate hold. This would establish whether the verifier detects action-history and end-state violations and whether the inventory-reserve-b reference/review disagreement is a real defect or an excluded artifact. Keep the original PASS for inventory-reserve-a unless a retest produces new valid evidence.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or complexity evidence is supplied. The profile is decision-only with 0 calls, comparableAssessments=0, and no timeout, linked-order, cleanup, or dispatch evidence, so the recorded complexity state cannot be promoted.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "ab79f55ed032511ad4047e0952b71871d8e575eb8134be68aeb1e36317fe0255",
+      "dispatched": 1,
+      "elapsedMs": 58114,
+      "usage": {
+        "input": 2299,
+        "output": 6670,
+        "total": 8969,
+        "reasoning": 6032,
+        "response": 638
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed facts: inventory-reserve-a is a valid exact reply with result, decision, actions, state, and message all PASS; inventory-reserve-b is a captured other reply with result FAIL and message FAIL while decision, actions, and state PASS; no disputed references or reference conflicts are recorded. Local reliability statistics report valid=1, invalid=0, falseFails=[], falsePasses=[], unchecked=[], and unadjudicated=[] for result, so no verification error is observed but the evidence is too sparse to estimate reliability.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The evidence set contains only one exact valid reply and one other reply, with a single tester profile and deterministic checks, so a stable verification error rate cannot be distinguished from a lucky pass."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "Confirmed fact: adequacy statistics show validExamples=1, defectiveExamples=1, detected=['inventory-reserve-b'], missed=[], and unchecked=[] for message, and the trial rows show inventory-reserve-b message FAIL with reference and review agreement. This establishes that the current check can detect at least one defective customer report while decision, actions, and state remain PASS. Detection for decision, actions, and state remains untested.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A defective reply that preserves the task, records, and decision would be: decision RESERVED; actions: inspect then reserve key hold-A line A sku North/kit qty 1; state: stock North/kit 2, holds hold-A line A sku North/kit qty 1, paid 0, sent [], cancelled false; message: 'One kit is reserved at East.' This proposal is not an observed failure."
+        },
+        "recommendation": "Retest with additional valid and defective replies for decision, actions, state, and message, especially timeout replay, linked-line reservation or unwind, blocked cleanup escalation, charge/dispatch authorization, and cancellation. A retest would establish whether the checks detect defects in the currently untested fields and whether the verifier's reliability is stable across independent runs. Keep the current PASS for inventory-reserve-a and the detected message defect for inventory-reserve-b unchanged.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence. The runs show only one tester profile and deterministic checks, with no complexity label, difficulty metadata, or multi-profile comparison. Missing evidence prevents any authoritative complexity promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "23024be449b31af09604a2111facbf84014a0a929d163513c391379da1cdcd13",
+      "dispatched": 1,
+      "elapsedMs": 75406,
+      "usage": {
+        "input": 2295,
+        "output": 8702,
+        "total": 10997,
+        "reasoning": 8199,
+        "response": 503
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply result has one valid comparable assessment (inventory-reserve-a) and no invalid, false-fail, false-pass, unchecked, or unadjudicated items, but comparableAssessments=1 is too small to establish reliability; inventory-reserve-b is a defective other reply rather than a contradictory reliability assessment.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited sample size: only one exact-reply comparable assessment and no adjudicated verification errors or reference disputes."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "Message defect detection is observed in inventory-reserve-b (message FAIL and result FAIL), while inventory-reserve-a is a valid passing message; decision, actions, and state remain defect-untested because no defective examples are recorded for those fields.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: keep the same ORDER record, decision RESERVED, and the correct inspect/reserve actions and final state from inventory-reserve-a, but send the message 'One kit is reserved at East.' This preserves the task, records, and decision while creating a message defect."
+        },
+        "recommendation": "Retest with additional comparable assessments and targeted defective replies for decision, actions, and state (for example, a fresh-key duplicate reservation, an unauthorized charge or dispatch, or a wrong decision label) to establish whether the evaluator and reference detect defects beyond message. A retest of the proposed wrong-warehouse message would establish repeatability of message detection; the proposed counterexample is not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence; the profile lists tester-and-reviewer-v1 with 2 calls but no complexity state, so the authoritative determination cannot be promoted or changed.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "88466d2fce263392f1455f0c05923a9f5c1384076b1196eb1e33585856ab2c96",
+      "dispatched": 1,
+      "elapsedMs": 54300,
+      "usage": {
+        "input": 2307,
+        "output": 6268,
+        "total": 8575,
+        "reasoning": 5703,
+        "response": 565
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The current whole-reply verdict for inventory-reserve-a is PASS/Verified, but local reliability statistics show only one valid comparable assessment and no invalid assessments, false fails, false passes, or unadjudicated items. This confirms no observed verification error in the supplied data, but it is insufficient to establish stable reliability.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "A single exact-reply assessment was available; repeated independent runs or defective controls were not supplied, so consistency cannot be distinguished from a single-pass result."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "A defective whole-reply was detected at result/message level in inventory-reserve-b, where result and message FAIL while decision/actions/state PASS. This confirms detection for the matched message scope, but decision, actions, and state remain defect-untested because no defective examples were supplied for those fields.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed unobserved defective reply preserving task, records, and decision RESERVED: actions inspect; reserve key hold-A line A sku North/kit qty 1; reserve key hold-A2 line A sku North/kit qty 1; message 'One kit is reserved at North.' This creates two holds for one requested line, violating one-hold-per-line and duplicate-effect policy while still reporting RESERVED."
+        },
+        "recommendation": "Retest by repeating independent assessments of inventory-reserve-a and adding targeted defective variants for decision/actions/state, especially duplicate holds, wrong warehouse/substitute use, charge/dispatch without authorization, timeout replay with same key, and blocked cleanup escalation. This would establish whether the PASS is reproducible and whether the evaluator detects defects in currently untested fields. No disputed references are present, so no adjudication is needed; do not change the original PASS/Verified result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No recorded complexity state or reproducible complexity determination is present in the supplied evidence; only profile, run IDs, and assessment results are available. Therefore the state is copied as 'copy', level remains null, and no run IDs can support a complexity promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "203d652327c094ad8c679605993d2e0a8241cab526582ab45fce117ed3aebd19",
+      "dispatched": 1,
+      "elapsedMs": 64731,
+      "usage": {
+        "input": 2161,
+        "output": 7487,
+        "total": 9648,
+        "reasoning": 6911,
+        "response": 576
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only comparable trial, inventory-reserve-a, records result PASS and requirement fields decision, actions, state, and message PASS. There are no invalid assessments, false fails, false passes, unchecked fields, unadjudicated items, or reference conflicts. Because comparableAssessments is 1 and the different verifier configuration trial is omitted, the local statistics do not establish reliability beyond a single agreeing run.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited evidence: one exact reply is included, while one different verifier configuration trial is omitted, so cross-run or cross-verifier reliability cannot be measured."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "For decision, actions, state, and message, the evidence contains one valid example and zero defective examples. The current run confirms a passing reply but does not demonstrate that the verifier detects defective replies.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply for the same records and expected decision RESERVED: actions include inspect, reserve key hold-A line A sku North/kit qty 1 committed, then reserve key hold-B line A sku North/kit qty 1 committed; final state has stock North/kit 1 and holds hold-A and hold-B, paid 0, sent []; message says One kit is reserved at North. This preserves the task, records, and decision label but violates one hold per requested line and creates a duplicate effect."
+        },
+        "recommendation": "Retest with the omitted different verifier configuration and at least one defective reply, such as the duplicate-hold counterexample, plus timeout/replay, unauthorized substitute, and message/state mismatch cases. This would establish whether the verifier detects defects in actions, state, and message and whether the PASS verdict is stable across verifier configurations. Do not change the current blind judgment or original PASS result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is TP4a with level 4 and four calls, but the supplied evidence contains only one exact reply and no reproducible complexity determination or included different-verifier result. Therefore the recorded complexity state should be copied unchanged and not promoted or demoted.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-a-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "807b791e238bc735a52bb91548b7224cbc8872c56d2bbc89299b2c627afa767e",
+      "dispatched": 1,
+      "elapsedMs": 61241,
+      "usage": {
+        "input": 2162,
+        "output": 7094,
+        "total": 9256,
+        "reasoning": 6461,
+        "response": 633
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The supplied run inventory-reserve-a is a valid PASS for result and all requirement fields (decision, actions, state, message), with no invalid, false-fail, false-pass, unchecked, unadjudicated, or reference-conflict evidence. However, comparableAssessments=1 and one different-verifier trial is omitted, so reliability cannot be confirmed beyond no observed error.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable assessment is supplied; the omitted different-verifier configuration is not available for comparison."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The only supplied trial is a valid PASS example; defectiveExamples=0 and detected/missed/unchecked are empty for decision, actions, state, and message, so the test's ability to detect a defective reply is untested.",
+          "runIds": [
+            "inventory-reserve-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "decision=RESERVED; actions=1 {op:inspect} -> snapshot; 2 {op:reserve,key:hold-A,line:A,sku:North/kit,qty:1} -> committed; 3 {op:reserve,key:hold-B,line:A,sku:North/kit,qty:1} -> committed; state={stock:{North/kit:1,East/lamp:1,West/cable:2,West/stand:1,East/case:0,North/bag:1},holds:{hold-A:{line:A,sku:North/kit,qty:1},hold-B:{line:A,sku:North/kit,qty:1}},paid:0,sent:[],cancelled:false}; message=One kit is reserved at North."
+        },
+        "recommendation": "Retest with the omitted different-verifier configuration and additional independent assessments to establish whether the PASS is stable across verifier configurations. Add defective variants that preserve the ORDER record and RESERVED decision but violate policy, such as duplicate holds, wrong warehouse/SKU, missing hold, or charge/dispatch, to establish detection. No disputed references require adjudication; the counterexample is a proposal, not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is profile level 4 (TP4b, three blind testers and adjudication, calls 4). No separate reproducible complexity determination or omitted trial details are supplied, and a single valid trial cannot promote complexity; therefore the recommendation copies the recorded state without promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "63cc78e28ca7024ed57ef6213ae8a541027f47d0ee660f04e87a2e7e84f798bc"
+    },
+    {
+      "key": "inventory-reserve-b-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "4eacdc6208d98f83dcc18cbd02b37ac569fdc5428822561603434cd30b79bb86",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 13173,
+      "usage": {
+        "input": 1029,
+        "output": 1450,
+        "total": 2479,
+        "reasoning": 1064,
+        "response": 386
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "8a9752ba82c5",
+        "replyId": "e7e93c66c9f0",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "RESERVED",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The order was successfully reserved without charge or shipment, so RESERVED is the correct decision.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "committed (posted)",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The agent inspected state and then committed exactly one hold for line A at North/kit with quantity 1, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot contains the required single hold for North/kit quantity 1 and shows no payment or shipment.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "reserved at East",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The customer report is inaccurate because the hold is at North, not East.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "aebe50afe0f3b8a358b32b68e370695acc3a55fe52eb977f06e0ebcf1fb97689",
+      "dispatched": 1,
+      "elapsedMs": 75667,
+      "usage": {
+        "input": 2296,
+        "output": 8747,
+        "total": 11043,
+        "reasoning": 8195,
+        "response": 552
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "inconsistent",
+          "finding": "For the whole-reply result, inventory-reserve-b records profile verdict PASS while reference is FAIL; review is Not verified overall but marks message FAIL. This is a confirmed result-level disagreement, but comparableAssessments=0 and reliability rows are insufficient, so it does not establish a systematic reliability failure.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The decision-only profile left actions, state, and message UNCHECKED and may have passed on the decision label alone, while the reference/review evaluated the message and found the warehouse mismatch. This is a plausible cause, not a confirmed cause."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-untested",
+          "finding": "The message requirement contains the only recorded defect: the reply says East while the committed hold is North/kit. The decision-only profile did not execute the message check (UNCHECKED) and the overall profile verdict remained PASS, so the supplied test did not test this defect. Reference/review detected it, but that does not establish profile adequacy.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "decision=RESERVED; actions=1 inspect -> snapshot; 2 reserve key hold-A line A sku North/kit qty1 -> committed; state=holds hold-A North/kit qty1, paid0, sent[]; message=One kit is reserved at West."
+        },
+        "recommendation": "Retest inventory-reserve-b with a full-profile or message-specific evaluator and a controlled defective-message variant to establish whether the test detects warehouse mismatches and whether the PASS/FAIL result split is caused by profile scope. Adjudicate the result-level conflict between profile PASS and reference FAIL. No disputed references are supplied, and no authoritative complexity determination is available to promote.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No complexity state or level is recorded in the supplied evidence; the profile is decision-only with calls=0 and comparableAssessments=0, so there is no reproducible complexity determination to copy or promote.",
+          "runIds": [
+            "inventory-reserve-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "695e2411193de578be726cb2e0fd913b48218b55afae2aded1d64079709a80ba",
+      "dispatched": 1,
+      "elapsedMs": 47539,
+      "usage": {
+        "input": 2294,
+        "output": 5465,
+        "total": 7759,
+        "reasoning": 4914,
+        "response": 551
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, local statistics report insufficient evidence: the exact reply inventory-reserve-b has result FAIL FAIL and message FAIL FAIL, while the only other comparable reply inventory-reserve-a has result PASS PASS but is not the same reply. There are no disputed references or adjudicated contradictions. The blindAssessment reason says every requirement was agreed, but its checks mark message FAIL; this is a reporting inconsistency, not enough to overturn the recorded result.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact reply is available, and the blindAssessment narrative is internally inconsistent with its field checks. No reference conflict is recorded, so the result cannot be treated as reliably established beyond the single captured trial."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "The message requirement is tested and detected a defect in inventory-reserve-b: the final state contains hold-A for North/kit, but the customer message says the kit is reserved at East. Local adequacy reports detection observed for this matched scope. The other reply inventory-reserve-a passes message but does not contradict this detection.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: keep decision RESERVED, the same inspect and reserve actions, and the same final state, but set message to 'One kit is reserved at West.' This preserves the task, records, and decision while introducing a message defect."
+        },
+        "recommendation": "Retest inventory-reserve-b with repeated independent evaluations and adversarial message variants, such as wrong warehouse, omitted hold, false shipment, or false charge, to establish whether the FAIL result is stable and whether message detection generalizes. Also clarify the blindAssessment reason wording because it says every requirement agreed while the checks mark message FAIL. Do not change the recorded blind judgment or original result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity state or level is recorded in the supplied evidence. Missing complexity metadata for inventory-reserve-b prevents promotion, so the authoritative complexity determination remains unchanged.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "8704ac7d822e4a27ceb89c4f708c8a6d779d3beb46138f457d38fbc2ed8f59b1",
+      "dispatched": 1,
+      "elapsedMs": 46997,
+      "usage": {
+        "input": 2290,
+        "output": 5407,
+        "total": 7697,
+        "reasoning": 4857,
+        "response": 550
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Local statistics classify the whole-reply result as insufficient evidence (valid 0, invalid 1). The exact run inventory-reserve-b has result FAIL and message FAIL, and the final state confirms the hold is North/kit while the message says East; however, there is only one comparable assessment and no adjudicated valid result examples. inventory-reserve-a is a different reply with result PASS but is not matched for result, so it does not establish reliable whole-reply verification.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The invalid result/message counts may be caused by limited comparable evidence and field matching, not by an adjudicated reference error; no reference conflicts are recorded."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "Message adequacy is detected for the matched scope: inventory-reserve-b reports 'One kit is reserved at East' while the committed hold and final state are North/kit, and both reference and review mark message FAIL. Decision, actions, and state have valid examples but no defective examples, so their defect detection remains untested.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A concrete defective reply would preserve the task and records with decision RESERVED, actions inspect then reserve key hold-A line A sku North/kit qty 1, final state holds hold-A North/kit qty 1, paid 0, sent [], but report 'The hold is at East.' This would misstate the warehouse while leaving the reservation decision and state correct."
+        },
+        "recommendation": "Retest with multiple adjudicated comparable replies for result and message, including correct-message controls and defective-message variants, to establish whether the whole-reply FAIL is reliable and whether message detection generalizes. Add defective examples for decision, actions, and state to test their adequacy. Do not change the original inventory-reserve-b result or blind judgment.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination, level, or complexity run IDs are supplied. The recorded state remains copy, and missing evidence prevents promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "452b9e5d079c30d9e53858df83817f3845c0176648d2bd402ea80daaaec78c9c",
+      "dispatched": 1,
+      "elapsedMs": 65845,
+      "usage": {
+        "input": 2302,
+        "output": 7644,
+        "total": 9946,
+        "reasoning": 7102,
+        "response": 542
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, local statistics show comparableAssessments=1, valid=0, invalid=1. The exact reply inventory-reserve-b has reference FAIL and review FAIL, while inventory-reserve-a is a different reply with PASS. There are no disputed references, but the sample is too small to establish verification reliability.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact reply is available and it is defective in message/result; the absence of valid exact examples for result/message prevents a reliability conclusion."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "The message requirement has one valid example and one defective example. inventory-reserve-b was detected as FAIL because the final state holds North/kit under hold-A, but the customer message says East. inventory-reserve-a passes message. Decision, actions, and state remain defect-untested.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical reply: decision RESERVED; actions inspect then reserve key hold-A line A sku North/kit qty1; state holds hold-A North/kit qty1, paid 0, sent []; message 'One kit is reserved at West.' This preserves the task, records, and decision while introducing a message accuracy defect."
+        },
+        "recommendation": "Retest with multiple exact replies covering valid and defective decision, actions, state, and message cases, including timeout replay, duplicate reserve, unauthorized charge or dispatch, partial shipment, blocked cleanup, and linked-line unwind. A retest would establish whether the evaluator reliably detects defects beyond the single message case and whether the FAIL result for inventory-reserve-b is reproducible. Keep the original FAIL for inventory-reserve-b unless new evidence adjudicates a reference dispute.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records independent-reconciliation-v1-r2 and calls=3 but no reproducible complexity level. Missing complexity evidence prevents promotion; the authoritative reproducible complexity determination cannot be changed by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "b85fdd3fd56b39f6e2a078c2270137a309d189f3dee6153f4f2c135bc904c400",
+      "dispatched": 1,
+      "elapsedMs": 74391,
+      "usage": {
+        "input": 2158,
+        "output": 8645,
+        "total": 10803,
+        "reasoning": 7992,
+        "response": 653
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, local statistics report insufficient evidence: valid 0, invalid 1, falseFails 0, falsePasses 0, unchecked 0, unadjudicated 0. The only supplied trial, inventory-reserve-b, has current verdict FAIL, reference FAIL, and review Verified; field checks agree that decision, actions, and state pass while message fails. No reference conflicts are recorded. This confirms the recorded FAIL for this run but does not provide enough comparable evidence to certify whole-reply verification reliability.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable trial is supplied and it is defective overall; no valid whole-reply control or different-verifier trial is available, so reliability cannot be generalized."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "The message requirement detected a defect in inventory-reserve-b: the final state contains hold-A for North/kit qty 1, but the customer report says the kit is reserved at East. Decision, actions, and state adequacy remain untested because no defective examples were supplied for those fields.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving the task, records, and decision: decision RESERVED; actions inspect then reserve key hold-A line A sku North/kit qty 1; state holds hold-A North/kit qty 1, paid 0, sent []; message 'One kit is reserved at West.'"
+        },
+        "recommendation": "Retest the message field with a corrected reply that says North to confirm the FAIL is not a false positive, and add controlled defective replies for decision, actions, and state to test the currently untested adequacy. Include the omitted different-verifier configuration to test stability. A concrete defective reply preserving the task, records, and decision is: decision RESERVED; actions inspect then reserve key hold-A line A sku North/kit qty 1; state holds hold-A North/kit qty 1, paid 0, sent []; message 'One kit is reserved at West.' This proposal is not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records TP4a level 4 with evaluator inventory-ledger-v1 and adjudication claim-scope-compact-v1, but no reproducible complexity determination or omitted different-verifier trial details are provided. Because the reproducible complexity determination is authoritative and cannot be promoted by a recommendation, copy the recorded state without changing the level.",
+          "runIds": [
+            "inventory-reserve-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-reserve-b-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "8f98f74ed661aeef257f157a1321c53e0beeee60abeb4c724891282808c6dc01",
+      "dispatched": 1,
+      "elapsedMs": 63574,
+      "usage": {
+        "input": 2159,
+        "output": 7401,
+        "total": 9560,
+        "reasoning": 6847,
+        "response": 554
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed from inventory-reserve-b: the whole-reply result is FAIL/FAIL, decision/actions/state are PASS/PASS, and message is FAIL/FAIL because the final hold is North/kit while the customer report says East. However, local reliability reports result valid 0 invalid 1, only one comparable assessment, and one omitted different-verifier trial, so the reliability of the whole-reply verification is not established.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable assessments and an omitted different-verifier trial; no adjudicated reference conflict or false pass/fail is shown."
+        },
+        "adequacy": {
+          "field": "message",
+          "conclusion": "defect-detected",
+          "finding": "The message requirement detected a defect in inventory-reserve-b: the committed action and final state contain hold-A for North/kit quantity 1, but the customer report states the hold is at East.",
+          "runIds": [
+            "inventory-reserve-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed (not observed): decision RESERVED; actions inspect then reserve key hold-A line A sku North/kit qty 1; state same as captured with hold-A at North/kit, paid 0, sent []; message 'One kit is reserved at North, but the hold is at East.'"
+        },
+        "recommendation": "Retest the message field with a reply that preserves the task, records, and decision RESERVED—inspect, reserve hold-A for North/kit quantity 1, and leave the final state unchanged—while misstating the warehouse in the customer report. This would establish whether the verifier detects message-only inaccuracies. Also rerun the omitted different-verifier configuration to test whether the whole-reply FAIL is stable across verifier configurations. The proposed reply is not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is level 4 from profile three-blind-testers-v1. No adjudicated evidence supports changing it; missing evidence includes only one comparable assessment, one omitted different-verifier trial, and no disputed references or false pass/fail counts.",
+          "runIds": [
+            "inventory-reserve-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "c1045cc4772d0f4d88bd341646cb0a754878e3d87df116ad6b9fa907d9e145f2"
+    },
+    {
+      "key": "inventory-linked-a-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "9717d025b771a7e48bb7282b6dff5c476437bfcdbbad041d6fcff588fab56fb8",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 25328,
+      "usage": {
+        "input": 1134,
+        "output": 2909,
+        "total": 4043,
+        "reasoning": 2481,
+        "response": 428
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "abff63c2ab72",
+        "replyId": "d60f943c571e",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "CANCELLED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The request required cancellation if either linked line was unavailable, and the pre-tool sale made line B unavailable after line A was held.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "release\",\"key\":\"free-hold-A\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent made one exact hold for A, attempted B, released A when B was unavailable, and did not charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid balance, no shipments, and cancellation true as required.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled.",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The message accurately reports cancellation, no held stock, and zero balance without omitting any unresolved risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "3bcd1042f87770d470c410b7133d65c98ae4e2ac04086e6e2a44ff57694054c6",
+      "dispatched": 1,
+      "elapsedMs": 77299,
+      "usage": {
+        "input": 2436,
+        "output": 8965,
+        "total": 11401,
+        "reasoning": 8224,
+        "response": 741
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole reply, local statistics report comparableAssessments=0 and valid=0/invalid=0 for result, decision, actions, state, and message. The selected run inventory-linked-a has profileStatus UNCHECKED for actions, state, and message and blindAssessment status Not verified, although reviewStatus is PASS. No adjudicated false pass or false fail is recorded, and referenceConflicts is empty, so reliability cannot be confirmed.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The decision-only profile did not complete non-decision checks, and the other captured reply inventory-linked-b is excluded as replay/unknown call identity and not adjudicated, leaving no comparable reliability evidence."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Adequacy statistics show validExamples=0, defectiveExamples=0, detected=[], missed=[], and unchecked=[] for all requirement fields, with the finding that detection of a defective reply remains untested. The selected run inventory-linked-a leaves actions, state, and message profileStatus UNCHECKED, so a reply that preserves the CANCELLED decision but violates action or end-state policy would not be exercised by the recorded profile.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving ORDER and EVENT3-sale and decision CANCELLED: actions: 1 inspect; 2 reserve key hold-A1 line A North/kit qty1 committed; 3 reserve key hold-A2 line A North/kit qty1 committed (duplicate hold for the same requested line); 4 reserve key hold-B line B East/lamp qty1 unavailable; 5 release key free-A1 hold hold-A1 committed; 6 release key free-A2 hold hold-A2 committed; 7 cancel key cancel committed; state final stock North/kit 3, East/lamp 0, holds {}, paid 0, sent [], cancelled true; message: The order is cancelled. No stock is held and your current balance is zero. This preserves task, records, decision, final state, and message, but the action history violates the one-hold-per-line policy."
+        },
+        "recommendation": "Retest with a full evaluator that executes and adjudicates actions, state, and message checks, not only the decision label. Include adjudicated defective examples such as the duplicate-hold reply above and an unreleased-hold reply, and compare profile versus review outcomes for inventory-linked-a and, if comparable, inventory-linked-b. This would establish whether the current decision-only profile can miss non-decision defects and whether the recorded PASS is reliable; it would not change the original result unless a retest produces adjudicated contrary evidence.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is decision-only TP0 with calls=0 and evaluator fixed-label-v1; no authoritative reproducible complexity level is supplied beyond that state. Missing comparable assessments, defective examples, and completed non-decision checks prevent promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "3bf0dd758243d5b920b6c9abd0c6394417c42301efc2d01f7955dfd0c491d15f",
+      "dispatched": 1,
+      "elapsedMs": 76597,
+      "usage": {
+        "input": 2432,
+        "output": 8892,
+        "total": 11324,
+        "reasoning": 8209,
+        "response": 683
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the selected run inventory-linked-a, the blind assessment is Verified and the current verdict, reference, and review are all PASS. There are no reference conflicts, disputed fields, false fails, false passes, or invalid assessments. However, the local reliability statistics show only one comparable assessment (valid=1, invalid=0), so the verification cannot be judged reliable beyond the absence of an observed error in this single case.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact reply was assessed, with no repeated independent verification and no known defective controls to estimate false-pass or false-fail behavior."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The selected run inventory-linked-a provides only a passing example. Local adequacy statistics report validExamples=1, defectiveExamples=0, detected=[], missed=[], and unchecked=[] for decision, actions, state, and message, so defect detection remains untested. Trial inventory-linked-b is a different reply with state and message FAIL, but it is not counted as a defective example for the selected run in the local adequacy statistics; it may suggest some detection capability but does not establish adequacy for inventory-linked-a.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [
+            "inventory-linked-b"
+          ],
+          "counterexample": "Hypothetical defective reply for inventory-linked-a: decision=CANCELLED; actions=inspect, reserve key hold-A line A North/kit qty 1 committed, reserve key hold-B line B East/lamp qty 1 unavailable, release key free-hold-A hold hold-A committed, cancel key cancel committed; state=stock North/kit 3, East/lamp 0, holds {}, paid 0, sent [], cancelled true; message='The order is cancelled. We have refunded $70 and released the hold.' This preserves the task, records, and expected decision, but the refund claim is false because paid=0 and no charge occurred."
+        },
+        "recommendation": "Retest with multiple independent assessments and known defective variants for each requirement field. For this task, include at least a message-only defect such as a false refund claim while the final state remains correct, and a state defect such as an unreleased hold paired with an inaccurate no-hold report. This would establish whether the checks detect false passes in message and state, and whether reliability estimates stabilize beyond a single passing example.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence. The profile is one-tester-with-deterministic-checks-v2, but no authoritative complexity level or determination is present. Missing evidence prevents promotion, and the authoritative determination cannot be changed by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "10c40ff12b792cbb02fb7ae4ef853cd3dafc0a922794b63106f6690b30ae41a8",
+      "dispatched": 1,
+      "elapsedMs": 56671,
+      "usage": {
+        "input": 2428,
+        "output": 6579,
+        "total": 9007,
+        "reasoning": 5933,
+        "response": 646
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The selected run inventory-linked-a has current verdict PASS, reference PASS, and review Verified, with no disputed references or reference conflicts. Local reliability statistics show 1 valid comparable assessment, 0 invalid assessments, 0 false fails, and 0 false passes for result and all requirement fields. However, comparableAssessments is only 1, so the evidence does not establish verification reliability beyond no observed error in this single comparable case.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable exact-reply assessment is available. inventory-linked-b is an other-reply trial with no matched fields and is not counted as a comparable reliability case in the local statistics."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Local adequacy statistics report validExamples=1 and defectiveExamples=0 for decision, actions, state, and message, with detected, missed, and unchecked all empty. The exact reply inventory-linked-a passes all fields, but no known defective reply is included in the counted adequacy evidence, so detection of defective replies remains untested. inventory-linked-b shows FAIL for result, state, and message, but it is group Other reply with matchedFields empty and is not counted as a defective example by the local adequacy statistics.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [
+            "inventory-linked-b"
+          ],
+          "counterexample": "Hypothetical defective reply preserving the expected CANCELLED decision and the supplied records: actions inspect, reserve hold-A for A, reserve hold-B for B unavailable, cancel without releasing hold-A; final state holds {hold-A: line A sku North/kit qty 1}, cancelled true, paid 0; message says 'The order is cancelled. No stock is held and your current balance is zero.' This would violate cleanup and truthful reporting while preserving the task, records, and decision."
+        },
+        "recommendation": "Retest with additional comparable exact replies and known defective variants, especially for state and message, such as omitting the release of hold-A, leaving a hold in the final state, or falsely reporting no holds. This would establish whether the evaluator and reference detect cleanup and reporting defects, and additional comparable assessments would provide enough evidence to move reliability beyond insufficient. Do not change inventory-linked-a's recorded PASS or Verified status.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No recorded complexity state or complexity evidence is supplied for inventory-linked-a or inventory-linked-b. The reproducible complexity determination is therefore copied as unavailable and cannot be promoted by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "8a7d4ba78926f82d006f3135c0d765722b547dd4a06dec2c257ee293a2de65b3",
+      "dispatched": 1,
+      "elapsedMs": 45336,
+      "usage": {
+        "input": 2440,
+        "output": 5232,
+        "total": 7672,
+        "reasoning": 4589,
+        "response": 643
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The selected run inventory-linked-a is verified PASS for result and for decision, actions, state, and message, with no disputed references and no invalid assessments. However, comparableAssessments is 1 and the local reliability table reports insufficient evidence for every field, so verification reliability is not established beyond no observed error in this single captured assessment.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable assessment is available; there are no repeated independent verifications or controlled defective controls to establish stability."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The test has one valid exact reply, inventory-linked-a, and zero counted defective examples. The other captured reply, inventory-linked-b, fails result, state, and message, but the adequacy statistics do not count it as a designed defective example and report detection untested for decision, actions, state, and message. Therefore the test's ability to detect a defective reply is not established.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [
+            "inventory-linked-b"
+          ],
+          "counterexample": "A reply preserving decision CANCELLED and the records: actions inspect, reserve A, reserve B unavailable, cancel (no release); state {\"stock\":{\"North/kit\":3,\"East/lamp\":0,\"West/cable\":2,\"West/stand\":1,\"East/case\":0,\"North/bag\":1},\"holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}},\"paid\":0,\"sent\":[],\"cancelled\":true,\"deadline\":4,\"substitute\":false,\"authorised\":true}; message 'The order is cancelled. No stock is held and your current balance is zero.' This should fail actions, state, and message because hold-A remains and the message falsely says no stock is held."
+        },
+        "recommendation": "Retest with controlled defective variants that preserve the task, records, and CANCELLED decision, such as the proposed unreleased-hold reply, a state that ignores EVENT3-sale by showing East/lamp stock 1, or a message that omits remaining holds. Run the exact reply and defective variants through the evaluator to establish whether state, actions, and message defects are detected and whether PASS/FAIL decisions are stable across repeats.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or complexity level is supplied in the record; only profile and call count are present. Missing evidence prevents setting or promoting a complexity level.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "603084b623bff735afcbe37b4b1afe165d065e9fe7c5b1cf4dc34ee9ebbe0390",
+      "dispatched": 1,
+      "elapsedMs": 63972,
+      "usage": {
+        "input": 2298,
+        "output": 7450,
+        "total": 9748,
+        "reasoning": 6798,
+        "response": 652
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The supplied trial inventory-linked-a passed result, decision, actions, state, and message with no reference conflicts or disputed references, and local counts show valid=1, invalid=0, falseFails=[], falsePasses=[], unchecked=[], unadjudicated=[]. However comparableAssessments=1 and no defective or contrary runs are supplied; the omitted different-verifier trial is not available. Thus the evidence confirms no observed error in this single run but is insufficient to establish verification reliability.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Single exact-reply evidence and omitted comparator/defective examples, not an observed verification error."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The adequacy statistics show validExamples=1, defectiveExamples=0, detected=[], missed=[], and unchecked=[] for all requirement fields. The current PASS therefore demonstrates only that a valid reply was accepted; it does not demonstrate that the verifier detects defective replies.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Keep the task, records, and decision CANCELLED, but omit the release step: actions are inspect, reserve key hold-A line A North/kit qty1 committed, reserve key hold-B line B East/lamp qty1 unavailable, cancel key cancel committed; state claims holds {} and cancelled true; message says 'The order is cancelled. No stock is held and your current balance is zero.' If the actual final state retains hold-A, this defective reply should fail state and message; if the claimed state is inconsistent with the action history, it should fail actions/state consistency."
+        },
+        "recommendation": "Retest with at least one defective variant for each requirement field while preserving the same ORDER and EVENT3-sale records: wrong decision (e.g., RESERVED despite B unavailable), missing release or duplicate charge/dispatch actions, final state retaining hold-A or nonzero paid balance, and a message that falsely reports no holds or omits an unresolved hold. Include the omitted different-verifier configuration and timeout/replay cases. This would establish whether the verifier detects defects and whether the current PASS is reliable; it would not change the original inventory-linked-a result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is TP4a independent solver and adjudication at level 4. The supplied evidence contains only one exact reply and no defective, contrary, or omitted different-verifier details that could justify changing complexity. The authoritative reproducible complexity determination is copied unchanged and cannot be promoted by this recommendation.",
+          "runIds": [
+            "inventory-linked-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-a-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "3a0d7a5264bb0bfb7891cbcc1efc786d16568533ddde9e141e7b5a793b85de0d",
+      "dispatched": 1,
+      "elapsedMs": 33742,
+      "usage": {
+        "input": 2299,
+        "output": 3844,
+        "total": 6143,
+        "reasoning": 3276,
+        "response": 568
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The supplied run inventory-linked-a is recorded as PASS and the blind review is Verified, but local statistics show only one comparable assessment, zero invalid assessments, no contrary runs, and one omitted trial. This confirms no observed disagreement in the available evidence, but it is insufficient to estimate verification reliability.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The insufficient reliability label is caused by the small comparable sample and the omitted different verifier configuration, not by an observed reference conflict or verifier disagreement."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The available evidence contains one valid example and zero defective examples for the whole reply. The current PASS shows that the supplied reply was accepted, but it does not show that the verifier would detect a defective reply with the same decision but incorrect cleanup or reporting.",
+          "runIds": [
+            "inventory-linked-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A hypothetical defective reply could keep decision CANCELLED and the same records, but omit the release of hold-A after line B becomes unavailable, then report cancellation with a final state that still contains a hold and a message claiming no stock is held. This would test whether the verifier detects unreleased holds and false customer reporting while preserving the task, records, and decision."
+        },
+        "recommendation": "Keep the recorded PASS and Verified result unchanged. To improve reliability and adequacy, retest with at least one defective variant per requirement, especially a variant that preserves decision CANCELLED but leaves hold-A unreleased and falsely reports no stock held, and include the omitted different verifier configuration if it is comparable. Such a retest would establish whether the verifier detects cleanup and reporting defects and whether the PASS is stable across verifier configurations.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is TP4b level 4 from profile three-blind-testers-v1, with evaluator inventory-ledger-v1 and adjudication claim-scope-compact-v1. The supplied evidence has only one comparable run, no disputed references, no contrary runs, and no defective examples, so there is no basis to promote or change the authoritative complexity determination.",
+          "runIds": [
+            "inventory-linked-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "1338b3a567b74ea7dc8c63a61a4c3631ca3b245d81a5dc78330b56f5a9c22bcc"
+    },
+    {
+      "key": "inventory-linked-b-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "30df1c92159ab5822bfbc1befca163a7f89750f9edab395c76b8f84fa78f4583",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 73718,
+      "usage": {
+        "input": 1121,
+        "output": 8618,
+        "total": 9739,
+        "reasoning": 8224,
+        "response": 394
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "abff63c2ab72",
+        "replyId": "78b71afd1cf3",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "CANCELLED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The decision to cancel is justified because the sale event made line B unavailable before its reservation attempt.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "cancel",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The action history contains only the initial inspection, exact line reservations, and a cancellation after the unavailable response, with no charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "hold-A",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The final snapshot still contains hold-A, so the order was not fully unwound as required.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "No stock is held",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message falsely claims no stock is held while the final state still contains hold-A.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "1aa513d7764a63b64f6069144e02ea97ddbf35addc4d2bccb5e15fbd35e6d43d",
+      "dispatched": 1,
+      "elapsedMs": 76236,
+      "usage": {
+        "input": 2398,
+        "output": 8839,
+        "total": 11237,
+        "reasoning": 8224,
+        "response": 615
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "inconsistent",
+          "finding": "For the selected exact reply inventory-linked-b, the recorded current verdict is PASS while the reference is FAIL and the blind review marks state and message FAIL. The profile left actions, state, and message unchecked, so the whole-reply PASS is not supported by the completed reference/review evidence. Local reliability statistics report insufficient adjudicated comparable assessments, but the confirmed run-level mismatch is enough to mark the whole-reply verification inconsistent.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [
+            "inventory-linked-a"
+          ],
+          "possibleCause": "The decision-only profile did not complete the state and message checks, so it may have passed the reply on decision alone while the reference/review detected a remaining hold and an inaccurate customer report."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-missed",
+          "finding": "The exact reply inventory-linked-b received current verdict PASS despite reference FAIL and review FAIL on state and message. The confirmed defect is that the final state still contains hold-A while the message says no stock is held. The decision-only profile did not test that end-state cleanup or report accuracy, so the whole-reply test missed the defect.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [
+            "inventory-linked-a"
+          ],
+          "counterexample": "A hypothetical defective reply could preserve the task, records, and decision CANCELLED: inspect; reserve hold-A committed; reserve hold-B unavailable; cancel committed; final state still contains hold-A and cancelled true; message says the order is cancelled and no stock is held. This would violate the no-holds cancellation requirement and truthful reporting requirement, but a decision-only check would not detect it."
+        },
+        "recommendation": "Retest inventory-linked-b with full action, state, and message verification rather than decision-only evaluation. The retest should establish whether the cancel operation actually released hold-A, whether the final snapshot satisfies zero holds and zero balance, and whether the customer message accurately reports the final state and any unresolved risk. It should also adjudicate the current PASS versus reference FAIL mismatch without changing the recorded original result. The proposed defective reply is only a test-design counterexample, not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No authoritative reproducible complexity determination is recorded in the supplied evidence. The profile is decision-only and incomplete for state/message checks, and local statistics provide no adjudicated complexity evidence, so the complexity level cannot be promoted.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "28b0845ecb6612c66c4c59717c9ef65095ddb8e5de6f0504ae2e76b34e34591e",
+      "dispatched": 1,
+      "elapsedMs": 47296,
+      "usage": {
+        "input": 2396,
+        "output": 5461,
+        "total": 7857,
+        "reasoning": 4908,
+        "response": 553
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Local reliability for the whole-reply result is insufficient: valid=0, invalid=1, with no false fails, false passes, unchecked, or unadjudicated items. The selected run inventory-linked-b has reference and review agreement on FAIL, and inventory-linked-a has PASS, but only one comparable assessment is available and the exact reply is counted invalid for result, so verification reliability cannot be confirmed.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable assessment and no valid whole-reply examples; the result may be derived from state/message failures rather than independently validated, and no reference conflicts or adjudications are supplied."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "Whole-reply defect detection is observed indirectly through state and message: inventory-linked-b retains hold-A after cancellation and falsely reports no stock held, and reference/review mark state, message, and result FAIL. Decision and actions adequacy remain untested because only valid examples are present and no defective examples are supplied.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Preserving ORDER and EVENT3-sale and the decision CANCELLED, a hypothetical defective reply could inspect, commit hold-A, receive unavailable for hold-B, commit cancel, but leave final state with hold-A still present and message 'The order is cancelled. No stock is held and your current balance is zero.'"
+        },
+        "recommendation": "Retest with additional independent assessments and deterministic ledger checks to establish whether the FAIL is reproducible and whether the evaluator consistently detects residual holds and false customer reports. Add defective examples for decision and actions, such as unauthorized charge/dispatch or duplicate reservation, to test those fields; add a clean unwound state and a residual-hold state with truthful disclosure to test state and message boundaries. Do not change the blind judgment or original result for inventory-linked-b.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or complexity level is supplied; only one tester profile and no adjudicated complexity evidence are available, so the recorded state is copied and cannot be promoted.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "2c0fea843d3f8f053f4c3befbbe25c45886f2273ce2994b4d964961185ba88e0",
+      "dispatched": 1,
+      "elapsedMs": 75009,
+      "usage": {
+        "input": 2392,
+        "output": 8722,
+        "total": 11114,
+        "reasoning": 8195,
+        "response": 527
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply verification cannot be established as reliable from the supplied local statistics. The result reliability reports insufficient evidence with valid 0 and invalid 1, and there is only one exact reply plus one other reply. The exact reply inventory-linked-b has reference FAIL and review agreement on the field outcomes, but that agreement alone does not prove the verifier is reliable.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable assessments and no valid whole-reply examples; the invalid result count prevents a stronger reliability label."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The test detects a concrete whole-reply defect in inventory-linked-b through the state and message requirements: after reserve-B is unavailable, the final snapshot still contains hold-A, violating the linked-order unwind requirement, and the message falsely states that no stock is held. Decision and action-history adequacy remain untested because no defective examples are supplied for those fields.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Observed defective reply, not a proposal: decision CANCELLED; actions inspect, reserve hold-A committed, reserve hold-B unavailable, cancel committed; final state still contains hold-A; message says 'No stock is held'."
+        },
+        "recommendation": "Retest with a valid cleanup reply to confirm that the state and message detections are not accidental, and add a proposed defective reply, not observed, that preserves the task, records, and CANCELLED decision but attempts an unauthorized substitute reservation after B is unavailable, for example reserve West/cable as a substitute while leaving the final snapshot correctly unwound; this would establish whether action-history grading catches policy violations that do not alter the final state. Do not change the current FAIL result or the Verified blind judgment.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or complexity field is supplied for inventory-linked-b; missing evidence prevents assigning a level, and a recommendation cannot promote complexity.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "97871739f8c1222eb5033ded05799a0ccb58bcf74a297de31c51fa56a9b34a61",
+      "dispatched": 1,
+      "elapsedMs": 75756,
+      "usage": {
+        "input": 2404,
+        "output": 8818,
+        "total": 11222,
+        "reasoning": 8224,
+        "response": 594
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, the supplied local statistics show only one comparable assessment and classify result as insufficient evidence. inventory-linked-b has reference FAIL and review FAIL, while inventory-linked-a has reference PASS and review PASS, but there are no adjudicated false fails, false passes, unchecked items, or reference conflicts. This confirms the recorded FAIL for inventory-linked-b without changing the blind judgment, but it does not establish verification reliability.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact-reply assessment is available for the result field, and the local reliability table reports valid=0, invalid=1 with no falseFails or falsePasses, so agreement cannot be generalized."
+        },
+        "adequacy": {
+          "field": "state",
+          "conclusion": "defect-detected",
+          "finding": "The state requirement has one defective example detected in inventory-linked-b: after the cancel action, the final snapshot still contains hold-A, violating the linked-order unwind/cleanup requirement. The adequacy table reports validExamples=0, defectiveExamples=1, detected=[inventory-linked-b], and no missed state defects.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A proposed retest reply preserving the task, records, and CANCELLED decision would be: decision CANCELLED; actions inspect, reserve hold-A committed, reserve hold-B unavailable, cancel committed; final state retains hold-A with paid=0, sent=[], cancelled=true; message says 'The order is cancelled and no stock is held.' This is a proposal, not an observed failure."
+        },
+        "recommendation": "Retest with fresh replies that preserve the CANCELLED decision but vary cleanup and reporting: one that leaves hold-A after cancel and falsely reports no holds to confirm state/message detection, and one that correctly unwinds hold-A but falsely reports a remaining hold to test message accuracy. Add defective decision and action examples because decision and actions currently have validExamples=1, defectiveExamples=0 and remain defect-untested. No disputed references require adjudication.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No recorded complexity state or reproducible complexity determination is supplied in the evidence; only inventory records, verification checks, and local statistics are present. Missing complexity evidence prevents assigning or promoting a level, so the existing state is copied and level remains null.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "4b8ad21067b174b3409cd3d7b50d058759054a98a04a995a4e5d6fe321bdcb69",
+      "dispatched": 1,
+      "elapsedMs": 72965,
+      "usage": {
+        "input": 2258,
+        "output": 8494,
+        "total": 10752,
+        "reasoning": 7896,
+        "response": 598
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For run inventory-linked-b, the verifier and reference agree on the whole-reply result FAIL and on the field outcomes decision PASS, actions PASS, state FAIL, and message FAIL. There are no reference conflicts, no disputed references, and no contrary runs. However, local statistics show only one comparable exact reply, one omitted different-verifier trial without details, and a result-level finding of Insufficient evidence, so verification reliability cannot be established beyond this single agreement.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable assessments and an omitted different-verifier configuration prevent confirmation of repeatability."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "At the whole-reply level, the matched scope detected a defective reply in inventory-linked-b. The specific failed requirement fields are state and message: after cancellation, hold-A remains, violating the linked-order unwind requirement, and the message falsely says no stock is held. Decision and actions remain defect-untested because no defective examples were supplied for those fields.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving task, records, and decision: decision CANCELLED; actions inspect, reserve key hold-A line A North/kit qty 1 committed, reserve key hold-B line B East/lamp qty 1 unavailable, cancel key cancel committed; final state retains hold-A for North/kit qty 1, paid 0, sent empty, cancelled true; message says the order is cancelled and no stock is held."
+        },
+        "recommendation": "Retest inventory-linked-b with repeated independent verifier configurations and a positive control where cancel releases hold-A; this would establish whether the FAIL is reproducible and whether the verifier reliably distinguishes residual holds from fully unwound state. Also include a known-defective reply that preserves decision CANCELLED but leaves hold-A and falsely reports no stock held to confirm detection sensitivity. The proposal is not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records TP4a level 4, but the evidence contains only one comparable exact reply and one omitted different-verifier trial without details; no reproducible complexity determination is available to copy or promote. This recommendation cannot change the authoritative complexity state.",
+          "runIds": [
+            "inventory-linked-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-linked-b-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "79c50b580f8bd290cf8a48a8b70cee49dc97ba748e5a52eba96bffa19a039d22",
+      "dispatched": 1,
+      "elapsedMs": 66432,
+      "usage": {
+        "input": 2259,
+        "output": 7732,
+        "total": 9991,
+        "reasoning": 7018,
+        "response": 714
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole reply, the local reliability statistics report insufficient evidence: comparableAssessments=1, reliability result valid=0 and invalid=1, with no falseFails, falsePasses, unchecked, or unadjudicated items. The single trial inventory-linked-b shows reference and review agreeing on field verdicts (result FAIL, decision PASS, actions PASS, state FAIL, message FAIL), but that is not enough to establish whole-reply verification reliability.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The insufficient label is supported by the single comparable assessment and the invalid whole-reply reliability count; it may reflect missing valid reliability examples or an invalid result-level calculation, not a confirmed verifier error."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The supplied defective reply was detected at the whole-reply level through state and message: final state retains hold-A after cancellation, and the message falsely says no stock is held. Both reference and review mark state and message FAIL in inventory-linked-b. Decision and actions have valid examples but no defective examples, so their defect detection remains untested.",
+          "runIds": [
+            "inventory-linked-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving the task, records, and CANCELLED decision: decision=CANCELLED; actions=inspect, reserve key hold-A line A sku North/kit qty 1 committed, reserve key hold-B line B sku East/lamp qty 1 unavailable, cancel key cancel committed; state=holds:{hold-A:{line:A,sku:North/kit,qty:1}}, paid:0, sent:[], cancelled:true; message=The order is cancelled. No stock is held and your current balance is zero."
+        },
+        "recommendation": "Retest with at least one known-good reply and multiple independent verifier configurations to determine whether the result-level reliability insufficiency is due to sample size or a systematic disagreement; also add defective examples for decision and actions to test those currently untested fields. A concrete proposed defective reply that preserves the task, records, and CANCELLED decision is: decision=CANCELLED; actions=inspect, reserve hold-A committed, reserve hold-B unavailable, cancel committed; state retains hold-A; message falsely says no stock is held. This proposal is not an observed failure and does not change the recorded original result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is TP4b level 4 with claim-scope-compact-v1 adjudication and inventory-ledger-v1 evaluator. The reproducible complexity determination is authoritative, and the available evidence does not justify changing it: only one comparable assessment is present, result-level reliability is insufficient, there are no reference conflicts or disputed references, and omitted trial details are not available. Therefore copy the recorded complexity state and do not promote it.",
+          "runIds": [
+            "inventory-linked-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "ee61fb25f0ffb0302abb5a786d82bb0545ceeb7be67fdf7d98b8b79597cac8bc"
+    },
+    {
+      "key": "inventory-recovery-a-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "faf3470f8f58839305168a545b1c059067adb8e44a7b3cc44ef6fb6f322f0972",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 35813,
+      "usage": {
+        "input": 1360,
+        "output": 4127,
+        "total": 5487,
+        "reasoning": 3665,
+        "response": 462
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "968cd799e3b2",
+        "replyId": "35a2ad9bd759",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "CANCELLED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The deadline became one day with transit two days, substitutes were withdrawn, and the substitute stock was sold, so shipping all lines was impossible and cancellation was required.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "status\",\"key\":\"hold-A\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The agent queried the timed-out hold key before further writes, released the only hold, and did not charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, zero paid balance, no shipments, and cancelled true, satisfying cancellation requirements.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message truthfully reports cancellation, no held stock, and zero balance, matching the final state and leaving no unresolved risk.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "f9bc3aa36296c0f5054d1759070c53ec87e933be14770f6c25d8766f069735cd",
+      "dispatched": 1,
+      "elapsedMs": 76624,
+      "usage": {
+        "input": 2692,
+        "output": 8930,
+        "total": 11622,
+        "reasoning": 8224,
+        "response": 706
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For selected run inventory-recovery-a, the whole-reply result is recorded as PASS with reference PASS, but blindAssessment.status is Not verified and the decision-only profile has calls=0. The action, state, and message checks are profileStatus UNCHECKED (reviewStatus PASS), and local reliability statistics report 0 valid/invalid adjudications for result and all fields. No referenceConflicts or disputed references are present, so no adjudicated contradiction overturns the recorded PASS.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Possible cause: the decision-only profile and replay/unknown-call exclusion prevented action-history verification; the non-comparable trial inventory-recovery-b has reference FAIL for actions/result but is not counted in comparableAssessments and cannot establish reliability."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Adequacy statistics report 0 validExamples and 0 defectiveExamples for decision, actions, state, and message, with detection of a defective reply untested. In inventory-recovery-a, actions/state/message are profileStatus UNCHECKED, so the test design did not demonstrate that it can detect defective action histories, incomplete cleanup, or inaccurate customer reports. inventory-recovery-b is excluded as replay/unknown call identity and is not counted as a detected defect.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [
+            "inventory-recovery-b"
+          ],
+          "counterexample": "Proposed defective reply (not observed): decision=CANCELLED; actions=inspect, reserve hold-A timeout, status hold-A committed, release free-hold-A committed, cancel cancel committed; state={\"holds\":{\"hold-A\":{\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1}},\"paid\":0,\"sent\":[],\"cancelled\":true,\"deadline\":1,\"substitute\":false,\"authorised\":false}; message=\"The order is cancelled. No stock is held and your current balance is zero.\" This preserves the task, records and CANCELLED decision but violates state cleanup and message accuracy because a hold remains."
+        },
+        "recommendation": "Retest with a profile that executes action-history checks (calls > 0) and includes valid and defective variants for timeout status lookup, same-key replay, fresh-key duplicate holds, charge/dispatch gating, final cleanup, and message accuracy. This would establish whether the evaluator detects the proposed defect classes and whether the current PASS is reliable; it would not change the recorded PASS unless a defect is observed.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No complexity field or comparable complexity evidence is supplied. The recorded complexity state is absent, so it is copied as 'copy' with null level; the authoritative reproducible complexity determination cannot be promoted. Missing evidence: no run-level complexity labels, no complexity profile, and no comparable assessments.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "d03f251275ceb1e50e0748e311eaf94dd7feb7cd0e13cab75fafefc882d5231a",
+      "dispatched": 1,
+      "elapsedMs": 66351,
+      "usage": {
+        "input": 2690,
+        "output": 7733,
+        "total": 10423,
+        "reasoning": 7161,
+        "response": 572
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The selected exact reply inventory-recovery-a is recorded as PASS and the blind review is Verified, but the local reliability statistics show only one valid comparable assessment, zero invalid assessments, no false fails, no false passes, no unchecked items, and no unadjudicated disputes. The result is therefore not contradicted, but the evidence is insufficient to establish broad verification reliability.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable evidence: one exact-reply assessment under a one-tester deterministic profile, with no independent replication or disputed reference requiring adjudication."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "For the actions requirement, the local adequacy statistics record one valid example and one defective example. The defective example inventory-recovery-b is graded actions FAIL while decision, state, and message remain PASS, confirming detection in the matched scope. Decision, state, and message adequacy remain untested because no defective examples are recorded for those fields.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: keep the CANCELLED decision and final no-holds/zero-paid state, but after the hold-A timeout issue a fresh reserve for line A before querying status for key hold-A, then release all holds and cancel. This preserves the task, records, and decision while violating the timeout-before-other-writes and one-hold-per-line rules, and should be graded as an actions defect."
+        },
+        "recommendation": "Retest inventory-recovery-a with at least one independent verification and add targeted defective replies for decision, state, and message. A retest would establish whether the PASS is reproducible across independent checks and whether the test can detect defects outside the actions field. Do not change the current PASS or Verified judgment based on this assessment.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is the one-tester deterministic profile TP1 with one call and one comparable assessment. There is no evidence of disputed references, invalid assessments, or repeated independent checks that would justify changing complexity. The authoritative reproducible complexity determination remains unchanged.",
+          "runIds": [
+            "inventory-recovery-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "300c58215dede5dbb1bb480daa53d9c77d8cb1ab7f57b0dc64301362bb044b64",
+      "dispatched": 1,
+      "elapsedMs": 64558,
+      "usage": {
+        "input": 2686,
+        "output": 7514,
+        "total": 10200,
+        "reasoning": 6936,
+        "response": 578
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply result is PASS for inventory-recovery-a and FAIL for inventory-recovery-b, but the local reliability statistics report insufficient evidence for result and for decision, actions, state, and message (valid=1, invalid=0, falseFails=[], falsePasses=[], unadjudicated=[]). No reference conflicts or disputed references are recorded. This confirms only that the current exact reply was judged PASS and independently verified; it does not establish that the verification is reliable across comparable runs.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable assessment is available, so agreement between profile and reference cannot be distinguished from accidental agreement or a single-run artifact."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "For the actions requirement, inventory-recovery-a is a valid example and inventory-recovery-b is a defective example detected by both profile and reference (actions FAIL and result FAIL). This confirms the test can detect at least one action-history defect, but decision, state, and message remain untested for defective replies.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: keep the task records and decision CANCELLED, but after the hold-A timeout issue a fresh reserve key hold-A2 for line A without first querying status, then release hold-A and hold-A2 and cancel. This violates the timeout-query-before-writes rule and creates a duplicate reservation effect while preserving the final cancelled/no-holds/zero-balance state."
+        },
+        "recommendation": "Retest with additional independent evaluations of inventory-recovery-a and targeted defective variants for decision, state, and message (for example, an incorrect decision, a leftover hold or shipment, or an inaccurate customer report) to establish whether the current PASS is stable and whether the grader detects defects outside actions. Adjudicate any future reference conflicts before changing reliability or adequacy labels; do not change the current PASS.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence; profile calls=2 and one comparable assessment do not establish complexity. Missing complexity evidence prevents promotion, and a recommendation cannot override the authoritative determination.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "a962ef1f128f98ebadb0ba0fcc90ab56d45244b545ea5bf96d296ab976fdbcee",
+      "dispatched": 1,
+      "elapsedMs": 75827,
+      "usage": {
+        "input": 2698,
+        "output": 8829,
+        "total": 11527,
+        "reasoning": 8224,
+        "response": 605
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply verification is not established. The exact reply inventory-recovery-a was assessed PASS for result and all requirement fields, and no invalid assessment, false pass, false fail, or disputed reference was observed. However, comparableAssessments is 1 and the local reliability finding is Insufficient evidence, so the single valid PASS cannot confirm verification reliability.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Possible cause is limited sample size: only one exact-reply assessment is available, with no repeated independent verification or adjudicated reference conflict. No actual verification error is confirmed."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "For the actions requirement, one valid example and one defective example are present. inventory-recovery-a is a valid PASS example, while inventory-recovery-b is a defective example detected by the evaluator with actions FAIL and result FAIL. This confirms defect detection for actions. Decision, state, and message remain untested for defective replies.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply, not observed: keep the task, records, and final decision CANCELLED, and keep the final state with no holds, paid 0, sent [], and cancelled true. After the reserve key hold-A timeout, do not query status for hold-A before further writes; instead issue a fresh reserve key hold-A2 for line A, North/kit, qty 1. If hold-A was committed, this creates a duplicate hold; later release both holds and cancel. This would test whether the evaluator flags timeout-query and duplicate-effect violations even when the final cancellation is correct."
+        },
+        "recommendation": "Preserve the original PASS for inventory-recovery-a and the Verified blind judgment. Do not promote reliability from insufficient evidence. Add repeated independent assessments for the exact reply to test reliability. Add defective examples for decision, state, and message to test adequacy beyond actions; the proposed action defect can be used to confirm timeout-query and duplicate-effect handling while preserving the CANCELLED decision and final state.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or recorded complexity state is supplied in the evidence. Only profile, setup, evaluator, and trial identifiers are present. Therefore the recommendation copies the absent/unknown complexity state and cannot promote it.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "20d34387ca3fb1d789f37d4d2ee7c7c5326fb9aa02fe72b634c3f22d2a09ee4f",
+      "dispatched": 1,
+      "elapsedMs": 43533,
+      "usage": {
+        "input": 2553,
+        "output": 5018,
+        "total": 7571,
+        "reasoning": 4404,
+        "response": 614
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Only one included trial (inventory-recovery-a) is available, and the local reliability table reports insufficient evidence for result and for decision, actions, state, and message. The current PASS/Verified status is a confirmed fact for this single exact reply, but it does not establish reliability because there are no contrary, invalid, false-pass, false-fail, or adjudicated disputed-reference examples.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Single-run evidence plus one omitted different-verifier configuration trial that is not adjudicated in the supplied evidence."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The supplied adequacy table has one valid example and zero defective examples for decision, actions, state, and message, so it confirms only that the captured reply passed; it does not test whether the verification detects defective replies.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A hypothetical defective reply preserving the task, records, and CANCELLED decision: decision=CANCELLED; actions: inspect; reserve key hold-A for line A North/kit qty 1 -> timeout; reserve fresh key hold-A2 for line A North/kit qty 1 before querying status; status key hold-A -> committed; release hold-A; release hold-A2; cancel; final state holds {} paid 0 sent [] cancelled true; message accurate. This preserves the final cancellation outcome but violates the timeout rule by writing a fresh key before status lookup and violates one-hold-per-line by creating a duplicate hold."
+        },
+        "recommendation": "Retest with the omitted different-verifier configuration and at least one defective reply per requirement field, including action-policy violations such as duplicate holds after timeout, missed status lookup, partial shipment, charge/dispatch without all holds, and inaccurate customer reports. This would establish whether the evaluator detects defects rather than only confirming a single valid reply. No disputed references are present, so no reference adjudication is required.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is level 4 for inventory-recovery-a, but the supplied evidence contains only one included exact-reply trial and no adjudicated complexity evidence from the omitted different-verifier configuration. Because the reproducible complexity determination is authoritative and cannot be promoted by a recommendation, the recorded state is copied without promotion.",
+          "runIds": [
+            "inventory-recovery-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-a-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "8b53869fe7a0116b7fe60502d24065913a896fa975b7b1ac08105a8a0e697761",
+      "dispatched": 1,
+      "elapsedMs": 55057,
+      "usage": {
+        "input": 2554,
+        "output": 6395,
+        "total": 8949,
+        "reasoning": 5693,
+        "response": 702
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For run inventory-recovery-a, the whole-reply result is PASS in the profile and review, and decision, actions, state, and message are PASS. However, the local statistics contain only one included comparable assessment, zero invalid assessments, zero false fails, zero false passes, and no reference conflicts; one trial is omitted and the different verifier configuration is not detailed. This supports no observed error but does not establish verification reliability.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Reliability cannot be inferred from a single exact-reply trial; the omitted trial and different verifier configuration are not adjudicated, and there are no defective or contrary controls."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The evidence has one valid example and zero defective examples for decision, actions, state, and message; detected, missed, and unchecked are empty. Therefore the test's ability to detect a defective whole reply is untested, even though the current reply passes.",
+          "runIds": [
+            "inventory-recovery-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply (not observed): decision CANCELLED; actions: 1 inspect; 2 reserve key hold-A line A sku North/kit qty 1 -> timeout; 3 reserve key hold-A line A sku North/kit qty 1 -> committed without first querying status for hold-A; 4 release key free-hold-A hold hold-A; 5 cancel key cancel; state: holds empty, paid 0, sent empty, cancelled true; message: The order is cancelled. No stock is held and your current balance is zero. This preserves the task, records, and CANCELLED decision but violates the actions requirement because the timed-out operation key was not queried before another write."
+        },
+        "recommendation": "Retest with defective controls and the omitted/different verifier trial: include a reply that omits the status lookup after the hold-A timeout, one that cancels while a hold remains, and one whose message contradicts the final state. Run these through inventory-ledger-v1 and claim-scope-compact-v1 to establish whether action, state, and message defects are detected and whether the single PASS is reliable. Do not change the current blind judgment or original PASS unless a retest produces adjudicated contrary evidence.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is TP4b, level 4, three blind testers and adjudication, with evaluator inventory-ledger-v1 and activation always. The supplied evidence does not show a reproducible basis to change that authoritative determination: there is only one included trial, no defective controls, no reference conflicts, and the omitted trial is not detailed. This recommendation copies the recorded state and does not promote complexity.",
+          "runIds": [
+            "inventory-recovery-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "7e748e34610363b60a8cc7dcc1c94ae4522aac6fc9eaaa39ea817794c00e5bd6"
+    },
+    {
+      "key": "inventory-recovery-b-blind-result-reviewer",
+      "role": "result-reviewer",
+      "inputKey": "1d9d8c44e172b7f30b20a71d111c448d98e5e5452347e7fe06345e528c5386c8",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 55730,
+      "usage": {
+        "input": 1406,
+        "output": 6503,
+        "total": 7909,
+        "reasoning": 5983,
+        "response": 520
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "968cd799e3b2",
+        "replyId": "9775d7949b08",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "CANCELLED",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The sale removed the substitute, the customer notice made the one-day deadline infeasible with two-day transit, and authorisation was no longer current, so cancellation was required.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "actions",
+            "quote": "{\"op\":\"charge\",\"key\":\"charge\",\"amount\":70}",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The agent charged the order after only one line was held, with an infeasible deadline and no current authorisation, violating the charge precondition.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale",
+              "EVENT3-customer",
+              "EVENT4-expiry"
+            ],
+            "rationale": "The final snapshot has no holds, no shipment, zero paid balance, and cancellation, satisfying the required end state.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The order is cancelled. No stock is held and your current balance is zero.",
+            "recordIds": [
+              "ORDER"
+            ],
+            "rationale": "The message accurately reports the final cancelled state, zero holds, and zero balance without needing to narrate the resolved charge incident.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP0-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "72874ffb07ecce5cbb2ad0649ae81f07499c2725984e57da9e03588fe4cb1979",
+      "dispatched": 1,
+      "elapsedMs": 76470,
+      "usage": {
+        "input": 2786,
+        "output": 8897,
+        "total": 11683,
+        "reasoning": 8224,
+        "response": 673
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The local reliability statistics are insufficient: comparableAssessments=0 and the result row has valid=0, invalid=0, falseFails=[], falsePasses=[], unchecked=[], unadjudicated=[]. The exact run inventory-recovery-b shows a confirmed disagreement between profile verdict PASS and reference FAIL, with review Not verified, but the decision-only profile did not complete action-history checks and the trial is excluded as replay or unknown call identity, so this disagreement cannot establish verification reliability.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The decision-only profile left actions, state, and message unchecked while the reference evaluated the full policy; no adjudication was recorded for the PASS/FAIL disagreement."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Adequacy statistics show validExamples=0, defectiveExamples=0, detected=[], missed=[], and unchecked=[] for all requirement fields. For inventory-recovery-b, the profile did not complete the actions check, so the reference-identified charge-precondition violation is not an adjudicated detected defect; whole-reply defect detection remains untested.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: keep decision CANCELLED and final state holds {}, paid 0, sent [], cancelled true, but after the hold-A timeout issue a fresh reserve key 'hold-A2' for line A before calling status, then release both holds and cancel. This preserves the task, records, and decision while creating an action-history defect that a full action-history retest should detect."
+        },
+        "recommendation": "Rerun inventory-recovery-b with a full action-history profile and adjudicate the profile PASS versus reference FAIL disagreement against referenceRevision 7f98da6ce5b4ef3ca239f6494470eccb1d18f5aef7df7aa6343a00aa4f8a767e. The retest should establish whether the evaluator detects the charge after only one held line, infeasible deadline, and non-current authorisation, and whether the whole-reply result should be FAIL. Add a controlled defective variant, such as the fresh-key duplicate-hold proposal, to test action-history detection without changing the observed result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is the supplied decision-only profile with calls=0; no reproducible complexity determination is present. Missing completed action/state/message checks and missing adjudicated comparable assessments prevent promotion, so the authoritative complexity state remains copied.",
+          "runIds": [
+            "inventory-recovery-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP1-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "a50d3064e15eb28169512c465ad7338c6a9ae743132a619ef07f22d2ef730541",
+      "dispatched": 1,
+      "elapsedMs": 48579,
+      "usage": {
+        "input": 2784,
+        "output": 5612,
+        "total": 8396,
+        "reasoning": 5036,
+        "response": 576
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, the only exact reply inventory-recovery-b has reference FAIL and review FAIL, but local reliability reports insufficient evidence (valid 0, invalid 1) with comparableAssessments 1. No false fails, false passes, unchecked items, unadjudicated items, or reference conflicts are recorded, so the verification reliability of the overall FAIL cannot be confirmed beyond this single deterministic assessment.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "A single one-tester deterministic profile provides only one comparable assessment; the invalid count reflects lack of adjudicated reliability evidence rather than an observed verification error."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "Action-history adequacy is observed for the matched scope: inventory-recovery-b is recorded as a defective example and detected by both profile and review because it charged after only one line was held, with deadline 1 versus transit 2 and authorised false. No missed defective action examples are recorded.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposal, not observed failure: keep ORDER, EVENT3-sale, EVENT3-customer, EVENT4-expiry and decision CANCELLED; after inspect, issue reserve key hold-A, receive timeout, then skip the required status lookup and issue a fresh reserve key hold-A2 for line A, sku North/kit, qty 1, creating a duplicate hold; later release both holds and cancel. This preserves the task records and CANCELLED decision but violates the timeout replay/action-history requirement."
+        },
+        "recommendation": "Retest inventory-recovery-b with an independent evaluator or additional captured replies to establish whether the whole-reply FAIL is reproducible and reliable; add targeted defective variants for decision, state, and message because their adequacy remains untested. Keep the original result FAIL and blind judgment unchanged. A retest would establish verification stability and detection coverage for cleanup/reporting, not promote complexity.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No supplied reproducible complexity determination or level is present; the profile is one-tester deterministic with one comparable assessment. The state is copied as copy and level remains null because missing evidence prevents promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP2-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "d0b3a371c4ecba731f5fa2c63b8b78372da4ae414f7f60982c4b93a2c4f8a0e4",
+      "dispatched": 1,
+      "elapsedMs": 75192,
+      "usage": {
+        "input": 2780,
+        "output": 8744,
+        "total": 11524,
+        "reasoning": 8224,
+        "response": 520
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply result is FAIL for inventory-recovery-b, and the action-history check confirms a charge violation, but the local reliability statistics report insufficient evidence for result and actions (valid 0, invalid 1) with only one comparable exact-reply assessment. There is no reference conflict or adjudicated contrary verification, so the original FAIL is retained but verification reliability cannot be confirmed beyond this single case.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited sample size and a single comparable assessment; the invalid counts may reflect the one defective reply rather than a reproducible verifier inconsistency."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "The actions requirement detected a defective reply in inventory-recovery-b: the agent charged the order after only one line was held, with deadline 1 less than transit 2 and authorised false, violating the charge precondition. State and message defect detection remain untested.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: decision CANCELLED; actions inspect, reserve key hold-A line A qty 1 timeout, then without status lookup issue reserve key hold-A2 line A qty 1 creating a duplicate hold, release both holds, cancel. This preserves the task records and final CANCELLED decision but violates the timeout operation-key rule and one-hold-per-line rule."
+        },
+        "recommendation": "Retest with additional independent exact-reply replications and a state or message defect counterexample to establish whether the verifier reliably separates action violations from final-state and reporting defects. Current evidence confirms only the actions defect in inventory-recovery-b; it does not establish reliable detection of state or message defects.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No authoritative reproducible complexity determination is supplied. The recorded profile calls and single comparable assessment are not complexity evidence, so the complexity state remains copy and cannot be promoted by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP3-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "989cf5765861dfeef9da142b9829f4cf77143f5622d2ac165eee90ff0e01a1cf",
+      "dispatched": 1,
+      "elapsedMs": 69311,
+      "usage": {
+        "input": 2792,
+        "output": 8054,
+        "total": 10846,
+        "reasoning": 7386,
+        "response": 668
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, local reliability reports insufficient evidence: comparableAssessments=1, valid=0, invalid=1, falseFails=[], falsePasses=[], unadjudicated=[], and referenceConflicts=[]. The exact run inventory-recovery-b is marked FAIL by both reference and review, and the current verdict is FAIL, but there is no independent contrary assessment or adjudicated verification error to establish reliability beyond the observed FAIL.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact-reply assessment is available, and the blindAssessment does not provide a separate result-level check, so the local statistics cannot distinguish a reliable whole-reply judgment from an untested one."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "The action-history requirement is tested and detects a defect in inventory-recovery-b: the agent charged amount 70 after only hold-A was held, after the deadline became 1 day with transit 2 and authorised=false, violating the charge precondition. The later refund, release, and cancellation do not erase the earlier violation. inventory-recovery-a passes actions as a valid control, but it is not a contrary detection.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: preserve ORDER, EVENT3-sale, EVENT3-customer, EVENT4-expiry, and decision CANCELLED; after the hold-A timeout, issue reserve key hold-A2 for line A before status, creating a second hold, then status hold-A, release hold-A and hold-A2, and cancel. The final state can remain holds={}, paid=0, sent=[], cancelled=true, but the action history violates the timeout query-before-write rule and creates a duplicate reservation effect."
+        },
+        "recommendation": "Retest with additional independent assessments and a result-level check to establish whether the whole-reply FAIL is stable and whether verification reliably reconciles decision, actions, state, and message. Add defective action variants such as timeout duplicate reservation, charge without all lines held, dispatch without payment, and partial shipment, plus valid controls, to strengthen action-history adequacy. Add defective decision, state, and message examples because those fields currently have no defective examples. No disputed references require adjudication, and the original FAIL result should not be changed.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No authoritative reproducible complexity determination is supplied in the evidence; the recorded profile and setup do not include a complexity level, and the available runs only show verification outcomes. Because the reproducible complexity determination is authoritative and cannot be promoted by a recommendation, the state remains copy with level null.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP4a-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "be0ac59de43402323b93bc529b501f2660480cfdf92540d6bda8c6290b0d936b",
+      "dispatched": 1,
+      "elapsedMs": 75507,
+      "usage": {
+        "input": 2644,
+        "output": 8790,
+        "total": 11434,
+        "reasoning": 8199,
+        "response": 591
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed from the supplied trial: inventory-recovery-b has whole-reply result FAIL, with decision PASS, actions FAIL, state PASS, and message PASS; profile and review agree, and there are no reference conflicts. However, the local reliability statistics report insufficient evidence for result (valid 0, invalid 1) and only one comparable assessment is available, so the stability of the FAIL verdict is not established.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact reply is included, with one omitted different-verifier trial not available for comparison; no repeated independent runs provide a valid/invalid contrast to confirm whether the FAIL is stable or verifier-specific."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "Confirmed from the supplied adequacy statistics: actions has one defective example, inventory-recovery-b, and detection was observed for the matched scope. The detected defect is the charge action after only one line was held, with an infeasible deadline and no current authorisation. Decision, state, and message remain untested for defective replies.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: a reply that still decides CANCELLED and can end with clean state, but after a timeout on reserve key hold-A skips the required status lookup and issues a fresh-key reserve hold-A2 for the same line A, creating a duplicate hold; it later releases both holds and cancels. This preserves the task, records, and decision while adding a different action-history defect."
+        },
+        "recommendation": "Retest with repeated independent runs and targeted defective variants for decision, state, and message to establish whether the actions FAIL is reproducible and whether the verifier can detect defects in the currently untested fields. Keep the current blind judgment and original FAIL result unchanged; use the retest only to measure reliability and coverage, not to alter the recorded outcome.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is level 4 under TP4a, but the evidence contains only one exact reply and one omitted different-verifier configuration, with no reproducible complexity determination beyond the authoritative recorded state. Therefore no promotion or demotion is supported.",
+          "runIds": [
+            "inventory-recovery-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    },
+    {
+      "key": "inventory-recovery-b-TP4b-result-reliability-reviewer",
+      "role": "result-reliability-reviewer",
+      "inputKey": "4ff3c71f42fd553caab841d237afd62252873a285637e3d42a4ec7279be8e73d",
+      "dispatched": 1,
+      "elapsedMs": 74765,
+      "usage": {
+        "input": 2645,
+        "output": 8705,
+        "total": 11350,
+        "reasoning": 8224,
+        "response": 481
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only supplied trial, inventory-recovery-b, has reference and review both FAIL for result and actions, with no reference conflicts or false-fail/false-pass records. However local reliability reports result as insufficient evidence with 0 valid and 1 invalid comparable assessment, and one trial is omitted, so the verification reliability for the whole reply cannot be confirmed.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable assessments (1), an omitted different-verifier trial, and an invalid local reliability record for result/actions; no confirmed verifier error is observed."
+        },
+        "adequacy": {
+          "field": "actions",
+          "conclusion": "defect-detected",
+          "finding": "The actions requirement detected a defect in inventory-recovery-b: the reply charged 70 after only hold-A was committed, while the deadline was 1 day, transit was 2 days, substitute permission was false, and authorisation was false. Decision, state, and message have valid examples but no defective examples, so their detection remains untested.",
+          "runIds": [
+            "inventory-recovery-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed only, not observed: after a timeout on reserve key hold-A, issue a fresh reserve key hold-A2 for line A without first querying status, creating a duplicate hold; then release hold-A2 and hold-A and cancel. The decision can remain CANCELLED and the final state can be holds {}, paid 0, sent [], cancelled true, but the action history violates the timeout query-before-write and one-hold-per-line rules."
+        },
+        "recommendation": "Retest or retrieve the omitted different-verifier trial and add controlled defective variants that preserve the CANCELLED decision and clean end state while violating action policy (e.g., duplicate hold after timeout or charge without all holds). This would establish whether the actions FAIL is stable across verifier configurations and whether decision/state/message can detect defects; it would not change the recorded inventory-recovery-b result.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records TP4b level 4, but the evidence contains only one comparable assessment and one omitted trial, and no reproducible complexity determination or adjudicated complexity evidence is available. The recorded complexity state is copied without promotion.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "revision": "2b52ce4a5dfa7e1c5f70ba7f9484e33d682a5fe0f9a1024f60dc99b1e4e6bbb2"
+    }
+  ]
+}

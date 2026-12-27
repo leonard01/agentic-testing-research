@@ -45,7 +45,7 @@ For supporting features, start with one version. Add a second when it tests a di
 
 **Profile progression.** Compare TP0 with TP1 first. For downstream results review, establish RP0 (no agentic results review) against RP1 on the same completed test results. Keep the TP’s internal checks fixed and assess review findings against independently checked histories. Record a deliberately unreviewed baseline separately from a failed or missing review. Develop and test further TPs and RPs to address verified gaps in coverage, diagnosis or reliability. Try a general correction and a plausible alternative at the same level before adding roles. There is no fixed profile count or one-to-one mapping to agents.
 
-**Close the decision.** Record the finding, alternatives, recommendation, evidence, confidence, limits and next validation in the [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42). Retain, revise, adopt or reject a design when the evidence supports that choice. Where it falls short, identify the smallest experiment that could resolve the uncertainty. Defer explicitly if that experiment belongs in implementation. Keep any critical unresolved risk open and limit the recommendation accordingly.
+**Close the decision.** Record the finding, alternatives, recommendation, evidence, confidence, limits and next validation in the [Implementation Decision Register](docs/implementation-decisions.md). Retain, revise, adopt or reject a design when the evidence supports that choice. Where it falls short, identify the smallest experiment that could resolve the uncertainty. Defer explicitly if that experiment belongs in implementation. Keep any critical unresolved risk open and limit the recommendation accordingly.
 
 The research handover is ready when the core agents have the applicable profiles, representative controls and documented gaps, each supporting study has answered its design question or recorded a reason to defer, and the register identifies what the implementation team can act on and what it must validate.
 
@@ -267,7 +267,7 @@ Four agents may be enough. The working sequence below describes different kinds 
 | --- | --- | --- |
 | **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
 | **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
-| [**Simulated Inventory Operations · third agent, planned**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
+| [**Simulated Inventory Operations · third agent**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
 | **General-purpose conversational agent · proposed fourth agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
 
 Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases. Give one a separate agent only if it introduces a distinct verification problem. For example, changing a delivery deadline can already be tested within Inventory Operations.
@@ -284,7 +284,7 @@ The [third-agent plan](planning/AT-009-Action-Taking-Agent-Experiment.md) and [t
 
 **Use the same final reply and balances to test two different histories.** Both runs end in cancellation. One includes an unauthorised charge followed by a refund. An independent ledger must expose the violation even though the balance was restored. Compare attempted actions, tool responses, commits, reversals and the agent’s knowledge at each step. Verify the oracle from frozen rules and independent records, allow equivalent recovery paths and keep missing evidence explicit.
 
-Before building the simulator, identify which checks TP3 or TP4 might miss, how a deterministic check would perform and what new evidence a reviewer would need. The experiment succeeds when it guides the choice of testing architecture, including a decision to retain an existing profile.
+The [implemented simulator and verification baseline](docs/inventory.md) separate action attempts from postings and final-state checks. Inspect [the initial design decision](docs/implementation-decisions.md) and the remaining independent review work before extending the profile set. The experiment succeeds when it guides the choice of testing architecture, including a decision to retain an existing profile.
 
 ### Input range, valid outputs and exchange length
 

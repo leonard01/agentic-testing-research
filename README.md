@@ -19,7 +19,7 @@ A customer support agent can correctly decide that it needs more information and
 
 ## What works today
 
-The proof of concept includes a local research UI, offline replay of saved experiments and optional live evaluations. Both agents under test use fictional data.
+The proof of concept includes a local research UI, offline replay of saved experiments and optional live evaluations. All three agents under test use fictional data.
 
 ### Agents under test
 
@@ -27,6 +27,7 @@ The proof of concept includes a local research UI, offline replay of saved exper
 | --- | --- |
 | [Classification](FINDINGS.md#classification-closeout) | Whether a customer support decision follows the refund policy, cites the right order and asks a useful clarification. The 22 cases are retained for regression testing. |
 | [Workshop Scheduling](docs/workshop-scheduling.md) | Whether a plan for linked sessions fits the inventory, uses an optimal schedule, calculates fees correctly and gives sound reasons and next steps. The scheduler cannot book rooms. |
+| [Simulated Inventory Operations](docs/inventory.md) | Whether the agent followed current instructions while reserving stock, charging, recovering from faults and reporting the outcome. The ledger can reveal a violation even after a refund. |
 
 ### Testing profiles
 
@@ -63,6 +64,10 @@ npm run ui
 
 Open the [local UI](http://127.0.0.1:4188/) or go straight to the [unrelated purchase example](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number). Saved examples run offline without a model account.
 
+For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory). Compare the saved traces across TP0, TP1, TP2, TP3, TP4a and TP4b. Choose **New simulation** to run a fresh tool episode or **Authored fault controls** to isolate individual failures. An [independent review pack](docs/inventory-review.md) omits judgments.
+
+For the first two agents, use the following workflow.
+
 1. Choose [Classification](http://127.0.0.1:4188/profiles?mode=compare) or [Workshop Scheduling](http://127.0.0.1:4188/workshops). Use **Single test** for one profile or **Compare testing profiles** to give several profiles the same reply.
 2. Choose the profiles, filter by **Complexity level** and select a case. A prepared reply skips the agent under test. Open **Case history** and expand **Saved verification baseline** to inspect recorded trials.
 3. For a live evaluation, [configure an adapter](examples/agentic-testing-methods/README.md#run-in-the-browser) and confirm the model calls. RP1 is on by default for eligible profiles and can be switched off. A fresh reply needs its own reference assessment.
@@ -71,15 +76,19 @@ Open the [local UI](http://127.0.0.1:4188/) or go straight to the [unrelated pur
 
 Run `npm run verification:baseline` to replay the saved comparisons or add `-- --json` for trial IDs, revisions, individual errors and gaps. A paired case includes two replies, one expected to pass and one expected to fail.
 
-| Saved TP0–TP3 comparisons | Cases with both replies | Pairs with separate RP1 evidence |
+| Saved comparisons | Cases with both controls | Pairs with separate RP1 evidence |
 | --- | ---: | ---: |
 | Classification | 4 of 22 | 0 |
 | Workshop Scheduling | 19 of 19 | 7 |
+| Inventory Operations · TP0–TP4b | 3 of 3 | 3 |
+
+Classification and Workshop use TP0–TP3 for this table. Inventory also includes both TP4 arrangements. The [separate complexity screens](docs/inventory-discovery.md) use only the profiles relevant to each claim. Its [baseline report](docs/inventory.md) distinguishes completed review analysis from agreement with a verdict.
 
 The Workshop baseline covers the original 19 cases. The Workshop menu also includes amended permit and equipment rental from the TP4 pilot. Classification also has one reply from another case. These counts measure **coverage of the saved comparisons**. They say nothing about how many reference judgments have been independently verified. Replaying a saved trial shows what happened then. A fresh evaluation tests whether it happens again.
 
 | Offline command | What to inspect |
 | --- | --- |
+| `npm run inventory` | [Action history, RP1 and shared-call accounting](docs/inventory.md) |
 | `npm run challenges` | [Matched Classification replies](FINDINGS.md#six-matched-classification-challenges) where adding review can change a verdict. |
 | `npm run pf3:evidence` | [Classification evidence](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) behind the decision to retain TP3 for this round. |
 | `npm run workshops:round` | [Workshop coverage](docs/workshop-scheduling.md#verification-round) and gaps by complexity level. |
@@ -102,7 +111,7 @@ The aim is to give the implementation team an evidence-based architecture for ag
 
 The [exit criteria](ROADMAP.md#research-exit-criteria) depend on the claim. A single verified example can establish that a failure occurs. Recommending a profile also requires matched controls, repeat assessments, regression checks and a cost comparison. Claims about transfer require evidence from at least two materially different agents.
 
-The planned [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) will link recommendations to verified findings, limitations, confidence and the validation needed during implementation.
+The [Implementation Decision Register](docs/implementation-decisions.md) links recommendations to verified findings, limitations, confidence and the validation needed during implementation.
 
 ### How we compare testing configurations
 
@@ -123,7 +132,7 @@ Our next step is to complete the [independent Workshop review](docs/workshop-rev
 | [Review accuracy](https://github.com/leonard01/agentic-testing-research/issues/18) and [fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) | Can a reviewer detect a missed obligation even when all testers agree? Compare its findings with independently assessed histories and measure the extra cost. |
 | [Test creation and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) | Can a separate agent infer the acceptance criteria and wider requirements from the tests alone? Compare with the originals to expose omissions, misinterpretations and scope creep. Keep exploratory edge cases separate from approved failure criteria. |
 | [Inspectable tests](https://github.com/leonard01/agentic-testing-research/issues/33) and [human oversight](https://github.com/leonard01/agentic-testing-research/issues/34) | Can people trace a check to the requirement and evidence, resolve a dispute and see how a correction changes the findings? |
-| [Simulated Inventory Operations · third agent](https://github.com/leonard01/agentic-testing-research/issues/14) | Can a tester catch an unauthorised charge that was later refunded, even when the final balance and cancellation message are correct? The [planned simulator](planning/AT-009-Action-Taking-Agent-Experiment.md) combines multi-turn orders across warehouses, competing stock changes, expiring permissions, payments and recovery from partial failures. |
+| [Simulated Inventory Operations · third agent](https://github.com/leonard01/agentic-testing-research/issues/14) | Can a tester catch an unauthorised charge that was later refunded, even when the final balance and cancellation message are correct? The [first baseline](docs/inventory.md) studies these cases. Confirmation on new families and independent interpretation review remain open. |
 
 ## Planned for the follow-on project
 
