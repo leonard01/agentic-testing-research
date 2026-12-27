@@ -44,7 +44,7 @@ export function tokenBasis({ replies }) {
   body.textContent = 'The pilot compares standalone totals on the same replies. TP1 is the first model-based profile. '
     + 'Time is the sum of the sequential testing calls, including the shared tester and any reconciliation. '
     + 'The agent under test and separate results review are excluded. A positive time change means longer, a negative one means faster. '
-    + 'These beta-model trials ran one test at a time. Timing is descriptive and has no effect on verdicts or complexity. '
+    + 'These beta-model trials ran one test at a time. Timing is descriptive and has no effect on verdicts or test complexity. '
     + 'Offline replay uses the original measurements and makes no model calls.';
   note.append(heading, body);
   return note;

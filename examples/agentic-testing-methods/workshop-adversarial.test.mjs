@@ -127,7 +127,7 @@ test('all pairs isolate the explanation, reach the unchanged TP3 path and are in
   }
 });
 
-test('C5 screening sends only the disputed field to TP3 reconciliation and skips the TP2 reviewer', async () => {
+test('TC5 screening sends only the disputed field to TP3 reconciliation and skips the TP2 reviewer', async () => {
   const reply = printed.replies[1];
   const roles = [];
   const invoke = (role, input) => {

@@ -95,7 +95,7 @@ test('screening requires an exact lower miss, and replay cannot change an archiv
   for (const c of challenges.filter(c=>c.target==='TP0')) {
     const plan = {id:c.id,profiles:['TP0']};
     const run = await screenPair(plan,fetchCall);
-    assert.equal(run.summary.group,'C1');
+    assert.equal(run.summary.group,'TC1');
     assert.deepEqual(run.runs.map(r=>r.byName.TP0.headline.verdict),['Pass','Fail']);
     await assert.rejects(screenPair({...plan,profiles:['TP0','TP1']},fetchCall),/preceding-profile/);
     const frozen = freezeScreens([run]);
@@ -106,7 +106,7 @@ test('screening requires an exact lower miss, and replay cannot change an archiv
   assert.equal(calls,0);
 });
 
-test('C5 and TP5 nominations keep controls, exact misses and missing outcomes distinct', () => {
+test('TC5 and TP5 nominations keep controls, exact misses and missing outcomes distinct', () => {
   const c = challenges.find(c=>c.target==='TP3');
   const good = {headline:{assessment:'Matches reviewed outcome'},differences:[]};
   const bad = {headline:{assessment:'False pass'},differences:['message']};
@@ -114,10 +114,10 @@ test('C5 and TP5 nominations keep controls, exact misses and missing outcomes di
   const run = (id,p,a,b)=>({id,byName:{TP3:p,TP4a:a,TP4b:b}});
   const valid=run('a',good,good,good);
   const summary=b=>classifyScreen(c,[valid,b]);
-  assert.equal(summary(run('b',bad,good,bad)).group,'C5');
+  assert.equal(summary(run('b',bad,good,bad)).group,'TC5');
   assert.deepEqual(summary(run('b',bad,bad,good)).fixedBy,['TP4b']);
   assert.deepEqual(summary(run('b',bad,bad,interrupted)).sharedMisses,[]);
-  assert.notEqual(summary(run('b',bad,bad,interrupted)).group,'C6 candidate');
+  assert.notEqual(summary(run('b',bad,bad,interrupted)).group,'TC6 candidate');
   assert.deepEqual(summary(run('b',bad,bad,bad)).sharedMisses,['b']);
   assert.deepEqual(classifyScreen(c,[run('a',bad,bad,good),run('b',good,good,bad)]).sharedMisses,[]);
   assert.equal(summary(run('b',bad,good,{...good,baselineReview:{checks:[{referenceConflict:true}]}})).group,'Disputed');
@@ -138,16 +138,16 @@ test('a user resuming a saved plan never pays to replay it or advance a clean sc
 test('published discovery outcomes bind to the exact profile and keep repeated stages free',async()=>{
   const screens = await replayScreens();
   const report = discoveryReport(screens);
-  assert.equal(report.cases.filter(c=>c.group==='C1').length,3);
+  assert.equal(report.cases.filter(c=>c.group==='TC1').length,3);
   assert.equal(report.cases.length,18);
-  const corrected=report.cases.filter(c=>c.group==='C3');
+  const corrected=report.cases.filter(c=>c.group==='TC3');
   assert.deepEqual(corrected.map(c=>c.caseId),['inv-escrow','inv-rotation']);
   for(const c of corrected) {
     assert.deepEqual(c.fixedBy,['TP2']);
     assert.deepEqual(c.reviewedBy,['TP2']);
   }
   const backfill=report.cases.find(c=>c.caseId==='inv-backfill');
-  assert.equal(backfill.observed,'C5');
+  assert.equal(backfill.observed,'TC5');
   assert.equal(backfill.group,'Disputed');
   assert.deepEqual(backfill.sharedMisses,[]);
   assert.equal(report.usage.total.calls,82);

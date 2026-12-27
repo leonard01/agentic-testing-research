@@ -16,7 +16,7 @@ import { assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange } from './profile-timing.mjs';
 import { compareProfiles } from './paired-profiles.mjs';
-import { classifyCaseComplexity } from './case-complexity.mjs';
+import { classifyCaseComplexity, testComplexityLabel } from './case-complexity.mjs';
 
 function subject(row) {
   const item = workshopCases.find(c => c.caseId === row.caseId) ?? makeWorkshopCase(probes.find(p => p.caseId === row.caseId));
@@ -37,7 +37,7 @@ function restore(stored, id, role, input) {
 }
 
 // This research variant can only attach to its original comparison. Never let
-// it replace an active verdict or contribute observations to the active C level.
+// it replace an active verdict or contribute observations to the active TC level.
 export async function replayClaimChecks(runs, records = archive.candidate) {
   return Promise.all(records.map(async row => {
     const fixture = subject(row);
@@ -91,8 +91,8 @@ function screen(row) {
     actual: explanation.methods.withChecks.status, stop: stage.stop };
 }
 
-const groupLabel = result => result.state === 'Observed' ? 'C' + result.level
-  : result.state === 'Lower bound' ? 'C' + result.level + '+' : result.state;
+const groupLabel = result => result.state === 'Observed' ? testComplexityLabel(result.level)
+  : result.state === 'Lower bound' ? testComplexityLabel(result.level) + '+' : result.state;
 
 // Counterfactual only. Both controls must have a conclusive assessment from
 // the same revision. Do not add the variant to the profile ladder.

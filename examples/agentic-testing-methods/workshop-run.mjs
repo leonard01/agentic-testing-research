@@ -186,7 +186,7 @@ export function workshopComplexity(item, history) {
         if (verdict.status !== reply.reference[field].status) issue(field, verdict.status === 'PASS' ? 'False pass' : 'False fail');
       }
     };
-    // A selected subset can show a historical issue, but cannot establish the case level.
+    // A selected subset can show a historical issue, but cannot establish the test complexity level.
     if (run.results.length < profiles.length && run.mode === 'live') {
       const fixture = workshopFixture(item, reply);
       for (const result of run.results) {
@@ -244,7 +244,7 @@ if (import.meta.main) {
   const controls = process.argv.includes('--captured') ? await replayWorkshops() : await workshopControls();
   if (process.argv.includes('--json')) console.log(JSON.stringify(controls, null, 2));
   else {
-    console.log(process.argv.includes('--captured') ? 'Captured live judgments · no new model calls' : 'Scripted acceptance control · no model calls · no C levels inferred');
+    console.log(process.argv.includes('--captured') ? 'Captured live judgments · no new model calls' : 'Scripted acceptance control · no model calls · no TC levels inferred');
     console.table(controls.map(({ replyId, results, trial }) => ({ replyId, trial: trial ?? 'script', reference: results[0].headline.referenceStatus,
       ...Object.fromEntries(results.map((r, i) => ['TP' + i, r.headline.verdict])),
       requirementDifferences: results.flatMap((r, i) => r.differences.map(f => 'PF' + i + ' ' + f)).join(', ') })));

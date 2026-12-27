@@ -139,7 +139,7 @@ export function tp4Page({ runs, comparisons = [] }) {
       @media(max-width:600px){main,article{padding:12px} th,td{min-width:95px}}
     </style></head><body><header><div><a href="/workshops">← Workshop scheduling</a>
     <h1>TP4a · Independent solver and TP4b · Three blind testers</h1></div></header><main>
-    <p><b>Development evidence</b> · Each case shows its reference status. Completed TP4 verdicts on earlier TP3 failures inform Workshop C5 and C6+. RP1 did not review these trials.</p>
+    <p><b>Development evidence</b> · Each case shows its reference status. Completed TP4 verdicts on earlier TP3 failures inform Workshop TC5 and TC6+. RP1 did not review these trials.</p>
     <p>TP3 reconciles disagreements. The revision asks its blind tester for decisive evidence.
     TP4a adds a solver that cannot see the reply and an adjudicator that checks even unanimous findings.</p>
     <p><b>Activation policy · Always</b> runs the independent solver in TP4a or a third independent tester in TP4b whenever both initial assessments are usable. Each arrangement has its own final adjudication.</p>

@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -32,11 +33,11 @@ export function classifyScreen(c, runs) {
   // These are development observations, not proven minimum levels. Both arms
   // must be checked before claiming a gap at level four.
   const fixedBy = qualifying.filter(n=>incorrect.includes(previous(n)));
-  let group = c.target === 'TP0' && qualifying.includes('TP0') ? 'C1' : 'Screened';
-  if (incorrect.length) group = 'C'+(2+Math.min(3, Math.max(...incorrect.map(n=>names.indexOf(n)))))+' candidate';
-  if (fixedBy.length) group = 'C'+(1+Math.min(4, Math.max(...fixedBy.map(n=>names.indexOf(n)))));
+  let group = c.target === 'TP0' && qualifying.includes('TP0') ? 'TC1' : 'Screened';
+  if (incorrect.length) group = testComplexityLabel(2+Math.min(3, Math.max(...incorrect.map(n=>names.indexOf(n)))))+' candidate';
+  if (fixedBy.length) group = testComplexityLabel(1+Math.min(4, Math.max(...fixedBy.map(n=>names.indexOf(n)))));
   const sharedMisses = runs.filter(r=>['TP3','TP4a','TP4b'].every(n=>miss(result(r,n)))).map(r=>r.id);
-  if (sharedMisses.length) group = 'C6 candidate';
+  if (sharedMisses.length) group = 'TC6 candidate';
   const observed = group;
   if (disputed) {
     group = 'Disputed';
@@ -89,7 +90,7 @@ export async function screenPair(plan, fetchCall) {
   for (const [i,name] of profiles.entries()) {
     const rescore = i>0 && name==='TP1' && ['TP2','TP3'].includes(c.target);
     // A TP3 disagreement on an otherwise clean pair can motivate a targeted
-    // C4 screen. The original first assessment is already paid for. Only
+    // TC4 screen. The original first assessment is already paid for. Only
     // TP2's reviewer is new. This is a lower-level screen, never escalation.
     const investigate = name==='TP2' && c.target==='TP3' && runs.every(r=>clean(r.byName.TP3)) &&
       runs.some(r=>r.byName.TP3.stages.some(s=>s.role==='reconciler'));

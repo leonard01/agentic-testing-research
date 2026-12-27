@@ -2,7 +2,7 @@
 
 Review the Workshop scheduling results on [`codex/cross-domain-profiles`](https://github.com/leonard01/agentic-testing-research/tree/codex/cross-domain-profiles). The evidence snapshot is [`a65c391`](https://github.com/leonard01/agentic-testing-research/tree/a65c39142b44eb70093b741c0e96e87ab94bf039). The review materials were added afterward. Use the branch for this brief and worksheet. If the implementation or recordings have changed, assess the pinned snapshot and identify any later changes separately.
 
-The decision is whether the evidence supports our proposed answers, case levels and next testing-profile experiment. Work offline and return a report. Leave the repository, issue tracker, profiles and reference approvals unchanged. No provider calls, credentials or local run history are needed.
+The decision is whether the evidence supports our proposed answers, test complexity levels and next testing-profile experiment. Work offline and return a report. Leave the repository, issue tracker, profiles and reference approvals unchanged. No provider calls, credentials or local run history are needed.
 
 ## 1. Judge the replies independently
 

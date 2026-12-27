@@ -94,7 +94,7 @@ The blind review correctly attributed the North/East error to reporting, the mis
 
 The reliability warnings concern TP0 on `inventory-reserve-b` and `inventory-linked-b`. The analyses used “inconsistent” despite the absence of repeated comparable scored assessments. A result-level disagreement is visible. Instability across repeated trials is unmeasured. Keep these diagnoses separate from correct blind findings. Fourteen review responses reported a reasoning limit and remained scorable. Review used 59.0% more tokens and 53.2% more aggregate call time than the shared testing batch. Summed call time was 1,657.1 seconds for testing and 2,538.5 seconds for review on this provider.
 
-The three baseline pairs are **observed C2**. See [the separate discovery study](inventory-discovery.md) for C1 controls and higher-level challenges. Its traces, usage and targeted profile selections are kept out of this denominator.
+The three baseline pairs are **observed TC2**. See [the separate discovery study](inventory-discovery.md) for TC1 controls and higher-level challenges. Its traces, usage and targeted profile selections are kept out of this denominator.
 ## Reproduction
 
 Use Node.js 24.12 or later from the repository root.

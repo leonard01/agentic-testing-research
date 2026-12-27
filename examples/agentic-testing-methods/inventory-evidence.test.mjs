@@ -22,7 +22,7 @@ test('the frozen six-trace baseline has complete matched verdicts and counts eac
   assert.equal(summary.usage.standalone.calls,79);
   assert.equal(summary.usage.standalone.tokens,451845);
   assert.equal(new Set(session.calls.map(c => c.key)).size,40);
-  for (const row of summary.coverage) assert.deepEqual([row.group,row.issues],['C2',['TP0']]);
+  for (const row of summary.coverage) assert.deepEqual([row.group,row.issues],['TC2',['TP0']]);
   for (const run of session.runs) {
     const [zero,one,two,three,a,b] = run.results;
     assert.equal(zero.headline.verdict,'Pass');
@@ -54,7 +54,7 @@ test('published RP1 evidence is separate, linked and verified against the 36 ori
   const session=await replayInventory(attachReviews(tests,reviews));
   const s=inventorySummary(session);
   assert.equal(s.reviewed,3);
-  assert.deepEqual(s.coverage.map(c=>c.group),['C2','C2','C2']);
+  assert.deepEqual(s.coverage.map(c=>c.group),['TC2','TC2','TC2']);
   assert.equal(s.usage.review.calls,42);
   assert.equal(s.usage.total.tokens,633798);
   assert.deepEqual([s.review.complete,s.review.assessed,s.review.separateDiagnoses],[36,6,36]);

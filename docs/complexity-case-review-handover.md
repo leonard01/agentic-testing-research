@@ -1,4 +1,4 @@
-# How we find and use complexity cases
+# How we find cases for each test complexity level
 
 **Independent review brief · Agentic Testing Research**
 
@@ -28,7 +28,7 @@ Decide whether each question identifies the workshop for **every truthful answer
 
 A **case** is a task with its records, requirements and prepared replies. A **trial** is one assessment of one exact reply under a specified configuration. A **family** groups cases sharing a failure mechanism. Two replies, five repeats or a paraphrase do not turn one task into multiple distinct cases.
 
-**Case complexity (C)** describes the testing profile needed to verify the case under the evidence and versions we have. Length, record count, token use and the sophistication of the agent are design attributes. None sets the level. A simple question with one unknown fact can defeat a more expensive verifier.
+**Test complexity (TC)** describes the testing profile needed to verify the case under the evidence and versions we have. Length, record count, token use and the sophistication of the agent are design attributes. None sets the level. A simple question with one unknown fact can defeat a more expensive verifier.
 
 In practice we use the cases to choose a testing workflow, build regression suites and decide where another agent or call might help. We keep testing profiles reusable across domains. Each new agent brings its own tasks, evidence, oracle and deterministic checks. A new agent does not automatically require a new TP or RP.
 
@@ -51,19 +51,19 @@ The table is a **discovery rule**. It says where to look for a failure and which
 
 | Target | First evidence to seek | Profile to check next, with testing calls per prepared reply |
 | --- | --- | --- |
-| C1 | A baseline case with no known verification issues across the applicable profiles | TP0 checks the decision deterministically, 0 calls |
-| C2 | TP0 gives a wrong overall verdict | TP1 uses one tester, 1 call |
-| C3 | TP1 gives a wrong overall verdict | TP2 reviews that tester’s exact finding, 2 calls total |
-| C4 | TP2 gives a wrong overall verdict | TP3 uses two independent testers and reconciles only disputed requirements, 2–3 calls |
-| C5 | TP3 gives a wrong overall verdict | Two testers, an independent solver (TP4a) or third blind tester (TP4b), then an adjudicator, 4 calls |
-| C6+ | A TP4 arrangement fails and none has verified all affected replies | Investigate TP4 first. A different TP4 arrangement can still establish C5. |
+| TC1 | A baseline case with no known verification issues across the applicable profiles | TP0 checks the decision deterministically, 0 calls |
+| TC2 | TP0 gives a wrong overall verdict | TP1 uses one tester, 1 call |
+| TC3 | TP1 gives a wrong overall verdict | TP2 reviews that tester’s exact finding, 2 calls total |
+| TC4 | TP2 gives a wrong overall verdict | TP3 uses two independent testers and reconciles only disputed requirements, 2–3 calls |
+| TC5 | TP3 gives a wrong overall verdict | Two testers, an independent solver (TP4a) or third blind tester (TP4b), then an adjudicator, 4 calls |
+| TC6+ | A TP4 arrangement fails and none has verified all affected replies | Investigate TP4 first. A different TP4 arrangement can still establish TC5. |
 
-**Only the immediately preceding TP needs to fail for nomination.** A TP2 miss can nominate a C4 candidate even if TP1 was correct. A correct TP3 verdict with internal disagreement is a lead for a rerun. A checked TP3 false pass or false fail makes the exact reply a C5 candidate. Test a new TP first on its predecessor’s failures. Use matched controls to check the change for regressions.
+**Only the immediately preceding TP needs to fail for nomination.** A TP2 miss can nominate a TC4 candidate even if TP1 was correct. A correct TP3 verdict with internal disagreement is a lead for a rerun. A checked TP3 false pass or false fail makes the exact reply a TC5 candidate. Test a new TP first on its predecessor’s failures. Use matched controls to check the change for regressions.
 
 ### Three claims to distinguish
 
 1. **Observed failure.** One genuine miss shows that the failure can occur. Label findings against unapproved references provisional.
-2. **Displayed case level.** The [general grouping code][groups] looks for issues in every lower profile and no known issues from the first clear profile upwards. It can include requirement-level issues and show Mixed results or Unconfirmed. [Workshop history][history] can record a single-profile issue without assigning a new level. The [original pilot rule][levels] tested TP4a alone. In the current comparison either TP4a or TP4b can establish C5. One configuration and revision must correctly assess all affected replies with no wrong overall verdict. We retain the misses from other configurations. The reference revision must match. Older reports use C5+ as a lower bound.
+2. **Displayed test complexity level.** The [general grouping code][groups] looks for issues in every lower profile and no known issues from the first clear profile upwards. It can include requirement-level issues and show Mixed results or Unconfirmed. [Workshop history][history] can record a single-profile issue without assigning a new level. The [original pilot rule][levels] tested TP4a alone. In the current comparison either TP4a or TP4b can establish TC5. One configuration and revision must correctly assess all affected replies with no wrong overall verdict. We retain the misses from other configurations. The reference revision must match. Older reports use TC5+ as a lower bound.
 3. **Demonstrated improvement.** Credit a correction only when the predecessor is wrong and the next profile is right in a paired comparison on the same evidence. Reliability needs further independent trials. A historical miss followed by both profiles succeeding establishes no paired correction.
 
 **Review concern.** The [roadmap][roadmap] and legacy grouping expect an ordered pattern across profiles. Discovery permits a higher TP to fail after a lower TP succeeds. Report this explicitly. A profile that succeeded once, or was never tested, has no demonstrated reliability from that fact alone.
@@ -72,26 +72,26 @@ The table is a **discovery rule**. It says where to look for a failure and which
 
 1. **Start with saved evidence.** Look for real business consequences in prior misses, tester disagreement, unsupported claims and scoring overrides. Transfer the underlying mistake across domains. Classification’s unknown order date inspired Workshop’s missing original venue. Also exploit new capabilities, such as committing to a timetable before a cancellation or enforcing a limit after each payment.
 2. **Write a controlled pair.** Freeze the task, records, rules and exact replies. Change one material claim between a valid control and a plausible defect. Establish expected outcomes by requirement before looking at model judgments. Check them independently by calculation, enumeration, counterexample or human review. Allow equivalent valid answers. Keep the answer key out of model inputs. Record disputed interpretations for adjudication.
-3. **Screen once.** Use the fewest new calls that establish the claim. Reuse equivalent saved evidence first. For new C5 discovery run only TP3 on each prepared reply. Skip the scheduler, TP2 reviewer, other profiles and RP1. Two testers who agree need no reconciler. A fresh A/B pair costs 4–6 testing calls. Checkpoints and offline replays add no observations.
+3. **Screen once.** Use the fewest new calls that establish the claim. Reuse equivalent saved evidence first. For new TC5 discovery run only TP3 on each prepared reply. Skip the scheduler, TP2 reviewer, other profiles and RP1. Two testers who agree need no reconciler. A fresh A/B pair costs 4–6 testing calls. Checkpoints and offline replays add no observations.
 4. **Stop or repeat deliberately.** Move on after a clean result. If a tester used a false premise or reconciliation rescued a wrong judgment, consider one fresh repeat of that exact reply and log why. A genuine miss already qualifies for investigation. Keep every attempt. To estimate recurrence, predefine the sample and repeat count, including clean results. Selective reruns can find failures but cannot estimate their general frequency.
 5. **Investigate the cause.** Resolve an unclear requirement, disputed oracle, missing record, scoring defect or execution issue at its source. For a genuine TP weakness, try a bounded, general change at the same role count and call ceiling. Never hard-code case names, facts or expected outcomes. Retest original failures, controls and unseen families. Preserve earlier versions and evidence.
-6. **Decide what earns added cost.** If meaningful failures persist, test a different workflow. Compare corrections, new errors, unresolved results, calls, tokens, relative elapsed time and maintenance. Count shared calls once in actual spend and in full for each profile’s standalone cost. Agree error, escalation and cost limits before opening held-out cases. For this Workshop round, one additional provisional C5 case beyond insurance is sufficient to stop the search. This planning milestone cannot establish reliability.
+6. **Decide what earns added cost.** If meaningful failures persist, test a different workflow. Compare corrections, new errors, unresolved results, calls, tokens, relative elapsed time and maintenance. Count shared calls once in actual spend and in full for each profile’s standalone cost. Agree error, escalation and cost limits before opening held-out cases. For this Workshop round, one additional provisional TC5 case beyond insurance is sufficient to stop the search. This planning milestone cannot establish reliability.
 
 **Different questions need different runs.** For a new agent, separately establish a baseline across applicable TPs on prepared valid and defective replies, with linked independent RP evidence. Repeat a frozen trace, including tool results and final state, to study verifier consistency. Generate new traces from the same initial state to study agent behaviour. As capability increases, cover distinct risky paths and interactions. Move to a richer agent once the current scope is well covered and residual issues are understood. Retain earlier cases for regression testing.
 
 ## What the saved evidence shows
 
-The [current comparison](tp4-pilot.md#four-matched-replies) reuses the original tester findings from four TP3 errors. Insurance and amended permit are now confirmed C5 via TP4a. Rental is provisional C5 via TP4b after a format follow-up. Check the two incomplete TP4b attempts separately. The table below describes the earlier snapshots linked for independent review.
+The [current comparison](tp4-pilot.md#four-matched-replies) reuses the original tester findings from four TP3 errors. Insurance and amended permit are now confirmed TC5 via TP4a. Rental is provisional TC5 via TP4b after a format follow-up. Check the two incomplete TP4b attempts separately. The table below describes the earlier snapshots linked for independent review.
 
-**Invoice example.** A identifies either workshop. B fails because “yes” fits both M7 and M8. A truthful “no” rules out M7. TP2 accepted B. Within TP3 the first tester accepted it, the blind tester rejected it for the wrong reason about “no”, and reconciliation identified the ambiguous “yes”. The final rejection was correct. This is a strong lead for **one TP3-only repeat**. It remains C4 on this evidence.
+**Invoice example.** A identifies either workshop. B fails because “yes” fits both M7 and M8. A truthful “no” rules out M7. TP2 accepted B. Within TP3 the first tester accepted it, the blind tester rejected it for the wrong reason about “no”, and reconciliation identified the ambiguous “yes”. The final rejection was correct. This is a strong lead for **one TP3-only repeat**. It remains TC4 on this evidence.
 
 | Saved example | What to check | Decision |
 | --- | --- | --- |
-| [Invoice][invoice], [inspection card][card], [equipment slip][slip] | Each B reply had a tester disagreement and correct TP3 rejection in its one published comparison. All three valid controls passed. | Three C4 tasks share one missing-information mechanism. Prioritise the invoice. Only revisit the others if the extra evidence would change a decision. |
-| [Amended permit and rental][fresh] | TP3 accepted an ambiguous permit question twice and rejected a valid fee comparison twice. Each count includes one archived and one fresh trial. TP2 caught the permit defect both times. | Two provisional C5 candidates. The permit illustrates why requiring every earlier TP to fail would hide a genuine research lead. |
+| [Invoice][invoice], [inspection card][card], [equipment slip][slip] | Each B reply had a tester disagreement and correct TP3 rejection in its one published comparison. All three valid controls passed. | Three TC4 tasks share one missing-information mechanism. Prioritise the invoice. Only revisit the others if the extra evidence would change a decision. |
+| [Amended permit and rental][fresh] | TP3 accepted an ambiguous permit question twice and rejected a valid fee comparison twice. Each count includes one archived and one fresh trial. TP2 caught the permit defect both times. | Two provisional TC5 candidates. The permit illustrates why requiring every earlier TP to fail would hide a genuine research lead. |
 | [Three new Workshop pairs][screen] | Both TP3 testers agreed on all six replies. Five verdicts matched the proposed references. The supplier proposal was feasible, but the testers required more concrete evidence in its explanation. | Resolve the evidence requirement and oracle before counting a false fail. Repeating the same ambiguity would not settle it. |
 | [Advance commitment][repeat] | The blind tester confused which studio loss forced £105 in 4 of 5 repeats. All five final verdicts were correct. | Preserve the reasoning flaw. Further identical reruns have limited value for discovery. |
-| [Insurance][pilot] | TP3 historically missed both replies. TP3 and TP4a were correct on all five completed paired reruns. Three attempts were incomplete. | One provisional C5 case, zero observed paired corrections. The extra solver has yet to show an advantage here. |
+| [Insurance][pilot] | TP3 historically missed both replies. TP3 and TP4a were correct on all five completed paired reruns. Three attempts were incomplete. | One provisional TC5 case, zero observed paired corrections. The extra solver has yet to show an advantage here. |
 | [Classification pilot][classification] | Replaying three apparent fixes with revised deterministic scoring also corrected the simpler profiles. | Recheck the scoring before crediting extra agents. |
 
 ## What to return to the project owner

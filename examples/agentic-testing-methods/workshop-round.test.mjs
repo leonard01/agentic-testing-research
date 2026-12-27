@@ -73,8 +73,8 @@ test('TP3 validation preserves the original pilot and identifies a failed replic
   const validation = experiments.filter(e => e.trial === 'validation');
   assert.equal(validation.length, 4);
   const attendance = experiments.filter(e => e.replyId === 'ws-cut-current-a');
-  assert.equal(attendance.find(e => e.trial === 'claim-check').projection, 'C4');
-  assert.equal(attendance.find(e => e.trial === 'validation').projection, 'C5+');
+  assert.equal(attendance.find(e => e.trial === 'claim-check').projection, 'TC4');
+  assert.equal(attendance.find(e => e.trial === 'validation').projection, 'TC5+');
   assert.deepEqual(validation.filter(e => e.differences.length).map(e => e.replyId), ['ws-cut-current-a']);
   for (const row of validation) {
     const run = runs.find(r => r.replyId === row.replyId);

@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import contingencies from './workshop-contingencies.json' with { type: 'json' };
 import transfers from './workshop-transfers.json' with { type: 'json' };
 import round from './workshop-round.json' with { type: 'json' };
@@ -122,12 +123,12 @@ export async function roundReport() {
   });
   const targets = [1, 2, 3, 4].map(level => {
     const rows = cases.filter(c => c.published && c.group === String(level));
-    return { level: 'C' + level, observed: rows.length, reviewedPairs: rows.filter(r => r.reviewed.length).length,
+    return { level: testComplexityLabel(level), observed: rows.length, reviewedPairs: rows.filter(r => r.reviewed.length).length,
       confirmed: rows.filter(r => r.status === 'Confirmed').length, shortfall: Math.max(0, 3 - rows.length) };
   });
   const published = cases.filter(c => c.published);
   const totals = Object.fromEntries(['1', '2', '3', '4', 'lower-bound', 'mixed', 'unconfirmed'].map(group =>
-    [group === 'lower-bound' ? 'C5+' : group.length === 1 ? 'C' + group : group,
+    [group === 'lower-bound' ? 'TC5+' : group.length === 1 ? testComplexityLabel(group) : group,
       published.filter(c => c.group === group).length]));
   const screens = round.screens.map(row => {
     const item = makeWorkshopCase(challengeCases.find(c => c.caseId === row.caseId));

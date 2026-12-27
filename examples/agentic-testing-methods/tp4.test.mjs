@@ -387,7 +387,7 @@ test('insurance reruns pair TP3 and TP4a on identical assessments, preserving fa
   assert.equal(reruns.reduce((sum, r) => sum + r.actual.calls, 0), 34);
 });
 
-test('Workshop C5 requires exact reply coverage and only a TP4 verdict error produces C6+', async () => {
+test('Workshop TC5 requires exact reply coverage and only a TP4 verdict error produces TC6+', async () => {
   const oracle = proposeOracle(item);
   const base = { caseId: item.caseId, group: 'lower-bound', profiles: [{}, {}, {}, {
     issues: item.replies.map(r => ({ replyId: r.id, field: 'result' })),

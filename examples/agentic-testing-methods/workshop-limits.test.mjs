@@ -159,9 +159,9 @@ test('the table is an unsorted list of plans, independent of the reply and withd
 test('the two research conditions stay separate and do not clear active issues', async () => {
   const { groups, revisions, table } = await limitsStudy();
   const group = id => groups.find(row => row.caseId === id);
-  assert.equal(group('ws-cut-current').group, 'C5+');
-  assert.equal(group('ws-cut-current').ifRevised, 'C4');
-  assert.equal(group('ws-cut-current').withTable, 'C5+');
+  assert.equal(group('ws-cut-current').group, 'TC5+');
+  assert.equal(group('ws-cut-current').ifRevised, 'TC4');
+  assert.equal(group('ws-cut-current').withTable, 'TC5+');
   assert.equal(group('ws-closure').group, 'Mixed results');
   assert.equal(group('ws-closure').ifRevised, 'Unconfirmed');
   assert.equal(group('ws-premium').withTable, 'Unconfirmed');
@@ -180,7 +180,7 @@ test('the two research conditions stay separate and do not clear active issues',
   }
 });
 
-test('Depot reaches C3 with a single disputed requirement in A', async () => {
+test('Depot reaches TC3 with a single disputed requirement in A', async () => {
   const runs = (await replayWorkshops()).filter(r => r.caseId === 'ws-depot');
   const a = runs.find(r => r.replyId === 'ws-depot-a');
   const b = runs.find(r => r.replyId === 'ws-depot-b');

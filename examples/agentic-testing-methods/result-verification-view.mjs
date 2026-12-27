@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import { profileLabel, usageText } from './profile-usage.mjs';
 function text(tag, content) {
   const node = document.createElement(tag);
@@ -8,10 +9,10 @@ function text(tag, content) {
 export function caseComplexityDetails(report) {
   const fragment = document.createDocumentFragment();
   if (!report) return fragment;
-  const level = report.level == null ? report.state : 'C' + report.level
+  const level = report.level == null ? report.state : testComplexityLabel(report.level)
     + (report.state === 'Lower bound' ? ' or higher' : ' · ' + profileLabel(report.minimumProfile) + ' and up');
   const panel = text('details', '');
-  panel.append(text('summary', 'Case complexity · ' + level));
+  panel.append(text('summary', 'Test complexity · ' + level));
   for (const gap of report.gaps) panel.append(text('p', gap));
   for (const { id, status, issues } of report.profiles) {
     panel.append(text('h4', profileLabel(id) + ' · ' + status));
@@ -25,7 +26,7 @@ export function caseComplexityDetails(report) {
       panel.append(row);
     }
   }
-  const exportLink = text('a', 'Download complexity evidence');
+  const exportLink = text('a', 'Download test complexity evidence');
   exportLink.href = '/api/case-complexity?' + new URLSearchParams({ case: report.caseId });
   exportLink.download = report.caseId + '-complexity.json';
   panel.append(exportLink);

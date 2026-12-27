@@ -253,7 +253,7 @@ export async function mountRequestResults(root, nonce) {
     try {
       const { summary, examples, caseComplexity } = await jsonFetch('/api/request-results/summary');
       container.replaceChildren(el('p', 'Saved replies and scripted tester findings · Zero live calls', 'muted'));
-      const classifications = details('Case complexity evidence');
+      const classifications = details('Test complexity evidence');
       for (const report of caseComplexity) classifications.append(el('h3', report.caseId.replaceAll('-', ' ')), caseComplexityDetails(report));
       container.append(classifications);
       for (const profile of menu.profiles) {

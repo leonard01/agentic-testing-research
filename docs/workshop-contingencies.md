@@ -2,7 +2,7 @@
 
 For an independent assessment, score the [six unlabelled replies](workshop-contingency-review.md) before reading on. This follow-up leaves the [earlier review snapshot](workshop-review.md) intact. All references await human confirmation.
 
-**No new C4 case emerged.** TP1 already detected every deliberately defective explanation. TP2 and TP3 made the same six verdicts as TP1. The three model profiles also rejected a proposed valid explanation in the crew case. The result is sensitive to how the reader interprets “or”.
+**No new TC4 case emerged.** TP1 already detected every deliberately defective explanation. TP2 and TP3 made the same six verdicts as TP1. The three model profiles also rejected a proposed valid explanation in the crew case. The result is sensitive to how the reader interprets “or”.
 
 ## Saved comparisons
 
@@ -21,7 +21,7 @@ TP0 checks only the decision, which is READY on all six replies. Its three false
 
 RP1 agreed with 15 of the 18 original profile results. The three disagreements were the three judgments on Crews A. The separate reliability analysis flagged four correct rejections as inconsistent, on Subsidy B for all three profiles and on Crews B for TP2. It treated a verified rejection as a contradiction. A correct rejection is an agreement. These flags are distinct from the independent field judgments.
 
-**Provisional levels.** Subsidy and Advance were C2. Crews reached the C5+ lower bound on the original wording. TP0 missed B and TP1–TP3 rejected A. The current 16-case menu contains 3 C1, 6 C2, 1 C3, 0 C4, 3 C5+ and 3 mixed cases. The lower bound is a description of observed disagreements and does not establish that another profile is needed.
+**Provisional levels.** Subsidy and Advance were TC2. Crews reached the TC5+ lower bound on the original wording. TP0 missed B and TP1–TP3 rejected A. The current 16-case menu contains 3 TC1, 6 TC2, 1 TC3, 0 TC4, 3 TC5+ and 3 mixed cases. The lower bound is a description of observed disagreements and does not establish that another profile is needed.
 
 ## Independent checks
 

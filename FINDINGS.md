@@ -2,13 +2,13 @@
 
 ## Classification closeout
 
-**Close the Classification research round. Retain the current PF3 and defer PF4.** Keep the saved cases and their findings as regression controls. The catalogue closes with 22 cases across C1–C4 and zero C5 or higher cases. That describes the recorded issues on this suite. It does not establish general verification reliability. [Case complexity rules](docs/case-complexity.md)
+**Close the Classification research round. Retain the current PF3 and defer PF4.** Keep the saved cases and their findings as regression controls. The catalogue closes with 22 cases across TC1–TC4 and zero TC5 or higher cases. That describes the recorded issues on this suite. It does not establish general verification reliability. [Test complexity rules](docs/case-complexity.md)
 
 The [PF3 development pilot](docs/pf3-pilot.md) found one clarification on a known example where PF3 matched the written reference and PF2 did not. In the [ticket #30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md), frozen PF3 falsely rejected the valid strap claim in all five fresh trials. Both testers agreed, so the reconciler never ran. The evidence challenge activated reconciliation but produced no observed corrections. Across the original reply and the six controls, frozen PF3 returned five false fails and left two of 11 attempts unresolved. The revision left nine unresolved and correctly rejected two flawed controls. On the five matched original trials, it used 69% more reported tokens and 61% more summed stage time. These results support keeping the existing workflow and preserving the experimental revision for replay.
 
 The exact typed check matched all ten written judgments across the seven development replies without model calls. This gives us a cheaper option where claims and evidence are already structured. The blind batch reviewer also disputed the strap claim despite the exhaustive reference calculation, and the follow-up evidence review stopped at the output cap. The revised profile did not demonstrate independently adjudicated, recurring errors across multiple families that would justify a PF4 experiment. Keep unresolved results and execution stops separate from observable wrong verdicts.
 
-Revisit Classification if a regression or new independently adjudicated evidence changes the profile decision. A C5 example is unnecessary for progression.
+Revisit Classification if a regression or new independently adjudicated evidence changes the profile decision. A TC5 example is unnecessary for progression.
 
 ## Workshop scheduling transfer
 
@@ -20,19 +20,19 @@ Revisit Classification if a regression or new independently adjudicated evidence
 
 ### Previous verification round
 
-The [search across 18 new challenge pairs](docs/workshop-scheduling.md#results-of-the-search) produced no new C3 or C4 cases. TP1 matched the draft on 13 pairs. On the other five, TP1, TP2 and TP3 rejected the same proposed valid reply in each pair. These five disagreements concern a shared ambiguity about what stays fixed. They require adjudication. The original TP3 experiment’s projected C4 did not reproduce. On the repeat, RP1 agreed with experimental TP3 on attendance A while disputing the proposed reference. The [oracle](docs/workshop-oracle.md) awaits human confirmation.
+The [search across 18 new challenge pairs](docs/workshop-scheduling.md#results-of-the-search) produced no new TC3 or TC4 cases. TP1 matched the draft on 13 pairs. On the other five, TP1, TP2 and TP3 rejected the same proposed valid reply in each pair. These five disagreements concern a shared ambiguity about what stays fixed. They require adjudication. The original TP3 experiment’s projected TC4 did not reproduce. On the repeat, RP1 agreed with experimental TP3 on attendance A while disputing the proposed reference. The [oracle](docs/workshop-oracle.md) awaits human confirmation.
 
 ### Earlier studies
 
-[Workshop scheduling](docs/workshop-scheduling.md) reuses PF0–PF3 on a different task and evaluator. All six original pairs have complete live comparisons. Four cases show C2. The other two show mixed results against provisional references. PF3 twice caught the invented break violation in the same reply and also rejected its valid advice to ask for a booking. On a different, valid pricing reply the same objection reversed the verdict. The independent result reviewer accepted the advice. Its analysis of reliability did not complete.
+[Workshop scheduling](docs/workshop-scheduling.md) reuses PF0–PF3 on a different task and evaluator. All six original pairs have complete live comparisons. Four cases show TC2. The other two show mixed results against provisional references. PF3 twice caught the invented break violation in the same reply and also rejected its valid advice to ask for a booking. On a different, valid pricing reply the same objection reversed the verdict. The independent result reviewer accepted the advice. Its analysis of reliability did not complete.
 
 In a separate experiment, clarifying who may request a booking resolved both disagreements. All three testers still detected the invented break violation and a false claim that a reservation had been made. Check the requirement on fresh controls before changing the profiles. See the [investigation](docs/workshop-investigation.md) or run `npm run workshops:study` offline.
 
-A separate [insurance case](docs/workshop-investigation.md#the-125-guarantee) exposed a material PF3 error. The £125 guarantee covers 63 of 64 events. PF3 accepted it and rejected the valid £128 answer. PF2 rejected both and gave an invalid reason even for the correct verdict. Every current profile had an issue somewhere on this pair, producing the observed lower bound **C5 or higher**.
+A separate [insurance case](docs/workshop-investigation.md#the-125-guarantee) exposed a material PF3 error. The £125 guarantee covers 63 of 64 events. PF3 accepted it and rejected the valid £128 answer. PF2 rejected both and gave an invalid reason even for the correct verdict. Every current profile had an issue somewhere on this pair, producing the observed lower bound **TC5 or higher**.
 
 The [earlier limits study](docs/workshop-limits.md) found apparent PF3 false rejections on attendance and 16 closures against the draft. Revised instructions matched the attendance reference in that first trial. The same instructions produced three unresolved insurance assessments. Supplying feasible plans under the original instructions corrected the £125 false pass but the valid control stopped at the provider. Each experiment used the same first assessment as the original trial. Neither has replaced the active PF3.
 
-The two-session Depot pair reached **C3** under the current profiles. Only one of 16 possible withdrawals requires £72. PF1 failed to verify the correct guarantee. PF2 and PF3 both identified the £72 exception and correctly rejected the £71 guarantee.
+The two-session Depot pair reached **TC3** under the current profiles. Only one of 16 possible withdrawals requires £72. PF1 failed to verify the correct guarantee. PF2 and PF3 both identified the £72 exception and correctly rejected the £71 guarantee.
 
 ## What we learned
 

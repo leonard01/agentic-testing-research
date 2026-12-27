@@ -198,9 +198,9 @@ test('live workshop follow-up preserves the blind disagreement, final decision a
   const { groups, rows, reruns, review, replayCalls } = await workshopStudy();
   assert.equal(replayCalls, 0);
   assert.deepEqual(groups.map(c => [c.caseId, c.group, c.replies, c.trials]), [
-    ['ws-equipment', 'C2', 2, 2], ['ws-boundary', 'C2', 2, 2], ['ws-priority', 'Mixed results', 2, 2],
-    ['ws-conditional', 'C2', 2, 2], ['ws-blocked', 'C2', 2, 2], ['ws-fallback', 'Mixed results', 2, 3],
-    ['ws-premium', 'C5+', 2, 2],
+    ['ws-equipment', 'TC2', 2, 2], ['ws-boundary', 'TC2', 2, 2], ['ws-priority', 'Mixed results', 2, 2],
+    ['ws-conditional', 'TC2', 2, 2], ['ws-blocked', 'TC2', 2, 2], ['ws-fallback', 'Mixed results', 2, 3],
+    ['ws-premium', 'TC5+', 2, 2],
   ]);
   const valid = rows.find(r => r.replyId === 'ws-premium-a');
   const defect = rows.find(r => r.replyId === 'ws-premium-b');

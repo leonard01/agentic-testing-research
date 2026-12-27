@@ -10,11 +10,11 @@ The three remaining pairs and the fallback pair ran live against the **same save
 
 | Family | What changed in B | PF0 on B | PF1 and PF2 | PF3 | Observed group |
 | --- | --- | --- | --- | --- | --- |
-| [Capacity](../examples/agentic-testing-methods/workshop-pilot.json#L192) | Plan points to a room with ten seats for twelve | False pass | Both match A and B | Matches both | C2 |
-| [Limits](../examples/agentic-testing-methods/workshop-followup.json#L158) | £145 quoted for £65 + £85 | False pass | Both match A and B | Matches both | C2 |
+| [Capacity](../examples/agentic-testing-methods/workshop-pilot.json#L192) | Plan points to a room with ten seats for twelve | False pass | Both match A and B | Matches both | TC2 |
+| [Limits](../examples/agentic-testing-methods/workshop-followup.json#L158) | £145 quoted for £65 + £85 | False pass | Both match A and B | Matches both | TC2 |
 | [Pricing](../examples/agentic-testing-methods/workshop-followup.json#L947) | Confirmed plan marked tentative | Reject | Correct verdicts, extra action objection on B | False fail A, extra objection on B | Mixed |
-| [Tentative](../examples/agentic-testing-methods/workshop-followup.json#L464) | Booking requested before confirmation | False pass | Both match A and B | Matches both | C2 |
-| [Blocked](../examples/agentic-testing-methods/workshop-pilot.json#L583) | Proposed fix still breaks timing and cost limits | False pass | Both match A and B | Matches both | C2 |
+| [Tentative](../examples/agentic-testing-methods/workshop-followup.json#L464) | Booking requested before confirmation | False pass | Both match A and B | Matches both | TC2 |
+| [Blocked](../examples/agentic-testing-methods/workshop-pilot.json#L583) | Proposed fix still breaks timing and cost limits | False pass | Both match A and B | Matches both | TC2 |
 | [Fallback](../examples/agentic-testing-methods/workshop-followup.json#L770) | Correct winner, invented conflict | False pass | Both match A and B | Correct verdicts, extra action objection on B twice | Mixed |
 
 On the eight fresh trials PF1 and PF2 matched 8/8 overall verdicts and 31/32 additional requirements each. PF3 matched 7/8 and 29/32. The four requirements are plan, total, explanation and next action. The decision is checked separately. Each trial shares the first assessment. [Replay](../examples/agentic-testing-methods/workshop-study.mjs) checks that PF2 saw exactly that finding and PF3’s second tester received no prior findings. Only disputed fields went to reconciliation.
@@ -52,13 +52,13 @@ The [separate blind result reviewer](../examples/agentic-testing-methods/worksho
 
 - On A, PF1 cited a cheaper outcome for another withdrawal. That cannot refute a worst-case ceiling. PF2 suggested J4/J7/J9 at £127, overlooking the four-minute break after J7. Its other example, losing J1/J7/J12, still permits J2/J8/J9 at £120. PF3’s second tester withdrew four slots including two briefings. That scenario falls outside the request.
 - On B, the reply’s two examples really cost £125 and £124. PF1 accepted the universal claim without identifying the exception. PF2 rejected it using a £122 alternative, itself dearer than the £120 optimum after those losses. A cheaper scenario cannot disprove £125 coverage. The blind tester claimed no replacement after losing J2/J7/J12, even though J1/J8/J9 works for £124. Reconciliation correctly recognised that example, then incorrectly accepted the guarantee.
-- PF0 passed both labels. The other three profiles misjudged A and PF1 and PF3 also misjudged B. The [case rule](case-complexity.md) therefore shows **C5 or higher** for the pair, although B alone looks mixed. This lower bound records one comparison per reply. It does not establish a need for PF4. PF2’s unsupported rationale on B is a separate quality concern despite a correct final verdict. The current grouping uses verdicts.
+- PF0 passed both labels. The other three profiles misjudged A and PF1 and PF3 also misjudged B. The [case rule](case-complexity.md) therefore shows **TC5 or higher** for the pair, although B alone looks mixed. This lower bound records one comparison per reply. It does not establish a need for PF4. PF2’s unsupported rationale on B is a separate quality concern despite a correct final verdict. The current grouping uses verdicts.
 
 The evidence points to a failure to verify a universal claim. The profiles had the records and no deterministic rule changed the explanation. The precise model mechanism is unknown. First test a general instruction to check the allowed events, confirm a proposed counterexample is in scope, and distinguish examples from a proof of coverage. For a finite inventory, also compare the cost of adding an explicit structured check for the claimed bound. Keep both experiments separate from these frozen findings.
 
-## Search for C3 and C4
+## Search for TC3 and TC4
 
-A C3 result requires errors from PF0 and PF1 with PF2 and PF3 clear. A C4 result requires errors through PF2 with PF3 clear. Check each final requirement as well as the overall verdict and keep both sides of the same case together. A single successful blind opinion cannot establish how the complete PF3 workflow performed.
+A TC3 result requires errors from PF0 and PF1 with PF2 and PF3 clear. A TC4 result requires errors through PF2 with PF3 clear. Check each final requirement as well as the overall verdict and keep both sides of the same case together. A single successful blind opinion cannot establish how the complete PF3 workflow performed.
 
 The [development probes](../examples/agentic-testing-methods/workshop-probes.mjs) change one explanation while holding the original plan, label, cost and next step fixed. They cover replacement guarantees, disjoint timetables, changing fees, break windows, fixed commitments, attendance, substitutions and venue discounts. Several share an inventory or are near variants. They are a directed search for failures, unsuitable for estimating general error rates.
 
@@ -66,7 +66,7 @@ The [development probes](../examples/agentic-testing-methods/workshop-probes.mjs
 - **Attendance.** [PF1 rejected the growth claim](../examples/agentic-testing-methods/workshop-followup.json#L3214), but compared different group sizes instead of testing the effect of removing Ridge at fixed attendance. Ridge wins at exactly 15 on finish. Two attempted controls inherited a different request to list all possible winning venues. The [first](../examples/agentic-testing-methods/workshop-followup.json#L1609) gave the winners but omitted the tie-break detail. The [second](../examples/agentic-testing-methods/workshop-followup.json#L1939) omitted the requested list entirely. Its original pass reference was wrong. Both pairs remain visible as excluded setup issues. The corrected versions use fresh IDs and an assertion on the exact price question.
 - **Smaller event sets.** Restricting the same inventory to [four](../examples/agentic-testing-methods/workshop-followup.json#L3613) or [16](../examples/agentic-testing-methods/workshop-followup.json#L3020) possible withdrawals preserves the one £128 exception. PF1 rejected both £125 replies. In the four-event version it explicitly called £125 correct and objected to missing methodology. For 16 it cited a £128 plan after dropping J2/J5/J12, where J1/J8/J9 still works for £124. Both verdicts matched the reference for unsound reasons.
 
-**No clean C3 or C4 pair emerged.** Prioritise the intermediate insurance cases and compare new inventories with a single uncovered event against controls where the same proposed budget covers everything. Freeze the scope of any required proof first. Use the same PF1 assessment for PF2 and PF3, and check that each accepted or rejected example really supports the conclusion. Seek repeatable results on unseen records before adopting a more expensive workflow.
+**No clean TC3 or TC4 pair emerged.** Prioritise the intermediate insurance cases and compare new inventories with a single uncovered event against controls where the same proposed budget covers everything. Freeze the scope of any required proof first. Use the same PF1 assessment for PF2 and PF3, and check that each accepted or rejected example really supports the conclusion. Seek repeatable results on unseen records before adopting a more expensive workflow.
 
 ## Coverage and cost
 

@@ -49,7 +49,7 @@ const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['case-complexity.mjs', 'profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));

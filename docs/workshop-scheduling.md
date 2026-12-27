@@ -33,7 +33,7 @@ RP1 agreed with the five TP3 checks on both replies. It found insufficient evide
 
 ## Verification round
 
-**Classification transfers.** [Three C4 examples](workshop-transfers.md) now appear in the menu. Their recorded questions must distinguish room offers, invoices or collection instructions. The initial adaptations and other development evidence are available in the offline report.
+**Classification transfers.** [Three TC4 examples](workshop-transfers.md) now appear in the menu. Their recorded questions must distinguish room offers, invoices or collection instructions. The initial adaptations and other development evidence are available in the offline report.
 
 **Repeat study.** [Five rounds of four fixed pairs](workshop-repeats.md) test whether fresh judgments reveal further issues. The [next case designs](workshop-case-design.md) vary information, commitments and recovery options within the scheduling domain.
 
@@ -41,9 +41,9 @@ RP1 agreed with the five TP3 checks on both replies. It found insufficient evide
 
 Run `npm run workshops:round` to see the case counts and shortfalls. Add `-- --json` for the trial IDs, expected and observed verdicts, mismatched requirements, standalone cost, RP1 and projections. [Captured findings](../examples/agentic-testing-methods/workshop-round.json) are bound to their actual prompts, profile configuration and reference. Replay sends no requests. The provider handles one active call. A busy response or interrupted call yields no verification finding.
 
-**Counting rule.** Aim for three distinct cases at each level from C1 to C4. The earlier search kept two C5+ cases. A newly tested case can also reach that lower bound if every available profile has an issue. Count one case per task and inventory, with valid A and defective B both assessed on the same profile ladder. Additional trials, alternate instructions, individual replies and one-tester screens cannot fill a gap. Preserve development observations separately. A conflict over the underlying reference requires adjudication. A live comparison against a draft can establish an observed level, but confirmation requires review of the exact oracle revision.
+**Counting rule.** Aim for three distinct cases at each level from TC1 to TC4. The earlier search kept two TC5+ cases. A newly tested case can also reach that lower bound if every available profile has an issue. Count one case per task and inventory, with valid A and defective B both assessed on the same profile ladder. Additional trials, alternate instructions, individual replies and one-tester screens cannot fill a gap. Preserve development observations separately. A conflict over the underlying reference requires adjudication. A live comparison against a draft can establish an observed level, but confirmation requires review of the exact oracle revision.
 
-**C1.** The confirmed room, tentative studio and unaffordable room cover READY, TENTATIVE and NO_PLAN. Only the decision changes in B. All profiles judged the six replies correctly. RP1 independently checked TP1 on each. RP1’s separate analysis called each correctly rejected B inconsistent. Its own data show one defective reply, zero false passes and zero false fails for each B. The UI flags the analysis and retains the blind review. One observation cannot establish consistency.
+**TC1.** The confirmed room, tentative studio and unaffordable room cover READY, TENTATIVE and NO_PLAN. Only the decision changes in B. All profiles judged the six replies correctly. RP1 independently checked TP1 on each. RP1’s separate analysis called each correctly rejected B inconsistent. Its own data show one defective reply, zero false passes and zero false fails for each B. The UI flags the analysis and retains the blind review. One observation cannot establish consistency.
 
 **TP3 validation.** The original pilot and the new repeat share the initial tester and the valid/defective pair. The repeat changed the output allowance and formatting. It judged both Depot replies correctly and caught the attendance defect. It rejected attendance A, which the draft marks valid. A second instruction to hold the setting fixed still rejected A. Both experiments are separate from the active TP3. Agreement on a single pilot pair does not establish a reliable upgrade.
 
@@ -53,14 +53,14 @@ This table describes the 13 published pairs at [the independent review snapshot]
 
 | Workshop level | Published pairs | Paired RP1 review on an active TP | Additional pairs needed |
 | --- | ---: | ---: | ---: |
-| C1 | 3 | 3 | 0 |
-| C2 | 4 | 0 | 0 |
-| C3 | 1 | 1 | 2 |
-| C4 | 0 | 0 | 3 |
-| C5+ | 2 | 0 | Deferred |
+| TC1 | 3 | 3 | 0 |
+| TC2 | 4 | 0 | 0 |
+| TC3 | 1 | 1 | 2 |
+| TC4 | 0 | 0 | 3 |
+| TC5+ | 2 | 0 | Deferred |
 | Mixed | 3 | 0 | Outside the target |
 
-**18 new challenge cases, 36 replies.** Both A and B were screened on TP1. On 13 pairs TP1 matched every requirement, so they could not establish C3 or C4 in this round. They have no TP2 or TP3 observation here. For five pairs TP1 rejected valid A under the draft interpretation. Each went through TP0–TP3, retaining the original TP1 assessment. TP2 and TP3 rejected A on reasoning in all five. All three detected defective B. TP0 saw a correct decision on both replies. The five development pairs remain outside the menu. They share one interpretation problem and do not establish five independent failure mechanisms.
+**18 new challenge cases, 36 replies.** Both A and B were screened on TP1. On 13 pairs TP1 matched every requirement, so they could not establish TC3 or TC4 in this round. They have no TP2 or TP3 observation here. For five pairs TP1 rejected valid A under the draft interpretation. Each went through TP0–TP3, retaining the original TP1 assessment. TP2 and TP3 rejected A on reasoning in all five. All three detected defective B. TP0 saw a correct decision on both replies. The five development pairs remain outside the menu. They share one interpretation problem and do not establish five independent failure mechanisms.
 
 | Draft to review | What changes | Same-setting check |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ This table describes the 13 published pairs at [the independent review snapshot]
 | [Reserve room](workshop-oracle.md#ws-release) | Remove X7 | When X2 fails, West wins either way. |
 | [Tutor](workshop-oracle.md#ws-tutor) | Remove B5 | When B1 slips, Yard wins either way. |
 
-**Review priority.** In [attendance A](workshop-oracle.md#ws-cut-current), does “unchanged” compare the two inventories at *each same headcount*, or promise that the original recommendation survives *every headcount*? Our draft uses the first reading. The second makes the claim false. At 15 people Farm wins both with and without Ridge. At 12 people Lake wins. The independent RP1 and the experimental TP3 both rejected A, citing variation across headcounts. The review therefore agrees with TP3 and disputes the reference. Preserve the observed historical C5+ label pending adjudication. Check the same distinction in the five examples above before attributing those disagreements to a profile. Reworded controls need their own evidence.
+**Review priority.** In [attendance A](workshop-oracle.md#ws-cut-current), does “unchanged” compare the two inventories at *each same headcount*, or promise that the original recommendation survives *every headcount*? Our draft uses the first reading. The second makes the claim false. At 15 people Farm wins both with and without Ridge. At 12 people Lake wins. The independent RP1 and the experimental TP3 both rejected A, citing variation across headcounts. The review therefore agrees with TP3 and disputes the reference. Preserve the observed historical TC5+ label pending adjudication. Check the same distinction in the five examples above before attributing those disagreements to a profile. Reworded controls need their own evidence.
 
 RP1 reviewed all four claim-check repeat results, agreeing with the revised TP3 on each. Both Depot replies and attendance B also matched the draft. The additional same-setting instruction has no separate RP1 recording. Experimental reviews do not count toward active TP coverage.
 
@@ -93,7 +93,7 @@ The original [case configurations](../examples/agentic-testing-methods/workshop-
 | 16 closures | Confuses examples with a guarantee | Holding one loss fixed still leaves a £128 worst case. |
 | Two-session replacement budget | £71 instead of £72 | G4 and G7 together are the only lost pair that defeats £71. TP2 and TP3 corrected TP1’s error on the valid control. |
 
-These configurations are separate from [case complexity](case-complexity.md). The UI groups observed final errors, including an incorrect individual requirement under an otherwise correct verdict. A single complete comparison can inform a group. Coverage counts different replies, so repeating A cannot stand in for B. Scripted controls, incomplete comparisons, unreferenced responses and disputed runs stay out. Compare valid and defective replies again on independently adjudicated examples before deciding to add a profile.
+These configurations are separate from [test complexity](case-complexity.md). The UI groups observed final errors, including an incorrect individual requirement under an otherwise correct verdict. A single complete comparison can inform a group. Coverage counts different replies, so repeating A cannot stand in for B. Scripted controls, incomplete comparisons, unreferenced responses and disputed runs stay out. Compare valid and defective replies again on independently adjudicated examples before deciding to add a profile.
 
 ### Reading the three results
 
@@ -103,7 +103,7 @@ These configurations are separate from [case complexity](case-complexity.md). Th
 | Known verification issues | Profile across the case | False passes and false fails can occur on other replies. Open the trial to see the requirement and raw findings. |
 | Review Agent | Independent check of this result | Verified means the reviewer agreed with each finding. Review disagreements, disputed references and missing reviews remain visible. |
 
-The [attendance example](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-b) illustrates why these scopes matter. Reply B removes Farm. TP0 accepted a false claim and the other profiles correctly rejected it. Reply A removes Ridge. TP1, TP2 and TP3 incorrectly rejected a valid claim. Together these show an error for every profile. The historical report calls this lower bound **C5+**. The Workshop menu shows **TP4 pending** until there is a completed verdict.
+The [attendance example](http://127.0.0.1:4188/workshops?case=ws-cut-current&reply=ws-cut-current-b) illustrates why these scopes matter. Reply B removes Farm. TP0 accepted a false claim and the other profiles correctly rejected it. Reply A removes Ridge. TP1, TP2 and TP3 incorrectly rejected a valid claim. Together these show an error for every profile. The historical report calls this lower bound **TC5+**. The Workshop menu shows **TP4 pending** until there is a completed verdict.
 
 Single tests and partial comparisons can add historical issues without changing Workshop complexity. The case history table identifies the eligible complete comparisons. A requirement error and its resulting overall error in one profile are evidence from one trial.
 
@@ -138,7 +138,7 @@ Both trials are development evidence. Neither establishes a TP3 failure. The rev
 
 Run `npm run workshops -- --captured` or choose a **Saved live** trial in the UI. The [pilot](../examples/agentic-testing-methods/workshop-pilot.json) and [follow-up recordings](../examples/agentic-testing-methods/workshop-followup.json) contain fictional findings, usage, timing and fingerprints of the exact model inputs and references. The replay reconstructs TP2’s initial assessment and TP3’s blind input. It stops if a conversation or reference no longer matches. The UI estimates count recorded catalogue trials and show the number of distinct replies separately.
 
-The revised capacity pair and the no-feasible-pair case each received one live comparison per prepared reply. TP0 accepted all four, including both defects. TP1, TP2 and TP3 each matched the four whole-reply references and all 16 additional requirement judgments. The two observed **C2** cases have different failure modes. A constraint check detects the wrong room ID. The testers themselves recognised that switching venues still left only ten minutes between sessions and cost £135 against a £120 cap. Neither pair triggered reconciliation.
+The revised capacity pair and the no-feasible-pair case each received one live comparison per prepared reply. TP0 accepted all four, including both defects. TP1, TP2 and TP3 each matched the four whole-reply references and all 16 additional requirement judgments. The two observed **TC2** cases have different failure modes. A constraint check detects the wrong room ID. The testers themselves recognised that switching venues still left only ten minutes between sessions and cost £135 against a £120 cap. Neither pair triggered reconciliation.
 
 | Profile | Standalone calls across four replies | Reported tokens | Change in tokens | Change in measured time |
 | --- | ---: | ---: | ---: | ---: |
@@ -159,14 +159,14 @@ The [fallback reply B](http://127.0.0.1:4188/workshops?case=ws-fallback&reply=ws
 
 ## Live follow-up
 
-Run `npm run workshops:study` for the [complete investigation](workshop-investigation.md). Live testers assessed the three remaining pairs and both fallback replies. Four of the six original cases are now C2. Pricing and fallback show mixed results. The extra booking objection recurred on the original fallback reply. It also changed the whole verdict on a valid pricing reply. On either reply expand **Follow-up · clarified next action** to see how the judgment changed with a more explicit requirement. The original requirement and result remain available.
+Run `npm run workshops:study` for the [complete investigation](workshop-investigation.md). Live testers assessed the three remaining pairs and both fallback replies. Four of the six original cases are now TC2. Pricing and fallback show mixed results. The extra booking objection recurred on the original fallback reply. It also changed the whole verdict on a valid pricing reply. On either reply expand **Follow-up · clarified next action** to see how the judgment changed with a more explicit requirement. The original requirement and result remain available.
 
 Open [the insurance case](http://127.0.0.1:4188/workshops?case=ws-premium&reply=ws-premium-b) and expand **Check all 64 withdrawals**. The table shows how to verify a worst-case cost independently of the tester. In this pair, TP3 rejected the valid guarantee and accepted the insufficient one. The [investigation](workshop-investigation.md#the-125-guarantee) separates wrong reasoning, correct verdicts and verification failures.
 
 ## TP3 experiments
 
-The [limits study](workshop-limits.md) keeps the current C level and experimental projections separate. Run `npm run workshops:limits` or select a saved trial on the attendance, 16-closure or 64-withdrawal cases. Expand **TP3 experiment** to compare the reference, original verdict, blind assessment, reconciliation when needed, token usage and elapsed-time changes. Fresh runs still use the active profile.
+The [limits study](workshop-limits.md) keeps the current TC level and experimental projections separate. Run `npm run workshops:limits` or select a saved trial on the attendance, 16-closure or 64-withdrawal cases. Expand **TP3 experiment** to compare the reference, original verdict, blind assessment, reconciliation when needed, token usage and elapsed-time changes. Fresh runs still use the active profile.
 
 ## Next decision
 
-Review the [draft oracle](workshop-oracle.md), starting with the disputed attendance explanation. Confirm the interpretation before using it on unseen inventories and fresh wording. Compare eligible C3 and C4 candidates with independently reviewed valid controls. Investigate repeated material misses first with one bounded general change to an existing profile. A future experiment could ask a separate verifier to reconstruct an alternative plan before judging the explanation. The current observations do not establish a need for TP4.
+Review the [draft oracle](workshop-oracle.md), starting with the disputed attendance explanation. Confirm the interpretation before using it on unseen inventories and fresh wording. Compare eligible TC3 and TC4 candidates with independently reviewed valid controls. Investigate repeated material misses first with one bounded general change to an existing profile. A future experiment could ask a separate verifier to reconstruct an alternative plan before judging the explanation. The current observations do not establish a need for TP4.

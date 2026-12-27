@@ -125,7 +125,7 @@ const proposals = {
 
 // Confirmation is a separate human decision tied to the full evidence and proposed judgments.
 // Neither a replay nor a matching RP1 review can add a confirmed revision.
-// Project owner confirmation of the two C5 cases. Any changed task, reply,
+// Project owner confirmation of the two TC5 cases. Any changed task, reply,
 // requirement or reference requires a new decision.
 const confirmed = new Set([
   '1baf6e5cf26c44728d03b0859c91209900809ce67dda42abf17efe02f5eb6aad', // Insurance

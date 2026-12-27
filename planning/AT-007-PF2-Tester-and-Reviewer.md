@@ -4,7 +4,7 @@
 
 The PF2 reviewer is part of a testing profile. The planned [Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) examines completed results from *all* applicable profiles, including PF2. It can identify a shared miss or a correct rejection for the wrong reason without changing either judgment. The [next experiment](../ROADMAP.md#first-milestone) uses these distinctions to validate that agent.
 
-Configure run includes cases awaiting live evidence. Under the [case complexity rules](../docs/case-complexity.md), Level 3 requires PF2 to be the minimum reliable profile. For a live correction, require two distinct paired trials correcting the same PF1 requirement error on the same reply without introducing another error. Also establish PF0's limitations and PF2's reliability across the controls. A fresh run can differ from the saved evidence.
+Configure run includes cases awaiting live evidence. Under the [test complexity rules](../docs/case-complexity.md), Level 3 requires PF2 to be the minimum reliable profile. For a live correction, require two distinct paired trials correcting the same PF1 requirement error on the same reply without introducing another error. Also establish PF0's limitations and PF2's reliability across the controls. A fresh run can differ from the saved evidence.
 
 ## Research question
 

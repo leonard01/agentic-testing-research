@@ -1,4 +1,4 @@
-import { complexityGroups } from './case-complexity.mjs';
+import { complexityGroups, testComplexityLabel } from './case-complexity.mjs';
 import { pf3Id } from './pf3.mjs';
 
 // The TP0–TP3 research snapshot stays reproducible. Project the extra level
@@ -6,9 +6,9 @@ import { pf3Id } from './pf3.mjs';
 export function workshopGroups() {
   const groups = complexityGroups(4);
   return [...groups.slice(0, 4),
-    { id: '5', label: 'C5', description: 'One TP4 configuration verified every affected reply correctly. Check the reference status for each case.' },
-    { id: '6+', label: 'C6+', description: 'A TP4 verdict was wrong and no tested configuration has verified the whole case. Investigate TP4 before escalating.' },
-    { id: 'pending', label: 'TP4 pending', description: 'A TP3 failure needs a completed TP4 assessment before choosing C5 or C6+.' },
+    { id: '5', label: testComplexityLabel(5), description: 'One TP4 configuration verified every affected reply correctly. Check the reference status for each case.' },
+    { id: '6+', label: testComplexityLabel(6) + '+', description: 'A TP4 verdict was wrong and no tested configuration has verified the whole case. Investigate TP4 before escalating.' },
+    { id: 'pending', label: 'TP4 pending', description: 'A TP3 failure needs a completed TP4 assessment before choosing TC5 or TC6+.' },
     ...groups.slice(5)];
 }
 

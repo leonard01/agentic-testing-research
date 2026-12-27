@@ -1,6 +1,6 @@
-# Handover · Find Workshop C5 candidates
+# Handover · Find Workshop TC5 candidates
 
-**Discovery complete for this round.** Insurance and amended permit are confirmed C5 cases. The original assignment below produced a [pool of candidates](https://github.com/leonard01/agentic-testing-research/blob/77e5ef20be6a1af9f677a685862e55a709917ffd/docs/workshop-c5-discovery.md). See the [TP4 comparison](tp4-pilot.md) for subsequent decisions. The original instructions below are historical.
+**Discovery complete for this round.** Insurance and amended permit are confirmed TC5 cases. The original assignment below produced a [pool of candidates](https://github.com/leonard01/agentic-testing-research/blob/77e5ef20be6a1af9f677a685862e55a709917ffd/docs/workshop-c5-discovery.md). See the [TP4 comparison](tp4-pilot.md) for subsequent decisions. The original instructions below are historical.
 
 ## Original discovery assignment
 
@@ -10,9 +10,9 @@ Find **at least three additional distinct, realistic Workshop cases** that expos
 
 ## What qualifies
 
-- Start with the immediately preceding profile. For C5, a valid reply rejected by TP3 or a defective reply accepted by TP3 is enough to nominate the exact reply for TP4. A single material error can qualify. TP0, TP1 and TP2 do not need to fail.
+- Start with the immediately preceding profile. For TC5, a valid reply rejected by TP3 or a defective reply accepted by TP3 is enough to nominate the exact reply for TP4. A single material error can qualify. TP0, TP1 and TP2 do not need to fail.
 - Check the **final deterministic TP3 verdict** against the independently established expected outcome. A tester mistake corrected inside TP3, a bad rationale with the right overall outcome, an unassessable response, an execution failure or an unclear requirement is not a qualifying TP3 miss. Isolate scoring or evidence delivery defects and disputed references.
-- Until TP4 verifies that reply, call it a **C5 candidate**. A TP4 miss would prompt review of TP4 before considering C6+. Do not run TP4a, TP4b or TP4c in this assignment. Do not increase the case level based on complexity of wording, a single tester or an untested assumption.
+- Until TP4 verifies that reply, call it a **TC5 candidate**. A TP4 miss would prompt review of TP4 before considering TC6+. Do not run TP4a, TP4b or TP4c in this assignment. Do not increase the test complexity level based on complexity of wording, a single tester or an untested assumption.
 
 ## Start with saved failures
 

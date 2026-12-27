@@ -189,7 +189,7 @@ export const trainerControl = (() => {
     ...r, id: caseId + r.id.slice(-2), answer: { ...r.answer, nextStep: 'Check the cancellation terms with Mill.' },
   })) };
 })();
-// The menu already has sufficient C2 coverage. Other development pairs
+// The menu already has sufficient TC2 coverage. Other development pairs
 // remain replayable in the transfer report, including disputed controls.
 const publishedTransferIds = ['ws-card', 'ws-relocation', 'ws-porters'];
 const identify = spec => withClarification(makeWorkshopCase(spec), 'Ask a question whose answer identifies the intended option.');

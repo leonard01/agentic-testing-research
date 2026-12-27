@@ -83,7 +83,7 @@ test('all 15 selections execute only their own stages and count a shared tester 
   assert.throws(() => selectedProfiles([ids[1]], ids[2]));
 });
 
-test('original live costs survive replay and case history explains the C5+ attendance pair', async () => {
+test('original live costs survive replay and case history explains the TC5+ attendance pair', async () => {
   const runs = await replayWorkshops();
   const a = runs.find(r => r.replyId === 'ws-depot-a');
   assert.equal(a.usage.testing.tokens, 22316);
@@ -159,7 +159,7 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.ok(html.indexOf('id="profile"') < html.indexOf('id="scenario"'));
   assert.ok(html.includes('data-case-complexity-options'));
   const workshops = await (await fetch(origin + '/api/workshops')).json();
-  assert.deepEqual(workshops.complexityGroups.slice(4, 7).map(g => g.label), ['C5', 'C6+', 'TP4 pending']);
+  assert.deepEqual(workshops.complexityGroups.slice(4, 7).map(g => g.label), ['TC5', 'TC6+', 'TP4 pending']);
   const premium = workshops.cases.find(c => c.caseId === 'ws-premium').complexity;
   assert.equal(premium.group, '5');
   const { qualified, ...totals } = premium.pilot;

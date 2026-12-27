@@ -148,7 +148,7 @@ test('independent times for supersession, replacement quote and an explicitly wi
   }
 });
 
-test('the C4 examples require a TP2 whole-reply miss and TP3 correction on the same saved reply', async () => {
+test('the TC4 examples require a TP2 whole-reply miss and TP3 correction on the same saved reply', async () => {
   const report = await roundReport();
   const runs = await replayWorkshops();
   for (const id of ['ws-card', 'ws-relocation', 'ws-porters']) {

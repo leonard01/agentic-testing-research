@@ -77,7 +77,7 @@ node --test examples/agentic-testing-methods/classification.test.mjs
 
 ## AT-004 decision-only scoring blind spots
 
-In **Run tests → Configure run**, choose a case complexity group. At C1, TP0 and up have no known verification issues. At C2, TP0 has an issue and TP1 and up have none. C3 starts at TP2, and the same rule applies to future profiles. [Case complexity rules](../../docs/case-complexity.md)
+In **Run tests → Configure run**, choose a test complexity group. At TC1, TP0 and up have no known verification issues. At TC2, TP0 has an issue and TP1 and up have none. TC3 starts at TP2, and the same rule applies to future profiles. [Test complexity rules](../../docs/case-complexity.md)
 
 Use the separate instruction and data settings in **Advanced setup** to change the case inputs. The [roadmap](../../ROADMAP.md#three-independent-choices) describes how these settings will extend to other agents. Choose a **Case**, testing profile and **Saved reply · offline** to inspect the result. **Known blind spots and saved examples** links directly to the replies that demonstrate the gaps.
 

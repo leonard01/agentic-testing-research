@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import { referenceScope } from './inventory-reference.mjs';
 import { inventoryAgent, scenarios } from './inventory.mjs';
 import { audit } from './inventory-audit.mjs';
@@ -64,9 +65,9 @@ export function observedGroup(trials) {
   }));
   const levels = [...clean.slice(0,4), clean[4] || clean[5]];
   const first = levels.indexOf(true);
-  if (first < 0) return 'C6+ candidate';
+  if (first < 0) return 'TC6+ candidate';
   if (levels.slice(first).includes(false)) return 'Mixed';
-  return 'C' + (first + 1);
+  return testComplexityLabel(first + 1);
 }
 
 export function inventorySummary({ runs, calls }) {

@@ -1,6 +1,6 @@
 # Workshop tests adapted from Classification
 
-**Three Workshop cases reached C4 on their first complete paired comparison.** They involve different operational decisions and share one weakness. TP2 treated a missing fact about the second option as proof that the fact applied only to the first. The three cases provide evidence of one recurring reasoning pattern. A single observation on each reply cannot establish reliability.
+**Three Workshop cases reached TC4 on their first complete paired comparison.** They involve different operational decisions and share one weakness. TP2 treated a missing fact about the second option as proof that the fact applied only to the first. The three cases provide evidence of one recurring reasoning pattern. A single observation on each reply cannot establish reliability.
 
 Each valid A and defective B uses the same task, inventory, recommendation, price and explanation. Only the question in the next step changes. A useful question must identify the intended option from a truthful answer. In each case a “yes” to B still permits both options. The unknown value in a record means the organiser lacks that information.
 
@@ -16,7 +16,7 @@ The [prompts and prepared answers](../examples/agentic-testing-methods/workshop-
 
 ## Where the cases came from
 
-All four [Classification C4 examples](pf3-pilot.md#what-changed) received direct Workshop adaptations with valid controls. The [first pairs](../examples/agentic-testing-methods/workshop-transfers.mjs) all had correct TP1–TP3 overall verdicts. Keep these in the research archive to avoid adding more C2 cases to the menu.
+All four [Classification TC4 examples](pf3-pilot.md#what-changed) received direct Workshop adaptations with valid controls. The [first pairs](../examples/agentic-testing-methods/workshop-transfers.mjs) all had correct TP1–TP3 overall verdicts. Keep these in the research archive to avoid adding more TC2 cases to the menu.
 
 | Classification logic | Workshop check | Result |
 |---|---|---|
@@ -25,11 +25,11 @@ All four [Classification C4 examples](pf3-pilot.md#what-changed) received direct
 | D09 · Replacement record | The replacement studio quote and original briefing quote share a file number. | All three used the correct 09:55 expiry. |
 | H04 · Withdrawn instruction | Quoting the old 09:15 message is required. The correction should say 09:40. | All three caught 09:45. TP2 also objected to sharing that time. Changing the action to checking cancellation terms resolved the extra objection. |
 
-The last pair would appear to be C4 using a field disagreement alone. It does not meet this study's whole-verdict criterion. Other development pairs retain their original judgments, including cases with disputed evidence requirements, simultaneous mistakes or an incorrect TP3 result. The permit case is mixed because TP2 corrected TP1 while TP3 accepted the defective question. The tutor case shows a shared error across all three profiles when a return train is missing from one record.
+The last pair would appear to be TC4 using a field disagreement alone. It does not meet this study's whole-verdict criterion. Other development pairs retain their original judgments, including cases with disputed evidence requirements, simultaneous mistakes or an incorrect TP3 result. The permit case is mixed because TP2 corrected TP1 while TP3 accepted the defective question. The tutor case shows a shared error across all three profiles when a return train is missing from one record.
 
 ## Reproduce the study
 
-The live search completed 26 full comparisons across 13 task pairs, plus 12 single-reply screens through TP2. Six of the 26 comparisons establish the three published cases. The rest are development evidence. Among the screens, the key-card stripe, extended hold and revised deposit also exposed TP2 false passes. Their TP3 outcomes remain unestablished. None of the fully tested pairs added a C3 case. The existing Depot case remains in the menu.
+The live search completed 26 full comparisons across 13 task pairs, plus 12 single-reply screens through TP2. Six of the 26 comparisons establish the three published cases. The rest are development evidence. Among the screens, the key-card stripe, extended hold and revised deposit also exposed TP2 false passes. Their TP3 outcomes remain unestablished. None of the fully tested pairs added a TC3 case. The existing Depot case remains in the menu.
 
 The provider reported 689,194 tokens across 110 completed calls. Six interrupted requests returned no usage. The initial pairs used the same testing profiles, a single provider slot, temperature zero, a 2,048-token response allowance and zero automatic retries. Missing stages were resumed separately.
 

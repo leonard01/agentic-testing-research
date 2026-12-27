@@ -1,5 +1,6 @@
 import { executionCosts, usageText, profileLabel } from './profile-usage.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
+import { testComplexityLabel } from './case-complexity.mjs';
 import { caseComplexityDetails, reviewAnalysis, reviewDetails } from './result-verification-view.mjs';
 import { timingDetails, tokenBasis, tokenIndicator } from './profile-token-view.mjs';
 import { issueDetails, issueHeadline, saveVerificationIssue } from './verification-issues-view.mjs';
@@ -88,7 +89,7 @@ function renderRun(container, run, examples, changeIssue, reviewOptions) {
 
   const prior = run.complexityAtAssessment;
   if (prior && (prior.state !== run.caseComplexity?.state || prior.level !== run.caseComplexity?.level)) {
-    card.append(element('p', 'At assessment · ' + prior.state + (prior.level ? ' · Level ' + prior.level : ''), 'muted'));
+    card.append(element('p', 'At assessment · ' + prior.state + (prior.level ? ' · ' + testComplexityLabel(prior.level) : ''), 'muted'));
   }
   const explanation = explainBlindSpotVerdict(run);
   const headline = assessTestVerdict(run.baseline, explanation.rows, run.referenceDecision, !enhanced,

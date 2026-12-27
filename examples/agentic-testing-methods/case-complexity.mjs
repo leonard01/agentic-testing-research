@@ -1,8 +1,13 @@
+// Keep numeric group IDs stable. Only test complexity labels use the TC prefix.
+export function testComplexityLabel(level) {
+  return 'TC' + level;
+}
+
 export function complexityGroups(profileCount) {
   return [
-    ...Array.from({ length: profileCount }, (_, index) => ({ id: String(index + 1), label: 'C' + (index + 1),
+    ...Array.from({ length: profileCount }, (_, index) => ({ id: String(index + 1), label: testComplexityLabel(index + 1),
       description: 'PF' + index + ' and higher profiles have no known verification issues. Every lower profile has an issue.' })),
-    { id: 'lower-bound', label: 'C' + (profileCount + 1) + ' or higher',
+    { id: 'lower-bound', label: testComplexityLabel(profileCount + 1) + ' or higher',
       description: 'Every current profile has a known verification issue.' },
     { id: 'mixed', label: 'Mixed results', description: 'A higher profile has a known issue while a lower profile has none.' },
     { id: 'unconfirmed', label: 'Unconfirmed', description: 'No usable verification evidence is available for this case.' },

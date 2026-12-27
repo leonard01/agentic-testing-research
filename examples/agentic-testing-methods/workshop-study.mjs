@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import archive from './workshop-followup.json' with { type: 'json' };
 import { workshopCases, makeWorkshopCase, workshopFixture } from './workshop-cases.mjs';
@@ -103,7 +104,7 @@ export async function workshopStudy() {
   });
   const groups = workshopCases.filter(c => baseline.some(r => r.caseId === c.caseId)).map(item => {
     const { state, level, covered, trials, observations } = workshopComplexity(item, baseline);
-    return { caseId: item.caseId, group: state === 'Observed' ? 'C' + level : state === 'Lower bound' ? 'C' + level + '+' : state,
+    return { caseId: item.caseId, group: state === 'Observed' ? testComplexityLabel(level) : state === 'Lower bound' ? testComplexityLabel(level) + '+' : state,
       replies: covered, trials, observations };
   });
   const rows = baseline.map(profileRow);

@@ -1,3 +1,4 @@
+import { testComplexityLabel } from './case-complexity.mjs';
 import { callPlan, executionCosts, executionStages, usageBreakdown, usageText, warningThreshold, profileLabel } from './profile-usage.mjs';
 import { issueHeadline, historyIssues, caseIssueLabels } from './verification-issues-view.mjs';
 import { reviewDetails } from './result-verification-view.mjs';
@@ -224,8 +225,8 @@ function renderHistory(item, level) {
     }
     issues.append(more);
   }
-  set('history-help', classification ? 'The case level uses current Classification evidence. Follow an issue to inspect its source.'
-    : c.pilot ? 'The table shows TP0–TP3 history. C5 and C6+ also use completed TP4 verdicts on the same replies. Stopped runs remain unresolved.'
+  set('history-help', classification ? 'The test complexity level uses current Classification evidence. Follow an issue to inspect its source.'
+    : c.pilot ? 'The table shows TP0–TP3 history. TC5 and TC6+ also use completed TP4 verdicts on the same replies. Stopped runs remain unresolved.'
     : 'Open a trial to see its exact reply. Only complete comparisons of all four profiles on referenced replies set the level. One trial can expose several profile errors.');
 }
 
@@ -303,7 +304,7 @@ function renderResults(run) {
     set('action', a ? 'Next step · ' + format(a.nextStep) : '');
   }
   const incomplete = run.status === 'incomplete';
-  set('note', !live ? 'Scripted testers accept every field. This isolates deterministic checks. No model calls or evidence for case complexity.'
+  set('note', !live ? 'Scripted testers accept every field. This isolates deterministic checks. No model calls or evidence for test complexity.'
     : incomplete ? 'Run incomplete. A stopped or unresolved check cannot establish a verification failure.'
     : !reference ? 'Fresh reply without an independent reference. Correctness of the testers is unconfirmed.'
     : selected()?.oracle?.status === 'Confirmed' ? 'Compared with the confirmed reference for this case.'
@@ -369,7 +370,7 @@ function renderResults(run) {
     const label = { 'derived-evidence': 'Feasible plans', 'claim-check': 'Revised instructions',
       validation: 'Repeat with current response settings', matched: 'Compare at the same setting' }[experiment.trial];
     panel.append(el('summary', 'TP3 experiment · ' + label + ' · ' + original.headline.verdict + ' → ' + verdict),
-      el('p', 'Projected level for this recorded pair · ' + projection + '. The active case level is unchanged.'),
+      el('p', 'Projected level for this recorded pair · ' + projection + '. The active test complexity level is unchanged.'),
       el('p', withTable
         ? 'Original instructions. The blind tester and reconciler also see an unranked list of feasible plans at the original terms.'
         : experiment.trial === 'matched' ? 'Compare the effect of one change with everything else held fixed at each setting.'
@@ -557,7 +558,7 @@ function showReply(requestedSource) {
 }
 
 function levelText(c) {
-  return c.state === 'Observed' ? 'C' + c.level : c.state === 'Lower bound' ? 'C' + c.level + '+' : c.state;
+  return c.state === 'Observed' ? testComplexityLabel(c.level) : c.state === 'Lower bound' ? testComplexityLabel(c.level) + '+' : c.state;
 }
 const currentLevel = () => byId('levels').querySelector(':checked')?.value;
 const casesAt = id => id === 'all' ? menu.cases : menu.cases.filter(item => item.complexity.group === id);
@@ -643,7 +644,7 @@ function showCase(reply, trial) {
   const c = item.complexity;
   const labelOnly = !item.requirements.length;
   caseWarnings();
-  set('complexity', 'Case complexity · ' + levelText(c) + (c.pilot && c.level ? (c.pilot.provisional ? ' · Provisional' : ' · Confirmed') : ''));
+  set('complexity', 'Test complexity · ' + levelText(c) + (c.pilot && c.level ? (c.pilot.provisional ? ' · Provisional' : ' · Confirmed') : ''));
   set('coverage', labelOnly ? 'This case checks the decision label only.' : classification ? item.replies.length + ' prepared replies.'
     : c.pilot ? 'TP4 history · ' + c.pilot.covered + ' of ' + c.pilot.required + ' affected replies assessed. '
       + c.pilot.completed + ' completed trials · ' + c.pilot.wrong + ' wrong verdicts · ' + c.pilot.incomplete + ' incomplete.'

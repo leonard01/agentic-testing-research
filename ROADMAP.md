@@ -53,7 +53,7 @@ The research handover is ready when the core agents have the applicable profiles
 
 **The aim is to help organisations build justified trust in their own processes.** For each decision, ask what the evidence supports, what could still go wrong undetected and what would most usefully reduce that uncertainty. The current proof of concept tests the methods. The [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) will apply them to users’ own services. Its [hosted Overseer](#optional-hosted-overseer) will be an optional adviser.
 
-**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases are still needed. Keep TP3 as the baseline for the [TP4 development experiment](#tp4-development-experiment).
+**Current research step · [Independent Workshop review](docs/workshop-review.md).** Score the saved replies before opening the proposed oracle. Check the [repeat and discovery results](docs/workshop-scheduling.md#results-of-the-search), resolve disputed interpretations with the owner and confirm each accepted reference revision. The earlier attendance projection did not reproduce. The [transfer study](docs/workshop-transfers.md) brought the menu to three TC4 cases. Two further TC3 cases are still needed. Keep TP3 as the baseline for the [TP4 development experiment](#tp4-development-experiment).
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
@@ -75,7 +75,7 @@ The Test Results Review Agent examines completed results outside the testing pro
 
 ## TP4 development experiment
 
-[Start each new profile with verified false passes or false fails from the immediately preceding profile](docs/case-complexity.md#choosing-the-next-experiment). The [TP4a and TP4b comparison](docs/tp4-pilot.md#four-matched-replies) reuses the two blind assessments from four actual TP3 errors. Both arrangements add a third role and an adjudicator. TP4a uses an independent solver and corrected all three errors on the two confirmed reference cases. TP4b’s third blind tester and a compact adjudication produced a correct verdict on equipment rental, a provisional C5. The incomplete first attempts remain visible. These are Workshop menu groups. The full comparison with matched controls and lower-level evidence remains open.
+[Start each new profile with verified false passes or false fails from the immediately preceding profile](docs/case-complexity.md#choosing-the-next-experiment). The [TP4a and TP4b comparison](docs/tp4-pilot.md#four-matched-replies) reuses the two blind assessments from four actual TP3 errors. Both arrangements add a third role and an adjudicator. TP4a uses an independent solver and corrected all three errors on the two confirmed reference cases. TP4b’s third blind tester and a compact adjudication produced a correct verdict on equipment rental, a provisional TC5. The incomplete first attempts remain visible. These are Workshop menu groups. The full comparison with matched controls and lower-level evidence remains open.
 
 Keep TP3 as the baseline. Check the rental reference, investigate each arrangement’s remaining error and agree limits for unseen evaluations before choosing a default. Compare activation policies separately under [#36](https://github.com/leonard01/agentic-testing-research/issues/36).
 
@@ -163,7 +163,7 @@ Freeze the exact workflow, its revision, each role’s model and instructions, e
 
 Follow the [case comparison workflow](docs/case-complexity.md#comparing-every-active-configuration). During discovery, screen only the targeted profile. Once a case is nominated, run the exact pair or trace controls against every active, applicable configuration at the candidate level. Freeze the comparison set and exclusions in advance. Complete the remaining comparisons even after one configuration succeeds. Include selected lower-complexity regression controls.
 
-One configuration can qualify for the whole case while other comparisons are pending. Keep the supported minimum, successful configurations, completeness and preferred configuration separate. For example, with simpler levels ruled out, a TP4b success and TP4a failure support C5. An outstanding TP4c trial leaves the comparison incomplete. Escalate only after all applicable configurations fail conclusively and the [revision checkpoint](docs/case-complexity.md#before-adding-complexity) is complete. A C6 candidate still needs TP5 evidence for confirmation.
+One configuration can qualify for the whole case while other comparisons are pending. Keep the supported minimum, successful configurations, completeness and preferred configuration separate. For example, with simpler levels ruled out, a TP4b success and TP4a failure support TC5. An outstanding TP4c trial leaves the comparison incomplete. Escalate only after all applicable configurations fail conclusively and the [revision checkpoint](docs/case-complexity.md#before-adding-complexity) is complete. A TC6 candidate still needs TP5 evidence for confirmation.
 
 When a new configuration becomes active, test it retrospectively on applicable cases at its level, unresolved candidates and harder cases that previously defeated that level. Reuse comparable frozen evidence, rerun affected controls and record changed conclusions in [#42](https://github.com/leonard01/agentic-testing-research/issues/42). Preserve prior revisions.
 
@@ -210,18 +210,19 @@ Hold the customer request, policy, testing profiles and proposed question fixed.
 
 Now change only the customer’s ability to recall the day, or ask for a unique receipt number as a valid control. This separates record ambiguity from the customer’s ability to answer. The [AT-008 pilot](planning/AT-008-Classification-Evidence-and-Replay.md#verification) found a shared PF1/PF2 miss on the unknown-day variant against a hand-written reference. It is a discovery signal. Confirm it independently before drawing a conclusion about repeatability.
 
-## How to assign case complexity
+<a id="how-to-assign-case-complexity"></a>
+## How to assign test complexity
 
-The current menu groups observed verification issues. The [multi-configuration rules](docs/case-complexity.md#comparing-configurations) also track the lowest level supported by reliable evidence. A case verified only by TP4a can be configuration-dependent at the same level as a case verified only by TP4b. Keep both outcomes visible. A failure in one arrangement does not eliminate its siblings. A higher-level regression remains visible as **Mixed results**. Missing or disputed comparisons can leave the minimum **Unconfirmed**.
+**Test complexity (TC)** describes the verification effort a case requires. The current menu groups observed verification issues. The [multi-configuration rules](docs/case-complexity.md#comparing-configurations) also track the lowest level supported by reliable evidence. A case verified only by TP4a can be configuration-dependent at the same level as a case verified only by TP4b. Keep both outcomes visible. A failure in one arrangement does not eliminate its siblings. A higher-level regression remains visible as **Mixed results**. Missing or disputed comparisons can leave the minimum **Unconfirmed**.
 
-Keep the menu compact with a [configurable display ceiling](docs/case-complexity.md#display-ceiling) chosen for the active set of TP levels. For example, six levels might use **C5+** and ten might use **C7+**. Count each numeric level once. The ceiling groups results for display only. Keep the exact minimum when known, supporting configuration, versions, gaps and per-requirement evidence in the record.
+Keep the menu compact with a [configurable display ceiling](docs/case-complexity.md#display-ceiling) chosen for the active set of TP levels. For example, six levels might use **TC5+** and ten might use **TC7+**. Count each numeric level once. The ceiling groups results for display only. Keep the exact minimum when known, supporting configuration, versions, gaps and per-requirement evidence in the record.
 
 ## The decision after each experiment
 
 1. Define the business risk, scope, meaningful case combinations, critical obligations, controls, repeat plan, held-out families and tolerable residual errors before seeing results. Derive expected outcomes independently. Allow multiple acceptable answers and an unresolved outcome.
 2. Start simple. Change one factor, then selected interactions. Generate or author a matched flawed reply and valid alternative. Record the agent, configuration, policy, data, transcript, case family, seed and versions. Keep expectation data out of agent and tester inputs.
 3. Freeze each reply or action trace. Use the same evidence for all profiles in a comparison. For targeted discovery, design the case around a suspected weakness and screen the relevant profile alone. For example, a verified overall TP3 miss can nominate that exact reply for TP4. Leave untested profiles unmeasured. Keep fresh subject responses separate from repeated assessments. Pair PF2 with the exact initial PF1 finding and retain every attempt. Freeze the profiles during each comparison.
-4. When results review is active, have the review agent recommend a case level or explain what remains unknown. Inspect the evidence for each simpler profile and the proposed minimum. Save the versions, decision, limitations and proposed retest. Reassess after revisions and preserve earlier classifications.
+4. When results review is active, have the review agent recommend a test complexity level or explain what remains unknown. Inspect the evidence for each simpler profile and the proposed minimum. Save the versions, decision, limitations and proposed retest. Reassess after revisions and preserve earlier classifications.
 
 | Evidence | Next step |
 | --- | --- |
@@ -261,7 +262,7 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 **Cover the widest useful range of verification problems with the fewest agents.** Select a new agent when it can expose a failure the existing agents cannot adequately represent and the outcome could change a design decision. Combine capabilities in one agent where possible. Make substantial jumps between agents while retaining controlled comparisons within each suite.
 
-Four agents may be enough. The working sequence below describes different kinds of evidence a tester needs. It sets no quota for agents, testing roles or case complexity levels.
+Four agents may be enough. The working sequence below describes different kinds of evidence a tester needs. It sets no quota for agents, testing roles or test complexity levels.
 
 | Agent under test | Distinct verification question | What to vary within it |
 | --- | --- | --- |
@@ -298,7 +299,7 @@ A single turn can still require complex verification, as Workshop shows. Within 
 
 ## Deliver complete research increments
 
-Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
+Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of test complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
 
 ### Establish verification results for each new agent under test
 
@@ -315,11 +316,20 @@ Before calling a new profile or reviewer reusable, exercise the same implementat
 
 ## Illustrative research matrices
 
-The matrices illustrate possible experiments. They do not prescribe intermediate agents or a profile level for any agent. Use them to design comparisons. Assign a case level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
+The matrices illustrate possible experiments. They do not prescribe intermediate agents or a profile level for any agent. Use them to design comparisons. Assign a test complexity level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
 
-### Case complexity by testing profile
+### Test complexity by testing profile
 
-![Illustrative matrix showing which testing profiles might suit different case complexity dimensions](docs/images/complexity-by-testing-profile.png)
+Use these dimensions to design tests for the same agent. Each cell is a research expectation. Assign a TC level from observed verification results.
+
+| Dimension to vary | TP0 | TP1 | TP2 | TP3 |
+| --- | --- | --- | --- | --- |
+| Basic business decision | Candidate fit | Candidate fit | Candidate fit | Candidate fit |
+| Conflicting business rules | Coverage gap | Candidate fit | Candidate fit | Candidate fit |
+| Incomplete evidence | Coverage gap | Needs evidence | Needs evidence | Needs evidence |
+| Multi-turn corrections | Coverage gap | Needs evidence | Needs evidence | Needs evidence |
+| Interdependent outcomes | Coverage gap | Needs evidence | Needs evidence | Open |
+| Autonomous planning | Coverage gap | Open | Open | Open |
 
 ### Agent progression by testing profile
 
@@ -445,7 +455,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | Work | Scope |
 | --- | --- |
 | [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) and [AT-011A · Reliability and adequacy](https://github.com/leonard01/agentic-testing-research/issues/18) | Validate error attribution and coverage across completed results. |
-| [Case complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Track level support, comparison coverage, configuration-specific outcomes and retrospective changes separately. |
+| [Test complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Track level support, comparison coverage, configuration-specific outcomes and retrospective changes separately. |
 | [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
@@ -463,7 +473,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Optional hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) | Capture decision evidence now. Investigate hosted advice and API access in the follow-on project. Keep all other workflows independent. |
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | Change the reference twice on saved judgments. Preserve the original verdicts and hand deeper oracle questions to the separate project. |
-| [Shared scoring fixes](https://github.com/leonard01/agentic-testing-research/issues/21), [C3 and C4 evidence](https://github.com/leonard01/agentic-testing-research/issues/27) and [Classification closeout experiment](https://github.com/leonard01/agentic-testing-research/issues/30) | Retain paired controls and distinguish shared scoring defects from independent tester errors. |
+| [Shared scoring fixes](https://github.com/leonard01/agentic-testing-research/issues/21), [TC3 and TC4 evidence](https://github.com/leonard01/agentic-testing-research/issues/27) and [Classification closeout experiment](https://github.com/leonard01/agentic-testing-research/issues/30) | Retain paired controls and distinguish shared scoring defects from independent tester errors. |
 | [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 configurations](https://github.com/leonard01/agentic-testing-research/issues/36) | Compare TP4a and TP4b on shared errors. Consider TP4c for test adequacy. Measure activation separately. |
 | [Inspectable test representations](https://github.com/leonard01/agentic-testing-research/issues/33) and [human assurance](https://github.com/leonard01/agentic-testing-research/issues/34) | Link plain-language explanations and executable logic to the original test. Investigate the minimum evidence people need to recognise both an adequate test and an unsafe conclusion. |
 | [Research reports](https://github.com/leonard01/agentic-testing-research/issues/19) and [profile costs](https://github.com/leonard01/agentic-testing-research/issues/28) | Design comparisons from saved runs with estimated and actual usage, corrections, regressions and links to the supporting evidence. |

@@ -10,7 +10,7 @@ const issue = { replyId: 'bad', assessment: 'False pass', source: 'Saved assessm
 const result = (flags, hasEvidence = true) => classifyCaseComplexity({ scope, hasEvidence,
   profiles: flags.map((hasIssue, index) => ({ id: 'PF' + index, issues: hasIssue ? [issue] : [] })) });
 
-test('C1 through C5 follow the same rule as profiles are added', () => {
+test('TC1 through TC5 follow the same rule as profiles are added', () => {
   for (let level = 1; level <= 5; level++) {
     const flags = Array.from({ length: 5 }, (_, index) => index < level - 1);
     const report = result(flags);
@@ -18,7 +18,14 @@ test('C1 through C5 follow the same rule as profiles are added', () => {
     assert.equal(report.group, String(level));
     assert.equal(report.minimumProfile, 'PF' + (level - 1));
   }
-  assert.deepEqual(complexityGroups(5).slice(0, 5).map(({ label }) => label), ['C1', 'C2', 'C3', 'C4', 'C5']);
+  assert.deepEqual(complexityGroups(5).slice(0, 5).map(({ label }) => label), ['TC1', 'TC2', 'TC3', 'TC4', 'TC5']);
+});
+
+test('TC labels preserve numeric group IDs and the separate lower-bound filter', () => {
+  const groups = complexityGroups(10);
+  assert.deepEqual(groups.slice(9).map(({id, label}) => [id, label]), [
+    ['10', 'TC10'], ['lower-bound', 'TC11 or higher'], ['mixed', 'Mixed results'], ['unconfirmed', 'Unconfirmed'],
+  ]);
 });
 
 test('a higher-profile regression cannot be hidden by an earlier clean profile', () => {
@@ -30,7 +37,7 @@ test('a higher-profile regression cannot be hidden by an earlier clean profile',
   assert.equal(result([false, false, false], false).group, 'unconfirmed');
 });
 
-test('saved Classification evidence populates C1 through C4 and keeps PF2 issues out of C3', () => {
+test('saved Classification evidence populates TC1 through TC4 and keeps PF2 issues out of TC3', () => {
   const archive = bundledComparisons();
   const reports = requestComparisonMenu().cases.map(({ id }) => caseComplexityReport(id, archive));
   const byCase = (id) => reports.find(({ caseId }) => caseId === id);
@@ -51,7 +58,7 @@ test('saved Classification evidence populates C1 through C4 and keeps PF2 issues
   assert(reports.filter(({ group }) => group === '3').every(({ profiles }) => profiles[2].issues.length === 0));
 });
 
-test('confirming a PF2 issue removes a case from C3 and resolving the issue restores its group', () => {
+test('confirming a PF2 issue removes a case from TC3 and resolving the issue restores its group', () => {
   const archive = bundledComparisons();
   const caseId = 'local-return-cutoff';
   const pf2 = caseComplexityReport(caseId, archive).profiles[2];

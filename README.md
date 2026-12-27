@@ -50,7 +50,7 @@ Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test
 - **Known verification issues** shows where that profile has had problems across replies for the case. An empty history gives no assurance of reliability.
 - **Review Agent** shows whether RP1 reviewed this result and what it found. A missing review is an open question.
 
-The [case complexity rules](docs/case-complexity.md) group cases by where profiles have known verification issues. C1 through C4 start at TP0 through TP3 respectively. For example, C3 means TP0 and TP1 have known issues while TP2 and TP3 have none recorded. **Mixed results** flags a regression at a higher level. In earlier TP0–TP3 reports, **C5 or higher** means all four profiles have issues. The [Workshop selector](docs/case-complexity.md#workshop-pilot-groups) separates C5, C6+ and TP4 pending. **Unconfirmed** means there is no usable evidence yet. These groups describe the available evidence and can change as we learn more.
+**[Test complexity (TC)](docs/case-complexity.md)** describes which testing profiles can verify a case correctly. **TP** identifies the testing profile and **RP** identifies the separate review profile. TC1 through TC4 start at TP0 through TP3 respectively. For example, TC3 means TP0 and TP1 have known issues while TP2 and TP3 have none recorded. **Mixed results** flags a regression at a higher level. In earlier TP0–TP3 reports, **TC5 or higher** means all four profiles have issues. The [Workshop selector](docs/case-complexity.md#workshop-pilot-groups) separates TC5, TC6+ and TP4 pending. **Unconfirmed** means there is no usable evidence yet. These groups describe the available evidence and can change as we learn more.
 
 <a id="try-the-demo"></a>
 
@@ -82,7 +82,7 @@ Run `npm run verification:baseline` to replay the saved comparisons or add `-- -
 | Workshop Scheduling | 19 of 19 | 7 |
 | Inventory Operations · TP0–TP4b | 3 of 3 | 3 |
 
-Classification and Workshop use TP0–TP3 for this table. Inventory also includes both TP4 arrangements. The [separate complexity screens](docs/inventory-discovery.md) use only the profiles relevant to each claim. Its [baseline report](docs/inventory.md) distinguishes completed review analysis from agreement with a verdict.
+Classification and Workshop use TP0–TP3 for this table. Inventory also includes both TP4 arrangements. The [separate test complexity screens](docs/inventory-discovery.md) use only the profiles relevant to each claim. Its [baseline report](docs/inventory.md) distinguishes completed review analysis from agreement with a verdict.
 
 The Workshop baseline covers the original 19 cases. The Workshop menu also includes amended permit and equipment rental from the TP4 pilot. Classification also has one reply from another case. These counts measure **coverage of the saved comparisons**. They say nothing about how many reference judgments have been independently verified. Replaying a saved trial shows what happened then. A fresh evaluation tests whether it happens again.
 
@@ -105,7 +105,7 @@ The aim is to give the implementation team an evidence-based architecture for ag
 
 | Depth | What we plan to do here |
 | --- | --- |
-| **Core research** | For each agent under test, build the testing profiles and review profiles its risks require. Aim for three representative pairs of valid and defective replies or execution traces at each relevant case complexity level. Compare TP0 with TP1 first. Separately compare no agentic results review (RP0) with RP1, then develop new RPs as gaps emerge. |
+| **Core research** | For each agent under test, build the testing profiles and review profiles its risks require. Aim for three representative pairs of valid and defective replies or execution traces at each relevant test complexity level. Compare TP0 with TP1 first. Separately compare no agentic results review (RP0) with RP1, then develop new RPs as gaps emerge. |
 | **Limited prototypes** | Vary the oracle twice on a small sample. Try one or two ways to create tests, reconstruct requirements and generate suites. Demonstrate fixed and adaptive batch execution, reporting and human review on a small set of cases. |
 | **Exploratory work** | Try one custom profile, compare it with the existing profile on saved results, check one alternative agent backend and define what an optional Overseer would need to know. |
 
@@ -117,7 +117,7 @@ The [Implementation Decision Register](docs/implementation-decisions.md) links r
 
 In [targeted discovery](docs/case-complexity.md#comparing-every-active-configuration), screen the profile whose weakness the case was designed to expose. For a complete comparison, run every candidate and its matched controls against **every active, applicable configuration at that level**. Include selected simpler cases to check for regressions.
 
-If TP4a fails and TP4b qualifies, the case can be **C5 · configuration-dependent** once lower levels are ruled out. If active TP4c remains untested, mark the comparison incomplete. Only escalate when every applicable arrangement at that level has proved inadequate. Adding TP4d reopens relevant C5 and harder cases for reassessment.
+If TP4a fails and TP4b qualifies, the case can be **TC5 · configuration-dependent** once lower levels are ruled out. If active TP4c remains untested, mark the comparison incomplete. Only escalate when every applicable arrangement at that level has proved inadequate. Adding TP4d reopens relevant TC5 and harder cases for reassessment.
 
 Track [unique verification contribution](docs/case-complexity.md#unique-verification-contribution) to see which cases only one configuration handles successfully. Report time, cost and regressions alongside it.
 

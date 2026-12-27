@@ -1,6 +1,6 @@
 # PF3 pilot on Classification
 
-**Keep PF3 at three roles. First verify the cheaper fixes.** The first implementation missed all four existing C4 examples. One revision matched their provisional references. Three changes came from fixing the same scoring defect across different forms of delivery evidence. Only the clarification required a different model judgment. The results give no reason to add a fourth role.
+**Keep PF3 at three roles. First verify the cheaper fixes.** The first implementation missed all four existing TC4 examples. One revision matched their provisional references. Three changes came from fixing the same scoring defect across different forms of delivery evidence. Only the clarification required a different model judgment. The results give no reason to add a fourth role.
 
 ## Reproduce the comparison
 
@@ -19,7 +19,7 @@ The pilot uses fictional authored replies and live model assessments. There are 
 
 The UI shows the pilot estimate before selection. **Measured time** uses the saved calls for one reply. PF2 compares with its own first tester. PF3 requires a completed PF2 review of the same first assessment. For example, revised PF3 took 36.9% less time on `exchange-a` and 205.1% more on `weekday-unknown-a`. Expand the measurement or inspect the JSON report for the underlying milliseconds. Missing or zero durations, incomplete trials and scripted examples cannot establish a percentage.
 
-These beta-model trials ran one test at a time. The percentage describes relative execution time under those conditions. It does not predict production latency or batch throughput, and it has no effect on verdicts, scoring or case complexity.
+These beta-model trials ran one test at a time. The percentage describes relative execution time under those conditions. It does not predict production latency or batch throughput, and it has no effect on verdicts, scoring or test complexity.
 
 These are standalone costs for the completed stages. Reusing PF1 reduces revised PF3 to 11 additional calls and 21,168 tokens. Revised PF3 costs 4,444 tokens more than PF2 across the nine replies (15.6%). That bought one additional match on known material. No budget or benefit threshold was agreed for a held-out comparison.
 

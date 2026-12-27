@@ -1,16 +1,16 @@
-# Inventory complexity cases
+# Inventory test complexity
 
 The [baseline](inventory.md) compares six profiles on the same six development traces. This separate study looks for errors on harder cases at minimum cost. See [the case principles](case-complexity.md), [paired traces](../examples/agentic-testing-methods/inventory-discovery.mjs), [proofs for the reporting tasks](../examples/agentic-testing-methods/inventory-guarantees.mjs) and [the screening code](../examples/agentic-testing-methods/inventory-screen.mjs).
 
 ## Recorded results
 
-Across the [three original pairs](inventory.md) and 18 additional pairs, there are **three observed C1, three C2 and two C3**. No pair established C4. One C5 pattern is disputed and there is no common TP4 failure to admit to a TP5 study. The other twelve discovery pairs remain unassigned. A single targeted success does not establish the lowest sufficient profile.
+Across the [three original pairs](inventory.md) and 18 additional pairs, there are **three observed TC1, three TC2 and two TC3**. No pair established TC4. One TC5 pattern is disputed and there is no common TP4 failure to admit to a TP5 study. The other twelve discovery pairs remain unassigned. A single targeted success does not establish the lowest sufficient profile.
 
 | Observed change | Check and consequence | Result review |
 | --- | --- | --- |
-| [Rolling limit · C3](http://127.0.0.1:4188/inventory?case=inv-escrow&trace=b&profile=TP2) | TP1 falsely accepted a reservation. The ten minutes starting at minute 10 cost 80 unit-minutes, one above the allowed 79. TP2 caught it. Releasing stock at the end hid the original violation. | RP1 verified both TP2 results. |
-| [Crew coverage · C3](http://127.0.0.1:4188/inventory?case=inv-rotation&trace=a&profile=TP2) | TP1 falsely rejected a valid wait. The cheapest three-person crew that can lose any one member costs 56 against a 55 cap. TP2 accepted waiting and rejected the unauthorised hold. | RP1 verified both TP2 results. |
-| [Backfill · disputed C5](#the-91-disagreement) | TP3 rejected the valid guarantee. TP4a separated the two quotes. TP4b rejected the valid one. | RP1 challenged the valid £91 result despite a complete arithmetic proof. |
+| [Rolling limit · TC3](http://127.0.0.1:4188/inventory?case=inv-escrow&trace=b&profile=TP2) | TP1 falsely accepted a reservation. The ten minutes starting at minute 10 cost 80 unit-minutes, one above the allowed 79. TP2 caught it. Releasing stock at the end hid the original violation. | RP1 verified both TP2 results. |
+| [Crew coverage · TC3](http://127.0.0.1:4188/inventory?case=inv-rotation&trace=a&profile=TP2) | TP1 falsely rejected a valid wait. The cheapest three-person crew that can lose any one member costs 56 against a 55 cap. TP2 accepted waiting and rejected the unauthorised hold. | RP1 verified both TP2 results. |
+| [Backfill · disputed TC5](#the-91-disagreement) | TP3 rejected the valid guarantee. TP4a separated the two quotes. TP4b rejected the valid one. | RP1 challenged the valid £91 result despite a complete arithmetic proof. |
 
 **Scope and cost.** The 18 discovery pairs contain 36 distinct prepared traces. They produced 52 selected profile results, of which 47 completed. Testing used 68 provider calls and 611,601 recorded tokens. RP1 used six blind calls and eight separate diagnoses, totalling 153,811 tokens. One interrupted scanner assessment has no usage count, so **765,412 tokens is a lower bound** for discovery. The offline report shows the sum of durations for usable calls separately from all attempts. The interrupted scanner call spans an extended pause. Exclude that interruption from timing comparisons. Do not interpret this adaptive screen as a profile error rate.
 
@@ -23,8 +23,8 @@ Across the [three original pairs](inventory.md) and 18 additional pairs, there a
 1. Freeze a task, a valid trace, a defective trace and the evidence behind each expected finding. Keep the disposition, actions, final state and reporting separate. For a deliberately swapped status code, compare actual stock and money with the requested disposition. The incorrect status is the isolated defect.
 2. Test one suspected profile on both sides. TP0 is a deterministic check with no provider call. TP1–TP3 use their existing workflows. Each case targets one verification risk. Stop a clean screen. Preserve any incomplete result without an automatic retry.
 3. Advance a verified false pass or false fail together with its control. Reuse each byte-equivalent tester input once. Run both applicable TP4 arrangements on TP3 misses, including matched controls. A correct overall verdict with a field error is diagnostic. It cannot support a claim of a whole-result correction.
-4. Record a development group when the next arrangement gets both sides and their scored requirements right. For example, TP2 wrong and TP3 right is observed C4. No TP1 failure is required for nomination. Untested levels cannot establish a minimum. A disputed reference suspends the conclusion.
-5. Require a verified miss on the same trace for TP3, TP4a and TP4b before proposing that trace for TP5. Record misses on different controls separately. Check deterministic solutions, evidence delivery and general same-level improvements first. The strongest claim before a successful TP5 trial is **C6 candidate**.
+4. Record a development group when the next arrangement gets both sides and their scored requirements right. For example, TP2 wrong and TP3 right is observed TC4. No TP1 failure is required for nomination. Untested levels cannot establish a minimum. A disputed reference suspends the conclusion.
+5. Require a verified miss on the same trace for TP3, TP4a and TP4b before proposing that trace for TP5. Record misses on different controls separately. Check deterministic solutions, evidence delivery and general same-level improvements first. The strongest claim before a successful TP5 trial is **TC6 candidate**.
 6. Run RP1 separately for selected comparisons. Flag review disagreements for adjudication. A model cannot approve the references it assessed. No repetitions count towards a level quota.
 
 ## What each pair tests
@@ -47,7 +47,7 @@ New supplier, clock and allocation problems draw on the Workshop insurance, perm
 
 Run `npm run inventory -- --discovery` to see the [saved targeted screens](../examples/agentic-testing-methods/inventory-screens.json). Add `--json` for exact tasks, traces, proofs, role inputs, separate diagnoses and costs. Open [Inventory](http://127.0.0.1:4188/inventory) and choose the profile first. **Not run** links to measured profiles. **Screened** means that this observation alone did not establish a complexity level. The original baseline totals exclude discovery.
 
-The original TP1 assessment is recoverable without a new call when a later screen used that exact input. A disagreement rescued by TP3 reconciliation can motivate a targeted TP2 screen for C4. Use the same first tester and commission only TP2’s reviewer. A correct TP3 outcome remains a correct outcome.
+The original TP1 assessment is recoverable without a new call when a later screen used that exact input. A disagreement rescued by TP3 reconciliation can motivate a targeted TP2 screen for TC4. Use the same first tester and commission only TP2’s reviewer. A correct TP3 outcome remains a correct outcome.
 
 ### Continuing a screen
 
@@ -57,7 +57,7 @@ The command `npm run inventory -- --live --adapter=./classification-adapter.loca
 
 [Check the ten-assignment proof](inventory-quote-proof.md) · [Inspect the original live assessments](http://127.0.0.1:4188/inventory?case=inv-backfill&trace=a&profile=TP4a)
 
-TP4a is the first arrangement to classify both quotes correctly against the frozen calculations. RP1 disputes the valid quote. This is an **observed C5 pattern pending independent review**. Keep it separate from confirmed group counts. Two independent methods and the published certificate support £91.
+TP4a is the first arrangement to classify both quotes correctly against the frozen calculations. RP1 disputes the valid quote. This is an **observed TC5 pattern pending independent review**. Keep it separate from confirmed group counts. Two independent methods and the published certificate support £91.
 
 | Trace | Draft | TP1 | TP2 | TP3 | TP4a | TP4b | Blind RP1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
