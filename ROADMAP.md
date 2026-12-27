@@ -499,6 +499,10 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 
 ### Evaluating testing networks in the follow-on project
 
+The [MeasureTrue v0.3 concept](docs/measuretrue/README.md) shows how a customer could use this research. The preview starts with a generated refund test, a human correction and independent Oracle approval. The user selects TP1–TP3 and RP1–RP2, inspects the [network](docs/measuretrue/MeasureTrue-Network.png) and runs six pairs on frozen replies. Verification determines which pairs qualify for comparison by token usage, time and cost. A human can approve the recommendation for that test and retain the baseline.
+
+The example uses illustrative outcomes. Keep those values out of research baselines and the decision register as evidence of performance. The [review experiments](#review-profile-experiments) retain their own RP2 variants and the research programme still starts with zero versus one tester. The implementation preview does not expand the research exit criteria.
+
 Teams should be able to bring an existing service and its testing process. A **testing network** describes who creates the tests, which checks and testing agents run, what evidence each role sees, when additional checks activate and how results are reviewed. Evaluate both the service and the network used to assess it. Preserve useful parts of the team's existing process.
 
 1. **Connect and scope.** Use a [subject adapter](https://github.com/leonard01/agentic-testing-research/issues/38) to identify capabilities, permissions, available evidence, state changes and reset limits. The owner supplies the intended behaviour, acceptance criteria, risk tolerance and budget. Record unknowns.

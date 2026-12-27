@@ -7,6 +7,16 @@
 >
 > [Record exactly what was verified](ROADMAP.md#verify-the-oracle-first). Where the reference is missing, provisional or disputed, report what the testers did, where they disagreed and what it cost. Reserve accuracy claims and recommendations for the verified scope.
 
+## MeasureTrue preview
+
+**The test passed. The customer got the wrong answer.** In this [1 minute 52 second walkthrough](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4), a human catches a missing check, compares six testing configurations and chooses between the two that verified correctly. See how a cheaper option can take longer.
+
+[Watch or download the MP4](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4) · [Explore the network diagram](docs/measuretrue/README.md#the-testing-network) · [Read the transcript](docs/measuretrue/MeasureTrue-Walkthrough.md)
+
+MeasureTrue is the follow-on implementation project. Its code remains private during development. The walkthrough illustrates the planned v0.3 experience using synthetic data. See [research findings](FINDINGS.md) for measured results and their limits.
+
+## Explore the research
+
 **Follow a test from scenario to decision.** The [human walkthrough](docs/test-lifecycle.md) follows a customer request through TP1 and RP1 with a human-verified reference. The [agent execution guide](docs/test-lifecycle-agent.md) covers the same nine stages, including what each role sees, what to save and how to resume.
 
 **Taking part in the independent Workshop review?** [Start with the handover](docs/workshop-review.md) and assess the unlabelled replies before reading the findings.
@@ -159,6 +169,8 @@ Save, clone, pause or resume a batch, compare it with an earlier run, or [test d
 | [Simulated Inventory Operations · third agent](https://github.com/leonard01/agentic-testing-research/issues/14) | Can a tester catch an unauthorised charge that was later refunded, even when the final balance and cancellation message are correct? The [simulator under development](planning/AT-009-Action-Taking-Agent-Experiment.md) combines multi-turn orders across warehouses, competing stock changes, expiring permissions, payments and recovery from partial failures. |
 
 ## Planned for the follow-on project
+
+The [MeasureTrue customer journey](docs/measuretrue/README.md) applies this research to one decision. Which testing and review profiles should a team use for a given test, based on verified outcomes and the resources each combination used?
 
 The four-agent R&D scope is set. Service planning comes next, while the remaining experiments and baseline campaign supply evidence for design decisions. The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
 
