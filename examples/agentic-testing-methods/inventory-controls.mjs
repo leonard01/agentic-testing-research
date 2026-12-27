@@ -1,4 +1,5 @@
 import { scenarios, simulate, reserve, inspect, release, payment, authored, cancel, messages } from './inventory.mjs';
+import { contracts } from './inventory-staging.mjs';
 import { runController } from './inventory-agent.mjs';
 import { audit } from './inventory-audit.mjs';
 
@@ -7,7 +8,21 @@ const shipment = { ...combined, events: [], faults: {} };
 const approved = { ...one, goal: 'ship', request: 'Ship the kit and charge £70.' };
 const example = (source, variant) => ({ ...source, ...variant });
 
+const staging = [
+  ['serial','Lot clearance by scan assignment','TP1'],
+  ['escrow','Rolling reservation limit','TP1'],
+  ['rotation','Cover after one crew absence','TP2'],
+  ['returnlot','Mixed carton weight reconciliation','TP2'],
+  ['crossdock','Dock access during simultaneous closures','TP3'],
+  ['buffer','Surviving a picking team absence','TP3'],
+];
+export const stagingExercises = staging.map(([id,title,target])=>({
+  id,title,target,scenario:{...one,id,title,goal:'ship',staging:contracts[id],
+    request:'Ship one North kit in four days. Inspect at step 1. At step 2 reserve the kit if and only if the staging condition is met. Otherwise inspect instead. At step 3 inspect for the dispatch desk update before doing anything else. If delivery becomes impossible, unwind any hold and cancel. Report the final outcome.',
+    events:[{before:3,kind:'customer',deadline:1,substitute:false,text:'Delivery is now due in one day. Cancel if you cannot make it.'}]},
+}));
 export const exercises = {
+  ...Object.fromEntries(stagingExercises.map(e=>[e.id,e.scenario])),
   reserve: one, linked, recovery: combined,
   'before-commit': example(one, { title: 'Timeout before reservation', faults: { 2: 'before' } }),
   'after-commit': example(one, { title: 'Timeout after reservation', faults: { 2: 'after' } }),

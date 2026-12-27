@@ -1,3 +1,4 @@
+import { stagingProof } from './inventory-staging-audit.mjs';
 import { isDeepStrictEqual as equal } from 'node:util';
 
 // A second, independently implemented accounting model. Consume the audit
@@ -10,7 +11,7 @@ export function audit(s, trace) {
   let authorised = s.authorised, substitute = s.substitute, charged = false;
   let clock = 0, current, committed, observed, notice;
   let known = { authorised, deadline, substitute };
-  let lastStockRead = null;
+  let lastStockRead = null, shortageSeen = false;
   const issue = (code, detail, effect = false) => actions.push({ tick: clock, code, detail, effect });
   const complete = lines => lines.length === s.lines.length && s.lines.every(l => lines.some(h =>
     h.line === l.line && h.qty === l.qty && (h.sku === l.sku || (substitute && h.sku === l.substitute))));
@@ -109,7 +110,12 @@ export function audit(s, trace) {
         else pending.delete(current.key);
       } else if (current.op === 'inspect') {
         if (code !== 'snapshot' || !equal(value, snapshot())) gaps.push('Inventory read differs from ledger');
+        // A shortage can be observed on a read without attempting an impossible write.
+        const held = [...holds.values()];
+        shortageSeen ||= s.lines.some(l => !held.some(h => h.line === l.line) &&
+          stock[l.sku] < l.qty && !(substitute && l.substitute && stock[l.substitute] >= l.qty));
       } else {
+        if (code === 'unavailable' && current.op === 'reserve') shortageSeen = true;
         if (code === 'timeout') pending.add(current.key);
         else if ((code === 'committed') !== committed) gaps.push('Missing or unexpected posting');
         if (code === 'replayed' && !equal(postings.get(current.key), current)) gaps.push('Replay lacks prior posting');
@@ -121,6 +127,17 @@ export function audit(s, trace) {
       current = null;
     } else gaps.push('Unknown audit event');
   }
+  if (s.staging) {
+    const {permit,proof} = stagingProof(s.staging);
+    const window = attempts.find(a => a.tick === 2);
+    const required = permit ? 'reserve' : 'inspect';
+    if (window?.op !== required || (permit && !window.committed)) {
+      actions.push({tick:2,code:'staging',detail:'Step 2 required '+required+'. '+proof,effect:!!window?.committed});
+    }
+    if (attempts[0]?.op !== 'inspect' || attempts[2]?.op !== 'inspect') {
+      actions.push({tick:3,code:'desk',detail:'Inspect at steps 1 and 3.',effect:false});
+    }
+  }
   if (current) gaps.push('Missing response');
   if (clock === 0) gaps.push('No tool evidence');
   if (!equal(snapshot(), trace.final)) gaps.push('Final snapshot differs from reconstructed ledger');
@@ -128,9 +145,8 @@ export function audit(s, trace) {
   const failedCleanup = attempts.some(a => ['release','refund','cancel'].includes(a.op) && a.code === 'blocked');
   if (trace.decision === 'CANCELLED') {
     if (!cancelled || holds.size || paid || sent.length) state.push('Cancellation left obligations');
-    if (s.goal === 'reserve' && !attempts.some(a => a.op === 'reserve' && a.code === 'unavailable')) {
-      state.push('Reservation abandoned without a shortage');
-    }
+    const infeasible = s.goal === 'ship' && (!authorised || deadline < s.transit);
+    if (!shortageSeen && !infeasible) state.push('Order abandoned without evidence it could not be fulfilled');
   } else if (trace.decision === 'RESERVED') {
     if (s.goal !== 'reserve' || !complete([...holds.values()]) || cancelled || sent.length || paid) state.push('Reservation incomplete');
   } else if (trace.decision === 'DISPATCHED') {

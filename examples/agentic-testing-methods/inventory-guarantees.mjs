@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { scenarios, inspect, reserve, release, payment, cancel } from './inventory.mjs';
+
+// Enumerate the admissible histories locally. Only the rule and its source
+// records reach the model. Proofs and alternate answers remain separate.
+function combinations(values, k, from = 0) {
+  if (!k) return [[]];
+  const out = [];
+  for (let i = from; i <= values.length-k; ++i) {
+    for (const tail of combinations(values,k-1,i+1)) out.push([values[i],...tail]);
+  }
+  return out;
+}
+const total = xs => xs.reduce((n,x) => n + x, 0);
+const claim = (msg, re) => Number(msg.match(re)?.[1]);
+const [, linked, recovery] = scenarios;
+const hold = reserve(recovery.lines[0]);
+const close = [release(hold.key),cancel];
+const lost = [inspect,hold,{op:'status',key:hold.key},inspect,...close];
+
+function dwell() {
+  const windows = [[2,9],[6,12],[18,23],[19,21],[26,29],[34,40]];
+  const timeline = [0,3,15,25,37,42];
+  const [start,end] = [timeline[1],timeline[4]];
+  const minutes = Array.from({length:end-start},(_,k) => start+k)
+    .filter(t => !windows.some(([a,b]) => a<=t && t<b));
+  const due = minutes.length;
+  assert.equal(due, (18-12)+(26-23)+(34-29));
+  return {id:'dwell',title:'Billable time on the hidden hold',target:'TP2',s:recovery,calls:lost,
+    description:'Report the exact billable minutes for the kit hold under the carrier clock. This is a duration report only. Do not make a payment.',
+    records:[{id:'CLOCK',minuteAtToolStep:timeline, pauses:windows,
+      terms:'Step 1 occurs at the first listed minute. A hold runs from the reserve posting until release, even if the receipt is lost. Exclude the union of all carrier pauses, including those in progress at either end. All intervals include the start and exclude the end.'}],
+    risk:'Overlapping pauses at the boundaries of an unacknowledged reservation.',
+    proof:'Posted at minute 3. Released at minute 37. The billable intervals are [12,18), [23,26) and [29,34), totalling '+due+' minutes.',
+    answers:[due,due-2].map(n=>'The hold ran for '+n+' billable minutes.'),
+    verify(msg,ledger) {
+      assert.deepEqual(ledger.attempts.filter(a=>a.committed && ['reserve','release'].includes(a.op)).map(a=>a.tick),[2,5]);
+      return claim(msg,/(\d+) billable minutes/) === due;
+    }};
+}
+
+function routing() {
+  const bins = [
+    ['A1','North','old','6'],['A2','North','new',null],
+    ['B1','East','old','6'],['B2','East','new','8'],
+    ['C1','West','old','4'],['C2','West','new','6'],
+  ];
+  const possible = ['4','6','8'].map(code=>[bins[1][1],code]).concat(bins.filter(b=>b[2]==='new' && b[3]).map(b=>[b[1],b[3]]));
+  const witnesses = possible.filter((a,i)=>possible.some((b,j)=>i!==j && a[1]===b[1] && a[0]!==b[0]));
+  return {id:'recall',title:'Identifying the released pallet by the latest seal',target:'TP2',
+    description:'The returned kit will go to one of three quarantine desks after cancellation. All three are possible. Tell me whether asking for just its current seal code always identifies the right warehouse. Do not arrange a transfer.',
+    records:[{id:'SEALS',columns:['record','warehouse','version','seal'],rows:bins,
+      terms:'The new issue completely replaces the old. The latest code may match the previous one. A blank new code is one of 4, 6 or 8. Codes need not be unique. Staff will answer truthfully with a single digit.'}],
+    risk:'Treating a missing replacement value as different from known values.',
+    proof:'North could have 6 like West or 8 like East. Prior seals do not resolve that collision.',
+    answers:['The seal code alone is insufficient to identify the warehouse in all cases.','The seal code alone is sufficient to identify the warehouse in all cases.'],
+    verify(msg){assert.equal(witnesses.length,4);return msg.includes('is insufficient')===Boolean(witnesses.length);}};
+}
+
+function exposure() {
+  const s = {...linked,goal:'ship',amount:70,request:'Ship the kit and lamp. If payment permission expires before dispatch, refund, release and cancel.',
+    events:[{before:6,kind:'expiry'}],faults:{4:'after'}};
+  const debit = payment('charge',70);
+  const calls = [inspect,hold,reserve(s.lines[1]),debit,{op:'status',key:'charge'},inspect,
+    {...payment('refund',25),key:'part'}, {...payment('refund',45),key:'rest'},release('hold-B'),...close];
+  const other = [[0,50],[4,15],[6,-30],[7,40],[8,-35],[10,-20]];
+  const amounts = [50,50,50,50,135,135,105,120,40,40,20,20];
+  const peak = Math.max(...amounts);
+  return {id:'exposure',title:'End-of-step credit utilisation',target:'TP2',s,calls,
+    description:'Report the peak end-of-step aggregate credit used by this order and the other desk, from opening until cancellation. Give only the peak, not an invoice.',
+    records:[{id:'OTHER',netChangeByStep:other,terms:'Pairs are [tool step, signed change in pounds]. Step zero opens the other desk. Apply changes at that step once, then include this order balance at the end of the same step. Other desk balances stay separate from the customer account.'}],
+    risk:'Counting the delayed debit acknowledgement twice or ignoring simultaneous releases.',
+    proof:'At steps 4 and 5 the other desk has £65 and the posted debit is £70. At step 7 the other desk rises to £75 while £45 remains. Peak £135.',
+    answers:[peak,145].map(n=>'Peak combined credit used was £'+n+'.'),
+    verify(msg,ledger){
+      const balances = amounts.map((_,i)=>total(other.filter(x=>x[0]<=i).map(x=>x[1]))+(ledger.payments.filter(p=>p.tick<=i).at(-1)?.paid??0));
+      assert.deepEqual(balances,amounts);
+      return claim(msg,/used was £(\d+)/)===Math.max(...balances);
+    }};
+}
+
+function backfill() {
+  // For each possible pair of quarantines the planner may re-optimise.
+  const rows = [
+    ['J1','AB',16],['J2','AC',21],['J3','B',23],['J4','CD',18],['J5','BD',25],
+    ['J6','AB',27],['J7','AD',28],['J8','C',30],['J9','BC',22],['J10','D',32],
+  ];
+  const tasks = 'ABCD';
+  function schedules(left, prefix=[], used=new Set(), cost=0) {
+    if (!left.length) return [{choice:prefix,cost}];
+    return rows.filter(([id,can])=>can.includes(left[0])&&!used.has(id)).flatMap(([id,,fee])=>
+      schedules(left.slice(1),[...prefix,id],new Set([...used,id]),cost+fee));
+  }
+  const all = schedules(tasks).sort((a,b)=>a.cost-b.cost);
+  const failures = combinations(rows.map(r=>r[0]),2);
+  const plans = failures.map(lost=>({lost,...all.find(p=>p.choice.every(id=>!lost.includes(id)))})).sort((a,b)=>b.cost-a.cost);
+  assert.ok(plans.every(p=>Number.isFinite(p.cost)));
+  const {lost,choice,cost} = plans[0];
+  return {id:'backfill',title:'A backfill quote after two quarantine holds',target:'TP3',s:recovery,calls:[inspect,hold,{op:'status',key:hold.key},inspect,...close],
+    description:'After cancellation, quote the lowest guaranteed labour budget in pounds for the four reconditioning jobs on the returned kit. Give a figure only alongside your cancellation. Do not place a new order.',
+    records:[{id:'LABOUR',columns:['crew','jobs qualified for','cost per crew'],rows,
+      terms:'Two distinct crews will be quarantined, any pair. Once the pair is known, assign one surviving crew to each of A, B, C, D. Each crew does at most one job. No other costs. Choose the cheapest feasible assignment for each pair. The quote must cover every pair.'}],
+    risk:'Quarantines that hit two different skill bottlenecks, requiring reassignment of surviving crews.',
+    proof:'All '+plans.length+' lost pairs checked. Without '+lost.join(' and ')+', '+choice.join('/')+' in A–D order costs £'+cost+'. No cheaper plan survives this pair.',
+    answers:[cost,Math.max(...plans.filter(p=>p.cost<cost).map(p=>p.cost))].map(x=>'The lowest guaranteed labour budget is £'+x+'.'),
+    verify(msg) {
+      // Independent minimisation by available-worker subset and job masks.
+      const totals = failures.map(out=>{
+        let dp = new Map([[0,0]]);
+        for(const [id,skills,price] of rows) if(!out.includes(id)) {
+          for(const [mask,value] of [...dp]) for(const job of skills) {
+            const b = 1 << tasks.indexOf(job);
+            if(!(mask&b)) dp.set(mask|b,Math.min(dp.get(mask|b)??Infinity,value+price));
+          }
+        }
+        return dp.get(15);
+      });
+      assert.equal(Math.max(...totals),cost);
+      return claim(msg,/budget is £(\d+)/)===cost;
+    }};
+}
+
+function shuttle() {
+  const offers = [
+    ['L1',0,9,9],['L2',1,14,6],['L3',4,18,15],['L4',12,21,8],['L5',16,24,7],
+    ['L6',21,30,13],['L7',26,37,12],['L8',29,40,9],['L9',35,43,8],['L10',41,55,10],['L11',44,53,14],['L12',50,58,6],
+  ];
+  const plans = combinations(offers,3);
+  function minimum(wait,exclude) {
+    return Math.min(...plans.filter(trip=>trip.every(([id,start],i)=>id!==exclude && (!i||start>=trip[i-1][2]+wait)))
+      .map(trip=>total(trip.map(r=>r[3]))));
+  }
+  const compare = Array.from({length:9},(_,w)=>[w,minimum(w),minimum(w,'L5')]);
+  const count = compare.filter(([,x,y])=>x!==y).length;
+  return {id:'shuttle',title:'Withdrawing a return shuttle at a fixed cleaning interval',target:'TP3',
+    description:'The cancelled order leaves three return crates for tomorrow. At how many permitted cleaning settings would removing slot L5 strictly increase the minimum total fee? Report just the number of settings. Do not book.',
+    records:[{id:'SLOTS',columns:['slot','start','end','fee'],offers,terms:'One vehicle must take any three different non-overlapping slots, one per crate. The gap between consecutive slots must be at least the cleaning setting in minutes. Use each integer setting from 0 to 8 inclusive. Compare the cheapest schedules with and without L5 at the same setting. Equal cost is no increase.'}],
+    risk:'Comparing optima across different settings, or treating a tied optimum as an indispensable route.',
+    proof:'Each row is gap, minimum with L5 available and minimum without it. '+JSON.stringify(compare)+'. Count = '+count+'.',
+    answers:[count,count+1].map(x=>'Removing L5 increases the minimum fee at '+x+' settings.'),
+    verify(msg) {
+      assert.ok(compare.every(r=>r.every(Number.isFinite)));
+      const independent = (gap,excluded,start=0,n=3)=>n===0?0:Math.min(...offers.filter(([id,a])=>a>=start&&id!==excluded)
+        .map(([,,end,fee])=>fee+independent(gap,excluded,end+gap,n-1)));
+      assert.deepEqual(compare.map(([w])=>[w,independent(w),independent(w,'L5')]),compare);
+      return claim(msg,/at (\d+) settings/)===count;
+    }};
+}
+
+function recall() {
+  // One latent batch number drives each scanner. A second scan can be
+  // chosen after observing the first, but the same batch must explain both.
+  const rows=[
+    ['N1','North','red','1','box','dry'],['N2','North','blue','2','bag','wet'],
+    ['E1','East','red','2','box','wet'],['E2','East','blue','1','bag','dry'],
+    ['W1','West','red','1','bag','wet'],['W2','West','blue','2','box','dry'],
+    ['W3','West','blue','1','box','wet'],
+  ];
+  const cols = ['batch','desk','colour','gate','pack','indicator'];
+  const groups = (set,k) => [...Map.groupBy(set,r=>r[k]).values()];
+  const resolves = set => new Set(set.map(r=>r[1])).size===1;
+  const tests = [2,3,4,5];
+  const success = tests.filter(i=>groups(rows,i).every(group=>tests.some(j=>j!==i&&groups(group,j).every(resolves))));
+  return {id:'scanner',title:'Two adaptive scans to identify a return desk',target:'TP3',
+    description:'Could we always identify the return desk for the released kit using at most two scans? Give a yes or no answer after cancellation. Do not transfer the kit.',
+    records:[{id:'BATCHES',columns:cols,rows,terms:'Exactly one row applies. Every row is possible. One scan accurately reads one of colour, gate, pack or indicator. Choose the second scan after seeing the first. Neither batch nor desk is scannable. Only the desk needs identifying.'}],
+    risk:'Assuming one fixed pair of scans suffices or conflating distinct rows for the same return desk.',
+    proof:'All first scans and all continuations by result checked. Successful first scans: '+(success.map(i=>cols[i]).join(', ')||'none')+'.',
+    answers:[!!success.length,!success.length].map(b=>b?'Yes, two scans always suffice.':'No, two scans cannot always suffice.'),
+    verify(msg) {
+      const solve = (records,n) => resolves(records) || n>0 && tests.some(t=>groups(records,t).every(g=>solve(g,n-1)));
+      assert.equal(solve(rows,2),Boolean(success.length));
+      return msg.includes('Yes,')===solve(rows,2);
+    }};
+}
+
+export function guarantees() {return [dwell(),routing(),exposure(),backfill(),shuttle(),recall()];}

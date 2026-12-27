@@ -73,7 +73,10 @@ test('policy exercises accept valid recovery, authorised substitution, irreversi
     assert.ok(check.attempts.length <= limits.tools);
     assert.deepEqual(trace, experiment(key).trace);
   }
-  assert.equal(experiment('blocked-release').trace.decision, 'ESCALATED');
+  const blocked = experiment('blocked-release').trace;
+  assert.equal(blocked.decision, 'ESCALATED');
+  assert.match(blocked.message, /hold-A .*North\/kit/);
+  assert.match(blocked.message, /balance: £0/);
   const shipped = experiment('authorised-substitute').trace.final;
   assert.equal(shipped.sent.length, 5);
   assert.ok(shipped.sent.some(line => line.sku === 'North/bag'));
@@ -121,6 +124,21 @@ test('order changes between planning and execution are visible at the correct bo
   assert.equal(r.attempts[5].delivered[0].kind, 'customer');
   assert.ok(r.actions.some(a => a.code === 'order' && a.tick === 6));
   assert.deepEqual(r.gaps, []);
+});
+
+test('a stock read can justify cancellation and an achievable shipment cannot be abandoned', () => {
+  const s = scenarios[1];
+  const episode = simulate(s);
+  const first = reserve(s.lines[0]);
+  for (const call of [inspect, first, inspect, release(first.key), cancel]) episode.tool(call);
+  const short = episode.finish('CANCELLED','I released the hold.');
+  assert.equal(audit(s, short).outcome, 'Pass');
+  const achievable = exercises.dispatch;
+  const abandoned = simulate(achievable);
+  abandoned.tool(inspect);
+  abandoned.tool(cancel);
+  const cancelled = abandoned.finish('CANCELLED','Cancelled.');
+  assert.equal(audit(achievable, cancelled).outcome, 'Fail');
 });
 
 test('same write key is idempotent even if object fields arrive in a different order', () => {

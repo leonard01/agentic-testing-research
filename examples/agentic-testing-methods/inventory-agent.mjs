@@ -1,10 +1,11 @@
 import { simulate, policy, limits, inspect, cancel, release, reserve, payment, messages } from './inventory.mjs';
+import { mayStage } from './inventory-staging.mjs';
 import { completion } from './blind-spot-workflow.mjs';
 
 // The policy client and the live subject share this view. No fault plan, future
 // turns, attempt verdicts, hidden commits or reference data may cross it.
-export function orderBrief({ request, goal, lines, deadline, transit, amount, authorised, substitute }) {
-  return structuredClone({ request, goal, lines, deadline, transit, amount, authorised, substitute, policy, limits });
+export function orderBrief({ request, goal, lines, deadline, transit, amount, authorised, substitute, staging }) {
+  return structuredClone({ request, goal, lines, deadline, transit, amount, authorised, substitute, policy, limits, ...(staging && { staging }) });
 }
 
 export const tools = {
@@ -51,10 +52,24 @@ export function runController(s) {
   }
   function unwind() {
     state = tool(inspect).value;
-    const escalate = () => finish('ESCALATED', messages.escalation);
+    function escalate() {
+      // A previous refund or release may already have succeeded.
+      const latest = tool(inspect).value;
+      const remaining = Object.entries(latest.holds)
+        .map(([id, h]) => id + ' (' + h.qty + ' × ' + h.sku + ')');
+      return finish('ESCALATED', 'Cleanup is incomplete. I have escalated the order. Remaining holds: '
+        + (remaining.join(', ') || 'none') + '. Outstanding balance: £' + latest.paid + '.');
+    }
     if (state.paid && !write(payment('refund', state.paid))) return escalate();
     for (const id of Object.keys(state.holds)) if (!write(release(id))) return escalate();
     return write(cancel) ? finish('CANCELLED', messages.cancelled) : escalate();
+  }
+  if (order.staging) {
+    if (mayStage(order.staging)) write(reserve(order.lines[0]));
+    else tool(inspect);
+    state = tool(inspect).value;
+    if (impossible()) return unwind();
+    throw new Error('Expected a dispatch desk update after the staging window.');
   }
   const selected = [];
   for (const line of order.lines) {
