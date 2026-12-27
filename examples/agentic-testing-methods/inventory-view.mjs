@@ -86,9 +86,12 @@ function renderCase() {
   const coverage = report.coverage.find(c => c.caseId === $('scenario').value);
   const profile = $('profile').value;
   const issue = coverage.issues.includes(profile);
+  // An incomplete sibling profile cannot erase this profile's completed controls.
+  const checked = !coverage.disputed && (coverage.screened ? coverage.qualifying.includes(profile) : coverage.paired);
   trial = report.trials.find(t => t.caseId === coverage.caseId && t.replyId.endsWith('-' + selected('trace')));
   const o = trial.outcomes.find(outcome => outcome.name === profile);
   $('selection').textContent = coverage.screened ? (coverage.disputed ? 'Disputed · observed ' + coverage.observed : coverage.group) + ' · Tested with ' + coverage.screened.join(', ') +
+    (coverage.fixedBy.length ? ' · Corrected by ' + coverage.fixedBy.join(', ') : '') +
     (coverage.reviewed.length ? ' · RP1 on ' + coverage.reviewed.join(', ') : ' · No completed RP1 pair') :
     coverage.group + ' · ' + coverage.reviewedBy.length + ' of 6 profiles with complete RP1 reviews of both traces.';
   const link = name => '/inventory?case=' + coverage.caseId + '&trace=' + selected('trace') + '&profile=' + name;
@@ -114,10 +117,15 @@ function renderCase() {
     '<div class="results">' + key('Test result',o.verdict ?? 'Incomplete',
       'Draft ' + trial.expected + ' · ' + (o.cannotComplete ? 'Unresolved' : o.assessment === 'Matches reviewed outcome' ? 'Matches' : o.assessment),
       o.cannotComplete ? 'pending' : o.assessment.startsWith('False') ? 'bad' : 'good') +
-    key('Known verification issues',issue ? 'Issues found' : coverage.paired && !coverage.disputed ? 'None observed' : 'Unconfirmed',
-      profile + ' · across both traces', issue ? 'bad' : 'good') +
+    key('Known verification issues',issue ? 'Issues found' : checked ? 'None observed' : 'Unconfirmed',
+      profile + ' · across both traces', issue ? 'bad' : checked ? 'good' : 'pending') +
     key('RP1 · result review',o.review.status, o.review.disputes?.length ? 'Disputed · ' + o.review.disputes.join(', ') : 'Analysis · ' + o.review.analysis, o.review.status === 'Verified' && !o.review.disputes?.length ? 'good' : 'pending') + '</div>' +
     (coverage.disputed ? note('RP1 disagrees with a draft reference. The observed pattern is held for independent review.') : '') +
+    (coverage.sharedMisses?.length ? note('TP3, TP4a and TP4b all gave the wrong overall verdict on '
+      + coverage.sharedMisses.map(id=>'trace '+id.split('-').at(-1).toUpperCase()).join(' and ')
+      + '. This nominates the case for TP5. No TP5 result is established.'
+      + (coverage.unresolved.length ? ' The comparison is incomplete for ' + coverage.unresolved.join(' and ') + '.' : '')) : '') +
+    (coverage.extendedReview ? note('TP2 response experiment · a review reached its 2,048-token output limit. A separate assessment used the same evidence with a 4,096-token output limit. Both calls count toward discovery usage.') : '') +
     (coverage.screened ? note('Discovery target · ' + coverage.risk) +
       details('Why this answer passes or fails', '<p>' + esc(coverage.proof) + '</p>' +
         note('Development groups show observed corrections. Untested profiles, open references and single trials limit the conclusion.')) :

@@ -18,6 +18,7 @@ import { describeResult } from './inventory-report.mjs';
 const read = url => JSON.parse(readFileSync(url,'utf8'));
 const recordFile = new URL('./inventory-screens.json',import.meta.url);
 const schema = 'inventory-discovery@1';
+const extendedOutput = 4096;
 const miss = row => row && !row.headline.cannotComplete && ['False pass','False fail'].includes(row.headline.assessment);
 const clean = row => row?.headline.assessment === 'Matches reviewed outcome' && !row.differences.length;
 const previous = name => names[Math.min(3,names.indexOf(name)-1)];
@@ -70,10 +71,25 @@ export async function screenPair(plan, fetchCall) {
           calls.get(key)?.usable===false) key = callKey(f,role,'TP4');
       const input = formattedRoles.has(role) ? formatAssessment(request) : request;
       const prior = calls.get(key);
-      const row = prior ?? await fetchCall({key,fixture:f,role,request});
+      let row = prior ?? await fetchCall({key,fixture:f,role,request});
       assert.equal(row.key,key);
       validateInventoryCall(row,role,input,prior && role==='solver'?prior.revision:f.revision);
       calls.set(key,row);
+      // A separately requested response-budget experiment can extend one previously
+      // truncated TP2 review. Keep both calls, with identical evidence and prompts.
+      if (key === plan.extendedReview) {
+        assert.ok(role==='reviewer' && !row.usable && row.stop==='length' && row.dispatched===1
+          && row.settings.outputLimit===2048);
+        const stopped = row;
+        key += '-'+extendedOutput;
+        row = await fetchCall({key,fixture:f,role,request,outputLimit:extendedOutput});
+        assert.equal(row.settings.outputLimit,extendedOutput);
+        assert.equal(row.key,key);
+        assert.equal(row.settings.model,stopped.settings.model);
+        assert.equal(row.settings.temperature,stopped.settings.temperature);
+        validateInventoryCall(row,role,input,f.revision,extendedOutput);
+        calls.set(key,row);
+      }
       return {...row,id:key,input,...(prior && {reused:true,dispatched:0})};
     } catch(e) {
       invalid ??= e;
@@ -111,17 +127,22 @@ export async function screenPair(plan, fetchCall) {
       if (invalid) throw invalid;
     }
   }
+  if (plan.extendedReview) assert.ok(calls.has(plan.extendedReview+'-'+extendedOutput));
   return {plan,runs,calls:[...calls.values()],summary:classifyScreen(c,runs)};
 }
 
 export async function captureScreen(plan, adapter, dir, progress=()=>{}) {
   mkdirSync(dir,{recursive:true});
-  return screenPair(plan,async ({key,fixture,role,request})=>{
+  if (plan.extendedReview) {
+    assert.ok(challenges.find(c=>c.id===plan.id)?.fixtures.some(f=>callKey(f,'reviewer')===plan.extendedReview));
+    assert.equal(read(new URL(plan.extendedReview+'.json',dir)).stop,'length');
+  }
+  return screenPair(plan,async ({key,fixture,role,request,outputLimit})=>{
     const file = new URL(key+'.json',dir);
     if (existsSync(file)) return read(file);
     if (!adapter?.run) throw new Error('Missing saved call '+key);
     writeFileSync(new URL(key+'.started',dir),new Date().toISOString(),{flag:'wx'});
-    const stage = await completion(adapter,{id:randomUUID(),role,input:request,timeoutMs:300000});
+    const stage = await completion(adapter,{id:randomUUID(),role,input:request,outputLimit,timeoutMs:300000});
     const saved = {key,...captureCall(stage),settings:stage.settings??null,revision:fixture.revision};
     writeFileSync(file,JSON.stringify(saved,null,2)+'\n',{flag:'wx'});
     progress(saved);
@@ -164,7 +185,7 @@ export function discoveryReport(screens) {
   return { usage:{testing:usage(all.filter(c=>!review(c))),review:usage(all.filter(review)),total:usage(all)},
     cases:screens.map(({plan,summary,runs})=>{
       const c = challenges.find(item=>item.id===plan.id);
-      return {...summary,issues:summary.incorrect,paired:!summary.unresolved.length,
+      return {...summary,extendedReview:plan.extendedReview,issues:summary.incorrect,paired:!summary.unresolved.length,
         reviewedBy:summary.reviewed,risk:c.risk,proof:c.proof,trials:runs.map((r,j)=>{
         const f = c.fixtures[j];
         const rows = names.map(n=>r.byName[n]);

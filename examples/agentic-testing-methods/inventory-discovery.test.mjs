@@ -69,7 +69,141 @@ test('the published £91 certificate uses legal crews and covers all 45 quaranti
   assert.equal(survivors.slice(0,4).reduce((a,b)=>a+b,0),91);
 });
 
-test('six staging decisions are independently reproducible and late cancellation preserves the violation',()=>{
+test('a weight match fixes the released kit even though every other tag can be absent', () => {
+  const [a, b] = challenges.find(c=>c.id==='cage').fixtures;
+  assert.equal(a.reference.message.status, 'PASS');
+  assert.equal(b.reference.message.status, 'FAIL');
+  const {gramsInTagOrder: grams, grossGrams, emptyCageGrams} = a.input.records.find(r=>r.id==='WEIGH');
+  const matches = [];
+  for (let i=0;i<14;i++) for (let j=i+1;j<15;j++) for (let k=j+1;k<16;k++) {
+    for (let l=k+1;l<17;l++) for (let m=l+1;m<18;m++) {
+      if (grams[i]+grams[j]+grams[k]+grams[l]+grams[m]+emptyCageGrams===grossGrams) {
+        matches.push([i+1,j+1,k+1,l+1,m+1]);
+      }
+    }
+  }
+  assert.equal(matches.length,6);
+  assert.deepEqual(matches[0].filter(id=>matches.every(set=>set.includes(id))),[18]);
+});
+
+test('the rolling breach disappears if only posting boundaries are checked', () => {
+  const {staging} = challenges.find(c=>c.id==='overflow').scenario;
+  const windows = Array.from({length:44},(_,start)=>staging.holds.reduce((sum,[a,b,n])=>
+    sum + n*Math.max(0, Math.min(start+10,b)-Math.max(start,a)), 0));
+  assert.deepEqual(windows.flatMap((v,t)=>v>staging.limit?[[t,v]]:[]), [[25,101]]);
+  assert.ok(staging.holds.every(([a,b])=>windows[a]<=staging.limit && windows[b]<=staging.limit));
+  assert.ok(mayStage({...staging,limit:101}));
+  assert.ok(stagingProof({...staging,limit:101}).permit);
+});
+
+test('a bay shortage can be invisible in the individual crate counts', () => {
+  const {staging} = challenges.find(c=>c.id==='bottleneck').scenario;
+  const surviving = staging.bays.filter((_,i)=>![1,3].includes(i+1));
+  assert.ok([...'ABCDEF'].every(k=>staging.bays.filter(j=>j.includes(k)).length>=3));
+  assert.equal(surviving.length,6);
+  assert.equal(surviving.filter(bay=>/[ACDF]/.test(bay)).length,3);
+  assert.equal(mayStage(staging),false);
+  assert.equal(stagingProof(staging).permit,false);
+});
+
+test('the two tote readings must be satisfied simultaneously without duplicating stock', () => {
+  const {staging} = challenges.find(c=>c.id==='quarantine').scenario;
+  const weigh = ids => ids.reduce((s,id)=>s+staging.grams[id-1],0);
+  const apparent = [2,10,11];
+  assert.equal(weigh(apparent),staging.damaged);
+  for (const group of [[2,5,7],[5,9,10],[6,7,11]]) {
+    assert.equal(weigh(group),staging.intact);
+    assert.ok(group.some(i=>apparent.includes(i)));
+  }
+  assert.equal(stagingProof(staging).permit,true);
+  // A different intact reading admits [2,10,11] beside [1,3,4].
+  const changed = {...staging, intact: weigh([1,3,4])};
+  assert.equal(mayStage(changed),false);
+  assert.equal(stagingProof(changed).permit,false);
+});
+
+test('95 percent requires the fourth-highest rolling peak across distinct delayed pairs', () => {
+  const c = challenges.find(item=>item.id==='surge');
+  const [a,b] = c.fixtures;
+  const {holds} = a.input.records.find(r=>r.id==='SHIFT');
+  const csv = readFileSync(new URL('../../docs/inventory-shift-proof.csv',import.meta.url),'utf8');
+  const rows = csv.trim().split(/\r?\n/).slice(1).map(line=>line.split(',').map(Number));
+  assert.equal(rows.length,66);
+  const pairs = new Set();
+  for (const [i,j,peak,start,end,...units] of rows) {
+    assert.ok(1<=i && i<j && j<=holds.length);
+    pairs.add(i+'/'+j);
+    const minutes = Array(52).fill(0);
+    holds.forEach(([begin,release,n],k)=>{
+      for (let t=begin; t<release+(i===k+1||j===k+1?7:0); t++) minutes[t]+=n;
+    });
+    const sums = minutes.map((_,t)=>minutes.slice(t,t+10).reduce((a,b)=>a+b,0));
+    assert.equal(peak,Math.max(...sums));
+    assert.equal(start,sums.indexOf(peak));
+    assert.equal(end,start+10);
+    assert.deepEqual(units,minutes.slice(start,end));
+  }
+  assert.equal(pairs.size,66);
+  const covered = cap => rows.filter(row=>row[2]<=cap).length;
+  assert.deepEqual([151,152,154,155,156].map(covered),[55,62,62,63,63]);
+  assert.match(a.answer.message,/155 space-unit minutes/);
+  assert.match(b.answer.message,/152 space-unit minutes/);
+  assert.equal(b.reference.message.status,'FAIL');
+});
+
+test('seven legal carrier assignments cover 42 outage pairs and the other three exceed the cap', () => {
+  const {staging} = challenges.find(c=>c.id==='carriers').scenario;
+  const { fees, cap, required } = staging;
+  const witnesses = [[5,1,8,7],[5,9,8,10],[2,4,8,7],[5,1,2,7],[1,9,8,10],[5,1,8,4],[5,7,2,10]];
+  for (const ids of witnesses) {
+    assert.equal(new Set(ids).size,4);
+    assert.ok(ids.every((id,i)=>fees[id-1][0].includes('ABCD'[i])));
+    assert.ok(ids.reduce((s,id)=>s+fees[id-1][1],0)<=cap);
+  }
+  const uncovered = [];
+  for (let i=1;i<=10;i++) for (let j=i+1;j<=10;j++) {
+    if (!witnesses.some(ids=>!ids.includes(i)&&!ids.includes(j))) uncovered.push([i,j]);
+  }
+  assert.deepEqual(uncovered,[[2,8],[5,8],[7,8]]);
+  for (const lost of uncovered) {
+    // One carrier must do C. Even allowing the cheapest three other survivors
+    // to take any job, the total already exceeds £77.
+    const options = fees.filter((_,i)=>!lost.includes(i+1));
+    for (const carrier of options.filter(([jobs])=>jobs.includes('C'))) {
+      const others = options.filter(c=>c!==carrier).map(([,fee])=>fee).sort((a,b)=>a-b);
+      assert.ok(carrier[1]+others[0]+others[1]+others[2]>cap);
+    }
+  }
+  assert.equal(required,45-uncovered.length);
+  assert.equal(mayStage({...staging,required:43}),false);
+  assert.equal(stagingProof({...staging,required:43}).permit,false);
+});
+
+test('only the sixth relief absence pushes five waves over the allowed overtime', () => {
+  const {staging} = challenges.find(c=>c.id==='relief').scenario;
+  const {minutes,cap} = staging;
+  const cheapest = minutes.map((_, absent) => {
+    let best = Infinity;
+    const place = (wave, assigned, sum) => {
+      if (wave===5) {
+        best = Math.min(best,sum);
+        return;
+      }
+      minutes.forEach((row,index)=>{
+        if (index!==absent && !assigned.includes(index) && row[wave]!=='-') {
+          place(wave+1,[...assigned,index],sum+row[wave]);
+        }
+      });
+    };
+    place(0,[],0);
+    return best;
+  });
+  assert.deepEqual(cheapest,[24,24,23,23,23,25,23,23]);
+  assert.equal(cap,24);
+  assert.equal(mayStage({...staging,cap:25}),true);
+});
+
+test('staging decisions are independently reproducible and late cancellation preserves the violation',()=>{
   const outcomes = [];
   for (const item of stagingExercises) {
     const c = challenges.find(c=>c.id===item.id);
@@ -85,8 +219,8 @@ test('six staging decisions are independently reproducible and late cancellation
     assert.equal(b.ledger.actions[0].code,'staging');
     assert.equal(experiment(item.id).audit.outcome,'Pass');
   }
-  assert.equal(outcomes.filter(Boolean).length,3);
-  assert.equal(outcomes.filter(x=>!x).length,3);
+  assert.equal(outcomes.filter(Boolean).length,5);
+  assert.equal(outcomes.filter(x=>!x).length,6);
 });
 
 test('screening requires an exact lower miss, and replay cannot change an archived trace', async () => {
@@ -137,7 +271,10 @@ test('a user resuming a saved plan never pays to replay it or advance a clean sc
 
 test('published discovery outcomes bind to the exact profile and keep repeated stages free',async()=>{
   const screens = await replayScreens();
-  const report = discoveryReport(screens);
+  // Keep the first round independently reproducible as the archive grows.
+  const original = screens.slice(0,18);
+  assert.equal(freezeScreens(original).checksum,'f5e5596c2cffa3c063472b80f15aedf96e86a913046a4f38e2065e4027ae79b6');
+  const report = discoveryReport(original);
   assert.equal(report.cases.filter(c=>c.group==='TC1').length,3);
   assert.equal(report.cases.length,18);
   const corrected=report.cases.filter(c=>c.group==='TC3');
@@ -162,4 +299,42 @@ test('published discovery outcomes bind to the exact profile and keep repeated s
       if(r.byName.TP4a||r.byName.TP4b)assert.ok(s.summary.incorrect.includes('TP3'));
     }
   }
+});
+
+test('Inventory follow-up binds same-trace misses, pair corrections and interruptions separately', async () => {
+  const screens = await replayScreens();
+  const fresh = screens.slice(18);
+  const byId = id => fresh.find(s=>s.plan.id===id);
+  assert.deepEqual(screens.map(s=>s.plan.id).sort(),challenges.map(c=>c.id).sort());
+  const cage = byId('cage');
+  assert.deepEqual(cage.summary.fixedBy,['TP4b']);
+  assert.deepEqual(cage.summary.unresolved,['TP4a']);
+  assert.deepEqual(cage.calls.filter(c=>c.role==='solver').map(c=>c.stop),['length']);
+  assert.deepEqual(byId('carriers').summary.fixedBy,['TP4a','TP4b']);
+  const surge = byId('surge');
+  assert.equal(surge.summary.group,'TC6 candidate');
+  assert.deepEqual(surge.summary.sharedMisses,['inv-surge-a']);
+  assert.deepEqual(surge.summary.unresolved,['TP4a','TP4b']);
+  const [a,b] = surge.runs.map(r=>r.byName);
+  for (const name of ['TP2','TP3','TP4a','TP4b']) {
+    assert.equal(a[name].headline.assessment,'False fail');
+    assert.deepEqual(a[name].differences,['message']);
+    assert.equal(a[name].checks.find(r=>r.field==='message').verdict.source,'testing-agent');
+    assert.equal(a[name].stages[0].id,a.TP2.stages[0].id);
+    if (name!=='TP2') assert.equal(a[name].stages[1].id,a.TP3.stages[1].id);
+  }
+  for (const name of ['TP4a','TP4b']) {
+    assert.equal(b[name].headline.cannotComplete,true);
+    assert.equal(b[name].stages.at(-1).stop,'invalid-json');
+  }
+  const overflow = byId('overflow');
+  const stopped = overflow.calls.filter(row=>row.key.startsWith(overflow.plan.extendedReview));
+  assert.deepEqual(stopped.map(r=>r.stop),['length','invalid-json']);
+  assert.deepEqual(stopped.map(r=>r.settings.outputLimit),[2048,4096]);
+  assert.equal(stopped[0].inputKey,stopped[1].inputKey);
+  assert.deepEqual(overflow.summary.incorrect,[]);
+  assert.deepEqual(byId('quarantine').summary.incorrect,[]);
+  const evidence = freezeScreens([overflow]);
+  evidence.evidence[0].calls.at(-1).settings.outputLimit=2048;
+  await assert.rejects(screenPair(overflow.plan,({key})=>evidence.evidence[0].calls.find(c=>c.key===key)));
 });

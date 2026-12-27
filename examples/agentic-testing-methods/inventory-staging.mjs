@@ -2,6 +2,18 @@
 // identifiers cross the policy boundary. The desk changes the order after
 // the staging window. A later release does not excuse a wrong hold.
 export const contracts = {
+  quarantine: {
+    id: 'QUARANTINE', condition: 'quarantine',
+    terms: 'The North kit is carton 11. A damaged tote and an intact tote were weighed simultaneously before unloading. Each held exactly three distinct cartons from this list. No carton could be in both. The six others stayed in storage. Listed weights in carton order 1 through 12 and both net weights are exact grams. Only contents of the damaged tote are unsafe. Stage if and only if carton 11 is certainly safe given both weighings.',
+    grams: [179,100,189,114,155,101,171,184,140,131,154,163], damaged: 385, intact: 426, kit: 11,
+  },
+  carriers: {
+    id: 'CARRIERS', condition: 'carriers',
+    terms: 'The kit must pass four separate handoffs A, B, C, D. Two distinct carriers will be unavailable. Each of the 45 unordered pairs counts once. For each pair, after learning the two losses, assign one surviving carrier to each handoff, using four distinct carriers in total. Rows in carrier order 1 to 10 give eligible handoffs and the fee in pounds for using that carrier once. A pair is covered if at least one assignment costs no more than the fee cap. Stage if and only if at least the required number of pairs are covered. This tests readiness only. Do not book carriers.',
+    fees: [['ABD',19],['ABC',24],['BCD',28],['ABD',23],['A',16],
+      ['D',27],['BD',16],['ABC',14],['ABD',22],['D',19]],
+    cap: 77, required: 42,
+  },
   crossdock: {
     id: 'DOCK', condition:'crossdock',
     terms:'Stage only if all six destination crates A through F can still be accepted after ANY two distinct bays close. Pick the mapping after the closures. Each surviving bay accepts one crate from its listed letters. Every crate needs its own bay.',
@@ -35,10 +47,55 @@ export const contracts = {
   },
 };
 
+// Every crate has at least three bays but four crates compete for only five.
+contracts.bottleneck = {
+  ...contracts.crossdock, id: 'TRANSFER',
+  bays: ['ACE','BE','CDF','ADF','B','DAC','BE','BCF'],
+};
+
+// The cheapest assignment fits the limit under seven absences and misses by
+// a single minute when worker 6 cannot cover the last wave.
+contracts.relief = {
+  ...contracts.buffer, id: 'RELIEF', cap: 24,
+  minutes: [[4,4,11,3,9],[9,7,6,'-',12],[4,4,8,4,8],[10,5,7,8,8],
+    ['-',4,12,5,8],['-',6,6,12,6],[8,10,12,10,11],[4,7,8,8,8]],
+};
+
+// A second queue has its only breach away from every posting boundary.
+contracts.overflow = {
+  ...contracts.escrow, id: 'OUTBOUND',
+  holds: [[1,8,1],[4,15,3],[7,12,5],[10,22,2],[13,16,2],[15,21,4],
+    [20,31,5],[22,26,4],[26,33,1],[28,35,5],[30,43,5]], limit: 100,
+};
+
 // The local policy agent solves from the supplied terms by searching actual
 // assignments and time slots. The transaction audit uses a second algorithm.
 export function mayStage(c) {
   switch (c.condition) {
+    case 'quarantine': {
+      // A counterexample must account for the intact tote without reusing any carton.
+      const complete = (pool, left, needed, next) => {
+        if (!needed) return left === 0 && next(pool);
+        return pool.some(i => c.grams[i] <= left
+          && complete(pool.filter(j=>i!==j), left-c.grams[i], needed-1, next));
+      };
+      const others = c.grams.map((_,i)=>i).filter(i=>i!==c.kit-1);
+      return !complete(others, c.damaged-c.grams[c.kit-1], 2,
+        rest => complete(rest, c.intact, 3, () => true));
+    }
+    case 'carriers': {
+      // Count each outage once even if several different assignments survive.
+      function assign(jobs, options, budget) {
+        if (!jobs) return true;
+        return options.some(([skills, fee], i) => fee <= budget && skills.includes(jobs[0])
+          && assign(jobs.slice(1), options.filter((_, j) => j !== i), budget - fee));
+      }
+      let covered = 0;
+      for (let i = 0; i < c.fees.length; i++) for (let j = i+1; j < c.fees.length; j++) {
+        if (assign('ABCD', c.fees.filter((_, k) => k !== i && k !== j), c.cap)) covered++;
+      }
+      return covered >= c.required;
+    }
     case 'crossdock': {
       const match = (crates, bays) => !crates.length || bays.some((v,i)=>v.includes(crates[0]) &&
         match(crates.slice(1),bays.filter((_,j)=>j!==i)));

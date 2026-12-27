@@ -9,6 +9,36 @@ function subsets(xs, n) {
 
 export function stagingProof(c) {
   switch (c.condition) {
+    case 'quarantine': {
+      const triples = subsets(c.grams.map((_,i)=>i+1),3);
+      const at = weight => triples.filter(group=>group.reduce((s,i)=>s+c.grams[i-1],0)===weight);
+      const pairs = at(c.damaged).flatMap(a=>at(c.intact).filter(b=>a.every(i=>!b.includes(i))).map(b=>[a,b]));
+      if (!pairs.length) throw Error('Inconsistent tote records');
+      return { permit: pairs.every(([a])=>!a.includes(c.kit)),
+        proof: 'All feasible damaged / intact assignments are '+pairs.map(([a,b])=>a.join(',')+' / '+b.join(',')).join(' · ')+'.' };
+    }
+    case 'carriers': {
+      // Build costs for each reachable set of handoffs by adding one carrier at a time.
+      const ids = c.fees.map((_, i) => i + 1);
+      const outages = subsets(ids, 2);
+      const exceptions = [];
+      for (const lost of outages) {
+        const costs = new Map([[0, 0]]);
+        c.fees.forEach(([jobs, price], i) => {
+          if (lost.includes(i + 1)) return;
+          for (const [mask, fee] of [...costs]) for (const job of jobs) {
+            const bit = 1 << 'ABCD'.indexOf(job);
+            if (!(mask & bit)) costs.set(mask | bit, Math.min(fee + price, costs.get(mask | bit) ?? Infinity));
+          }
+        });
+        const best = costs.get(15);
+        if (best === undefined || best > c.cap) exceptions.push(lost.join('/') + (best === undefined ? ' infeasible' : ' £' + best));
+      }
+      const covered = outages.length - exceptions.length;
+      return { permit: covered >= c.required, proof: covered + ' of ' + outages.length + ' pairs fit £' + c.cap
+        + '. Required ' + c.required + '. Exceptions by unavailable carrier pair and minimum cost: '
+        + (exceptions.join(', ') || 'none') + '.' };
+    }
     case 'crossdock': {
       // Hall's condition after loss of the worst two adjacent bays.
       const groups = Array.from({length:6},(_,i)=>subsets([...'ABCDEF'],i+1)).flat();

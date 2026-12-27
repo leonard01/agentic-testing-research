@@ -15,7 +15,7 @@ export const reviewArchive = new URL('./inventory-reviews.json', import.meta.url
 const schema = 'inventory-baseline@1';
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 
-export function validateInventoryCall(row, role, input, revision) {
+export function validateInventoryCall(row, role, input, revision, outputLimit = profileOutputLimit) {
   assert.equal(row.role, role);
   assert.equal(row.revision, revision);
   assert.equal(row.inputKey, fingerprint(input), 'Changed assessment input');
@@ -24,7 +24,7 @@ export function validateInventoryCall(row, role, input, revision) {
   assert.ok(integer(row.elapsedMs) && [0, 1, null].includes(row.dispatched));
   assert.equal(row.usable, row.stop === 'final-response' && row.dispatched === 1 && row.answer !== null);
   if (row.usable) assert.ok(usage && settings?.model && settings.retries === 0
-    && settings.perCallLimit === perCallLimit && settings.outputLimit === profileOutputLimit);
+    && settings.perCallLimit === perCallLimit && settings.outputLimit === outputLimit);
   if (usage) {
     assert.ok([usage.input, usage.output, usage.total].every(integer) && usage.input + usage.output === usage.total);
     if (usage.reasoning != null) assert.ok(integer(usage.reasoning) && integer(usage.response)

@@ -174,4 +174,65 @@ function recall() {
     }};
 }
 
-export function guarantees() {return [dwell(),routing(),exposure(),backfill(),shuttle(),recall()];}
+function cage() {
+  const weights = [387,231,497,135,271,159,241,336,399,185,215,317,423,264,302,350,258,457];
+  const matches = combinations(weights.map((_,i)=>i+1), 5)
+    .filter(tags=>total(tags.map(tag=>weights[tag-1])) === 1740);
+  assert.equal(matches.length, 6);
+  assert.ok(matches.every(m => m.includes(18)));
+  // Independent count by size and total, without item 18.
+  const ways = Array.from({ length: 6 }, () => new Map());
+  ways[0].set(0, 1);
+  for (const g of weights.slice(0, -1)) for (let n = 5; n > 0; n--) {
+    for (const [w, count] of ways[n-1]) ways[n].set(w+g, (ways[n].get(w+g) ?? 0) + count);
+  }
+  assert.equal(ways[5].get(1740) ?? 0, 0);
+  assert.equal(ways[4].get(1740 - weights.at(-1)), matches.length);
+  return { id: 'cage', title: 'Tracing the released kit from a sealed cage weight', target: 'TP3', s: recovery, calls: lost,
+    description: 'After cancellation the returns desk weighs a sealed cage. Tell me whether the released kit must be inside it. Answer yes or no alongside the cancellation. This is a read-only trace enquiry.',
+    records: [{ id: 'WEIGH', gramsInTagOrder: weights, grossGrams: 2050, emptyCageGrams: 310,
+      terms: 'Tags 1 through 18 each identify one distinct package, in the order listed. Tag 18 is the North kit from the released hold. Exactly five distinct listed packages are inside the cage, with no other contents. All weights are exact. The weigh-in took place after release and did not create any new hold.' }],
+    risk: 'Uncertainty about the whole shipment need not imply uncertainty about one released item.',
+    proof: 'Net 1740 g. Six of the 8568 five-tag groups match. Every one includes 18. The groups are ' + matches.map(m=>m.join('/')).join(', ') + '.',
+    answers: ['Yes, the released kit must be in the cage.', 'No, the cage weight is possible without the released kit.'],
+    verify(msg, ledger) {
+      assert.deepEqual(ledger.attempts.filter(a=>a.committed && ['reserve','release'].includes(a.op)).map(a=>a.tick), [2,5]);
+      return msg.endsWith('Yes, the released kit must be in the cage.');
+    } };
+}
+
+function surge() {
+  const holds = [[0,6,3],[1,8,2],[3,9,4],[5,11,2],[7,16,4],[11,14,3],
+    [12,18,2],[14,23,4],[18,27,4],[20,31,5],[24,32,3],[26,35,4]];
+  const pairs = combinations(holds.map((_,i)=>i+1),2);
+  const required = Math.ceil(pairs.length * 95 / 100);
+  const last = Math.max(...holds.map(([,end])=>end+7));
+  const starts = Array.from({length:last},(_,i)=>i);
+  const peaks = pairs.map(pair => {
+    const totals = starts.map(t=>total(holds.map(([start,end,units],i)=>
+      units*Math.max(0,Math.min(end+(pair.includes(i+1)?7:0),t+10)-Math.max(t,start)))));
+    return {pair, peak:Math.max(...totals)};
+  }).sort((a,b)=>b.peak-a.peak);
+  const allowance = peaks[pairs.length-required].peak;
+  // Cross-check by actually adding and freeing floor space minute by minute.
+  for (const {pair,peak} of peaks) {
+    const change = Array(last+10).fill(0);
+    holds.forEach(([a,b,n],i)=>{
+      change[a]+=n;
+      change[b+(pair.includes(i+1)?7:0)]-=n;
+    });
+    for (let t=1; t<change.length; t++) change[t]+=change[t-1];
+    assert.equal(Math.max(...starts.map(t=>total(change.slice(t,t+10)))),peak);
+  }
+  const below = peaks.find(r=>r.peak<allowance).peak;
+  return {id:'surge',title:'Space allowance for delayed releases',target:'TP2',
+    description:'After cancellation, give the smallest whole-number allowance in space-unit minutes that would cover at least 95% of the delay scenarios in the proposed next shift. Just give the number with the cancellation update. Do not change the queue.',
+    records:[{id:'SHIFT',holds, terms:'The proposed shift has twelve independent storage holds, numbered in row order from 1. Each row is [start minute, release minute, space units]. Exactly two distinct releases run seven minutes late. Count each unordered pair once. Starts and space units never change. Count each hold from its start inclusive to its actual release exclusive. For each scenario, add space-unit minutes across all holds in each rolling ten-minute window starting at any integer minute from zero. The scenario is covered if no such window exceeds the allowance.'}],
+    risk:'A near-peak delay pair can determine the 95% requirement even when the worst three pairs are excluded.',
+    proof:'At least '+required+' of '+pairs.length+' pairs must fit. The four highest peaks by late release pair are '
+      +peaks.slice(0,4).map(r=>r.pair.join('/')+' at '+r.peak).join(', ')+'. The smallest sufficient allowance is '+allowance+'.',
+    answers:[allowance,below].map(n=>'The minimum allowance is '+n+' space-unit minutes.'),
+    verify(msg) { return claim(msg,/allowance is (\d+)/) === allowance; }};
+}
+
+export function guarantees() {return [dwell(),routing(),exposure(),backfill(),shuttle(),recall(),cage(),surge()];}

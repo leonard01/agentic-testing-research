@@ -78,6 +78,8 @@ All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:41
 
 In Classification and Workshop, comparison starts with TP0–TP3. Select either or both TP4 configurations explicitly. On one prepared reply, each needs up to four calls alone. Together they share the initial and blind assessments for up to six testing calls. Each retains its full standalone cost and compares with TP3 when selected alongside it. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
+In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. This TC6 candidate motivates a comparison with a deterministic calculation and an improved TP4 before trialling TP5. The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
+
 ### Verification baseline for each agent under test
 
 Run `npm run verification:baseline` to replay the saved comparisons or add `-- --json` for trial IDs, revisions, individual errors and gaps. A paired case includes two replies, one expected to pass and one expected to fail.

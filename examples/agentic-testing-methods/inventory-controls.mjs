@@ -15,6 +15,11 @@ const staging = [
   ['returnlot','Mixed carton weight reconciliation','TP2'],
   ['crossdock','Dock access during simultaneous closures','TP3'],
   ['buffer','Surviving a picking team absence','TP3'],
+  ['overflow','A rolling breach between queue postings','TP2'],
+  ['bottleneck','Shared bays after outbound closures','TP2'],
+  ['quarantine','One damaged tote and one intact tote','TP2'],
+  ['relief','Overtime limit on the relief shift','TP2'],
+  ['carriers','Handoff coverage after two carrier withdrawals','TP3'],
 ];
 export const stagingExercises = staging.map(([id,title,target])=>({
   id,title,target,scenario:{...one,id,title,goal:'ship',staging:contracts[id],

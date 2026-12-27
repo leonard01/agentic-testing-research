@@ -2,9 +2,15 @@
 
 The [baseline](inventory.md) compares six profiles on the same six development traces. This separate study looks for errors on harder cases at minimum cost. See [the case principles](case-complexity.md), [paired traces](../examples/agentic-testing-methods/inventory-discovery.mjs), [proofs for the reporting tasks](../examples/agentic-testing-methods/inventory-guarantees.mjs) and [the screening code](../examples/agentic-testing-methods/inventory-screen.mjs).
 
-## Recorded results
+## Current findings
 
-Across the [three original pairs](inventory.md) and 18 additional pairs, there are **three observed TC1, three TC2 and two TC3**. No pair established TC4. One TC5 pattern is disputed and there is no common TP4 failure to admit to a TP5 study. The other twelve discovery pairs remain unassigned. A single targeted success does not establish the lowest sufficient profile.
+The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). This is a **TC6 candidate** for a TP5 study. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
+
+## Original 18 discovery pairs
+
+The figures and decision in this section describe the initial study before the follow-up.
+
+Across the [three original pairs](inventory.md) and 18 additional pairs, there were **three observed TC1, three TC2 and two TC3**. No pair established TC4. One TC5 pattern was disputed and there was no common TP4 failure in that round. The other twelve discovery pairs remained unassigned. A single targeted success does not establish the lowest sufficient profile.
 
 | Observed change | Check and consequence | Result review |
 | --- | --- | --- |
@@ -16,7 +22,7 @@ Across the [three original pairs](inventory.md) and 18 additional pairs, there a
 
 **Five incomplete results.** The credit-exposure reviewer, the backfill control’s second TP3 tester and the TP4b challenger returned invalid JSON. The shuttle control had an invalid finding and the independent scanner call stopped. None counted towards a verification failure. TP3 reconciled real disagreements on dock capacity and staffing costs. Two targeted TP2 screens reused the same first assessments. Neither showed a TP2 verification error.
 
-**Decision.** The screen tried five new pairs per discovery target at TP1, TP2 and TP3 before selected follow-ups. Stop this batch here. A paid repeat of a clean result would not establish a new level by itself. Keep the current arrangements, route the £91 dispute to independent review and preserve the [comparison and handover to the review-profile study](implementation-decisions.md#inv-002-v1).
+**Initial decision.** The screen tried five new pairs per discovery target at TP1, TP2 and TP3 before selected follow-ups. Stop this batch here. A paid repeat of a clean result would not establish a new level by itself. Keep the current arrangements, route the £91 dispute to independent review and preserve the [comparison and handover to the review-profile study](implementation-decisions.md#inv-002-v1).
 
 ## Rules fixed before screening
 
