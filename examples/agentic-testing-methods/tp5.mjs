@@ -1,3 +1,4 @@
+import { matchesAssessment } from './profile-policy.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
 import { solverRequest, challengerRequest, usableTester, validSolution, finishAssessment } from './tp4.mjs';
@@ -45,7 +46,7 @@ function judgeRequest(fixture,stages) {
 // No reference, expected verdict or other arm's judgments enter any request.
 // A failed intermediate stage never authorises an adjudication.
 export async function runTP5(fixture,invoke,profile) {
-  if (!tp5Profiles.includes(profile)) throw Error('Unknown TP5 configuration.');
+  if (profile!==calculationTP5a && !tp5Profiles.includes(profile)) throw Error('Unknown TP5 configuration.');
   const stages = [];
   const ask = async (role,input) => {
     const stage = await invoke(role,input,profile.configuration);
@@ -65,6 +66,42 @@ export async function runTP5(fixture,invoke,profile) {
   // Construct both directional inputs before either reviewer can contribute.
   const requests = roles.map(role=>[role,reviewRequest(fixture,role,stages)]);
   for (const args of requests) if (!await ask(...args)) return finish();
-  await ask('adjudicator',judgeRequest(fixture,stages));
+  const input = judgeRequest(fixture,stages);
+  if (profile===calculationTP5a) input.instructions += calculationCheck;
+  await ask('adjudicator',input);
   return finish();
+}
+
+// This experimental revision is opt-in. Leave the historical TP5a request and profile ID intact.
+export const calculationRevision = 'checkable-calculation-v2';
+export const calculationTP5a = Object.freeze({...tp5Profiles[0],adjudication:calculationRevision});
+export const calculationReasoningLimit = 16_384;
+export const highReasoningLimit = 24_576;
+const calculationCheck = ' For quantitative claims derive the result from the records before comparing proposed answers. '
+  + 'Work efficiently: isolate the common baseline, compute each independent change once, then combine changes under the given constraints. '
+  + 'For worst cases across alternatives, use bounds to discard impossible extremes and check the remaining combinations exactly. Count distinct outcomes under the stated rule, including ties. '
+  + 'For a minimum or maximum show both feasibility and why a stricter value fails. For a coverage threshold, give the required count, actual counts at the boundary and its stricter neighbour, and the decisive cases with their values. '
+  + 'Recompute each counterexample from its components and check every constraint before relying on it. Include compact checkable arithmetic in the relevant rationale. '
+  + 'If you cannot substantiate a decisive calculation, use UNCERTAIN instead of guessing. Do not require the reply itself to show work unless asked.';
+
+// Verify all five original requests before spending one call. The new judge
+// sees the first four reports, never the earlier judge's answer or the reference.
+export async function reviseTP5a(fixture, previous, adjudicate) {
+  const original = tp5Profiles[0];
+  if (previous?.profile?.id !== original.id || previous.profile.adjudication !== original.adjudication ||
+      previous.stages?.length !== original.calls || previous.headline.cannotComplete) {
+    throw Error('Expected a completed original TP5a assessment.');
+  }
+  let index = 0;
+  const result = await runTP5(fixture, async (role, input) => {
+    const prior = previous.stages[index++];
+    const originalInput = role==='adjudicator' ? judgeRequest(fixture,previous.stages.slice(0,4)) : input;
+    if (!prior?.usable || prior.role !== role || !matchesAssessment(prior,originalInput)) {
+      throw Error('Incompatible TP5a source for '+role);
+    }
+    if (role !== 'adjudicator') return {...prior, reused:true, dispatched:0};
+    return adjudicate(role,input);
+  },calculationTP5a);
+  if (index !== original.calls) throw Error('Incomplete TP5a evidence.');
+  return result;
 }

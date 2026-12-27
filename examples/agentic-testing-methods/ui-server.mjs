@@ -1,4 +1,5 @@
 import { replayInventory } from './inventory-archive.mjs';
+import { replayRevisions } from './inventory-tp5a.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
 import { discoveryReport } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
@@ -178,7 +179,10 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path === '/api/inventory') {
       try {
         const session = await replayInventory();
-        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(await replayStudies()),
+        const screens = await replayStudies();
+        const revisions = await replayRevisions(undefined,screens);
+        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(screens),
+          tp5aRevisions:revisions.map(r=>r.summary),
           controls: diagnosticControls().map(({ id }) => id),
           exercises: Object.entries(exercises).map(([id, s]) => ({ id, title: s.title })),
           liveEnabled: typeof classificationAdapter?.run === 'function', resultReviewEnabled });

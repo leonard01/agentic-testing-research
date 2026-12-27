@@ -81,7 +81,7 @@ Keep TP3 as the baseline. Check the rental reference, investigate each arrangeme
 
 ## TP5 development experiment
 
-[TP5a, TP5b and TP5c](docs/inventory-tp5.md) use five roles each. They combine a solver and challenger, check proposed examples independently, or divide evidence review by direction. They share compatible assessments across configurations. The Inventory comparison covers the delayed-release TC6 candidate and two optional TC5 readiness cases. All three configurations rejected the valid allowance of 155. Inventory currently has **zero verified TC6 cases** and one candidate. A successful TC5 check alone cannot verify TP5.
+[TP5a, TP5b and TP5c](docs/inventory-tp5.md) use five roles each. They combine a solver and challenger, check proposed examples independently, or divide evidence review by direction. They share compatible assessments across configurations. The Inventory comparison covers the delayed-release TC6 candidate and two optional TC5 readiness cases. All three configurations rejected the valid allowance of 155. Inventory currently has **zero verified TC6 cases** and one candidate. The [TP5a revision](docs/inventory-tp5.md#tp5a-revision-experiment) retained five roles. One false fail and two answer-length stops leave that candidate open. A successful TC5 check alone cannot verify TP5.
 
 ## Test and oracle relationships
 

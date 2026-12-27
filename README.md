@@ -111,6 +111,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
+| `npm run inventory -- --tp5a-revision` | [TP5a calculation checks with four reused reports](docs/inventory-tp5.md#tp5a-revision-experiment) |
 | `npm run tp4` | [TP4a and TP4b verdicts, follow-ups and costs](docs/tp4-pilot.md) |
 
 ## Research scope and exit criteria

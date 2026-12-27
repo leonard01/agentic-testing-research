@@ -82,6 +82,25 @@ function renderReview(o) {
     (review.warning ? '<p class="pending">' + esc(review.warning) + '</p>' : '') +
     '<details id="raw"><summary>Inspect original testing and RP1 calls</summary><div></div></details></section>';
 }
+function revisionResult(profile) {
+  if (profile!=='TP5a') return '';
+  const rows = report.tp5aRevisions?.filter(r=>r.replyId===trial.replyId);
+  if (!rows?.length) return '';
+  const verdict = text=>badge(text,text==='Correct' ? 'good' : text==='Incomplete' ? 'pending' : 'bad');
+  return '<section id="tp5a-revision">'+tag('TP5a · Separate revision experiment')+
+    '<h2>Checkable calculations</h2><p>Original · '+verdict(rows[0].original)+'</p>'+
+    note('Each trial reuses the same four reports. Only the revised judge runs again. The original result remains above. Changes compare standalone costs with the original TP5a trial.')+
+    table(['Reasoning limit','Answer limit','Revised result','New tokens','Standalone tokens','Token Δ','Time Δ'],rows.map(r=>({
+      cells:[num(r.reasoningLimit)+(r.limitReached?' · reached':''),num(r.outputLimit),verdict(r.revised),
+        num(r.incremental.tokens),num(r.standalone.tokens),pct(r.tokenChange),pct(r.timeChange)]
+    })))+
+    rows.map(r=>details(num(r.reasoningLimit)+' reasoning · '+num(r.outputLimit)+' answer · '+r.revised,
+      (r.problem ? note(r.problem) : '')+
+      table(['Requirement','Revised finding','Explanation'],(r.findings??[]).map(f=>({
+        cells:[esc(f.field),esc(f.verdict),esc(f.rationale)]})))+
+      details('Reused reports and costs',pretty(r)))).join('')+'</section>';
+}
+
 function studyResults(coverage, profile) {
   const study = coverage.tp5;
   if (!study) return '';
@@ -163,7 +182,7 @@ function renderCase() {
     details('Reference status by requirement', table(['Requirement','Draft','Evidence','Method'],trial.scope.map(r => ({
       cells: [esc(r.field),esc(r.expected),esc(r.status),esc(r.method)] })))) +
     details('Original request, inventory, event timing and rules',pretty(trial.request)) + '</section>' +
-    studyResults(coverage,profile) +
+    revisionResult(profile) + studyResults(coverage,profile) +
     '<section><h2>Same trace across profiles</h2>' +
     (trial.incomplete?.length ? note('No verdict · ' + trial.incomplete.map(v=>v.profile + ' · ' + v.reason).join(' / ')) : '') +
     table(['Profile','Result','Verification','RP1','Calls','Tokens','Token Δ','Time Δ'],outcomes) +

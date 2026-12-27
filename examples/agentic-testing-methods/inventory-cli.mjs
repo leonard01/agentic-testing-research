@@ -4,6 +4,7 @@ import { captureInventory, replayInventory } from './inventory-archive.mjs';
 import { reviewPack } from './inventory-reference.mjs';
 import { challengeFixtures } from './inventory-discovery.mjs';
 import { replayStudies, studyReport, collectStudy } from './inventory-tp5.mjs';
+import { replayRevisions } from './inventory-tp5a.mjs';
 import { discoveryReport, extendScreen } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
@@ -14,6 +15,15 @@ const json = argv.includes('--json');
 const args = argv.filter(a => a !== '--json');
 const print = value => console.log(JSON.stringify(value, null, 2));
 async function main() {
+  if (args[0] === '--tp5a-revision' && args.length === 1) {
+    const rows = await replayRevisions();
+    if (json) return print(rows);
+    console.table(rows.map(({summary:s})=>({reply:s.replyId,original:s.original,revised:s.revised,
+      reasoningLimit:s.reasoningLimit,answerLimit:s.outputLimit,reused:s.reused.length,added:s.incremental.calls,newTokens:s.incremental.tokens,
+      standalone:s.standalone.tokens,tokenChangePct:s.tokenChange,timeChangePct:s.timeChange,
+      reasoningLimitReached:s.limitReached})));
+    return;
+  }
   if (args[0] === '--tp5' && args.length === 1) {
     const report = studyReport(await replayStudies());
     if (json) return print(report);
@@ -66,7 +76,7 @@ async function main() {
       return print(await saveInventoryRun(plan, adapter, adapter));
     }
   }
-  if (args.length) throw new Error('Choose --tp5, --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], tp5 <id>, or baseline.');
+  if (args.length) throw new Error('Choose --tp5, --tp5a-revision, --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], tp5 <id>, or baseline.');
   const session = await replayInventory();
   const report = inventorySummary(session);
   if (json) return print({ report, runs: session.runs });

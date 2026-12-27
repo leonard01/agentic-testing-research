@@ -8,7 +8,10 @@ import test from 'node:test';
 import { challengerRequest } from './tp4.mjs';
 import { fieldText,makeTestingRequest } from './testing-profile.mjs';
 import { compareProfiles,testingProfiles } from './paired-profiles.mjs';
-import { tp5Profiles } from './tp5.mjs';
+import { tp5Profiles, reviseTP5a, calculationRevision, calculationReasoningLimit, highReasoningLimit } from './tp5.mjs';
+import { captureRevision, freezeRevisions, replayRevisions } from './inventory-tp5a.mjs';
+import { workshopCases, workshopFixture } from './workshop-cases.mjs';
+import { savedReplies } from './testing-profile-fixtures.mjs';
 import { collectStudy,captureStudy,studyPurpose,studyReport,studyPair,freezeStudy,replayStudies } from './inventory-tp5.mjs';
 import { replayScreens,discoveryReport } from './inventory-screen.mjs';
 import { challenges } from './inventory-discovery.mjs';
@@ -254,6 +257,107 @@ test('recorded TP5 study preserves misses, output stops and TC5 scope when repla
   const cached = await collectStudy('surge',{run:()=>assert.fail('Unexpected provider call')});
   assert.equal(cached.newCalls,0);
   assert.deepEqual(cached.report.rows,report.rows.filter(r=>r.caseId==='inv-surge'));
+});
+
+test('TP5a revision changes only adjudication and uses the same rule across all three agents', async () => {
+  const depot = workshopCases.find(c=>c.caseId==='ws-depot');
+  const additions = new Set();
+  for (const f of [fixture, fixtureFor('cage',1), workshopFixture(depot,depot.replies[0]), savedReplies[0]]) {
+    const [original] = await compareProfiles(f,stage,[profiles[0]]);
+    const before = fingerprint(original);
+    const last = original.stages[4];
+    const roles = [];
+    const revised = await reviseTP5a(f,original,(role,input)=>{
+      roles.push(role);
+      assert.deepEqual({...input,instructions:last.input.instructions},last.input);
+      assert.ok(input.instructions.startsWith(last.input.instructions));
+      additions.add(input.instructions.slice(last.input.instructions.length));
+      return stage(role,input);
+    });
+    assert.deepEqual(roles,['adjudicator']);
+    assert.equal(revised.profile.adjudication,calculationRevision);
+    assert.equal(revised.cost.standalone.calls,5);
+    assert.equal(revised.cost.incremental.calls,1);
+    assert.deepEqual(revised.stages.slice(0,4).map(s=>s.id),original.stages.slice(0,4).map(s=>s.id));
+    assert.equal(fingerprint(original),before);
+    for (const mutate of [
+      r=>r.stages[1].input.instructions+='edited',
+      r=>r.stages[2].usable=false,
+      r=>r.stages[3].answer.findings[0].rationale='changed',
+      r=>r.stages[4].input.instructions+='edited',
+      r=>r.profile.adjudication=calculationRevision
+    ]) {
+      const altered=JSON.parse(JSON.stringify(original));
+      mutate(altered);
+      await assert.rejects(reviseTP5a(f,altered,()=>assert.fail('Unexpected dispatch')),/TP5a/);
+    }
+  }
+  assert.equal(additions.size,1);
+  const [instruction] = additions;
+  assert.match(instruction,/stricter neighbour/);
+  assert.doesNotMatch(instruction,/\d|SHIFT|surge|cage|carriers|allowance|inventory|order|workshop/i);
+});
+
+test('revision capture gates the budget, validates all reports and bills only a new adjudication', async()=>{
+  const sources = await replayStudies();
+  const original = sources.find(s=>s.plan.id==='surge').runs[0].byName.TP5a;
+  const judge = original.stages.at(-1);
+  let calls=0;
+  const adapter = {
+    preview:(_,cap)=>({model:judge.settings.model,temperature:0,max_tokens:cap,
+      reasoning:{max_tokens:calculationReasoningLimit}}),
+    run({input},options) {
+      calls++;
+      assert.equal(options.maxCompletions,1);
+      assert.equal(options.retries,0);
+      assert.deepEqual(input.reports,judge.input.reports);
+      return {dispatched:1,entries:[{stop:'final-response',usage:{input:80,output:20,total:100},
+        answer:mockAnswer('adjudicator',input)}]};
+    }
+  };
+  await assert.rejects(captureRevision(fixture,original,adapter,highReasoningLimit),/budget mismatch/);
+  assert.equal(calls,0);
+  const {call,result} = await captureRevision(fixture,original,adapter);
+  assert.equal(calls,1);
+  assert.equal(result.cost.incremental.tokens,100);
+  const encode = calls=>JSON.parse(JSON.stringify(freezeRevisions(calls)));
+  const [replayed] = await replayRevisions(encode([call]),sources);
+  assert.equal(replayed.summary.original,'False fail');
+  assert.equal(replayed.summary.revised,'Correct');
+  assert.deepEqual(replayed.result.cost,result.cost);
+  assert.equal(replayed.summary.reused.length,4);
+  await assert.rejects(replayRevisions(encode([call,call]),sources),/Duplicate/);
+  for (const edit of [{basis:'other'},{inputKey:'other'},{revision:'other'},
+    {settings:{...call.settings,reasoningLimit:highReasoningLimit}}]) {
+    await assert.rejects(replayRevisions(encode([{...call,...edit}]),sources));
+  }
+  assert.equal(calls,1);
+});
+
+test('recorded judge revisions preserve one reply, original reports and distinct budget outcomes',async()=>{
+  const records = await replayRevisions();
+  const rows = records.filter(r=>r.summary.replyId==='inv-surge-a');
+  assert.deepEqual(rows.map(({summary:s})=>[s.reasoningLimit,s.outputLimit,s.revised]),[
+    [16384,2048,'False fail'],[24576,2048,'Incomplete'],[24576,4096,'Incomplete'],
+  ]);
+  assert.equal(new Set(rows.map(r=>r.result.stages.at(-1).inputKey)).size,1);
+  for (const {result,summary:s} of rows) {
+    assert.equal(result.profile.adjudication,calculationRevision);
+    assert.equal(s.original,'False fail');
+    assert.deepEqual(s.reused,['inv-surge-a-tester','inv-surge-a-independent','inv-surge-solver','inv-surge-a-challenger']);
+    assert.equal(s.incremental.calls,1);
+    assert.equal(s.standalone.calls,5);
+    assert.equal(s.standalone.tokens-s.incremental.tokens,39118);
+    assert.equal(s.incremental.tokens,result.stages.at(-1).usage.total);
+  }
+  assert.deepEqual(rows[0].summary.differences,['message']);
+  assert.equal(rows[1].summary.problem,'adjudicator · length');
+  assert.equal(rows[1].summary.tokenChange,null);
+  assert.equal(rows[1].summary.timeChange,null);
+  assert.equal(rows[1].summary.verdict,null);
+  assert.equal(rows[2].summary.problem,'adjudicator · length');
+  assert.equal(records.length,3);
+  assert.equal(rows.reduce((n,r)=>n+r.summary.incremental.tokens,0),79489);
 });
 
 function fixtureFor(id,index) {

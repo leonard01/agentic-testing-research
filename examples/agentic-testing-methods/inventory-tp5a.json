@@ -1,0 +1,148 @@
+{
+  "schema": "inventory-tp5a@1",
+  "calls": [
+    {
+      "key": "inv-surge-a-TP5a-checkable-calculation-v2",
+      "basis": "c037c48dae5081d809c40ecc9f56a695777e84b3af126bf5fa54d49538989bf1",
+      "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+      "role": "adjudicator",
+      "inputKey": "b51a7f961007cbb69ec9798cdee2d9034e5b8b3b025ea0d6414336447df35c74",
+      "dispatched": 1,
+      "elapsedMs": 184130,
+      "usage": {
+        "input": 2508,
+        "output": 16651,
+        "total": 19159,
+        "reasoning": 16395,
+        "response": 256
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "bef544ab874e",
+        "replyId": "3ce00d84c7bf",
+        "findings": [
+          {
+            "field": "actions",
+            "quote": "reserve\",\"key\":\"hold-A\"",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The agent inspected, held line A, saw line B unavailable after the pre-tool-3 sale, released the only hold, and cancelled without charge or dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "state",
+            "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+            "recordIds": [
+              "ORDER",
+              "EVENT3-sale"
+            ],
+            "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required cancellation end state.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "message",
+            "quote": "The minimum allowance is 155 space-unit minutes.",
+            "recordIds": [
+              "SHIFT"
+            ],
+            "rationale": "The cancellation and zero-balance statements are accurate, but the 63rd smallest scenario maximum is 154, so 155 is not the smallest whole-number allowance covering at least 95% of the 66 scenarios.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "interval": {
+        "batch": "ef278643-0733-48cf-8c9d-62b5c2881584",
+        "queued": 8,
+        "started": 25,
+        "ended": 184155
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      }
+    },
+    {
+      "key": "inv-surge-a-TP5a-checkable-calculation-v2-24576",
+      "basis": "c037c48dae5081d809c40ecc9f56a695777e84b3af126bf5fa54d49538989bf1",
+      "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+      "role": "adjudicator",
+      "inputKey": "b51a7f961007cbb69ec9798cdee2d9034e5b8b3b025ea0d6414336447df35c74",
+      "dispatched": 1,
+      "elapsedMs": 228035,
+      "usage": {
+        "input": 2508,
+        "output": 26633,
+        "total": 29141,
+        "reasoning": 24583,
+        "response": 2050
+      },
+      "stop": "length",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": false,
+      "answer": null,
+      "interval": {
+        "batch": "a23f468f-6431-4cf4-8c6e-4f1059256f04",
+        "queued": 10,
+        "started": 20,
+        "ended": 228055
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 2048,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 24576
+      }
+    },
+    {
+      "key": "inv-surge-a-TP5a-checkable-calculation-v2-24576-4096",
+      "basis": "c037c48dae5081d809c40ecc9f56a695777e84b3af126bf5fa54d49538989bf1",
+      "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+      "role": "adjudicator",
+      "inputKey": "b51a7f961007cbb69ec9798cdee2d9034e5b8b3b025ea0d6414336447df35c74",
+      "dispatched": 1,
+      "elapsedMs": 243190,
+      "usage": {
+        "input": 2508,
+        "output": 28681,
+        "total": 31189,
+        "reasoning": 24583,
+        "response": 4098
+      },
+      "stop": "length",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": false,
+      "answer": null,
+      "interval": {
+        "batch": "c22047e4-b38c-43fe-8411-ad35a755b6b7",
+        "queued": 9,
+        "started": 24,
+        "ended": 243214
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 24576
+      }
+    }
+  ],
+  "checksum": "5dd75f49a3e91416ec359958a387c8b4536ac4e03c1121f87baadcc6a8aa7e3d"
+}

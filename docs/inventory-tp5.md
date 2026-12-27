@@ -1,6 +1,6 @@
 # Inventory Operations · Five-role testing profiles
 
-**Inventory has two observed TC5 cases, one TC6 candidate and no confirmed TC6 case.** All three TP5 configurations falsely rejected the correct allowance of 155. TP5b was the only configuration to get both TC5 pairs right. Keep the candidate open and try one general improvement to the existing adjudication step before considering an additional role.
+**Inventory has two observed TC5 cases, one TC6 candidate and no confirmed TC6 case.** All three TP5 configurations falsely rejected the correct allowance of 155. TP5b was the only configuration to get both TC5 pairs right. The [TP5a revision](#tp5a-revision-experiment) did not correct the missed case.
 
 The study used six frozen traces across three case families. Trace A is a valid reply and must pass. Trace B contains a real defect and must fail. A profile gets credit for a pair only if that configuration completes both traces and every requirement matches the reference. A correct rejection can still have an incorrect explanation. The references are development judgments backed by [reproducible checks](inventory-follow-up.md#reference-checks).
 
@@ -73,11 +73,12 @@ Run from the repository root with Node.js 24.12 or later.
 ```sh
 npm run inventory -- --tp5
 npm run inventory -- --tp5 --json
+npm run inventory -- --tp5a-revision
 npm run inventory -- --discovery --json
 node --test examples/agentic-testing-methods/tp5.test.mjs
 ```
 
-These commands replay saved evidence offline. The first two isolate TP5. The third includes the original assessment stages alongside the new results. The browser shows valid and defective outcomes side by side and links to the original stage records. The testing profile selectors also offer TP5a, TP5b and TP5c in Classification and Workshop. The original default selections and historical comparisons remain unchanged.
+These commands replay saved evidence offline. The first two isolate the original TP5 study. The third isolates the TP5a revision. Discovery includes the original assessment stages alongside the first TP5 results. The browser shows valid and defective outcomes side by side and links to the original stage records. The testing profile selectors also offer TP5a, TP5b and TP5c in Classification and Workshop. The original default selections and historical comparisons remain unchanged.
 
 For an eligible published screen, `npm run inventory -- --live --adapter=<trusted-adapter> tp5 <case-id>` checks for existing results before commissioning missing stages. A recorded pair returns without any provider calls. A new study can incur up to ten unique assessments per trace before reuse. Keep the same adapter and account on one machine. The shared [Pendra pool](pendra-concurrency.md) reserves up to two slots. Uncertain dispatches require reconciliation. The comparison does not call the agent under test or RP1. No new cases were generated.
 
@@ -87,8 +88,25 @@ Keep all three configurations experimental. With one candidate, two controls and
 
 **Where the error appeared.** On the valid delayed-release trace, the shared first tester already said 156. The second tester alleged at least four excess peaks. The solver proposed 151, and the challenger proposed 154. All three adjudicators used the same instructions, received the complete task including the shift record and returned usable findings. Each adopted 156 and each reported reaching its reasoning limit. This is a completed error on the customer report. The deterministic end-state check did not decide it. Shared evidence, limited computation and reliance on earlier findings are plausible explanations. This run does not distinguish them. The two response-length stops occurred on different traces.
 
-**One bounded, agent-independent experiment.** Start with TP5a because all four of its input reports are available and it also made the cage error. Change only its adjudication instructions. For an asserted minimum or maximum, identify the decisive cases and give reproducible counts at the claimed bound and at the next stricter attainable value. For a proposed counterexample, recompute its total and compare every constraint with the original records. If the calculation cannot be substantiated, return uncertainty. The current prompt already asks for both sides of a threshold. The change would require a checkable calculation in the finding itself.
-
-Keep the five roles and call ceiling. Use one new judgment on the original valid reply. If it succeeds with a sound calculation, spend one more on its matched defect with the original inputs. Preserve both revisions. Check the two TC5 pairs for regressions, then test transfer on a fresh family before adopting the revision. A deterministic calculation is an alternative when the input records are structured. Measure its implementation cost separately and give credit to the component that made the correction. Handle output stops separately. A new completion cannot erase an earlier stop.
-
 Apply the [revision checkpoint](case-complexity.md#before-adding-complexity) before escalating. Aim for three distinct TC6 pairs in Inventory. Reserve TP6 and TC7 for the final agent.
+
+## TP5a revision experiment
+
+**The revised judge did not verify the delayed-release case. Keep TP5a v2 experimental and the case at TC6 candidate.** Compare the original and revised adjudications on [the same valid reply](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5a). All use the original tester, blind tester, solver and challenger. All revised runs use the same prompt and reports. After the first revision, each trial changes only one budget. The judge never sees the earlier verdict, the reference or the matched control.
+
+| Adjudication | Reasoning / answer budget | Finding on 155 | Judge tokens | Five-role tokens | Token change | Call time change |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Original | 8,192 / 2,048 | False fail, claimed 156 | 10,798 | 49,916 | Baseline | Baseline |
+| Revised | 16,384 / 2,048 | False fail, claimed 154 | 19,159 | 58,277 | +16.8% | +23.5% |
+| Revised | 24,576 / 2,048 | Incomplete, response length | 29,141 | 68,259 | — | — |
+| Revised | 24,576 / 4,096 | Incomplete, response length | 31,189 | 70,307 | — | — |
+
+The [revised TP5a judge](../examples/agentic-testing-methods/tp5.mjs) asks for a calculation that can be checked against the records. For a claimed minimum or maximum, it asks for feasibility at the boundary and evidence at the next stricter value. A proposed counterexample must satisfy every constraint. If the calculation is unresolved, the judge should say so. These instructions contain no case IDs, expected values, agent names or domain rules.
+
+The first revised judge identified the right rank but the wrong value. The 63rd smallest peak is 155. An allowance of 154 covers only 62 scenarios. It failed the customer report and passed the actions and end state. The raw report finding and the final verdict agree. The original challenger had proposed 154. Agreement with it is consistent with anchoring, but the evidence cannot establish why the judge chose that value.
+
+The [Pendra reasoning budget](https://pendra.ai/docs/capabilities/chat/) is separate from the answer allowance. The total limit stayed at 32,768 tokens. The first revision reached its reasoning budget and returned a complete 256-token answer. At 24,576 reasoning tokens the judge first reached the 2,048-token answer limit. The provider reported 24,583 reasoning and 2,050 response tokens. This yielded no scorable answer. A separate call kept the higher reasoning budget and increased the response allowance to 4,096. That call also ended at the response limit. Both length stops are incomplete, with no comparative percentages or verification credit. None of the three trials hit the overall per-call cap. Standalone changes include all five roles and compare with the original, counting the same 39,118 tokens for the four reused assessments each time. The three calls used **79,489 additional tokens**. No other provider calls were made for this revision. These are repeated assessments of one reply in one family. The matched defect and both TC5 pairs were conditional on a correct result and were left untested under this revision.
+
+The [revision archive](../examples/agentic-testing-methods/inventory-tp5a.json) stores new calls separately from [the original study](../examples/agentic-testing-methods/inventory-tp5.json). The [replay](../examples/agentic-testing-methods/inventory-tp5a.mjs) checks the original reports, request fingerprints, model, sampling settings and reply revision. Use `npm run inventory -- --tp5a-revision` for costs or add `--json` for the exact role inputs and findings. These commands make no provider calls. The opt-in revision is available through `calculationTP5a` for fresh assessments and `reviseTP5a` for compatible saved reports. A live budget comparison requires an adapter configured to send the selected reasoning limit.
+
+**Decision.** Keep the original TP5a as the selectable default for this configuration. Do not count a new TC6 correction or move to TC7 on this evidence. The five-role arrangement still struggles to establish a numerical boundary. The two longer trials reveal an execution problem and provide no additional verdicts. Before spending more on this family, compare the cost of an independent deterministic calculation with a general evidence check that a judge can verify cheaply. Score any external calculation separately from model-only verification. For the next search, prefer a different Inventory family with a genuine shared TP4 miss. Reserve TP6 and TC7 for the final agent.
