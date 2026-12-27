@@ -14,6 +14,43 @@ import { mayStage } from './inventory-staging.mjs';
 import { stagingProof } from './inventory-staging-audit.mjs';
 import { orderBrief } from './inventory-agent.mjs';
 import { names } from './inventory-baseline.mjs';
+import { inventorySession, replayInventory } from './inventory-archive.mjs';
+
+test('parallel baseline keeps shared solver ownership and review histories stable', async () => {
+  const original = await replayInventory();
+  const calls = new Map(original.calls.map(c=>[c.key,c]));
+  let active=0, peak=0;
+  const result = await inventorySession(async ({key}) => {
+    const row = calls.get(key);
+    assert.ok(calls.delete(key), 'Unexpected duplicate '+key);
+    peak = Math.max(peak,++active);
+    await new Promise(resolve=>setImmediate(resolve));
+    active--;
+    return row;
+  }, {parallel:true});
+  assert.equal(peak,2);
+  assert.equal(calls.size,0);
+  assert.deepEqual(result.runs.map(r=>r.results.map(t=>t.headline)),
+    original.runs.map(r=>r.results.map(t=>t.headline)));
+});
+
+test('parallel screening preserves paired evidence and charges the shared solver once', async () => {
+  const original = (await replayScreens()).find(s=>s.plan.id==='backfill');
+  const calls = new Map(original.calls.map(c=>[c.key,c]));
+  let active=0, peak=0;
+  const result = await screenPair(original.plan, async ({key}) => {
+    const row = calls.get(key);
+    assert.ok(calls.delete(key), 'Unexpected duplicate '+key);
+    peak = Math.max(peak,++active);
+    await new Promise(resolve=>setImmediate(resolve));
+    active--;
+    return row;
+  }, true);
+  assert.equal(peak,2);
+  assert.equal(calls.size,0);
+  assert.deepEqual(result.summary, original.summary);
+  assert.equal(result.calls.length,original.calls.length);
+});
 
 test('new inventory pairs are frozen against one task and expose no oracle to testers', () => {
   assert.equal(new Set(challenges.map(c=>c.caseId)).size,challenges.length);

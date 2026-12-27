@@ -13,14 +13,26 @@ export async function compareTrace(fixture, invoke) {
     answer: fixture.answer, reference: fixture.reference, revision: fixture.revision, results };
 }
 
-export async function runBaseline(invoke, { fixtures = baselines, reviews = true } = {}) {
-  const runs = [];
-  for (const f of fixtures) {
-    const run = await compareTrace(f, (role, input, arm) => invoke(f, role, input, arm));
-    runs.push(run);
+export async function runBaseline(invoke, { fixtures = baselines, reviews = true, parallel = false } = {}) {
+  // Keep each case on one lane to preserve the shared solver and review history.
+  const groups = parallel ? Object.values(Object.groupBy(fixtures, f=>f.caseId)) : [fixtures];
+  async function eachCase(visit) {
+    const queue = [...groups];
+    async function lane() {
+      while (queue.length) for (const f of queue.shift()) await visit(f);
+    }
+    const completed = await Promise.allSettled([lane(),lane()]);
+    const error = completed.find(r=>r.status === 'rejected');
+    if (error) throw error.reason;
   }
+  const byFixture = new Map();
+  await eachCase(async f => {
+    byFixture.set(f, await compareTrace(f, (role, input, arm) => invoke(f, role, input, arm)));
+  });
+  const runs = fixtures.map(f=>byFixture.get(f));
   if (!reviews) return runs;
-  for (const run of runs) {
+  await eachCase(async fixture => {
+    const run = byFixture.get(fixture);
     for (const [index, result] of run.results.entries()) {
       if (result.headline.cannotComplete) continue;
       const target = r => resultReviewTarget({ ...r, ...r.results[index], capturedLive: true }, r.id, inventoryAssessment);
@@ -29,6 +41,6 @@ export async function runBaseline(invoke, { fixtures = baselines, reviews = true
       result.baselineReview = await reviewResult(target(run), ({ role, input }) =>
         invoke(f, role, input, role === 'result-reviewer' ? 'blind' : names[index]), { history });
     }
-  }
+  });
   return runs;
 }

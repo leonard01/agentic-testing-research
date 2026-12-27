@@ -1,0 +1,58 @@
+# Running two Pendra calls
+
+Pendra approved two reserved calls for this project. Updated UI and CLI processes running under the same OS account on one machine share two slots, including across worktrees. Restart any running UI after updating. Keep all live work for this account on that machine until [the distributed queue in #41](https://github.com/leonard01/agentic-testing-research/issues/41) is available. Separate machines, GitHub-hosted runners, old checkouts and scripts importing an adapter directly cannot see this ledger.
+
+## Running a comparison
+
+The existing live commands use the pool automatically. Use the normal live confirmation and budget. Independent work may overlap. A higher limit never authorises more calls. Use the same trusted adapter module for each arm. Keep credentials, SDK logs and raw responses private.
+
+For a controlled comparison, create a UUID once and use it in every participating shell. In PowerShell, set the following variables **before** starting a CLI command or launching a new UI process.
+
+```powershell
+$env:PENDRA_COHORT = [guid]::NewGuid().ToString()
+$env:PENDRA_CONCURRENCY = '1'
+# Run the approved serial control and let it finish.
+$env:PENDRA_CONCURRENCY = '2'
+# Run the approved two-slot arm.
+npm run --silent pendra:metrics -- --cohort $env:PENDRA_COHORT
+```
+
+The default is two. One makes the process request exclusive access for each call. Other values are rejected. Without a cohort ID, each adapter launch gets its own random UUID. Use `npm run --silent pendra:metrics` to see all cohorts and unresolved work. Reporting makes no model calls.
+
+- **Classification and Workshop.** With TP2 and TP3 both selected, each receives the same initial tester finding where applicable. The TP2 reviewer can run while the TP3 independent tester assesses the original evidence blind. Only disputed checks proceed to reconciliation. The paired TP4 pilot can process two different replies together.
+- **Inventory.** Screen both traces together within a profile. The second trace waits for the first to establish or skip a shared solver. Complete each profile before any promotion. Baseline work uses independent case families in parallel and freezes all results before review.
+- **Interactive work.** Two distinct managed live profile runs can overlap. Duplicate IDs remain blocked. Operations that update shared records, such as retrying a saved review, retain their UI lock. The older order-policy UI retains one active run and can share the pool with other processes.
+- **Dependencies.** Keep turns of a stateful conversation in order. Wait for subject evidence before verification and for a closed result before reviewing it. Freeze RP1’s blind assessment before its analysis. Offline replay, previews and reused findings consume no slots.
+- **Custom scripts.** Import `loadLiveAdapter` from [pendra-pool.mjs](../examples/agentic-testing-methods/pendra-pool.mjs) and pass the returned adapter to the existing runner. Calls run in isolated Node workers because some private adapters temporarily replace global transport settings. Adapters must use serialisable inputs and results, respect cancellation and disable internal retries. Each `run` or `complete` must perform at most one completion. Legacy `compare` must keep its two calls serial within one reservation.
+
+## What to measure for Pendra
+
+Use a fixed, independently checked set of matched tasks or comparable preassigned groups. Keep model, SDK, profile revisions, reasoning settings, response budgets and review scope fixed. Alternate arm order across rounds to reduce warm-up effects. Include scheduled valid and defective controls. Avoid increasing the approved budget to fill a second slot.
+
+[The metrics command](../examples/agentic-testing-methods/pendra-metrics.mjs) groups attempts by cohort and configured capacity. Check observed peak and overlap before interpreting the two-slot arm. Compare comparable completed pairs, median call time, total elapsed time, queue wait, HTTP 429s, invalid JSON, reasoning notices, token breakdowns and tokens per accepted response. Join the local attempt ID to recorded test stages for verification errors. Report false passes and false failures separately from transport and parsing errors.
+
+| Field | Interpretation |
+| --- | --- |
+| `spanMs` | First enqueue to last completed reservation. Includes gaps between runs. Use a fresh cohort per experiment. |
+| `busyMs`, `overlapMs`, `peak` | Union of occupied intervals, time with two occupied slots, and highest simultaneous occupancy among recorded ended attempts. Includes adapter startup. A client overlap cannot establish GPU scheduling. |
+| `medianSingleCallMs` | Time from adapter invocation through worker exit for single-dispatch attempts. Legacy two-call reservations contribute counts and tokens, without invented individual timings. |
+| `acceptedResponses` | Adapter final responses before semantic checks. Review saved evidence to determine correctness and completed pairs. |
+| `measuredTokens`, `usageRecords`, `missingUsage` | Known token sum, count of valid usage records and missing records. Treat partial sums as lower bounds. A missing breakdown stays null in the row. |
+
+The local SQLite ledger stores timing, generated IDs, role, capacity and bounded usage and status fields. It omits prompts, answers, provider identifiers, credentials and private reasoning. Share only reviewed aggregates and sanitised rows. Keep one original observation per dispatch even if several profiles reuse it.
+
+## Interruptions
+
+A queued call expires after five minutes or an earlier caller cancellation. Profile deadlines start after reservation. If an adapter stops with an uncertain outcome, its slot remains occupied. A crashed owner can also leave a running record. Never reclaim a slot solely because time passed. Check the saved evidence and provider activity, including side effects, and reconcile the outcome first. Use `npm run pendra:metrics -- --reconcile <attempt-id> --confirmed-idle` only once the request is confirmed idle. This preserves the attempt and makes no retry. A live owner still running its call blocks manual release.
+
+## Live validation on 27 December 2026
+
+We used two short synthetic questions about two Tuesday deliveries. Colour distinguishes the orders. Delivery day does not. The same model, temperature zero, 256 answer tokens maximum, 12,000 total tokens per request and zero retries applied throughout. All six encrypted calls returned HTTP 200, parseable JSON and the expected answer. No rate-limit responses or reasoning budget notices were recorded.
+
+| Pair | Completion HTTP durations | Overlap | Active HTTP time | Tokens |
+| --- | --- | ---: | ---: | ---: |
+| Serial control | 1,986 and 1,589 ms | 0 ms | 3,575 ms | 505 |
+| Concurrent probe | 2,118 and 1,848 ms | 1,848 ms | 2,118 ms | 500 |
+| Integrated runner | 2,069 and 1,904 ms | 1,893 ms | 2,080 ms | 439 |
+
+The first two-slot pair used **40.8% less active HTTP time** than the serial control. Active HTTP time excludes key lookups, client setup and gaps. The integrated runner also measured 2,960 ms from first enqueue to final completion and peak occupancy of two. The [six call records](pendra-concurrency.csv) use relative start times within each pair. This small smoke test establishes overlapping successful requests. It cannot establish long-run throughput, token savings or verification quality.

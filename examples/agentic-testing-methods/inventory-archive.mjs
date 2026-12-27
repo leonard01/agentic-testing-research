@@ -39,7 +39,7 @@ export function callKey(f, role, arm) {
   return [role === 'solver' ? f.caseId : f.id, arm, role].filter(Boolean).join('-');
 }
 
-export async function inventorySession(fetchCall, { fixtures = baselines, reviews = true } = {}) {
+export async function inventorySession(fetchCall, { fixtures = baselines, reviews = true, parallel = false } = {}) {
   const calls = new Map();
   let failure;
   const runs = await runBaseline(async (fixture, role, request, arm) => {
@@ -58,7 +58,7 @@ export async function inventorySession(fetchCall, { fixtures = baselines, review
       failure ??= error;
       throw error;
     }
-  }, { fixtures, reviews });
+  }, { fixtures, reviews, parallel });
   if (failure) throw failure;
   return { runs, calls: [...calls.values()] };
 }
@@ -109,7 +109,7 @@ export async function captureInventory(adapter, dir) {
     writeFileSync(path, JSON.stringify(saved, null, 2) + '\n', { flag: 'wx' });
     if (!stage.usable) throw new Error('Provider stopped at ' + key + ' · ' + stage.stop);
     return saved;
-  });
+  }, { parallel: adapter.managedPendra && adapter.capacity === 2 });
   const archive = archiveOf(result.calls);
   await replayInventory(archive);
   writeFileSync(new URL('inventory-captures.json', dir), JSON.stringify(archive, null, 2) + '\n', { flag: 'wx' });

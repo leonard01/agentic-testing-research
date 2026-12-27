@@ -1,0 +1,7 @@
+arm,question,relative_post_start_ms,post_ms,http_status,correct_json_answer,input_tokens,completion_tokens,reasoning_tokens,non_reasoning_tokens,total_tokens
+serial,black,0,1986,200,true,110,162,153,9,272
+serial,Tuesday,9306,1589,200,true,111,122,113,9,233
+concurrent,black,0,2118,200,true,110,155,146,9,265
+concurrent,Tuesday,7,1848,200,true,111,124,115,9,235
+integrated,black,11,2069,200,true,110,117,108,9,227
+integrated,Tuesday,0,1904,200,true,111,101,92,9,212

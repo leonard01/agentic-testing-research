@@ -55,6 +55,7 @@ export async function runWorkshop(id, options, adapter, { timeoutMs = profileTim
   const { mode } = options;
   const invoke = mode === 'offline' ? scripted : (role, input) =>
     completion(adapter, { id: randomUUID(), role, input, timeoutMs });
+  if (mode === 'live') invoke.concurrent = adapter?.managedPendra && adapter.capacity === 2;
   const subject = saved ? null : await invoke('subject', workshopRequest(item.input));
   const reply = saved ?? { id: subject.id, answer: subject.answer };
   const run = await compareWorkshop(id, item, reply, mode, subject, invoke, options.profileIds);

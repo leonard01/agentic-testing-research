@@ -97,11 +97,15 @@ export async function runPilot(adapter, replyIds, checkpoint = () => {}, timeout
     if (!misses.has(id)) throw new Error('TP4 requires a recorded TP3 false pass or false fail on this reply. Replay only for ' + id + '.');
   }
   const archive = { settings: { ...pilotSettings }, trials: [] };
-  for (const replyId of replyIds) {
-    const row = await captureTrial(replyId, 1, (role, input) =>
-      completion(adapter, { id: randomUUID(), role, input, timeoutMs }));
-    archive.trials.push({ ...row, timeoutMs });
-    await checkpoint(archive);
+  const width = adapter.managedPendra ? adapter.capacity : 1;
+  for (let i = 0; i < replyIds.length; i += width) {
+    const rows = await Promise.all(replyIds.slice(i, i + width).map(replyId =>
+      captureTrial(replyId, 1, (role, input) =>
+        completion(adapter, { id: randomUUID(), role, input, timeoutMs }))));
+    for (const row of rows) {
+      archive.trials.push({ ...row, timeoutMs });
+      await checkpoint(archive);
+    }
   }
   return archive;
 }

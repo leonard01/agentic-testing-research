@@ -53,7 +53,20 @@ async function assess(f, name, get) {
   return (await compareProfiles(f, get, [testingProfiles[index].id]))[0];
 }
 
-export async function screenPair(plan, fetchCall) {
+export async function screenPair(plan, fetchCall, parallel = false) {
+  async function both(items, visit) {
+    if (!parallel) {
+      for (const [i,item] of items.entries()) await visit(item,i);
+      return;
+    }
+    // Drain the other trace before returning a failed screen or advancing a gate.
+    const results = await Promise.allSettled(items.map(visit));
+    const failure = results.find(r => r.status === 'rejected');
+    if (failure) throw failure.reason;
+  }
+  // A owns a shared solver when eligible, even if B reaches it first.
+  // B may claim it if A finishes without requesting it.
+  const solverReady = Promise.withResolvers();
   const { id, profiles, reviews=[] } = plan;
   const c = challenges.find(candidate=>candidate.id===id);
   assert.ok(c && profiles[0]===c.target && profiles.every(p=>names.includes(p)) &&
@@ -70,11 +83,16 @@ export async function screenPair(plan, fetchCall) {
       if (['TP4a','TP4b'].includes(arm) && ['tester','independent'].includes(role) &&
           calls.get(key)?.usable===false) key = callKey(f,role,'TP4');
       const input = formattedRoles.has(role) ? formatAssessment(request) : request;
+      if (parallel && role === 'solver' && f !== c.fixtures[0]) {
+        await solverReady.promise;
+        if (invalid) throw invalid;
+      }
       const prior = calls.get(key);
       let row = prior ?? await fetchCall({key,fixture:f,role,request});
       assert.equal(row.key,key);
       validateInventoryCall(row,role,input,prior && role==='solver'?prior.revision:f.revision);
       calls.set(key,row);
+      if (role === 'solver') solverReady.resolve();
       // A separately requested response-budget experiment can extend one previously
       // truncated TP2 review. Keep both calls, with identical evidence and prompts.
       if (key === plan.extendedReview) {
@@ -110,22 +128,26 @@ export async function screenPair(plan, fetchCall) {
       const lower = previous(name);
       assert.ok(runs.some(r=>miss(r.byName[lower])), 'An actual preceding-profile miss is required for '+name);
     }
-    for (const [j,f] of c.fixtures.entries()) {
+    await both(c.fixtures, async (f,j) => {
       if (rescore || investigate) assert.ok(calls.has(callKey(f,'tester')), 'Cannot infer a missing first assessment');
       const countBefore = calls.size;
-      runs[j].byName[name] = await assess(f,name,(role,input)=>invoke(f,role,input,name));
+      try {
+        runs[j].byName[name] = await assess(f,name,(role,input)=>invoke(f,role,input,name));
+      } finally {
+        if (j === 0 && name === 'TP4a') solverReady.resolve();
+      }
       if (rescore) assert.equal(calls.size,countBefore,'Reconstruct TP1 using existing calls only');
-    }
+    });
     if (rescore) assert.ok(runs.some(r=>miss(r.byName.TP1)), 'No first-tester error to investigate');
   }
   for (const name of reviews) {
     const targets = runs.map(r=>resultReviewTarget({...r,...r.byName[name]},r.id,challengeAssessment));
-    for (const [i,r] of runs.entries()) {
+    await both(runs, async (r,i) => {
       const result = r.byName[name];
-      if (result.headline.cannotComplete) continue;
+      if (result.headline.cannotComplete) return;
       result.baselineReview = await reviewResult(targets[i],({role,input})=>invoke(c.fixtures[i],role,input,name),{history:targets});
       if (invalid) throw invalid;
-    }
+    });
   }
   if (plan.extendedReview) assert.ok(calls.has(plan.extendedReview+'-'+extendedOutput));
   return {plan,runs,calls:[...calls.values()],summary:classifyScreen(c,runs)};
@@ -152,7 +174,7 @@ export async function captureScreen(plan, adapter, dir, progress=()=>{}) {
       throw new Error('Execution stopped at '+key+' · '+stage.stop);
     }
     return saved;
-  });
+  }, adapter?.managedPendra && adapter.capacity === 2);
 }
 
 export function freezeScreens(screens) {

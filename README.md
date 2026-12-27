@@ -56,6 +56,8 @@ Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test
 
 <a id="try-the-demo"></a>
 
+**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Independent requests can overlap. Dependent steps wait for their inputs. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
+
 ## Run the research UI
 
 From the repository root with Node.js 24.12 or later, run

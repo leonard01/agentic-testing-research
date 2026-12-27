@@ -47,6 +47,7 @@ export async function runClassificationProfiles(id, options, adapter) {
   const startedUtc = new Date().toISOString();
   const invoke = (role, input) => completion(adapter, { id: randomUUID(), role, input,
     outputLimit: role === 'subject' ? 512 : profileOutputLimit });
+  invoke.concurrent = adapter?.managedPendra && adapter.capacity === 2;
   const subject = options.replyId === 'fresh' ? await invoke('subject', blindSpotInput(source)) : null;
   const fixture = subject ? { ...source, id: subject.id, input: subject.input, answer: subject.answer,
     reference: null, split: 'fresh' } : source;

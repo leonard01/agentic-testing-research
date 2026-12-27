@@ -1,5 +1,4 @@
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { loadLiveAdapter } from './pendra-pool.mjs';
 import { randomUUID } from 'node:crypto';
 import { captureInventory, replayInventory } from './inventory-archive.mjs';
 import { reviewPack } from './inventory-reference.mjs';
@@ -33,7 +32,7 @@ async function main() {
       calls: audit.attempts.length, ledger: audit.outcome, alerts: [...audit.actions.map(v => v.code), ...audit.state].join(', ') })));
   }
   if (args[0] === '--live' && args[1]?.startsWith('--adapter=') && args[1].length > 10) {
-    const adapter = (await import(pathToFileURL(resolve(args[1].slice(10))).href)).default;
+    const adapter = await loadLiveAdapter(args[1].slice(10));
     const [mode, name, profile] = args.slice(2);
     if (mode === 'screen' && /^[a-z0-9-]+$/.test(name??'') &&
       args.slice(4).every(flag=>['--promote','--review'].includes(flag))) {

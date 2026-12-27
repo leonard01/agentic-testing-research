@@ -72,16 +72,24 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   }
   if (includes(0)) add(0, [], baseline.requirements.map(row => ({ ...row, reference: fixture.reference?.[row.field] ?? null })));
   if (includes(1)) add(1, [parent()], initial.checks);
-  if (includes(2)) {
-    const stages = [parent()];
+  // Only the TP2 reviewer and the TP3 branch are independent after the shared tester.
+  // Claim the parent once, then retain canonical profile order even if TP3 finishes first.
+  const reviewStages = includes(2) ? [parent()] : null;
+  const parallel = invoke.concurrent && includes(2) && includes(3);
+  async function review() {
     if (first.usable && initial.checks.every(c => c.methods.agentOnly.status !== 'UNASSESSABLE')) {
-      stages.push(await invoke('reviewer', makeReviewerRequest(fixture, first.answer)));
+      reviewStages.push(await invoke('reviewer', makeReviewerRequest(fixture, first.answer)));
     }
-    add(2, stages, assessTesterReview(fixture, first, stages[1], evaluator).checks);
+  }
+  let parallelBlind;
+  if (includes(2)) {
+    if (parallel) [, parallelBlind] = await Promise.all([review(), runPF3(fixture, parent(), invoke)]);
+    else await review();
+    add(2, reviewStages, assessTesterReview(fixture, first, reviewStages[1], evaluator).checks);
   }
   let independent;
   if (includes(3)) {
-    const blind = await runPF3(fixture, parent(), invoke);
+    const blind = parallelBlind ?? await runPF3(fixture, parent(), invoke);
     independent = blind[1];
     add(3, blind, assessPF3(fixture, blind, blindEvaluator).checks);
   }

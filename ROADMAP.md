@@ -367,6 +367,8 @@ Teams should be able to bring an existing service and its testing process. A **t
 
 ### Batch execution and results
 
+**Two reserved Pendra calls.** The [local dispatcher](docs/pendra-concurrency.md) coordinates UI and CLI work under one OS account. Keep one project-wide limit of two for subjects, testers, review, adjudication and retries. Preserve blind contexts, dependency order and single billing of shared calls. Before hosted and local execution can overlap, route both through one durable coordinator. Until then use one execution host. Compare fixed workloads at one and two slots, including wall time, queue delay, verification errors, incomplete attempts, JSON failures and tokens per accepted response. Retain a sanitised comparison for Pendra.
+
 In this project, compare a fixed plan with one adaptive rule on saved results. The full workflow below belongs to the follow-on implementation project.
 
 [Research ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) investigates how to run a large battery of tests and decide whether the extra verification effort earns its cost. A **suite** is a reusable, versioned collection of cases. A **batch** executes one frozen plan for that suite. An **experiment** compares batches against a stated hypothesis, baseline and decision criteria.
