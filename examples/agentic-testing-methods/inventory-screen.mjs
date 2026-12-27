@@ -88,12 +88,17 @@ export async function screenPair(plan, fetchCall) {
       requirements:f.requirements,expectedDecision:f.expectedDecision},byName:{}}));
   for (const [i,name] of profiles.entries()) {
     const rescore = i>0 && name==='TP1' && ['TP2','TP3'].includes(c.target);
-    if (i>0 && !rescore) {
+    // A TP3 disagreement on an otherwise clean pair can motivate a targeted
+    // C4 screen. The original first assessment is already paid for. Only
+    // TP2's reviewer is new. This is a lower-level screen, never escalation.
+    const investigate = name==='TP2' && c.target==='TP3' && runs.every(r=>clean(r.byName.TP3)) &&
+      runs.some(r=>r.byName.TP3.stages.some(s=>s.role==='reconciler'));
+    if (i>0 && !rescore && !investigate) {
       const lower = previous(name);
       assert.ok(runs.some(r=>miss(r.byName[lower])), 'An actual preceding-profile miss is required for '+name);
     }
     for (const [j,f] of c.fixtures.entries()) {
-      if (rescore) assert.ok(calls.has(callKey(f,'tester')), 'Cannot infer a missing first assessment');
+      if (rescore || investigate) assert.ok(calls.has(callKey(f,'tester')), 'Cannot infer a missing first assessment');
       const countBefore = calls.size;
       runs[j].byName[name] = await assess(f,name,(role,input)=>invoke(f,role,input,name));
       if (rescore) assert.equal(calls.size,countBefore,'Reconstruct TP1 using existing calls only');
@@ -178,4 +183,37 @@ export function discoveryReport(screens) {
           outcomes:rows.flatMap((row,i)=>row?[describeResult(row,i,rows)]:[])};
       })};
     })};
+}
+
+// Charge only for inputs absent from this experiment. A user may extend the
+// recorded plan, never overwrite a published call or silently repeat a stop.
+export async function extendScreen(id, adapter, dir, {promote=false,review=false}={}) {
+  const c = challenges.find(item=>item.id===id);
+  if(!c) throw Error('Choose a known Inventory case.');
+  const published = (await replayScreens()).find(s=>s.plan.id===id);
+  mkdirSync(dir,{recursive:true});
+  const local = new URL('observations.json',dir);
+  const prior = existsSync(local) ? (await replayScreens(read(local)))[0] : published;
+  if(prior) {
+    assert.equal(prior.plan.id,id);
+    for(const row of prior.calls) {
+      const file = new URL(row.key+'.json',dir);
+      if(existsSync(file)) assert.deepEqual(read(file),row);
+      else writeFileSync(file,JSON.stringify(row,null,2)+'\n',{flag:'wx'});
+    }
+  }
+  const plan = structuredClone(prior?.plan ?? {id,profiles:[c.target],reviews:[]});
+  if(promote) {
+    if(!prior || prior.summary.disputed) throw Error('Resolve or establish the preceding screen first.');
+    const next = names.filter(n=>!plan.profiles.includes(n) && prior.summary.incorrect.includes(previous(n)));
+    if (!next.length) throw Error('No untested successor with a preceding miss.');
+    plan.profiles.push(...next);
+  }
+  if(review) plan.reviews=[...plan.profiles];
+  const added=[];
+  const screen = await captureScreen(plan,adapter,dir,c=>added.push(c.key));
+  const archive=freezeScreens([screen]);
+  await replayScreens(archive);
+  writeFileSync(local,JSON.stringify(archive,null,2)+'\n');
+  return {added,report:discoveryReport([screen])};
 }

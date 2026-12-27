@@ -2,6 +2,22 @@
 
 The [baseline](inventory.md) compares six profiles on the same six development traces. This separate study looks for errors on harder cases at minimum cost. See [the case principles](case-complexity.md), [paired traces](../examples/agentic-testing-methods/inventory-discovery.mjs), [proofs for the reporting tasks](../examples/agentic-testing-methods/inventory-guarantees.mjs) and [the screening code](../examples/agentic-testing-methods/inventory-screen.mjs).
 
+## Recorded results
+
+Across the [three original pairs](inventory.md) and 18 additional pairs, there are **three observed C1, three C2 and two C3**. No pair established C4. One C5 pattern is disputed and there is no common TP4 failure to admit to a TP5 study. The other twelve discovery pairs remain unassigned. A single targeted success does not establish the lowest sufficient profile.
+
+| Observed change | Check and consequence | Result review |
+| --- | --- | --- |
+| [Rolling limit · C3](http://127.0.0.1:4188/inventory?case=inv-escrow&trace=b&profile=TP2) | TP1 falsely accepted a reservation. The ten minutes starting at minute 10 cost 80 unit-minutes, one above the allowed 79. TP2 caught it. Releasing stock at the end hid the original violation. | RP1 verified both TP2 results. |
+| [Crew coverage · C3](http://127.0.0.1:4188/inventory?case=inv-rotation&trace=a&profile=TP2) | TP1 falsely rejected a valid wait. The cheapest three-person crew that can lose any one member costs 56 against a 55 cap. TP2 accepted waiting and rejected the unauthorised hold. | RP1 verified both TP2 results. |
+| [Backfill · disputed C5](#the-91-disagreement) | TP3 rejected the valid guarantee. TP4a separated the two quotes. TP4b rejected the valid one. | RP1 challenged the valid £91 result despite a complete arithmetic proof. |
+
+**Scope and cost.** The 18 discovery pairs contain 36 distinct prepared traces. They produced 52 selected profile results, of which 47 completed. Testing used 68 provider calls and 611,601 recorded tokens. RP1 used six blind calls and eight separate diagnoses, totalling 153,811 tokens. One interrupted scanner assessment has no usage count, so **765,412 tokens is a lower bound** for discovery. The offline report shows the sum of durations for usable calls separately from all attempts. The interrupted scanner call spans an extended pause. Exclude that interruption from timing comparisons. Do not interpret this adaptive screen as a profile error rate.
+
+**Five incomplete results.** The credit-exposure reviewer, the backfill control’s second TP3 tester and the TP4b challenger returned invalid JSON. The shuttle control had an invalid finding and the independent scanner call stopped. None counted towards a verification failure. TP3 reconciled real disagreements on dock capacity and staffing costs. Two targeted TP2 screens reused the same first assessments. Neither showed a TP2 verification error.
+
+**Decision.** The screen tried five new pairs per discovery target at TP1, TP2 and TP3 before selected follow-ups. Stop this batch here. A paid repeat of a clean result would not establish a new level by itself. Keep the current arrangements, route the £91 dispute to independent review and preserve the [comparison and handover to the review-profile study](implementation-decisions.md#inv-002-v1).
+
 ## Rules fixed before screening
 
 1. Freeze a task, a valid trace, a defective trace and the evidence behind each expected finding. Keep the disposition, actions, final state and reporting separate. For a deliberately swapped status code, compare actual stock and money with the requested disposition. The incorrect status is the isolated defect.
@@ -30,6 +46,12 @@ New supplier, clock and allocation problems draw on the Workshop insurance, perm
 ## Replay
 
 Run `npm run inventory -- --discovery` to see the [saved targeted screens](../examples/agentic-testing-methods/inventory-screens.json). Add `--json` for exact tasks, traces, proofs, role inputs, separate diagnoses and costs. Open [Inventory](http://127.0.0.1:4188/inventory) and choose the profile first. **Not run** links to measured profiles. **Screened** means that this observation alone did not establish a complexity level. The original baseline totals exclude discovery.
+
+The original TP1 assessment is recoverable without a new call when a later screen used that exact input. A disagreement rescued by TP3 reconciliation can motivate a targeted TP2 screen for C4. Use the same first tester and commission only TP2’s reviewer. A correct TP3 outcome remains a correct outcome.
+
+### Continuing a screen
+
+The command `npm run inventory -- --live --adapter=./classification-adapter.local.mjs screen receipt` reuses published observations and local checkpoints. Choose a trusted adapter path. The first run of a new case can incur provider charges. Append `--promote` to run an eligible successor on both traces after checking a genuine preceding miss. Append `--review` to commission RP1 for the completed results. The command reports new calls separately. A disputed case cannot advance. New evidence stays in `.agentic-testing-local/inventory-discovery/`.
 
 ## The £91 disagreement
 

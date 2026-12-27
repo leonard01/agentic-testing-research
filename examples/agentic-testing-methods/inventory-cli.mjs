@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { captureInventory, replayInventory } from './inventory-archive.mjs';
 import { reviewPack } from './inventory-reference.mjs';
 import { challengeFixtures } from './inventory-discovery.mjs';
-import { discoveryReport, replayScreens } from './inventory-screen.mjs';
+import { discoveryReport, replayScreens, extendScreen } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
 import { livePlan, saveInventoryRun } from './inventory-live.mjs';
@@ -35,6 +35,13 @@ async function main() {
   if (args[0] === '--live' && args[1]?.startsWith('--adapter=') && args[1].length > 10) {
     const adapter = (await import(pathToFileURL(resolve(args[1].slice(10))).href)).default;
     const [mode, name, profile] = args.slice(2);
+    if (mode === 'screen' && /^[a-z0-9-]+$/.test(name??'') &&
+      args.slice(4).every(flag=>['--promote','--review'].includes(flag))) {
+      const dir = new URL('../../.agentic-testing-local/inventory-discovery/' + name + '/',import.meta.url);
+      const {added,report} = await extendScreen(name,adapter,dir,
+        {promote:args.includes('--promote'),review:args.includes('--review')});
+      return print({newCalls:added.length,added,report});
+    }
     if (mode === 'baseline' && args.length === 3) {
       const dir = new URL('../../.agentic-testing-local/inventory-' + randomUUID() + '/', import.meta.url);
       console.error('New baseline directory', dir.href);
@@ -46,7 +53,7 @@ async function main() {
       return print(await saveInventoryRun(plan, adapter, adapter));
     }
   }
-  if (args.length) throw new Error('Choose --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, or baseline.');
+  if (args.length) throw new Error('Choose --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], or baseline.');
   const session = await replayInventory();
   const report = inventorySummary(session);
   if (json) return print({ report, runs: session.runs });

@@ -141,6 +141,8 @@ The [workshop limits study](workshop-limits.md) records a C3 example on the acti
 
 The [initial baseline](inventory.md) uses one valid trace and a defective counterpart for each request. Compare both against every testing configuration. A trace records attempts, committed effects, notices and the resulting state. The label reflects observed verification errors across the pair. The size of the order and number of simulated tools do not determine the group. Keep TP4a and TP4b at one numeric level and preserve each outcome. Treat a gap or a disputed obligation as unresolved. Local policy runs and authored fault controls are separate from these observations.
 
+The [targeted Inventory screens](inventory-discovery.md) record the exact profiles that ran. A correct TP0 separation on a directly wrong decision gives an observed C1 control. A tested correction at the next level is distinct from a supported minimum across all lower levels. Retain the observed pattern alongside any unresolved reference dispute. A controlled search can end without a new testing profile.
+
 ## Examples from Classification
 
 - **C1** includes the day-30 decision-only boundary case.

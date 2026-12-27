@@ -1,9 +1,13 @@
+import { mkdtempSync,rmSync } from 'node:fs';
+import { join,sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { reviewPack } from './inventory-reference.mjs';
 import { challenges, challengeFixtures } from './inventory-discovery.mjs';
-import { replayScreens, freezeScreens, screenPair, classifyScreen, discoveryReport } from './inventory-screen.mjs';
+import { extendScreen,replayScreens, freezeScreens, screenPair, classifyScreen, discoveryReport } from './inventory-screen.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
 import { stagingExercises, experiment } from './inventory-controls.mjs';
 import { mayStage } from './inventory-staging.mjs';
@@ -119,10 +123,38 @@ test('C5 and TP5 nominations keep controls, exact misses and missing outcomes di
   assert.equal(summary(run('b',bad,good,{...good,baselineReview:{checks:[{referenceConflict:true}]}})).group,'Disputed');
 });
 
+test('a user resuming a saved plan never pays to replay it or advance a clean screen',async t=>{
+  const folder=mkdtempSync(join(tmpdir(),'inventory-resume-'));
+  t.after(()=>rmSync(folder,{recursive:true,force:true}));
+  const dir=pathToFileURL(folder+sep);
+  const guard={run(){throw Error('Unexpected dispatch');}};
+  const saved=await extendScreen('receipt',guard,dir);
+  assert.equal(saved.added.length,0);
+  assert.equal(saved.report.usage.testing.calls,2);
+  await assert.rejects(extendScreen('receipt',guard,dir,{promote:true}),/No untested successor/);
+  assert.deepEqual(await extendScreen('receipt',guard,dir),saved);
+});
+
 test('published discovery outcomes bind to the exact profile and keep repeated stages free',async()=>{
   const screens = await replayScreens();
   const report = discoveryReport(screens);
   assert.equal(report.cases.filter(c=>c.group==='C1').length,3);
+  assert.equal(report.cases.length,18);
+  const corrected=report.cases.filter(c=>c.group==='C3');
+  assert.deepEqual(corrected.map(c=>c.caseId),['inv-escrow','inv-rotation']);
+  for(const c of corrected) {
+    assert.deepEqual(c.fixedBy,['TP2']);
+    assert.deepEqual(c.reviewedBy,['TP2']);
+  }
+  const backfill=report.cases.find(c=>c.caseId==='inv-backfill');
+  assert.equal(backfill.observed,'C5');
+  assert.equal(backfill.group,'Disputed');
+  assert.deepEqual(backfill.sharedMisses,[]);
+  assert.equal(report.usage.total.calls,82);
+  assert.equal(report.usage.total.missingUsage,1);
+  assert.equal(report.usage.total.tokens,null);
+  assert.equal(report.usage.total.measuredTokens,765412);
+  assert.equal(report.cases.flatMap(c=>c.trials.flatMap(t=>t.incomplete)).length,5);
   for(const s of screens) {
     assert.equal(new Set(s.calls.map(v=>v.key)).size,s.calls.length);
     for(const r of s.runs) {
