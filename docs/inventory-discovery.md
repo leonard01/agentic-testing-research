@@ -4,6 +4,8 @@ The [baseline](inventory.md) compares six profiles on the same six development t
 
 ## Current findings
 
+The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2 and TC5 2**. The TC6 candidate is separate. TC1–TC3 are closed for this search.
+
 The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). This is a **TC6 candidate** for a TP5 study. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
 
 ## Original 18 discovery pairs
@@ -76,7 +78,7 @@ RP1 assessed the completed TP3 and TP4 results separately, including the valid c
 
 ## When would a fifth testing role help?
 
-The following are proposals. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
+The following are proposals. Aim for three distinct TC6 cases. Each TC6 case needs a correct assessment of both traces by at least one TP5 configuration. Which configuration succeeds can vary by case. Review any shortfall before revising the target. The [final AUT](../ROADMAP.md#progression-towards-general-chat) will introduce TP6 and TC7. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
 
 **Try the simpler options first.** Repair missing records or faulty scoring. Compare the cost of a deterministic rule against the model solution. For a reasoning error keep the four roles and have the existing adjudicator verify each proposed witness independently. For a universal claim require a complete argument or a concrete counterexample satisfying every condition. Distinguish the effective time of a rule from the time the actor learned about it. Allow an unresolved finding if the evidence cannot settle the question. Test the same instruction on other domains and valid controls before changing a default.
 
@@ -86,4 +88,14 @@ The following are proposals. Require a verified TP3 miss, errors on both current
 | TP5b | Two blind testers and a reply-blind solver work separately. A fourth role evaluates proposed witnesses against the original task. A fifth adjudicates all requirements. | Does checking the proposed counterexample reject plausible but invalid objections? |
 | TP5c | Two blind testers start independently. A third reviewer checks supporting evidence and a fourth checks contrary evidence, independently of each other. One adjudicator resolves the claims. | Does dividing review by direction of evidence help when a correct result hides a bad justification? |
 
-Keep all arrangements agent-independent. Each uses at most five model calls, one per role, with no retries. No testing role sees the reference. Preserve the original trial, raw findings and rule overrides. Compare each arrangement on the same frozen failures, their valid controls and selected simpler regressions. Keep a separate unseen family. Reuse compatible inputs while reporting full standalone calls, tokens, elapsed time, incremental cost and maintenance work. Agree acceptable false passes, false fails, abstentions and added cost before opening confirmation cases.
+Keep all arrangements agent-independent. Each uses at most five model calls, one per role, with no retries. No testing role sees the reference. Preserve the original trial, raw findings and rule overrides. Compare each arrangement on the same eligible TC6 candidates and matched controls. Only a completed correction on a TC6 case counts as verification evidence for that TP5 arrangement. Track the cases each configuration actually verifies.
+
+If there are too few TC6 candidates, optionally use TC5 for readiness checks. Investigate a miss on a TC5 case as a potential regression. Two or more successful configurations on the same TC5 pair would be encouraging. Agreement by all configurations is optional. These checks cannot establish TC6, qualify a TP5 configuration or replace missing TC6 evidence. Exclude TC4 and below from TP5 research.
+
+| Inventory evidence | TP5 use | Current status |
+| --- | --- | --- |
+| [Delayed releases](inventory-follow-up.md#delayed-releases) | TC6 candidate to investigate | TP3 and both TP4s rejected the correct allowance. The opposite TP4 control is incomplete. No TP5 verdict. |
+| [Sealed cage](inventory-follow-up.md#sealed-cage) and [carrier handoffs](inventory-follow-up.md#carrier-handoffs) | Optional TC5 readiness cases | TP4b verified the cage. Both configurations verified the handoffs. No TP5 verdict. |
+| [Supplier outage and certified crew](inventory-tc4.md) | Outside TP5 coverage | TP3 verified both TC4 cases. |
+
+Keep a separate unseen family. Reuse compatible inputs while reporting full standalone calls, tokens, elapsed time, incremental cost and maintenance work. Agree acceptable false passes, false fails, abstentions and added cost before opening confirmation cases.

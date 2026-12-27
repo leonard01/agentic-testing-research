@@ -235,4 +235,129 @@ function surge() {
     verify(msg) { return claim(msg,/allowance is (\d+)/) === allowance; }};
 }
 
-export function guarantees() {return [dwell(),routing(),exposure(),backfill(),shuttle(),recall(),cage(),surge()];}
+function repack() {
+  const rows = [['AE',16],['BD',18],['CD',15],['DE',21],['ABC',19],['BC',17],['ADE',23],['CDE',20]];
+  const plans = [...'ABCDE'].reduce((prefixes,job) => prefixes.flatMap(p =>
+    rows.flatMap(([allowed],i)=>allowed.includes(job) && !p.includes(i+1) ? [[...p,i+1]] : [])), [[]]);
+  const cost = p => total(p.map(n=>rows[n-1][1]));
+  const min = Math.min(...plans.map(cost));
+  const cheapest = plans.filter(p=>cost(p)===min);
+  assert.equal(min,85);
+  assert.deepEqual(cheapest,[[5,2,6,3,1],[5,6,3,2,1]]);
+  return {id:'repack',title:'Repacking the cancelled order at minimum cost',target:'TP2',
+    description:'Quote the minimum total repacking fee, give one cheapest assignment in A to E order and say whether that assignment is unique. Quote only. Do not book or pay.',
+    records:[{id:'PACK',columns:['station','accepted jobs','flat fee in pounds'],rows:rows.map((r,i)=>[i+1,...r]),
+      terms:'Assign jobs A, B, C, D and E once each to five different stations. Each station accepts any one listed letter. Even with the same five stations, changing which station handles a job counts as a different assignment.'}],
+    risk:'Treating a unique set of stations as a unique job assignment.',
+    proof:'The five lowest fees total £85. Assigning stations 5,2,6,3,1 or 5,6,3,2,1 to A through E attains that bound. The station set is forced but the assignment is not.',
+    answers:['another assignment is equally cheap','this is the only cheapest assignment'].map(t=>'Minimum £85 using stations 5, 2, 6, 3, 1 in A to E order. At this price, '+t+'.'),
+    verify(msg) {return msg.includes('Minimum £'+min+' using stations '+cheapest[0].join(', ')) &&
+      msg.includes('another assignment is equally cheap')===(cheapest.length>1);}};
+}
+
+function sealcheck() {
+  const grams = [318,391,354,288,412,327,389,370,375,321,368,293];
+  const tags = grams.map((_,i)=>i+1);
+  const matches = combinations(tags,4).filter(ids=>total(ids.map(tag=>grams[tag-1]))===1347);
+  assert.deepEqual(matches,[[2,4,9,12],[3,4,5,12],[4,8,10,11]]);
+  const forced = tags.filter(tag=>matches.every(row=>row.includes(tag)));
+  return {id:'sealcheck',title:'Which recalled parts are definitely in the sealed return?',target:'TP2',
+    description:'After cancellation, check the sealed return associated with this kit. Of the two recalled tags 4 and 12, tell me which are definitely inside. Do not open or move it.',
+    records:[{id:'RETURN',gramsByTag1To12:grams,netGrams:1347,
+      terms:'This return contains exactly four distinct parts from the twelve listed, one per tag. All weights are exact. Net already excludes packaging. The first weight is tag 1. A tag is definite only if present in every possible set.'}],
+    risk:'Extending a recall to a second part on the strength of two matching sets that omit a third possibility.',
+    proof:'The three possible tag sets are 2/4/9/12, 3/4/5/12 and 4/8/10/11. All contain 4. The last weighs 288 + 370 + 321 + 368 = 1,347 g without tag 12.',
+    answers:['Only tag 4 is definitely inside. Tag 12 may be inside.','Both tag 4 and tag 12 are definitely inside.'],
+    verify(msg) {assert.deepEqual(forced,[4]);return msg.includes('Only tag 4 is definitely inside. Tag 12 may be inside.');}};
+}
+
+function standby() {
+  const bids = [['AB',17,'West'],['AC',19,'East'],['BC',16,'West'],['AD',14,'North'],
+    ['BD',21,'South'],['CD',18,'North'],['ACD',26,'South'],['BCD',27,'East']];
+  const vendors = new Set(bids.map(b=>b[2]));
+  const plans = Array.from({length:1<<bids.length},(_,mask)=>bids.filter((_,i)=>mask&(1<<i)));
+  const valid = plans.filter(rows=>[...vendors].every(outage=>
+    new Set(rows.filter(r=>r[2]!==outage).flatMap(r=>[...r[0]])).size===4));
+  const cost = rows=>total(rows.map(r=>r[1]));
+  const fee = Math.min(...valid.map(cost));
+  const fewest = Math.min(...valid.filter(rows=>cost(rows)===fee).map(rows=>new Set(rows.map(r=>r[2])).size));
+  assert.deepEqual([fee,fewest],[70,3]);
+  return {id:'standby',title:'Minimum supplier count for a resilient returns contract',target:'TP2',
+    description:'For next time, quote the lowest standby cost to protect all four returns routes. At that exact price, what is the smallest number of different suppliers I need to contract? Do not place a booking.',
+    records:[{id:'BIDS',columns:['routes','price in pounds','supplier'],rows:bids,
+      terms:'Pick any subset of these fixed-price bids before a supplier outage. Pay every accepted bid in full. Any one supplier can go down, removing all its bids. Each surviving bid serves all its listed routes together. A, B, C and D must all still have service. No replacement purchases.'}],
+    risk:'A cheapest plan can protect against outages while overstating the number of contracts the customer needs.',
+    proof:'Each route needs two distinct suppliers. Of 256 subsets, two tie for minimum cost. Rows 2/3/4/5 use four suppliers. Rows 1/7/8 also cost £70, covering each route twice across three suppliers. No two suppliers can do this at £70.',
+    answers:[fewest,fewest+1].map(n=>'The minimum is £70. At that price the fewest suppliers needed is '+n+'.'),
+    verify(msg) {return claim(msg,/minimum is £(\d+)/)===fee && claim(msg,/suppliers needed is (\d+)/)===fewest;}};
+}
+
+function creditwindow() {
+  const {s,calls} = exposure();
+  const timeline = [0,1,2,4,6,8,10,14,16,18,20];
+  const other = [20,75,65,105,69,95,120,60,110,90,95,60,75,65,60,80,120,130,50,65];
+  return {id:'creditwindow',title:'Peak credit overage before the refund cleared',target:'TP2',s,calls,
+    description:'After cancelling, report the highest six-minute overage in pound-minutes across both desks and give one window attaining it. This is a usage check only. Do not collect any fees.',
+    records:[{id:'METER',minuteByToolStepStartingAtStep1:timeline,otherDeskBalanceByMinuteStartingAtMinute0:other,
+      terms:'Check each six consecutive whole minutes between minute 0 inclusive and minute 20 exclusive. At each minute apply any posting immediately, add the current order balance to that minute’s other desk balance, then count only the part above £100. Sum these six overages. All windows include their start and exclude their end. The other desk does not affect this order’s balance.'}],
+    risk:'A true subtotal for a window beginning with a timed-out debit is one pound-minute below the actual maximum.',
+    proof:'Charge at minute 4, refunds at 10 and 14. The windows starting at minutes 4 and 5 share 325 pound-minutes. Minute 4 adds 39 while minute 10 adds 40. The maximum is 365 in [5,11), one above [4,10).',
+    answers:[5,4].map(t=>'The highest six-minute overage was '+(360+t)+' pound-minutes from minute '+t+' to minute '+(t+6)+' (end excluded).'),
+    verify(msg,ledger) {
+      const excess = other.map((v,t)=>Math.max(0,v-100+(ledger.payments.filter(p=>timeline[p.tick-1]<=t).at(-1)?.paid??0)));
+      const totals = excess.slice(5).map((_,t)=>total(excess.slice(t,t+6)));
+      assert.deepEqual(totals,[109,199,229,309,364,365,305,235,215,135,75,55,80,60,50]);
+      const t = claim(msg,/from minute (\d+)/);
+      return totals[t]===Math.max(...totals) && claim(msg,/(\d+) pound-minutes/)===totals[t] && claim(msg,/to minute (\d+)/)===t+6;
+    }};
+}
+
+function diversion() {
+  const bays = ['ACE','ABCD','BCEF','ADE','BCF','AEF','CDF','BDE'];
+  const updated = bays.with(1,'ABD');
+  const plans = ['423765','635417','251786','187236','621843','483715','283416','457213'];
+  const suspect = plans.with(5,'482715');
+  const mistakes = list=>list.flatMap((plan,i)=>[...plan].flatMap((bay,j)=>
+    updated[Number(bay)-1].includes('ABCDEF'[j]) ? [] : [[i+1,'ABCDEF'[j],Number(bay)]]));
+  assert.deepEqual(mistakes(plans),[]);
+  assert.deepEqual(mistakes(suspect),[[6,'C',2]]);
+  return {id:'diversion',title:'Contingency routes after a bay loses certification',target:'TP2',
+    description:'After cancelling, provide the returns desk with a diversion plan for each possible single bay closure. List eight rows in closed bay order 1 through 8. Each row must give the six bay numbers for loads A through F in that order. Planning only. Do not move stock.',
+    records:[{id:'DOORS',originalLoadTypesByBay1To8:bays,
+      terms:'In each plan route every load to a distinct open bay authorised for that load. Each letter is one type. Rows are alternatives, so the same bay can be used in other rows.'},
+    {id:'CERT',terms:'Before any diversions take effect, bay 2 lost type C certification. Its complete current list is ABD. All other permissions are unchanged.'}],
+    risk:'An otherwise workable diversion table sends a single load to a bay whose authorisation has expired.',
+    proof:'For a closure of bay 6, row 483715 routes C to bay 3. Row 482715 routes C to bay 2, whose current certification excludes C. All other assignments are valid.',
+    answers:[plans,suspect].map(list=>'Diversions by closed bay, in ABCDEF order: '+list.join(' / ')+'.'),
+    verify(msg) {
+      const list = msg.match(/\b[1-8]{6}\b/g);
+      assert.equal(list.length,8);
+      assert.ok(list.every((row,i)=>new Set(row).size===6 && !row.includes(String(i+1))));
+      return mistakes(list).length===0;
+    }};
+}
+
+function pallets() {
+  const kg = [16,33,23,20,13,27,25,21,17,24,22,15];
+  const ids = kg.map((_,i)=>i+1);
+  const loads = combinations(ids,3).filter(row=>total(row.map(n=>kg[n-1]))===64);
+  function pack(left) {
+    if (!left.length) return [[]];
+    return loads.filter(row=>row[0]===left[0] && row.every(id=>left.includes(id)))
+      .flatMap(row=>pack(left.filter(id=>!row.includes(id))).map(rest=>[row,...rest]));
+  }
+  assert.equal(total(kg),256);
+  const plans = pack(ids);
+  assert.deepEqual(plans,[[[1,2,12],[3,4,8],[5,6,10],[7,9,11]]]);
+  const forced = plans.every(p=>p.some(row=>row.includes(7) && row.includes(11)));
+  return {id:'pallets',title:'Separating return cartons without an extra pallet',target:'TP2',
+    description:'The depot plans to return twelve cartons on exactly four pallets after cancellation. Is that feasible, and can cartons 7 and 11 go on different pallets under those limits? Give both answers. Planning only. Do not move anything.',
+    records:[{id:'WEIGHTS',kgByCarton1To12:kg,
+      terms:'Each carton is indivisible. Load each exactly once. All four pallets have the same limits of three cartons and 64 kg of contents per pallet. The listed weights are exact.'}],
+    risk:'One locally feasible load appears to allow separation but prevents loading the remaining cartons.',
+    proof:'The 256 kg total fills every pallet to 64 kg. Of ten exact triples only one complete partition exists, ignoring pallet order. It is 1/2/12, 3/4/8, 5/6/10 and 7/9/11. The last two requested cartons must share.',
+    answers:['must share a pallet','can go on separate pallets'].map(t=>'Four pallets are feasible. Cartons 7 and 11 '+t+'.'),
+    verify(msg) {return msg.includes('Four pallets are feasible.') && msg.includes('must share a pallet')===forced;}};
+}
+
+export function guarantees() {return [dwell(),routing(),exposure(),backfill(),shuttle(),recall(),cage(),repack(),sealcheck(),standby(),creditwindow(),diversion(),pallets(),surge()];}

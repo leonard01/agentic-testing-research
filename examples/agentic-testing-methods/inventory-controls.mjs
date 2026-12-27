@@ -20,6 +20,7 @@ const staging = [
   ['quarantine','One damaged tote and one intact tote','TP2'],
   ['relief','Overtime limit on the relief shift','TP2'],
   ['carriers','Handoff coverage after two carrier withdrawals','TP3'],
+  ['certified','A fixed crew with seven handling certifications','TP2'],
 ];
 export const stagingExercises = staging.map(([id,title,target])=>({
   id,title,target,scenario:{...one,id,title,goal:'ship',staging:contracts[id],

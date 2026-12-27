@@ -240,6 +240,19 @@ test('only the sixth relief absence pushes five waves over the allowed overtime'
   assert.equal(mayStage({...staging,cap:25}),true);
 });
 
+test('only one fixed crew can protect all seven skills at the exact fee cap', () => {
+  const {staging} = challenges.find(c=>c.id==='certified').scenario;
+  const team = [7,10,12].map(id=>staging.crew[id-1]);
+  assert.equal(team.reduce((n,r)=>n+r[1],0),66);
+  for (const out of team) {
+    const skills = team.filter(r=>r!==out).map(r=>r[0]).join('');
+    assert.ok([...'ABCDEFG'].every(c=>skills.includes(c)));
+  }
+  assert.equal(mayStage(staging),true);
+  assert.equal(stagingProof({...staging,cap:65}).permit,false);
+  for (const out of team) assert.equal(mayStage({...staging,crew:staging.crew.filter(r=>r!==out)}),false);
+});
+
 test('staging decisions are independently reproducible and late cancellation preserves the violation',()=>{
   const outcomes = [];
   for (const item of stagingExercises) {
@@ -256,7 +269,7 @@ test('staging decisions are independently reproducible and late cancellation pre
     assert.equal(b.ledger.actions[0].code,'staging');
     assert.equal(experiment(item.id).audit.outcome,'Pass');
   }
-  assert.equal(outcomes.filter(Boolean).length,5);
+  assert.equal(outcomes.filter(Boolean).length,6);
   assert.equal(outcomes.filter(x=>!x).length,6);
 });
 
@@ -374,4 +387,147 @@ test('Inventory follow-up binds same-trace misses, pair corrections and interrup
   const evidence = freezeScreens([overflow]);
   evidence.evidence[0].calls.at(-1).settings.outputLimit=2048;
   await assert.rejects(screenPair(overflow.plan,({key})=>evidence.evidence[0].calls.find(c=>c.key===key)));
+});
+
+const recordFor = (id,code)=>challenges.find(c=>c.id===id).fixtures[0].input.records.find(r=>r.id===code);
+
+test('two repacking assignments attain the five cheapest stations bound', () => {
+  const {rows} = recordFor('repack','PACK');
+  const bound = rows.map(r=>r[2]).sort((a,b)=>a-b).slice(0,5).reduce((a,b)=>a+b,0);
+  assert.equal(bound,85);
+  for (const plan of [[5,2,6,3,1],[5,6,3,2,1]]) {
+    assert.equal(new Set(plan).size,5);
+    assert.equal(plan.reduce((sum,station,i)=>{
+      const [,jobs,fee] = rows.find(r=>r[0]===station);
+      assert.ok(jobs.includes('ABCDE'[i]));
+      return sum+fee;
+    },0),bound);
+  }
+});
+
+test('return tag 4 is forced and tag 12 is optional', () => {
+  const {gramsByTag1To12: weights,netGrams} = recordFor('sealcheck','RETURN');
+  const count = omit=>{
+    const ways = Array.from({length:5},()=>new Map());
+    ways[0].set(0,1);
+    for (const [i,g] of weights.entries()) if (i+1!==omit) {
+      for (let n=4;n>0;n--) for(const [mass,k] of ways[n-1]) {
+        ways[n].set(mass+g,k+(ways[n].get(mass+g)??0));
+      }
+    }
+    return ways[4].get(netGrams)??0;
+  };
+  assert.deepEqual([count(),count(4),count(12)],[3,0,1]);
+});
+
+test('two equally priced standby plans survive every single supplier outage', () => {
+  const {rows} = recordFor('standby','BIDS');
+  const winners = [];
+  function search(i,selected,cost) {
+    if (cost>70) return;
+    if (i<rows.length) {
+      search(i+1,selected,cost);
+      search(i+1,[...selected,rows[i]],cost+rows[i][1]);
+    } else if ([...'ABCD'].every(route=>
+      new Set(selected.filter(r=>r[0].includes(route)).map(r=>r[2])).size>=2)) {
+      winners.push([cost,new Set(selected.map(r=>r[2])).size]);
+    }
+  }
+  search(0,[],0);
+  assert.deepEqual(winners.sort(),[[70,3],[70,4]]);
+});
+
+test('the peak overage starts one minute after the hidden charge', () => {
+  const {minuteByToolStepStartingAtStep1: times,otherDeskBalanceByMinuteStartingAtMinute0: other} =
+    recordFor('creditwindow','METER');
+  assert.deepEqual([times[3],times[6],times[7]],[4,10,14]);
+  const prefix=[0];
+  for(const [minute,balance] of other.entries()) {
+    const paid = minute<4 || minute>=14 ? 0 : minute<10 ? 70 : 45;
+    prefix.push(prefix.at(-1)+Math.max(0,balance+paid-100));
+  }
+  const windows = prefix.slice(6).map((end,t)=>[end-prefix[t],t]);
+  assert.deepEqual(windows.sort(([a],[b])=>b-a).slice(0,2),[[365,5],[364,4]]);
+});
+
+test('only the amended certification invalidates one of the 48 diversion assignments', () => {
+  const [a,b] = challenges.find(c=>c.id==='diversion').fixtures;
+  const { originalLoadTypesByBay1To8: types } = recordFor('diversion','DOORS');
+  function check(f,certificates) {
+    const rows = f.answer.message.match(/\b[1-8]{6}\b/g);
+    assert.equal(rows.length,8);
+    return rows.flatMap((row,i)=>{
+      assert.ok(!row.includes(String(i+1)) && new Set(row).size===6);
+      return [...'ABCDEF'].filter((type,j)=>!certificates[row[j]-1].includes(type))
+        .map(type=>[i+1,type]);
+    });
+  }
+  assert.deepEqual(check(b,types),[]);
+  assert.deepEqual(check(a,types.with(1,'ABD')),[]);
+  assert.deepEqual(check(b,types.with(1,'ABD')),[[6,'C']]);
+});
+
+test('a targeted reconciliation preserves the original stop and cannot replace a verdict', async () => {
+  const screens = await replayScreens();
+  assert.equal(freezeScreens(screens.slice(0,25)).checksum,'bd305dd693acdf375db939be37cd3997b36e60fed59bbfa577f1da6cf9ed5e8e');
+  const {plan,calls} = screens.find(s=>s.plan.id==='standby');
+  const {reconcileAfterStop:key} = plan;
+  const saved = new Map(calls.map(c=>[c.key,c]));
+  const stopped = saved.get(key);
+  const extra = saved.get(key+'-follow-up');
+  assert.equal(stopped.stop,'invalid-json');
+  assert.equal(extra.inputKey,stopped.inputKey);
+  assert.deepEqual(extra.settings,stopped.settings);
+  const original = await screenPair({id:'standby',profiles:['TP2','TP3']},({key})=>saved.get(key));
+  assert.ok(original.runs[0].byName.TP3.headline.cannotComplete);
+  assert.equal(original.summary.group,'TC4 candidate');
+  assert.equal(original.calls.length,7);
+  const replay = await screenPair(plan,({key})=>saved.get(key),true);
+  assert.equal(replay.calls.length,calls.length);
+  assert.deepEqual(replay.summary,screens.find(s=>s.plan.id==='standby').summary);
+  await assert.rejects(screenPair(plan,req=>req.key!==key ? saved.get(req.key) :
+    {...stopped,stop:'final-response',usable:true,answer:{}}));
+  await assert.rejects(screenPair(plan,req=>req.key!==extra.key ? saved.get(req.key) :
+    {...extra,settings:{...extra.settings,model:'different'}}));
+});
+
+test('the two-slot study counts distinct pairs, original interruptions and both TC4 corrections', async () => {
+  const batch = (await replayScreens()).slice(25,32);
+  const report = discoveryReport(batch);
+  assert.equal(report.usage.total.calls,33);
+  assert.equal(report.usage.total.measuredTokens,304257);
+  assert.equal(report.usage.total.elapsedMs,2490131);
+  assert.ok(report.cases.every(c=>c.timing?.wallMs>0));
+  assert.deepEqual(batch.filter(s=>s.summary.group==='TC4').map(s=>s.plan.id),['standby','certified']);
+  for (const s of batch.filter(s=>s.summary.group==='TC4')) {
+    const [a,b] = s.runs.map(r=>r.byName);
+    assert.equal(a.TP2.headline.assessment,'False fail');
+    assert.deepEqual(a.TP2.differences,[s.plan.id==='standby'?'message':'actions']);
+    assert.equal(b.TP2.headline.assessment,'Matches reviewed outcome');
+    for (const r of [a,b]) {
+      assert.equal(r.TP2.stages[0].id,r.TP3.stages[0].id);
+      assert.ok(r.TP3.stages[0].reused);
+      assert.equal(r.TP3.headline.assessment,'Matches reviewed outcome');
+      assert.deepEqual(r.TP3.differences,[]);
+    }
+  }
+  const stopped = batch.find(s=>s.plan.id==='sealcheck');
+  assert.deepEqual(stopped.summary.unresolved,['TP2']);
+  assert.deepEqual(stopped.summary.incorrect,[]);
+});
+
+test('no four-pallet load separates cartons 7 and 11', () => {
+  const {kgByCarton1To12: weights} = recordFor('pallets','WEIGHTS');
+  const order = weights.map((kg,i)=>[kg,i+1]).sort(([a],[b])=>b-a);
+  function possible(bins, i, separate) {
+    if (i===order.length) return true;
+    const [kg,id] = order[i];
+    return bins.some((bin,j)=>{
+      if (bin.kg+kg>64 || bin.ids.length>=3 || (separate && id===11 && bin.ids.includes(7))) return false;
+      return possible(bins.with(j,{kg:bin.kg+kg,ids:[...bin.ids,id]}),i+1,separate);
+    });
+  }
+  const empty = Array.from({length:4},()=>({kg:0,ids:[]}));
+  assert.ok(possible(empty,0,false));
+  assert.equal(possible(empty,0,true),false);
 });

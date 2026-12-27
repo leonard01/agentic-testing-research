@@ -68,6 +68,14 @@ contracts.overflow = {
     [20,31,5],[22,26,4],[26,33,1],[28,35,5],[30,43,5]], limit: 100,
 };
 
+// The dispatch desk has to name a team before the absence is known.
+contracts.certified = {
+  ...contracts.rotation, id: 'CERTIFIED', skills: 'ABCDEFG', cap: 66,
+  terms: contracts.rotation.terms.replace('A,B,C,D,E','A,B,C,D,E,F,G'),
+  crew: [['BCEFG',19],['ABCDF',28],['BCDEG',27],['BCDEFG',18],['BCEG',17],['ADEG',28],
+    ['ABCDEG',28],['ABCDEF',25],['BDFG',19],['ADEF',21],['BCEF',16],['BCDFG',17]],
+};
+
 // The local policy agent solves from the supplied terms by searching actual
 // assignments and time slots. The transaction audit uses a second algorithm.
 export function mayStage(c) {

@@ -56,7 +56,7 @@ Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test
 
 <a id="try-the-demo"></a>
 
-**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Independent requests can overlap. Dependent steps wait for their inputs. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
+**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Interactive tests take the next available slot. Research can use both while the UI is idle. Independent requests can overlap. Dependent steps wait for their inputs. Results with timing records show combined call time and elapsed time including queueing. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
 
 ## Run the research UI
 
@@ -69,6 +69,8 @@ npm run ui
 Open the [local UI](http://127.0.0.1:4188/) or go straight to the [unrelated purchase example](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number). Saved examples run offline without a model account.
 
 For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory). Compare the saved traces across TP0, TP1, TP2, TP3, TP4a and TP4b. Choose **New simulation** to run a fresh tool episode or **Authored fault controls** to isolate individual failures. An [independent review pack](docs/inventory-review.md) omits judgments.
+
+The [research roadmap](ROADMAP.md#progression-towards-general-chat) targets three distinct TC6 cases for Inventory. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final agent, general chat, will introduce the TP6 series and TC7.
 
 For the first two agents, use the following workflow.
 

@@ -262,18 +262,24 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 **Cover the widest useful range of verification problems with the fewest agents.** Select a new agent when it can expose a failure the existing agents cannot adequately represent and the outcome could change a design decision. Combine capabilities in one agent where possible. Make substantial jumps between agents while retaining controlled comparisons within each suite.
 
-Four agents may be enough. The working sequence below describes different kinds of evidence a tester needs. It sets no quota for agents, testing roles or test complexity levels.
+The research plan covers four agents under test. Each introduces a different verification problem. The general-purpose conversational agent is the fourth and final AUT.
 
 | Agent under test | Distinct verification question | What to vary within it |
 | --- | --- | --- |
 | **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
 | **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
 | [**Simulated Inventory Operations · third agent**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
-| **General-purpose conversational agent · proposed fourth agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
+| **General-purpose conversational agent · fourth and final agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
 
-Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases. Give one a separate agent only if it introduces a distinct verification problem. For example, changing a delivery deadline can already be tested within Inventory Operations.
+Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases within these four agents. For example, changing a delivery deadline can already be tested within Inventory Operations.
 
 **Workshop can justify its inclusion by showing when TP4 adds value.** Compare the exact TP3 failure with TP4 on the same evidence and inspect the matched control, regressions and cost. A TP3 miss alone establishes a candidate. A lack of further misses on Workshop cannot establish that TP3 is sufficient for other agents. Record the decision in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) and move on when additional cases would no longer change it.
+
+**Inventory stopping point.** Aim for three distinct TC6 cases. Each qualifying TC6 case needs a correction by at least one [TP5 configuration](docs/inventory-discovery.md#when-would-a-fifth-testing-role-help). Keep the exact TP3 and both TP4 misses, verify the reference, check simpler fixes, and require the successful TP5 configuration to get all requirements right on the original reply and its matched control. Preserve interruptions and outstanding evidence separately. Different TP5 configurations may cover different cases. Review any shortfall with the project owner before changing the target. There is no TC7 search for Inventory.
+
+**TP5 evidence.** Only a successful TC6 correction verifies a TP5 configuration for that case. When eligible TC6 examples are scarce, use selected TC5 pairs for optional readiness checks. Investigate a TC5 miss as a possible regression. Prefer two or more successful configurations per readiness case. There is no unanimity requirement. Exclude TC4 and below from the TP5 study.
+
+**Final AUT.** Introduce the TP6 series and search for TC7 on general chat. Start with fresh matched cases that exploit its additional capabilities. Require actual TP5 errors and a successful TP6 correction before assigning TC7. Keep the testing profiles independent of the AUT and available across the suites.
 
 For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
 
