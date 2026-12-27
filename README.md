@@ -73,7 +73,9 @@ Open the [local UI](http://127.0.0.1:4188/) or go straight to the [unrelated pur
 
 For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory). The original baseline covers TP0 through TP4b. The [TP5 study](docs/inventory-tp5.md) adds three configurations on six selected traces. Choose **New simulation** to run a fresh tool episode or **Authored fault controls** to isolate individual failures. An [independent review pack](docs/inventory-review.md) omits judgments.
 
-The [research roadmap](ROADMAP.md#progression-towards-general-chat) targets three distinct TC6 cases for Inventory. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final agent, general chat, will introduce the TP6 series and TC7.
+Before attributing a correction to an extra role, [test any transferable capability at the preceding level](docs/case-complexity.md#before-adding-complexity). Use the same replies and references, keep the call ceiling fixed and check the matched control after a correction. One simpler revision that verifies both replies changes the observed group. Keep the older results available.
+
+The [research roadmap](ROADMAP.md#progression-towards-general-chat) sets the Inventory stopping point at two distinct, established TC6 cases. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final agent, general chat, will introduce the TP6 series and TC7.
 
 For the first two agents, use the following workflow.
 
@@ -85,7 +87,7 @@ All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:41
 
 In Classification and Workshop, comparison starts with TP0–TP3. Opt in to TP4 or TP5 configurations. Both TP4s together require up to six calls. The three TP5s together require up to ten. All five together require up to twelve. Each profile includes the full cost of its own stages. Matching tester, solver and challenger inputs are shared and adjudicators are separate. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
-In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. All three original TP5 configurations also rejected 155. [TP5b v2 with a local calculator](docs/inventory-tp5bc.md) accepted 155 and rejected 152, establishing the first [observed Inventory TC6 pair](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5b). Its second trace needed JSON mode after an incomplete response. The original [TP5 study](docs/inventory-tp5.md) remains available. The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
+In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. All three original TP5 configurations also rejected 155. [TP5b v2 with a local calculator](docs/inventory-tp5bc.md) accepted 155 and rejected 152, establishing the first [observed Inventory TC6 pair](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5b). Its second trace needed JSON mode after an incomplete response. [Giving both TP4s the same calculator](docs/inventory-tp4-transfer.md) still produced two false fails on 155, so delayed releases remains one established TC6 case. The original [TP5 study](docs/inventory-tp5.md) remains available. The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
 
 ### Verification baseline for each agent under test
 
@@ -111,6 +113,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
+| `npm run inventory -- --tp4-transfer` | [Same calculator at TP4, paired decisions and separate costs](docs/inventory-tp4-transfer.md) |
 | `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |
 | `npm run inventory -- --tp5a-revision` | [TP5a calculation checks with four reused reports](docs/inventory-tp5.md#tp5a-revision-experiment) |
 | `npm run tp4` | [TP4a and TP4b verdicts, follow-ups and costs](docs/tp4-pilot.md) |

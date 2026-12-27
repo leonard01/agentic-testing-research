@@ -5,7 +5,7 @@ import { reviewPack } from './inventory-reference.mjs';
 import { challengeFixtures } from './inventory-discovery.mjs';
 import { replayStudies, studyReport, collectStudy } from './inventory-tp5.mjs';
 import { replayRevisions } from './inventory-tp5a.mjs';
-import { auditSummary, discoveryWithAudits, replayAudits } from './inventory-tp5bc.mjs';
+import { auditSummary, discoveryWithAudits, replayAudits, replayTransfers } from './inventory-tp5bc.mjs';
 import { extendScreen } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
@@ -16,8 +16,8 @@ const json = argv.includes('--json');
 const args = argv.filter(a => a !== '--json');
 const print = value => console.log(JSON.stringify(value, null, 2));
 async function main() {
-  if (args[0] === '--tp5bc-revision' && args.length === 1) {
-    const rows=await replayAudits();
+  if (['--tp5bc-revision','--tp4-transfer'].includes(args[0]) && args.length === 1) {
+    const rows=args[0]==='--tp4-transfer'?await replayTransfers():await replayAudits();
     const {comparisons,...usage}=auditSummary(rows);
     if(json)return print({comparisons,usage,rows});
     console.table(comparisons.map(c=>({reply:c.replyId,profile:c.arm,format:c.format,original:c.original,
@@ -49,8 +49,9 @@ async function main() {
   if (args[0] === '--discovery' && args.length === 1) {
     const screens = await replayStudies();
     const revisions = await replayAudits(undefined,screens);
-    const report = discoveryWithAudits(screens,revisions);
-    if (json) return print({report,screens,revisions});
+    const transfers = await replayTransfers(screens);
+    const report = discoveryWithAudits(screens,revisions,transfers);
+    if (json) return print({report,screens,revisions,transfers});
     console.table(report.cases.map(c=>({case:c.caseId,group:c.disputed ? c.observed+' disputed' : c.group,target:c.target,
       screened:c.screened.join(', '),errors:c.incorrect.join(', '),incomplete:c.unresolved.join(', '),
       corrections:c.fixedBy.join(', '),reviewed:c.reviewed.join(', ')})));
@@ -58,7 +59,7 @@ async function main() {
     console.table(report.cases.flatMap(c=>Object.entries(c.audits??{}).map(([arm,pair])=>({
       case:c.caseId,revision:arm+' v2',valid:pair.outcomes[0],defective:pair.outcomes[1],
       bothCorrect:pair.complete,mixedFormats:pair.mixedFormat}))));
-    return console.table({separateTP5bc:report.auditUsage});
+    return console.table({separateTP5bc:report.auditUsage,separateTP4:report.transferUsage});
   }
   if (args[0] === '--review-pack' && args.length === 1) return print(reviewPack());
   if (args[0] === '--simulate' && args.length === 2) return print(experiment(args[1]));
@@ -93,7 +94,7 @@ async function main() {
       return print(await saveInventoryRun(plan, adapter, adapter));
     }
   }
-  if (args.length) throw new Error('Choose --tp5, --tp5a-revision, --tp5bc-revision, --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], tp5 <id>, or baseline.');
+  if (args.length) throw new Error('Choose --tp5, --tp5a-revision, --tp5bc-revision, --tp4-transfer, --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], tp5 <id>, or baseline.');
   const session = await replayInventory();
   const report = inventorySummary(session);
   if (json) return print({ report, runs: session.runs });

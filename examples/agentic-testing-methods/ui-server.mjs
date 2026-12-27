@@ -1,7 +1,7 @@
 import { replayInventory } from './inventory-archive.mjs';
 import { replayRevisions } from './inventory-tp5a.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
-import { discoveryWithAudits, replayAudits } from './inventory-tp5bc.mjs';
+import { discoveryWithAudits, replayAudits, replayTransfers } from './inventory-tp5bc.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
 import { livePlan, saveInventoryRun } from './inventory-live.mjs';
@@ -182,7 +182,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const screens = await replayStudies();
         const revisions = await replayRevisions(undefined,screens);
         const audits = await replayAudits(undefined,screens);
-        json(response, 200, { ...inventorySummary(session), discovery:discoveryWithAudits(screens,audits),
+        json(response, 200, { ...inventorySummary(session), discovery:discoveryWithAudits(screens,audits,await replayTransfers(screens)),
           tp5aRevisions:revisions.map(r=>r.summary),
           controls: diagnosticControls().map(({ id }) => id),
           exercises: Object.entries(exercises).map(([id, s]) => ({ id, title: s.title })),
@@ -199,7 +199,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const runs=screens ? screens.flatMap(s=>s.runs) : (await replayInventory()).runs;
         const run=runs.find(r=>r.id===id);
         if (screens && (run?.byName?.TP5b || run?.byName?.TP5c)) {
-          const rows=(await replayAudits(undefined,screens)).filter(r=>r.replyId===id);
+          const rows=[...await replayAudits(undefined,screens),...await replayTransfers(screens)].filter(r=>r.replyId===id);
           run.audits=rows.map(({arm,format,result})=>({arm,format,result}));
         }
         json(response, run ? 200 : 404, run ?? { error: 'Unknown trace.' });

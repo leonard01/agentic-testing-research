@@ -4,6 +4,8 @@
 
 The first [TP5 comparison](inventory-tp5.md) and [TP5a revision](inventory-tp5.md#tp5a-revision-experiment) remain separate. Both new configurations use five roles. They change what the reviewers hand to the judge. The [calculator](../examples/agentic-testing-methods/profile-calculation.mjs) evaluates a proposed expression against the supplied records, without a model call. It cannot read a reference or decide a requirement. Credit a successful result to the combined workflow. This study cannot isolate the effect of the prompt change, response format or calculator.
 
+The [follow-up at TP4](inventory-tp4-transfer.md) gave both preceding configurations the same calculator. Each still falsely rejected 155. This leaves delayed releases established as TC6 for the tested versions.
+
 ## What changed
 
 | Revision | What was reused | What changed |

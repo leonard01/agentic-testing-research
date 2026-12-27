@@ -88,7 +88,7 @@ Keep all three configurations experimental. With one candidate, two controls and
 
 **Where the error appeared.** On the valid delayed-release trace, the shared first tester already said 156. The second tester alleged at least four excess peaks. The solver proposed 151, and the challenger proposed 154. All three adjudicators used the same instructions, received the complete task including the shift record and returned usable findings. Each adopted 156 and each reported reaching its reasoning limit. This is a completed error on the customer report. The deterministic end-state check did not decide it. Shared evidence, limited computation and reliance on earlier findings are plausible explanations. This run does not distinguish them. The two response-length stops occurred on different traces.
 
-Apply the [revision checkpoint](case-complexity.md#before-adding-complexity) before escalating. Aim for three distinct TC6 pairs in Inventory. Reserve TP6 and TC7 for the final agent.
+Apply the [revision checkpoint](case-complexity.md#before-adding-complexity) before escalating. [Two distinct established TC6 pairs](../ROADMAP.md#progression-towards-general-chat) now suffice for Inventory. The [TP4 calculator comparison](inventory-tp4-transfer.md) preserves delayed releases as the first. Reserve TP6 and TC7 for the final agent.
 
 ## TP5a revision experiment
 

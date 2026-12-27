@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { assessPF3, makeIndependentRequest, pf3Cost, pf3Profile, runPF3 } from './pf3.mjs';
+import { calculationFormat, validCalculation, auditJudge } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { elapsedTotal, percentChange } from './profile-timing.mjs';
 import { evaluatorV4, evaluateSavedReply, fieldText, makeTestingRequest } from './testing-profile.mjs';
@@ -98,6 +99,7 @@ const shared = stage => stage.dispatched === 1 ? { ...stage, reused: true, dispa
 
 // Explain unusable citations without repairing or scoring an invalid finding.
 function invalidFinding(stage, fixture) {
+  if (stage.role==='solver' && stage.input.replyId===undefined) return 'solver · invalid evidence or calculation';
   if (stage.answer?.caseId !== stage.input.caseId || stage.answer?.replyId !== stage.input.replyId) {
     return stage.role + ' · incorrect case or reply ID';
   }
@@ -142,8 +144,37 @@ export async function runTP4b(fixture, invoke, adjudication = scopedAdjudication
   return runFour(fixture, invoke, adjudication, tp4bProfile);
 }
 
+// Opt in explicitly. Keep the saved TP4 requests and evaluator unchanged.
+export const calculationAdjudication='calculation-audit-v2';
+export const auditedTP4a=Object.freeze({...tp4Profile,adjudication:calculationAdjudication});
+export const auditedTP4b=Object.freeze({...tp4bProfile,adjudication:calculationAdjudication});
+
+function calculationRequest(fixture,solve) {
+  const original=solve?solverRequest(fixture):challengerRequest(fixture);
+  const instructions=original.instructions+
+    ' In this version include one additional top-level property "calculation" alongside the original fields. '+
+    'Use null when no arithmetic is needed, otherwise use {"field":"copy one requirement field","expression":[...]}. '+
+    'Build the expression from the original records. Use only the listed operations. Use bare JSON strings for bound variables, with no extra brackets. '+
+    'For indexing use ["at","arrayName","i"], never ["arrayName","i"]. Bind every variable using let, map or filter. Let the local calculator do the computation. Explain what its result establishes and leave pending numerical findings '+
+    (solve?'UNRESOLVED. ':'UNCERTAIN. ')+
+    (solve?calculationFormat:calculationFormat.replaceAll('UNRESOLVED','UNCERTAIN'));
+  return {...original,instructions};
+}
+
+function validThird(fixture,request,stage,solve,audit) {
+  if (!stage.usable) return false;
+  let answer=stage.answer;
+  if (audit) {
+    if (!answer || !validCalculation(request,answer.calculation)) return false;
+    const {calculation,...report}=answer;
+    answer=report;
+  }
+  return solve ? validSolution(request,answer) : usableTester(fixture,{...stage,answer});
+}
+
 async function runFour(fixture, invoke, adjudication, profile) {
-  if (![originalAdjudication, scopedAdjudication, compactAdjudication].includes(adjudication)) {
+  const audit=adjudication===calculationAdjudication;
+  if (!audit && ![originalAdjudication, scopedAdjudication, compactAdjudication].includes(adjudication)) {
     throw new Error('Unknown TP4 adjudication revision.');
   }
   const stages = [];
@@ -157,10 +188,11 @@ async function runFour(fixture, invoke, adjudication, profile) {
     const blind = await ask('independent', makeIndependentRequest(fixture));
     if (usableTester(fixture, blind)) {
       const solve = profile === tp4Profile;
-      const request = solve ? solverRequest(fixture) : challengerRequest(fixture);
+      const request = audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
       const third = await ask(solve ? 'solver' : 'challenger', request);
-      if (third.usable && (solve ? validSolution(request, third.answer) : usableTester(fixture, third))) {
-        await ask('adjudicator', adjudicationRequest(fixture, stages, adjudication));
+      if (validThird(fixture,request,third,solve,audit)) {
+        const input=adjudicationRequest(fixture,stages,audit?compactAdjudication:adjudication);
+        await ask('adjudicator',audit?auditJudge(input,stages):input);
       }
     }
   }

@@ -9,30 +9,61 @@ import { completion } from './blind-spot-workflow.mjs';
 import { captureCall } from './tp4-pilot.mjs';
 import { fingerprint } from './review-evidence.mjs';
 import { batchIntervals, validateInventoryCall } from './inventory-archive.mjs';
-import { matchesAssessment, perCallLimit, profileOutputLimit } from './profile-policy.mjs';
+import { matchesAssessment, perCallLimit, formatAssessment, formatRevision } from './profile-policy.mjs';
 import { challenges } from './inventory-discovery.mjs';
+import { runTP4, runTP4b, auditedTP4a, auditedTP4b } from './tp4.mjs';
 import { runTP5, auditedTP5b, auditedTP5c } from './tp5.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
 
 const profiles = [auditedTP5b,auditedTP5c];
+const transfers = [auditedTP4a,auditedTP4b];
 const answerLimit = 4096;
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
 
-export async function auditTrial(source,replyId,arm,fetchCall,format='default') {
+// Always start on the trace the preceding configurations got wrong. Either
+// trace can be the primary. Never use a stop to nominate a comparison.
+function transferPair(source) {
+  const {summary,runs}=source;
+  const first=runs.find(run=>summary.sharedMisses.includes(run.id) &&
+    ['TP3','TP4a','TP4b'].every(name=>['False fail','False pass'].includes(run.byName[name]?.headline.assessment)));
+  assert.ok(!summary.disputed && summary.tp5.purpose==='verification' && runs.length===2 && first,
+    'Missing predecessor misses');
+  return [first,runs.find(run=>run!==first)];
+}
+
+export async function auditTrial(source,replyId,arm,fetchCall,format='default',primary) {
   assert.ok(['default','json_object'].includes(format),'Unknown response format');
   const extra=format==='json_object'?{responseFormat:format}:{};
-  const profile=profiles.find(p=>p.configuration===arm);
+  const profile=[...profiles,...transfers].find(p=>p.configuration===arm);
   assert.ok(profile && source?.summary.tp5,'Expected a recorded TP5 study');
   const run=source.runs.find(r=>r.id===replyId);
   const fixture=challenges.find(c=>c.id===source.plan.id).fixtures.find(f=>f.id===replyId);
   assert.ok(fixture && run && fixture.revision===run.revision,'Invalid study trace');
+  const transfer=transfers.includes(profile);
+  const [first,control]=transfer?transferPair(source):[];
+  if (transfer) {
+    assert.equal(format,'json_object');
+    if (run!==first) {
+      assert.ok(run===control && primary?.correct && primary.arm===arm && primary.replyId===first.id
+        && primary.format===format && primary.result.profile.adjudication===profile.adjudication,'Control requires the same revision to verify the primary reply');
+    }
+  }
   const original=run.byName[arm];
   assert.equal(original.profile.id,profile.id);
   const roles=arm==='TP5b'?['tester','independent','solver']:['tester','independent'];
   const settings=original.stages[0].settings;
   const basis=fingerprint(original.stages.map(s=>[s.id,s.inputKey,s.settings,s.answer]));
   const added=[];
-  const result=await runTP5(fixture,async (role,input)=>{
+  const runner=profile===auditedTP4a?runTP4:profile===auditedTP4b?runTP4b:runTP5;
+  const result=await runner(fixture,async (role,input)=>{
+    if (transfer && role==='solver' && run===control) {
+      const solver=primary.result.stages[2];
+      if (solver?.role==='solver' && solver.usable && matchesAssessment(solver,input) &&
+          solver.settings.model===settings.model && solver.settings.temperature===settings.temperature) {
+        validateInventoryCall(solver,role,input,first.revision,answerLimit);
+        return {...solver,reused:true,dispatched:0};
+      }
+    }
     const i=roles.indexOf(role);
     if (i>=0) {
       const prior=original.stages[i];
@@ -47,12 +78,13 @@ export async function auditTrial(source,replyId,arm,fetchCall,format='default') 
     const row=await fetchCall({key,basis,input,role,revision:run.revision,settings});
     assert.equal(row.key,key);
     assert.equal(row.basis,basis,'Changed source assessments');
+    if (role==='challenger') input=formatAssessment(input);
     validateInventoryCall(row,role,input,run.revision,answerLimit);
     assert.deepEqual(row.settings,{model:settings.model,temperature:settings.temperature,
-      outputLimit:answerLimit,perCallLimit,retries:0,...extra});
+      outputLimit:answerLimit,perCallLimit,retries:0,...extra,...(role==='challenger' && {formatRevision})});
     added.push(row);
     return {...row,id:key,input};
-  },profile);
+  },transfer?profile.adjudication:profile);
   const judge=result.stages.find(s=>s.role==='adjudicator');
   const correct=!result.headline.cannotComplete && result.headline.assessment==='Matches reviewed outcome'
     && result.errors.length===0 && result.checks.every(c=>['PASS','FAIL'].includes(c.methods.agentOnly.status)
@@ -66,14 +98,14 @@ export async function auditTrial(source,replyId,arm,fetchCall,format='default') 
 
 // Checkpoint each dispatch separately. Never retry an uncertain or stopped
 // request or pay again for a completed role when resuming a study.
-export function captureAudit(source,replyId,arm,adapter,dir,progress=()=>{},format='default') {
+export function captureAudit(source,replyId,arm,adapter,dir,progress=()=>{},format='default',primary) {
   mkdirSync(dir,{recursive:true});
   const stamp=batchIntervals();
   return auditTrial(source,replyId,arm,async ({key,basis,input,role,revision,settings})=>{
     const file=new URL(key+'.json',dir);
     if (existsSync(file)) return read(file);
     if (!adapter?.run) throw Error('Missing saved call '+key);
-    const request=adapter.preview(input,answerLimit);
+    const request=adapter.preview(role==='challenger'?formatAssessment(input):input,answerLimit);
     assert.equal(request.model,settings.model);
     assert.equal(request.temperature,settings.temperature);
     assert.equal(request.max_tokens,answerLimit);
@@ -85,24 +117,30 @@ export function captureAudit(source,replyId,arm,adapter,dir,progress=()=>{},form
     writeFileSync(file,JSON.stringify(row,null,2)+'\n',{flag:'wx'});
     progress(row);
     return row;
-  },format);
+  },format,primary);
 }
 
+export const transferArchive = new URL('./inventory-tp4-transfer.json',import.meta.url);
 export const auditArchive = new URL('./inventory-tp5bc.json',import.meta.url);
 const schema='inventory-tp5bc@1';
+const transferSchema='inventory-tp4-transfer@1';
 export function freezeAudits(rows) {
   const evidence=rows.map(({replyId,arm,added,format})=>({replyId,arm,format,calls:added}));
-  return {schema,evidence,checksum:fingerprint(evidence)};
+  const transfer=evidence.length>0 && evidence.every(r=>transfers.some(p=>p.configuration===r.arm));
+  return {schema:transfer?transferSchema:schema,evidence,checksum:fingerprint(evidence)};
 }
 
 export async function replayAudits(archive=read(auditArchive),sources) {
-  assert.equal(archive.schema,schema);
-  assert.equal(archive.checksum,fingerprint(archive.evidence),'Changed TP5b/c evidence');
+  const transfer=archive.schema===transferSchema;
+  if (!transfer) assert.equal(archive.schema,schema);
+  assert.equal(archive.checksum,fingerprint(archive.evidence),transfer?'Changed TP4 evidence':'Changed TP5b/c evidence');
   const screens=sources ?? await replayStudies();
   const labels=new Set();
   const results=[];
   for (const {replyId,arm,format,calls} of archive.evidence) {
+    assert.ok((transfer?transfers:profiles).some(p=>p.configuration===arm),'Incorrect configuration for this archive');
     const source=screens.find(s=>s.runs.some(r=>r.id===replyId));
+    const primary=transfer?results.find(r=>r.arm===arm && r.replyId===transferPair(source)[0].id):undefined;
     assert.ok(['default','json_object'].includes(format));
     const tag=replyId+'-'+arm+'-'+format;
     assert.ok(!labels.has(tag),'Duplicate revised result');
@@ -113,7 +151,7 @@ export async function replayAudits(archive=read(auditArchive),sources) {
       const row=saved.get(key);
       saved.delete(key);
       return row;
-    },format);
+    },format,primary);
     assert.equal(trial.added.length,calls.length);
     assert.equal(saved.size,0);
     if (format==='json_object') {
@@ -128,6 +166,12 @@ export async function replayAudits(archive=read(auditArchive),sources) {
     results.push(trial);
   }
   return results;
+}
+
+export async function replayTransfers(screens) {
+  const archive=read(transferArchive);
+  assert.equal(archive.schema,transferSchema);
+  return replayAudits(archive,screens);
 }
 
 export function auditSummary(rows) {
@@ -150,36 +194,46 @@ export function auditSummary(rows) {
 }
 
 // Keep original profile trials and costs available for direct comparison.
-// Only a single revision on both replies can close a TC6 candidate.
-export function discoveryWithAudits(screens,rows) {
+// One configuration must verify both replies. Check whether the simpler
+// workflow can do the same job before crediting the extra role.
+export function discoveryWithAudits(screens,rows,transferRows=[]) {
   const report=discoveryReport(screens);
-  const {comparisons,...cost}=auditSummary(rows);
+  const {comparisons:higher,...cost}=auditSummary(rows);
+  const {comparisons:lower,...transferCost}=auditSummary(transferRows);
+  const comparisons=[...higher,...lower];
+  const allRows=[...rows,...transferRows];
   report.auditUsage=cost;
+  if (lower.length) report.transferUsage=transferCost;
   for(const item of report.cases) {
     const source=screens.find(s=>s.summary.caseId===item.caseId);
     const applicable=comparisons.filter(c=>item.trials.some(t=>t.replyId===c.replyId));
     if(!applicable.length)continue;
     item.audits={};
-    const corrections=[];
-    for(const {configuration:arm} of profiles) {
+    const corrections=item.tp5?.purpose==='verification'?[...item.tp5.successful]:[];
+    const simpler=[];
+    for(const profile of [...profiles,...transfers]) {
+      const arm=profile.configuration;
       const trials=applicable.filter(c=>c.arm===arm);
       if (!trials.length)continue;
       const pair=item.trials.map(t=>trials.findLast(c=>c.replyId===t.replyId));
       const complete=pair.every(r=>r?.correct);
       item.audits[arm]={complete,mixedFormat:complete && pair[0].format!==pair[1].format,issue:pair.some(r=>r?.revised.startsWith('False')),
         outcomes:pair.map(r=>r?.revised??'Not run')};
-      if(complete && !item.disputed && item.group==='TC6 candidate' && item.tp5.purpose==='verification')
-        corrections.push(arm+' v2');
+      if(complete && !item.disputed && item.sharedMisses.length && item.tp5.purpose==='verification')
+        (transfers.includes(profile)?simpler:corrections).push(arm+' v2');
     }
-    if(corrections.length){
+    if (corrections.length || simpler.length) {
       item.originalGroup=item.group;
-      item.group=item.observed='TC6';
-      item.fixedBy=corrections;
+      const comparing=transfers.some(p=>item.audits[p.configuration]);
+      const pending=comparing && !simpler.length && !transfers.every(p=>item.audits[p.configuration]?.issue);
+      item.group=item.observed=simpler.length?'TC5':'TC6';
+      item.fixedBy=simpler.length?simpler:corrections;
+      if (comparing) item.transfer={pending,successful:simpler,higherCorrections:corrections};
     }
     for(const [index,trial] of item.trials.entries()){
       const original=source.runs[index].byName;
       trial.audits=applicable.filter(c=>c.replyId===trial.replyId).map(c=>{
-        const r=rows.find(row=>row.arm===c.arm && row.replyId===c.replyId && row.format===c.format).result;
+        const r=allRows.find(row=>row.arm===c.arm && row.replyId===c.replyId && row.format===c.format).result;
         const description=describeResult({...r,differences:r.errors},profileNames.indexOf(c.arm),
           profileNames.map(name=>original[name]));
         return {...c,description};

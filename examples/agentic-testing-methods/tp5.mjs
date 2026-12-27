@@ -1,4 +1,4 @@
-import { calculate, calculationFormat } from './profile-calculation.mjs';
+import { calculationFormat, validCalculation, auditJudge } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
@@ -72,17 +72,7 @@ function auditEvidence(input,answer) {
   if (!answer || !Object.hasOwn(answer,'calculation')) return false;
   const {calculation,...report}=answer;
   if (!validReview(input,report)) return false;
-  return calculation===null || (calculation && Object.keys(calculation).length===2 &&
-    input.requirements.some(r=>r.field===calculation.field) && Array.isArray(calculation.expression));
-}
-
-function auditJudge(input,stages) {
-  const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>({
-    role,...calculation, result:calculate(calculation.expression,input.task.records)
-  }));
-  return {...input,calculations,instructions:input.instructions+
-    ' The attached calculations are local evaluations of proposed expressions over the supplied records. Check the formulas for the exact claim, coverage, constraints, units, indexing and boundaries. A successful evaluation verifies arithmetic only. Ignore invalid formulas and unavailable results. Reports are not votes. A pending reviewer calculation may now be settled by its value.'+
-    ' Prefer a valid, reproducible calculation over unsupported assertions. For a required share use the exact required count and inspect ties. Give a compact checkable count at the claimed bound and its stricter neighbour when testing optimality. If evidence is insufficient, use UNCERTAIN. Do not require the reply to show its work unless asked. Return only the findings JSON.'};
+  return validCalculation(input,calculation);
 }
 
 // No reference, expected verdict or other arm's judgments enter any request.

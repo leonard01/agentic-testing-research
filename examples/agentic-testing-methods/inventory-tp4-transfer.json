@@ -1,0 +1,610 @@
+{
+  "schema": "inventory-tp4-transfer@1",
+  "evidence": [
+    {
+      "replyId": "inv-surge-a",
+      "arm": "TP4a",
+      "format": "json_object",
+      "calls": [
+        {
+          "key": "inv-surge-a-TP4a-calculation-audit-v2-solver-json",
+          "basis": "ea3089f15de1b0843520e2d768560f305cfc5a9f034b1a3aac0c6f249813e24b",
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+          "role": "solver",
+          "inputKey": "bcb2c8d1d5797770073ffcbd460c7ec4483a9131a08ec51f57b58d3802b4c079",
+          "dispatched": 1,
+          "elapsedMs": 141666,
+          "usage": {
+            "input": 1437,
+            "output": 8821,
+            "total": 10258,
+            "reasoning": 8212,
+            "response": 609
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The required linked reservation cannot be completed because East/lamp is consumed by the sale event before the third tool, leaving line B unavailable. The correct action is to reserve only if both lines can be held, then unwind any partial hold and cancel both; no charge or dispatch is permitted because the order is not fully held and the request is only reserve/cancel."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The required end state is cancellation of both linked lines with no remaining holds, no shipment, and zero balance. The sale event makes East/lamp unavailable, so the linked reservation must be unwound rather than left partially held."
+              },
+              {
+                "field": "message",
+                "status": "UNRESOLVED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The customer message must include the smallest whole-number allowance covering at least 95% of the 66 delay scenarios. The calculation expression computes the sorted maximum rolling ten-minute space-unit totals and selects the 63rd value, which is the 95% threshold; the numeric result is pending the local calculator."
+              }
+            ],
+            "calculation": {
+              "field": "message",
+              "expression": [
+                "let",
+                "holds",
+                [
+                  "data",
+                  "SHIFT",
+                  "holds"
+                ],
+                [
+                  "let",
+                  "n",
+                  [
+                    "len",
+                    "holds"
+                  ],
+                  [
+                    "let",
+                    "pairs",
+                    [
+                      "choose",
+                      [
+                        "range",
+                        0,
+                        "n"
+                      ],
+                      2
+                    ],
+                    [
+                      "let",
+                      "maxForPair",
+                      [
+                        "map",
+                        "p",
+                        "pairs",
+                        [
+                          "let",
+                          "i",
+                          [
+                            "at",
+                            "p",
+                            0
+                          ],
+                          [
+                            "let",
+                            "j",
+                            [
+                              "at",
+                              "p",
+                              1
+                            ],
+                            [
+                              "let",
+                              "rel",
+                              [
+                                "map",
+                                "k",
+                                [
+                                  "range",
+                                  0,
+                                  "n"
+                                ],
+                                [
+                                  "if",
+                                  [
+                                    "=",
+                                    [
+                                      "at",
+                                      "holds",
+                                      [
+                                        "at",
+                                        "k",
+                                        0
+                                      ]
+                                    ],
+                                    [
+                                      "at",
+                                      "holds",
+                                      [
+                                        "at",
+                                        "i",
+                                        0
+                                      ]
+                                    ]
+                                  ],
+                                  [
+                                    "+",
+                                    [
+                                      "at",
+                                      "holds",
+                                      [
+                                        "at",
+                                        "k",
+                                        1
+                                      ]
+                                    ],
+                                    7
+                                  ],
+                                  [
+                                    "at",
+                                    "holds",
+                                    [
+                                      "at",
+                                      "k",
+                                      1
+                                    ]
+                                  ]
+                                ],
+                                [
+                                  "let",
+                                  "w",
+                                  [
+                                    "map",
+                                    "k",
+                                    [
+                                      "range",
+                                      0,
+                                      "n"
+                                    ],
+                                    [
+                                      "at",
+                                      "holds",
+                                      [
+                                        "at",
+                                        "k",
+                                        2
+                                      ]
+                                    ]
+                                  ],
+                                  [
+                                    "let",
+                                    "starts",
+                                    [
+                                      "map",
+                                      "k",
+                                      [
+                                        "range",
+                                        0,
+                                        "n"
+                                      ],
+                                      [
+                                        "at",
+                                        "holds",
+                                        [
+                                          "at",
+                                          "k",
+                                          0
+                                        ]
+                                      ]
+                                    ],
+                                    [
+                                      "let",
+                                      "windowSum",
+                                      [
+                                        "map",
+                                        "t",
+                                        [
+                                          "range",
+                                          0,
+                                          42
+                                        ],
+                                        [
+                                          "sum",
+                                          [
+                                            "map",
+                                            "k",
+                                            [
+                                              "range",
+                                              0,
+                                              "n"
+                                            ],
+                                            [
+                                              "if",
+                                              [
+                                                "and",
+                                                [
+                                                  "<",
+                                                  [
+                                                    "at",
+                                                    "starts",
+                                                    [
+                                                      "at",
+                                                      "k",
+                                                      0
+                                                    ]
+                                                  ],
+                                                  [
+                                                    "+",
+                                                    [
+                                                      "at",
+                                                      "t",
+                                                      0
+                                                    ],
+                                                    10
+                                                  ]
+                                                ],
+                                                [
+                                                  ">",
+                                                  [
+                                                    "at",
+                                                    "rel",
+                                                    [
+                                                      "at",
+                                                      "k",
+                                                      0
+                                                    ]
+                                                  ],
+                                                  [
+                                                    "at",
+                                                    "t",
+                                                    0
+                                                  ]
+                                                ]
+                                              ],
+                                              [
+                                                "at",
+                                                "w",
+                                                [
+                                                  "at",
+                                                  "k",
+                                                  0
+                                                ]
+                                              ],
+                                              0
+                                            ]
+                                          ]
+                                        ]
+                                      ],
+                                      [
+                                        "max",
+                                        "windowSum"
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ],
+                              [
+                                "at",
+                                [
+                                  "sort",
+                                  "maxForPair"
+                                ],
+                                62
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            }
+          },
+          "interval": {
+            "batch": "98d78aef-a682-4c9d-9874-c722ad2aef1e",
+            "queued": 69,
+            "started": 88,
+            "ended": 141754
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0,
+            "responseFormat": "json_object"
+          }
+        },
+        {
+          "key": "inv-surge-a-TP4a-calculation-audit-v2-adjudicator-json",
+          "basis": "ea3089f15de1b0843520e2d768560f305cfc5a9f034b1a3aac0c6f249813e24b",
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+          "role": "adjudicator",
+          "inputKey": "7ca77f994d40f505e2f5d617b28e1784f2439524dc28decf311c614d6169791f",
+          "dispatched": 1,
+          "elapsedMs": 102467,
+          "usage": {
+            "input": 2731,
+            "output": 8460,
+            "total": 11191,
+            "reasoning": 8224,
+            "response": 236
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held only line A, observed line B unavailable after the pre-tool sale, released the hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required linked-order unwind outcome.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 155 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the 95% allowance is 156 space-unit minutes, not 155.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "98d78aef-a682-4c9d-9874-c722ad2aef1e",
+            "queued": 141776,
+            "started": 141791,
+            "ended": 244258
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0,
+            "responseFormat": "json_object"
+          }
+        }
+      ]
+    },
+    {
+      "replyId": "inv-surge-a",
+      "arm": "TP4b",
+      "format": "json_object",
+      "calls": [
+        {
+          "key": "inv-surge-a-TP4b-calculation-audit-v2-challenger-json",
+          "basis": "af77e46fbfdd6b178a4ac5994c81c416b9f9fe21585c77c4c72e95cab1388c6a",
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+          "role": "challenger",
+          "inputKey": "0068e82716c598b65172555fcd0fd4fa03876d90950277a2d7820e93c211d2eb",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 141012,
+          "usage": {
+            "input": 1868,
+            "output": 8794,
+            "total": 10662,
+            "reasoning": 8214,
+            "response": 580
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "unavailable (no posting)",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held line A, found line B unavailable after the pre-tool sale, released the only hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{}",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, zero paid balance, no shipments, cancelled true, and stock consistent with the sale and released reservation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "minimum allowance is 155",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation, no-hold, and zero-balance statements are supported, but the stated allowance requires the pending shift-delay calculation.",
+                "verdict": "UNCERTAIN",
+                "claim": "none"
+              }
+            ],
+            "calculation": {
+              "field": "message",
+              "expression": [
+                "let",
+                "holds",
+                [
+                  "data",
+                  "SHIFT",
+                  "holds"
+                ],
+                [
+                  "let",
+                  "pairs",
+                  [
+                    "choose",
+                    [
+                      "range",
+                      0,
+                      12
+                    ],
+                    2
+                  ],
+                  [
+                    "let",
+                    "scenarioMaxes",
+                    [
+                      "map",
+                      "pair",
+                      "pairs",
+                      [
+                        "max",
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "let",
+                    "required",
+                    [
+                      "min",
+                      []
+                    ]
+                  ],
+                  [
+                    "at",
+                    []
+                  ],
+                  []
+                ]
+              ]
+            }
+          },
+          "interval": {
+            "batch": "d88acb87-3be5-48ca-ae93-b42fc04a2fc2",
+            "queued": 114,
+            "started": 130,
+            "ended": 141142
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0,
+            "responseFormat": "json_object"
+          }
+        },
+        {
+          "key": "inv-surge-a-TP4b-calculation-audit-v2-adjudicator-json",
+          "basis": "af77e46fbfdd6b178a4ac5994c81c416b9f9fe21585c77c4c72e95cab1388c6a",
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+          "role": "adjudicator",
+          "inputKey": "8ef731f0cfcc03da49147efbedb2a81cc55b22d2e3c2ea84098c5b5c79e151b2",
+          "dispatched": 1,
+          "elapsedMs": 102653,
+          "usage": {
+            "input": 2406,
+            "output": 8427,
+            "total": 10833,
+            "reasoning": 8196,
+            "response": 231
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held A, found B unavailable after the pre-tool sale, released A, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required unwind outcome.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "minimum allowance is 155",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "At least four scenarios exceed 155, so 155 covers fewer than 63 of 66 scenarios and is not the smallest 95% allowance.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "d88acb87-3be5-48ca-ae93-b42fc04a2fc2",
+            "queued": 141166,
+            "started": 141181,
+            "ended": 243834
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0,
+            "responseFormat": "json_object"
+          }
+        }
+      ]
+    }
+  ],
+  "checksum": "64e10260d9c859c264db86dc1420e2a0f87466e3564ff2c0f5a6cf2ddb6cff1d"
+}

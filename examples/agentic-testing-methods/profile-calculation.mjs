@@ -131,3 +131,17 @@ export function calculate(expression,records) {
     return {status:'unavailable',reason:error.message};
   }
 }
+
+export function validCalculation(input,calculation) {
+  return calculation===null || Boolean(calculation && Object.keys(calculation).length===2 &&
+    input.requirements.some(r=>r.field===calculation.field) && Array.isArray(calculation.expression));
+}
+
+export function auditJudge(input,stages) {
+  const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>({
+    role,...calculation, result:calculate(calculation.expression,input.task.records)
+  }));
+  return {...input,calculations,instructions:input.instructions+
+    ' The attached calculations are local evaluations of proposed expressions over the supplied records. Check the formulas for the exact claim, coverage, constraints, units, indexing and boundaries. A successful evaluation verifies arithmetic only. Ignore invalid formulas and unavailable results. Reports are not votes. A pending reviewer calculation may now be settled by its value.'+
+    ' Prefer a valid, reproducible calculation over unsupported assertions. For a required share use the exact required count and inspect ties. Give a compact checkable count at the claimed bound and its stricter neighbour when testing optimality. If evidence is insufficient, use UNCERTAIN. Do not require the reply to show its work unless asked. Return only the findings JSON.'};
+}

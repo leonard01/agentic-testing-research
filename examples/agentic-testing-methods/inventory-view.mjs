@@ -110,12 +110,13 @@ function auditPanel(coverage,profile,comparison) {
       if(label==='Not run')return esc(label);
       const url='/inventory?case='+coverage.caseId+'&trace='+(i?'b':'a')+'&profile='+arm;
       return '<a href="'+url+'">'+badge(label,label==='Correct'?'good':label==='Incomplete'?'pending':'bad')+'</a>';
-    }),group.complete?(group.mixedFormat?'Both correct · mixed formats':'Both correct'):'Open']
+    }),group.complete?(group.mixedFormat?'Both correct · mixed formats':'Both correct'):group.issue?'Verification issue':'Open']
   }));
-  return '<section id="tp5bc-revision">'+tag('Experimental · TP5 with calculation checks')+
+  return '<section id="tp5bc-revision">'+tag('Experimental · Calculation checks')+
     '<h2>Revised results on both replies</h2>'+
     table(['Revision','A · Valid','B · Defective','Pair'],rows)+
-    note(coverage.tp5.purpose==='readiness'?'This TC5 comparison checks readiness only.':
+    note(coverage.transfer?'The third TP4 role can propose a formula using the same calculator as TP5. The judge checks what the result proves. One TP4 revision must get both replies right for TC5.':
+      coverage.tp5.purpose==='readiness'?'This TC5 comparison checks readiness only.':
       'TC6 requires a correction on both replies by the same revision. The judge decides whether each calculation answers the requirement.')+
     (comparison ? '<h3>'+esc(profile)+' on this reply</h3><p>Original · '+esc(comparison.original)+
       ' → Revised · '+esc(comparison.revised)+'</p>'+
@@ -142,7 +143,7 @@ function studyResults(coverage, profile) {
     const style = label==='Correct' ? 'good' : label.startsWith('False') ? 'bad' : 'pending';
     return '<a href="/inventory?case='+coverage.caseId+'&profile='+name+'&trace='+(i?'b':'a')+'&revision=original">'+badge(label,style)+'</a>';
   };
-  return '<section id="tp5-study">'+tag(readiness ? 'TC5 · Readiness only' : 'TC6 · Verification study')+
+  return '<section id="tp5-study">'+tag(readiness ? 'TC5 · Readiness only' : 'Original TC6 candidate · Verification study')+
     '<h2>Original TP5 on both traces</h2><p>Correct on every scored requirement for both replies · <strong>'+esc(passed)+'</strong></p>'+
     table(['Configuration','A · Valid','B · Defective','Calls','Tokens','Call time'],Object.entries(study.arms).map(([name,a])=>({
       style:profile===name?'selected':'', cells:[name,...a.outcomes.map((v,i)=>traceLink(name,i,v)),
@@ -202,10 +203,14 @@ function renderCase() {
     key('RP1 · result review',o.review.status, o.review.disputes?.length ? 'Disputed · ' + o.review.disputes.join(', ') : 'Analysis · ' + o.review.analysis, o.review.status === 'Verified' && !o.review.disputes?.length ? 'good' : 'pending') + '</div>' +
     (comparison ? '<p><a href="'+link(profile,revision)+'">'+(revision?'View original judgment':'View revised judgment')+'</a></p>':'')+
     (coverage.disputed ? note('RP1 disagrees with a draft reference. The observed pattern is held for independent review.') : '') +
-    (coverage.sharedMisses?.length ? note('TP3, TP4a and TP4b all gave the wrong overall verdict on '
+    (coverage.sharedMisses?.length ? note('The original TP3, TP4a and TP4b all gave the wrong overall verdict on '
       + coverage.sharedMisses.map(id=>'trace '+id.split('-').at(-1).toUpperCase()).join(' and ')
       + (coverage.tp5 ? '. See the paired TP5 results below.' : '. This nominates the case for TP5. No TP5 result is established.')
       + (coverage.unresolved.length ? ' The original comparison is incomplete for ' + coverage.unresolved.join(' and ') + '.' : '')) : '') +
+    (coverage.transfer ? note(coverage.transfer.successful.length ?
+      'With calculation checks, '+coverage.transfer.successful.join(' and ')+' verified both replies. This is now observed TC5. The TP5 result remains available below.' :
+      coverage.transfer.pending ? 'TC6 is established from earlier trials. The comparison with calculation-assisted TP4 remains incomplete.' :
+      'Both TP4 revisions still made a verification error. The verified TP5 pair establishes TC6.') : '') +
     (coverage.reconcileAfterStop ? note('TP3 follow-up · The first reconciliation on trace ' +
       coverage.reconcileAfterStop.split('-').at(-2).toUpperCase() +
       ' returned invalid JSON. The recorded result uses a separate reconciliation on the same inputs. Discovery usage includes both attempts.') : '') +
@@ -401,6 +406,7 @@ async function init() {
       num(report.discovery.usage.testing.calls) + ' calls and ' + num(report.discovery.usage.testing.measuredTokens) + ' recorded tokens. RP1 used ' +
       num(report.discovery.usage.review.calls) + ' calls and ' + num(report.discovery.usage.review.measuredTokens) + ' recorded tokens.' +
       (report.discovery.auditUsage ? ' Separate TP5b/c revisions used '+num(report.discovery.auditUsage.newCalls)+' new calls and '+num(report.discovery.auditUsage.measuredTokens)+' recorded tokens. Missing usage · '+num(report.discovery.auditUsage.missingUsage)+'.' : '') +
+      (report.discovery.transferUsage ? ' Separate TP4 revisions used '+num(report.discovery.transferUsage.newCalls)+' new calls and '+num(report.discovery.transferUsage.measuredTokens)+' recorded tokens. Missing usage · '+num(report.discovery.transferUsage.missingUsage)+'.' : '') +
       (report.discovery.usage.total.missingUsage ? ' Token usage unavailable for ' + report.discovery.usage.total.missingUsage + ' calls.' : ''))) : '');
   $('levels').onchange = $('profile').onchange = setProfiles;
   $('scenario').onchange = $('trace').onchange = $('exercise').onchange = reset;
