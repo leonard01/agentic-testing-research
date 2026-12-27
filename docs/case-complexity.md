@@ -96,6 +96,14 @@ For example, if TP4a fails, TP4b qualifies and active TP4c is untested, show **T
 
 Use this measure alongside shared successes, regressions, coverage, cost and time. A discovery set selected to expose a particular weakness cannot establish how often a configuration will help in production.
 
+## Dynamic TC target
+
+Use **Test Complexity (TC)** in the plan. Existing C labels keep their meaning and history. For research coverage, target **TC(n + 1)** where n is the highest numeric TP level developed. TP5 calls for TC6. Aim for TP6 and TC7. If the research justifies TP7, extend coverage through TC8. Adding TP6b alongside TP6a leaves the target at TC7.
+
+This rule sizes the [final baseline campaign](../ROADMAP.md#final-baseline-campaign) across the four agents. It assigns no test a level. For example, confirming TC7 requires a single TP6 configuration to meet the agreed criteria on the whole test and sufficient evidence ruling out simpler levels. Report comparison completeness separately. Never combine partial successes across variants. Missing, mixed, invalid or disputed evidence cannot establish inadequacy.
+
+Stop once the highest justified level has matching verified tests and controls. Keep incidental failures for further study. There is no requirement to break the highest TP, cover every level on every agent or change the display ceiling.
+
 ## Display ceiling
 
 Choose the top case group for the active set of numeric TP levels. The ceiling is a presentation setting shared by the menu, comparisons, reports and exports. Count TP0 once and each active numbered level once, regardless of its letters. Record the chosen ceiling with the suite or report so later changes do not alter historical views.
@@ -122,7 +130,7 @@ Use the [TP3 pilot](pf3-pilot.md) as a worked example. The same checkpoint appli
 
 ## Establish the baseline
 
-Follow the [new agent verification checklist](../ROADMAP.md#establish-verification-results-for-each-new-agent-under-test). Record the first results on prepared valid and defective replies before drawing conclusions about case levels. Independent review is a separate measurement. A profile can agree with a review agent and still conflict with the reference. A missing review, a stopped call and a wrong verification have different meanings.
+Follow the [new agent verification checklist](../ROADMAP.md#establish-verification-results-for-each-new-agent-under-test). Record the first results on prepared valid and defective replies before drawing conclusions about case levels. Independent review is a separate measurement. A profile can agree with a review agent and still conflict with the reference. A missing review, a stopped call and a wrong verification have different meanings. Carry these controls into the final campaign. Count independent pairs separately from repeated assessments of the same evidence.
 
 ## How to read the evidence
 

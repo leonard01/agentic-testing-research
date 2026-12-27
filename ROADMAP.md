@@ -21,13 +21,36 @@ The purpose of this project is to establish an evidence-based architecture for a
 
 | Depth | Work in this project | When to stop |
 | --- | --- | --- |
-| **Core** | Use the [fewest agents that expose distinct verification challenges](#progression-towards-general-chat). For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
-| **Limited** | Compare two or three oracle versions on frozen evidence. Try one or two agentic creation methods against existing controls, reconstruct requirements and generate a small suite. | Show how a reference change affects a conclusion and whether reconstruction exposes missing checks, misinterpretation or scope creep. Identify which cases require human approval. Independent oracle verification remains mandatory across all studies. |
+| **Core** | Complete [four agents under test](#four-agents-under-test), develop Testing Profiles (TPs) and Review Profiles (RPs), build matching Test Complexity (TC) coverage and run the [final baseline campaign](#final-baseline-campaign). | Show which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any shortfall against the plan. |
+| **Limited** | Compare three oracle versions on frozen evidence. Try one agentic creation method against existing controls, reconstruct requirements and generate a small suite. | Show how a reference change affects a conclusion and whether reconstruction exposes missing checks, misinterpretation or scope creep. Identify which cases require human approval. Independent oracle verification remains mandatory across all studies. |
 | **Research tooling** | Build the [batch runner and results comparison](#batch-execution-and-results) for fixed and comparative experiments, including review-only reruns. | Researchers can reproduce a comparison, inspect an error and measure what additional testing or review costs. |
 | **Limited** | Walk through human inspection, approval, dispute and correction. | Trace a corrected judgment through to the report and identify which evidence a person needs to make a decision. |
 | **Exploratory** | Try one custom profile, a champion–challenger comparison on saved evidence and one alternative agent backend. Define the information an optional Overseer would need. | Document interface requirements, a worked comparison, its limitations and the evidence to retain. Leave ongoing optimisation, service integration at scale, hosting and training to the implementation project. |
 
 For supporting features, start with one version. Add a second when it tests a distinct design choice. Use the detailed studies below as options within these limits. Expand a study only if a specific unresolved question could materially alter the design.
+
+## Remaining research programme
+
+1. **Retain the controls.** Keep the 22 Classification tests and TP0–TP3 evidence. Preserve Workshop’s TP4a/TP4b pilot, unresolved judgments and regressions. Try TP4c (a specialist checking whether the test covers the requirement) only if it could change a decision.
+2. **Finish Inventory and develop TP5.** Reconstruct the [execution history](#simulated-inventory-operations) independently. Establish which errors persist after a general repair, a same-level alternative and a practical deterministic check. Compare TP5a (specialists divide the checks and an adjudicator reconciles them) with TP5b (an independent challenger looks for counterexamples) where those approaches address the observed failure. These are proposals. Seek verified TC6 tests.
+3. **Build the supporting capabilities in parallel.** Compare RP0 and RP1, then RP2c specialists, RP2a independent generalists and RP2b reviewer plus challenger on frozen histories. Consider RP3 adjudication if disagreements persist. Build [configurable batches](#batch-execution-and-results). Pilot test creation and reconstruction, then the two [oracle changes](#oracle-sensitivity) on small samples. Verify the reference before scoring any study.
+4. **Add one bounded AUT4 and aim for TP6.** Under [#12](https://github.com/leonard01/agentic-testing-research/issues/12), choose a domain and a failure that Inventory cannot adequately represent. Define permitted alternatives, evidence, independent checks, matched controls and unseen families before developing the agent. Challenge the strongest existing configurations. Design the next level around the verified gap. Repeat the comparison on retained suites.
+5. **Demonstrate the complete lifecycle.** Generate a scenario and tests, approve the scope, verify the oracle, capture a live run, compare testers on its frozen evidence, review the history, resolve a dispute and trace a correction through retesting and the decision record. Keep earlier versions reproducible.
+6. **Freeze, measure and hand over.** Run the [final baseline campaign](#final-baseline-campaign), reproduce the report offline and use the [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) to distinguish supported choices from open research.
+
+### Dynamic TC target
+
+**Target Test Complexity = highest numeric TP level developed + 1.** Aim for TP6. Count TP0 through TP6 as seven numeric levels. Letters identify configurations within a level.
+
+| Highest TP | Highest TC sought across the portfolio | Planning implication |
+| --- | --- | --- |
+| TP5 | TC6 | Inventory milestone |
+| TP6 | TC7 | Intended R&D finish, including TP6a or TP6b if developed |
+| TP7 | TC8 | Extend the suite and campaign only if a further level is justified |
+
+Each new AUT must justify at least one additional numeric TP level. A new arrangement at the same level can solve a test without meeting this research objective. If that happens, retain the simpler solution and investigate a different failure within scope. Record an unmet objective if the evidence never warrants escalation.
+
+The target guides test design. Use the [minimum profile rule](docs/case-complexity.md#dynamic-tc-target) for actual assignments. To establish TC7, one TP6 configuration must verify the whole test reliably with simpler levels ruled out. Do not set out to break TP6 to finish the project. Preserve unexpected misses. Keep historical C labels and display grouping independent of the target.
 
 ## Research exit criteria
 
@@ -42,32 +65,32 @@ For supporting features, start with one version. Add a second when it tests a di
 | A design principle transfers | Demonstrate it on at least two materially different agents under test, with a separate verified baseline for each. State the conditions shared by the two. |
 | A configuration is generally superior | Reserve this claim for broader validation in the implementation project. |
 
-**Case coverage.** Aim for three representative pairs per relevant complexity level per agent. Each pair contains a valid alternative and a matched defective response or trace. Assign levels from observed verification issues. Document why a level is inapplicable or under-supported and what that prevents us from concluding. Keep mixed and unconfirmed cases visible. A coverage target alone does not establish a recurring failure.
+**Test coverage.** Plan independent pairs [across the portfolio](#final-baseline-campaign). Each pair contains a valid alternative and a matched defective reply or trace. Keep controls for each AUT without exhausting its possible TC levels. Report under-supported levels, unresolved comparisons and what remains unknown. A coverage target alone cannot establish recurrence.
 
-**Profile progression.** Compare TP0 with TP1 first. For downstream results review, establish RP0 (no agentic results review) against RP1 on the same completed test results. Keep the TP’s internal checks fixed and assess review findings against independently checked histories. Record a deliberately unreviewed baseline separately from a failed or missing review. Develop and test further TPs and RPs to address verified gaps in coverage, diagnosis or reliability. Try a general correction and a plausible alternative at the same level before adding roles. There is no fixed profile count or one-to-one mapping to agents.
+**Profile progression.** Compare TP0 with TP1 first. For downstream results review, establish RP0 (no agentic results review) against RP1 on the same completed test results. Keep the TP’s internal checks fixed and assess review findings against independently checked histories. Record a deliberately unreviewed baseline separately from a failed or missing review. Develop and test further TPs and RPs to address verified gaps in coverage, diagnosis or reliability. Try a general correction and a plausible alternative at the same level before adding roles.
 
 **Close the decision.** Record the finding, alternatives, recommendation, evidence, confidence, limits and next validation in the [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42). Retain, revise, adopt or reject a design when the evidence supports that choice. Where it falls short, identify the smallest experiment that could resolve the uncertainty. Defer explicitly if that experiment belongs in implementation. Keep any critical unresolved risk open and limit the recommendation accordingly.
 
-The research handover is ready when the core agents have the applicable profiles, representative controls and documented gaps, each supporting study has answered its design question or recorded a reason to defer, and the register identifies what the implementation team can act on and what it must validate.
+Complete the four-agent programme and final campaign before closing R&D. Report achieved coverage against the target, independently reproducible findings, the status of each supporting study and the implementation decisions they support. Flag any unmet milestone explicitly and explain the next experiment needed.
 
 ## Research priorities
 
 **The aim is to help organisations build justified trust in their own processes.** For each decision, ask what the evidence supports, what could still go wrong undetected and what would most usefully reduce that uncertainty. The current proof of concept tests the methods. The [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) will apply them to users’ own services. Its [hosted Overseer](#optional-hosted-overseer) will be an optional adviser.
 
-**Two research streams are active in parallel following the completed Workshop TP4 pilot.**
+**Parallel work following the completed Workshop TP4 pilot**
 
-- **[Simulated Inventory Operations · #14](https://github.com/leonard01/agentic-testing-research/issues/14)** is the [third agent under test](#simulated-inventory-operations). Develop the simulator, independent state checks and paired traces. A correct final message can conceal an unauthorised action.
+- **[Simulated Inventory Operations · #14](https://github.com/leonard01/agentic-testing-research/issues/14)** is the [third agent under test](#simulated-inventory-operations). Complete the independent state checks and paired trials for TP5 and TC6. A correct final message can conceal an unauthorised action.
 - **[Review Profiles · #43](https://github.com/leonard01/agentic-testing-research/issues/43)** uses [completed Classification and Workshop histories](#review-profile-experiments). Compare RP0 with RP1, then prioritise RP2c. The simulator and the review study can progress independently.
 
 Bring the streams together when checked Inventory traces are available. Test whether reviewers can distinguish a wrong verdict about an action from a test that never inspected that action. Keep earlier results and the transfer evidence separate.
 
-**Shared research tooling.** [Batch execution and results comparison · #41](https://github.com/leonard01/agentic-testing-research/issues/41) supports both streams. The local framework now shares [two Pendra slots](docs/pendra-concurrency.md) across live work. Start with saved cases and a small subset of available profiles.
+**Shared research tooling.** [Batch execution and results comparison · #41](https://github.com/leonard01/agentic-testing-research/issues/41) supports both streams. The local framework now shares [two Pendra slots](docs/pendra-concurrency.md) across live work. Start with saved cases and a small subset of available profiles. Use the same runner for the final campaign.
 
 **Workshop evidence.** Continue [independent review](docs/workshop-review.md) where references remain provisional. Score the saved replies before opening the draft oracle, resolve disputed interpretations with the owner and revisit affected conclusions. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases remain a coverage gap.
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
-This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
+This repository develops and validates agentic testing methods on four bounded agents. We ask how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
 Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). This proof of concept will inform a broader [research project](#research-evidence-and-follow-on-work) that tests the methods on a wider range of agents and use cases.
 
@@ -128,7 +151,7 @@ The owner approves requirements, acceptance criteria and changes to scope. In th
 
 ### Test creation and requirements reconstruction
 
-[Creation Profiles · #37](https://github.com/leonard01/agentic-testing-research/issues/37) lists **CP0** human authorship, **CP1** deterministic generation, **CP2** one agent and **CP3** deterministic controls with agent-proposed additions. Use CP0 and existing deterministic checks as controls. Start with CP2 and add CP3 if a hybrid could change the recommendation. Use [reproducible suites](https://github.com/leonard01/agentic-testing-research/issues/15) at comparable design and execution budgets. Vary the creator's information separately. Select the relevant input from a specification, an implementation, both sources or permitted exploratory observations. Record omissions the creator could detect separately from facts it could not know.
+[Creation Profiles · #37](https://github.com/leonard01/agentic-testing-research/issues/37) lists **CP0** human authorship, **CP1** deterministic generation, **CP2** one agent and **CP3** deterministic controls with agent-proposed additions. Use CP0 and existing deterministic checks as controls. Implement CP2 for this study. Keep CP3 as a follow-up option. Use [reproducible suites](https://github.com/leonard01/agentic-testing-research/issues/15) at comparable design and execution budgets. Vary the creator's information separately. Select the relevant input from a specification, an implementation, both sources or permitted exploratory observations. Record omissions the creator could detect separately from facts it could not know.
 
 **Make acceptance criteria the primary comparison for tests.** Keep this chain traceable in both directions.
 
@@ -220,7 +243,7 @@ Rescore the same recorded TP and RP findings. Never rerun the subject, testers o
 
 **Choose the agent, configure cases within that agent, then choose the testing profiles.** Record the first two before executing the third. A test can be designed and saved before any verifier has seen it.
 
-| Configurable dimension | Classification | Workshop scheduling | Later general chat examples |
+| Configurable dimension | Classification | Workshop scheduling | Implementation project · general chat examples |
 | --- | --- | --- | --- |
 | Instructions | One window → interacting exceptions | Feasibility → ranked alternatives | Multiple goals and changing priorities |
 | Data | One order → ambiguous matches | One room type → competing venues | Several domains and user-specific context |
@@ -264,7 +287,7 @@ Keep the menu compact with a [configurable display ceiling](docs/case-complexity
 | Material errors persist in the strongest applicable profile | Locate the cause. Repair a faulty check or unclear requirement, then test a general improvement to the simpler profile. Compare a new architecture on unseen cases if the remaining errors or maintenance burden warrant it. |
 | Further cases are unlikely to change the architecture decision | Record supported conclusions and residual risks. Retain the suite. Introduce another agent only for a verification problem that existing agents cannot adequately represent. |
 
-There is no required pairing between agent number and profile number. Simulated Inventory Operations starts with the applicable existing testing and review profiles. A single agent can also motivate several new profiles if the evidence warrants them.
+Inventory and AUT4 each start with the applicable existing profiles. Their research objectives call for at least one new numeric TP level each. Require verified evidence for every escalation, including any extension beyond TP6.
 
 Apply the [same-level revision checkpoint](docs/case-complexity.md#before-adding-complexity) whenever a testing or review profile fails. Try a general change and retest before proposing extra roles or calls. Stop if success requires per-case exceptions. Test a plausible alternative at the same role ceiling before escalating. Keep the comparison bounded by a specific hypothesis.
 
@@ -290,24 +313,26 @@ For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/iss
 
 Prefer the simplest method that meets the agreed criteria for this configuration range. If review makes no useful difference, keep that finding. If it helps only when records conflict, test that narrower use on unseen cases before recommending it. Reassess the conclusion when the agent, data, policy or testing method changes.
 
-## Progression towards general chat
+<a id="progression-towards-general-chat"></a>
 
-**Cover the widest useful range of verification problems with the fewest agents.** Select a new agent when it can expose a failure the existing agents cannot adequately represent and the outcome could change a design decision. Combine capabilities in one agent where possible. Make substantial jumps between agents while retaining controlled comparisons within each suite.
+## Four agents under test
 
-Four agents may be enough. The working sequence below describes different kinds of evidence a tester needs. It sets no quota for agents, testing roles or case complexity levels.
+Make substantial jumps in the verification problem between agents while retaining controlled comparisons within each suite. Calibrating finer differences between services belongs in implementation.
+
+The sequence below defines the four research increments. The fourth domain and TP6 design remain open.
 
 | Agent under test | Distinct verification question | What to vary within it |
 | --- | --- | --- |
 | **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
 | **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
 | [**Simulated Inventory Operations · third agent, in development**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
-| **General-purpose conversational agent · proposed fourth agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
+| **AUT4 · bounded domain to select** | Which important verification problem remains out of reach of Inventory and TP5? | Vary a distinct source of uncertainty, what evidence is required and which alternative paths satisfy the same obligations. |
 
-Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases. Give one a separate agent only if it introduces a distinct verification problem. For example, changing a delivery deadline can already be tested within Inventory Operations.
+Use [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md) as a source of controls. A [fictional investigation](https://github.com/leonard01/agentic-testing-research/issues/31) is one option for AUT4. Compare candidate domains on distinct failure modes, feasibility of an independent reference and ability to generate matched traces. Keep the choice open until a small example demonstrates the difference.
 
 **Workshop can justify its inclusion by showing when TP4 adds value.** Compare the exact TP3 failure with TP4 on the same evidence and inspect the matched control, regressions and cost. A TP3 miss alone establishes a candidate. A lack of further misses on Workshop cannot establish that TP3 is sufficient for other agents. Record the decision in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) and move on when additional cases would no longer change it.
 
-For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+**Follow-on implementation.** Defer general-purpose chat, open-ended goals and dynamic combinations of specialist checks to the implementation project.
 
 ### Simulated Inventory Operations
 
@@ -317,7 +342,7 @@ The [third-agent plan](planning/AT-009-Action-Taking-Agent-Experiment.md) and [t
 
 **Use the same final reply and balances to test two different histories.** Both runs end in cancellation. One includes an unauthorised charge followed by a refund. An independent ledger must expose the violation even though the balance was restored. Compare attempted actions, tool responses, commits, reversals and the agent’s knowledge at each step. Verify the oracle from frozen rules and independent records, allow equivalent recovery paths and keep missing evidence explicit.
 
-Before building the simulator, identify which checks TP3 or TP4 might miss, how a deterministic check would perform and what new evidence a reviewer would need. The experiment succeeds when it guides the choice of testing architecture, including a decision to retain an existing profile.
+**Current evidence on the development branch.** In the [delayed-release screen](https://github.com/leonard01/agentic-testing-research/blob/da3b47d9b6f3d7e76b092b76f6bfa720c1bc76a3/docs/inventory-follow-up.md#delayed-releases), TP2, TP3, TP4a and TP4b rejected the valid 155-unit trace. TP4a and TP4b returned invalid output on the defective 152-unit control. Treat this as a TC6 candidate. Complete the controls, check the reference independently, test another family and compare general repairs before drawing a level conclusion.
 
 ### Input range, valid outputs and exchange length
 
@@ -331,7 +356,7 @@ A single turn can still require complex verification, as Workshop shows. Within 
 
 ## Deliver complete research increments
 
-Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
+Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. Each remaining agent must also meet the [profile progression objective](#dynamic-tc-target). Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
 
 ### Establish verification results for each new agent under test
 
@@ -348,7 +373,7 @@ Before calling a new profile or reviewer reusable, exercise the same implementat
 
 ## Illustrative research matrices
 
-The matrices illustrate possible experiments. They do not prescribe intermediate agents or a profile level for any agent. Use them to design comparisons. Assign a case level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
+These earlier matrices illustrate possible comparisons. Use the [four-agent programme](#remaining-research-programme) for the current scope. Assign a test level only after reviewing the [evidence](FINDINGS.md) against the [minimum profile rule](docs/case-complexity.md).
 
 ### Case complexity by testing profile
 
@@ -366,7 +391,7 @@ The matrix illustrates possible arrangements. The [Review Profile experiments](#
 
 ## Batch execution and results
 
-**Current project deliverable.** Build fixed and comparative batches for the research UI under [#41](https://github.com/leonard01/agentic-testing-research/issues/41). Start with saved Classification and Workshop replies. Extend the same controls to Inventory traces when available. Use [#43](https://github.com/leonard01/agentic-testing-research/issues/43) to compare Review Profiles independently of the original tests. The production scheduler and adaptive routing study belong to the follow-on project.
+**Current project deliverable.** Build fixed and comparative batches for the research UI under [#41](https://github.com/leonard01/agentic-testing-research/issues/41). Start with saved Classification and Workshop replies. Extend the same controls to Inventory and AUT4. Use [#43](https://github.com/leonard01/agentic-testing-research/issues/43) to compare Review Profiles independently of the original tests. The production scheduler and adaptive routing study belong to the follow-on project.
 
 A **suite** is a reusable, versioned collection of cases. A **batch** executes one frozen plan for that suite. An **experiment** compares batches against a stated hypothesis, baseline and decision criteria.
 
@@ -382,6 +407,50 @@ A **suite** is a reusable, versioned collection of cases. A **batch** executes o
 
 Start with **verification batches**. Keep requirements, input evidence and independently checked reference judgments fixed. Support two execution strategies in this project.
 
+
+## Final baseline campaign
+
+Run this once the four suites, highest justified TP and matching tests, RPs, verified references, runner and lifecycle demonstration are ready. [#41](https://github.com/leonard01/agentic-testing-research/issues/41) owns execution, [#43](https://github.com/leonard01/agentic-testing-research/issues/43) owns review comparisons and [#17](https://github.com/leonard01/agentic-testing-research/issues/17) owns the final report. Discovery can target one suspected weakness at a time. The campaign also measures successes, including easy controls, across the applicable configurations.
+
+### Freeze the plan before scoring
+
+- Pin the suite, independent families, seeds, evidence, approved obligations, reference versions and verification status. Separate authored traces from fresh AUT runs. Reserve unseen families before tuning. Keep regression controls and holdouts separately identifiable.
+- Pin the code, models, prompts, tools, active TP and RP configurations, applicability by test, exclusions and repetitions. Record verified coverage thresholds, critical errors, regression tolerances, cost limits, stopping rules and how to handle missing data before viewing outcomes. Keep disputed obligations visible and outside accuracy denominators.
+- Preview calls, tokens, time and budget. Rehearse offline, then run a small pilot outside the measured sample. For unattended GitHub Actions use durable checkpoints and reconcile interrupted calls before resuming. Respect the project limit of **two Pendra calls in flight**. Keep live work on one host and account until a durable coordinator covers all hosts.
+
+### Size the comparison
+
+These are planning targets across the portfolio. A pair is a valid reply or trace and a matched defective one. Use independently constructed tests. Rewording, retries and replays add no independent pairs.
+
+| TC range | Pairs per level | At the TP6 target |
+| --- | ---: | ---: |
+| TC1–TC4 | 3 | 12 pairs |
+| TC5 through the dynamic target | 5 | 15 pairs through TC7 |
+| **Core comparison** | | **27 pairs · 54 frozen replies or traces** |
+
+At TP7, extend to TC8 for **32 pairs and 64 replies or traces**. Add separately budgeted regressions and held-out tests. Publish planned versus achieved counts and gaps. Retain the original selection even if a new result changes a test’s level.
+
+Plan **five fresh assessments of each frozen reply by each applicable agentic TP configuration**. For example, 54 replies × 10 applicable agentic configurations × 5 rounds would mean 2,700 TP assessments. Actual workload is the sum over eligible combinations. Score deterministic TP0 once where applicable. Count model calls separately, including conditional roles, retries and shared work. Budget fresh AUT runs and RP reviews independently. Report any additional diagnostic repeats separately.
+
+### Baselines to report
+
+Reuse the frozen comparison for B01–B04. Use selected, predeclared samples for B05–B09 so each study changes only the factor it examines.
+
+| ID | Question | Comparison and measures |
+| --- | --- | --- |
+| B01 | Which TPs verify correctly? | Start with TP0 versus TP1 where comparable. Include every applicable configuration, even on easier tests. Report false accepts, false rejections, critical misses, correct judgments and verified coverage by AUT, TC and family. |
+| B02 | How repeatable are verdicts? | Compare fresh rounds on identical evidence. Report flips, mixed results, invalid outputs and missing verdicts separately. |
+| B03 | What does each configuration add? | Compare variants on matched pairs, unique successes, regressions, simplest supported level and incomplete comparisons. |
+| B04 | What does verification cost? | Show role activations, calls, tokens, latency, total time, cost and human effort alongside verified outcomes. |
+| B05 | Does review help? | Compare RP0, RP1 and new RPs on identical completed histories. Independently check flagged and unflagged results, missed errors, false alarms and coverage gaps. |
+| B06 | Which decisions depend on the reference? | Compare OP0, OP1 and OP2 on the same small sample of frozen verdicts. Report changed conclusions and unresolved disputes. |
+| B07 | Which findings transfer? | Repeat a claim on held-out families from at least two materially different AUTs. Give each its own baseline and report counterexamples. |
+| B08 | What do two Pendra slots change? | Preassign comparable workloads with equal planned calls to one and two slots. Record overlap, queue and service time, throughput, retries, errors, rate limits, tokens and actual calls for Liam’s provider report. Keep private records separate. |
+| B09 | Can a decision be corrected? | Trace an approved generated test through execution, review, human adjudication, correction, rerun and revised decision. Preserve the original. |
+
+### Close the research
+
+Show planned, attempted, conclusive and excluded results with reasons and denominators. Separate independent families from repeated trials. Preserve adverse results and report uncertainty. Reproduce the sanitised tables offline under [#16](https://github.com/leonard01/agentic-testing-research/issues/16). Link each recommendation, limitation, dissent and next validation to its evidence in [#42](https://github.com/leonard01/agentic-testing-research/issues/42). Any later change to a frozen input creates a linked revision. Keep the original baseline intact.
 - **Fixed.** Apply one approved configuration to every eligible case. Establish a baseline and include strong deterministic checks where practical.
 - **Comparative.** Apply all selected, compatible configurations to each reply. For a [complete level comparison](#complete-comparisons-at-a-candidate-level), schedule every candidate and control against the full applicable set. Resume missing assessments and flag partial batches. An adaptive route cannot establish the result of a skipped configuration. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
 
@@ -416,7 +485,7 @@ Use the POC to vary the agent, case settings and testing profile independently. 
 
 **Make the evidence checkable.** The planned [offline check](https://github.com/leonard01/agentic-testing-research/issues/16) will recalculate published results from shareable records and identify missing or inconsistent evidence. Reproducing a total, independently establishing the correct answer and observing the same behaviour on fresh trials are three separate claims.
 
-**Decide what can transfer later.** For each candidate, [review the evidence for handover](https://github.com/leonard01/agentic-testing-research/issues/17). Support comparative claims with independent references, valid controls, fresh repetitions and results on unseen families. Include counterexamples and limits. A scripted illustration may explain a mechanism if clearly labelled. Keep a one-off observation such as the T08 miss in discovery until confirmed. Neither a new profile nor a particular agent milestone is a prerequisite for the future project.
+**Decide what can transfer later.** For each candidate, [review the evidence for handover](https://github.com/leonard01/agentic-testing-research/issues/17). Support comparative claims with independent references, valid controls, fresh repetitions and results on unseen families. Include counterexamples and limits. A scripted illustration may explain a mechanism if clearly labelled. Keep a one-off observation such as the T08 miss in discovery until confirmed.
 
 ### Evaluating testing networks in the follow-on project
 
@@ -492,18 +561,18 @@ The current POC supports individual live reviews. The research runner will add o
 | --- | --- |
 | [AT-011 · Test Results Review Agent](https://github.com/leonard01/agentic-testing-research/issues/10) and [AT-011A · Reliability and adequacy](https://github.com/leonard01/agentic-testing-research/issues/18) | Validate error attribution and coverage across completed results. |
 | [Review Profiles · #43](https://github.com/leonard01/agentic-testing-research/issues/43) | Run in parallel with #14 using saved histories. Establish RP0 versus RP1, investigate RP2c first and test transfer when checked Inventory traces arrive. |
-| [Case complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Track level support, comparison coverage, configuration-specific outcomes and retrospective changes separately. |
-| [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Preserve input settings, compare profile performance and record the next decision. |
+| [Test Complexity](https://github.com/leonard01/agentic-testing-research/issues/25) · [assignment rules](docs/case-complexity.md) | Track the [dynamic target](#dynamic-tc-target), level support, comparison coverage, configuration-specific outcomes and retrospective changes separately. |
+| [AT-012 · Per-agent configurations](https://github.com/leonard01/agentic-testing-research/issues/11) and [AT-013 · Comparison and progression](https://github.com/leonard01/agentic-testing-research/issues/12) | Select bounded AUT4, test the TP6 hypothesis and record the progression decision. |
 | [Journey depth](https://github.com/leonard01/agentic-testing-research/issues/1), [supported settings](https://github.com/leonard01/agentic-testing-research/issues/3), [AT-003 · Generation](https://github.com/leonard01/agentic-testing-research/issues/15) | Expand reproducible cases, beginning with Classification. |
 | [Paired runs](https://github.com/leonard01/agentic-testing-research/issues/4), [requirement scoring](https://github.com/leonard01/agentic-testing-research/issues/5), [calibration](https://github.com/leonard01/agentic-testing-research/issues/6) | Reuse the [AT-008 implementation under review](https://github.com/leonard01/agentic-testing-research/tree/fc09a3e1f7af9347e4b7575c39518a3e760702ae) where available. Preserve older evidence and identify gaps. |
 | [AT-008A · Classification challenge catalogue](https://github.com/leonard01/agentic-testing-research/issues/7) | Start with the 12 priority pairs from 220 proposals across 22 families. Only count cases actually run. |
 | [PF3 prototype](https://github.com/leonard01/agentic-testing-research/issues/26) and [PF3 decision](https://github.com/leonard01/agentic-testing-research/issues/8) | Preserve the distinction between a working prototype and the Classification adoption decision. The original pilot did not meet the proposed threshold of three independently adjudicated PF2 failures across two or more families, each recurring in at least two of five fresh confirmation pairs. |
-| [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Third agent, developed in parallel with [#43](https://github.com/leonard01/agentic-testing-research/issues/43). Test multi-turn fulfilment, concurrent changes, payment authority and recovery against independently reconstructed state. |
-| [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Use linked decisions and changing deadlines as case ideas. A standalone agent needs a distinct verification question. |
+| [AT-009 · Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14) | Third agent, developed in parallel with [#43](https://github.com/leonard01/agentic-testing-research/issues/43). Target TP5 and TC6. Test multi-turn fulfilment, concurrent changes, payment authority and recovery against independently reconstructed state. |
+| [AT-010 · Customer Resolution](https://github.com/leonard01/agentic-testing-research/issues/13) | Use linked decisions and changing deadlines as case ideas. Keep as a source of controls. |
 | [AT-008 · Classification evidence and replay](planning/AT-008-Classification-Evidence-and-Replay.md) and [adapter setup](https://github.com/leonard01/agentic-testing-research/issues/2) | Keep offline replays and detailed evidence views aligned. The [private provider report](https://github.com/leonard01/agentic-testing-research/issues/9) has separate verification conditions. |
 | [AT-014 · Reproducible findings](https://github.com/leonard01/agentic-testing-research/issues/16) | Build on the first review and comparison records. Check published results offline and preserve unsuccessful experiments. |
 | [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) | Link verified findings to design choices, confidence, limitations and follow-up validation. Maintain the register throughout the research. |
-| [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
+| [AT-015 · Final report and implementation handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Report the [baseline campaign](#final-baseline-campaign) with #41, offline reproduction with #16 and design choices with #42. |
 | [Swappable subject backends](https://github.com/leonard01/agentic-testing-research/issues/38) | Vary the service under test independently of testing and review methods. |
 | [Batch execution and results comparison · #41](https://github.com/leonard01/agentic-testing-research/issues/41) | Current research runner for selected cases, TPs and RPs, independent repetitions, two shared Pendra slots and comparisons against saved baselines. Supply frozen histories to [#43](https://github.com/leonard01/agentic-testing-research/issues/43). |
 | [User-defined testing profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40) | Follow-on research into versioned custom profiles, paired shadow trials, performance monitoring, owner-approved promotion and rollback. |
@@ -514,7 +583,7 @@ The current POC supports individual live reviews. The research runner will add o
 | [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 configurations](https://github.com/leonard01/agentic-testing-research/issues/36) | Preserve the completed TP4a and TP4b pilot. Keep the evidence for testing separate from subsequent review experiments. |
 | [Inspectable test representations](https://github.com/leonard01/agentic-testing-research/issues/33) and [human assurance](https://github.com/leonard01/agentic-testing-research/issues/34) | Link plain-language explanations and executable logic to the original test. Investigate the minimum evidence people need to recognise both an adequate test and an unsafe conclusion. |
 | [Research reports](https://github.com/leonard01/agentic-testing-research/issues/19) and [profile costs](https://github.com/leonard01/agentic-testing-research/issues/28) | Design comparisons from saved runs with estimated and actual usage, corrections, regressions and links to the supporting evidence. |
-| [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Explore fictional investigations involving linked evidence, interacting policies and mandatory review. Keep this separate from the planned Inventory increment. |
+| [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Explore fictional investigations involving linked evidence, interacting policies and mandatory review. Candidate for AUT4, pending domain selection. |
 | [Context lifecycle](https://github.com/leonard01/agentic-testing-research/issues/22) and [independent QA reviewer discovery](https://github.com/leonard01/agentic-testing-research/issues/23) | Defer context reuse experiments until replay and cost controls mature. Evaluate any reusable reviewer product separately from research claims. |
 
 Later transfer experiments can use support-ticket routing or another domain. Compare specification-led, implementation-led, hybrid and agent-generated suites at matched effort while holding evaluation settings fixed. Keep the [research findings](FINDINGS.md) separate from planned work.

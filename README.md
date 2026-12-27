@@ -21,7 +21,7 @@ A customer support agent can correctly decide that it needs more information and
 
 ## What works today
 
-The proof of concept includes a local research UI, offline replay of saved experiments and optional live evaluations. Both agents under test use fictional data.
+The proof of concept on main includes a local research UI, offline replay of saved experiments and optional live evaluations for two fictional agents. [Inventory development](https://github.com/leonard01/agentic-testing-research/blob/da3b47d9b6f3d7e76b092b76f6bfa720c1bc76a3/docs/inventory-follow-up.md#delayed-releases) adds a third agent on a separate branch.
 
 ### Agents under test
 
@@ -96,18 +96,26 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 
 The aim is to give the implementation team an evidence-based architecture for agentic testing. We stop investigating a question when we can explain which design to use, where it fails and what still needs validation. If the evidence falls short, we record the gap and the next test that could change the decision.
 
-**We aim to cover the widest range of verification challenges with the fewest agents.** Our [working sequence](ROADMAP.md#progression-towards-general-chat) moves from Classification (decisions) and Workshop Scheduling (plans) to a simulated operational agent (actions and recovery), then potentially a general-purpose conversational agent (open-ended tasks). Add another agent only when the existing ones cannot adequately represent a verification problem that matters to the design.
+**Four agents under test (AUTs), aiming for TP6 and TC7.** [The research sequence](ROADMAP.md#four-agents-under-test) moves from Classification and Workshop Scheduling to Simulated Inventory Operations (AUT3) and one more bounded agent (AUT4). Each new agent must expose a distinct verification problem that justifies at least one new numeric Testing Profile (TP) level. Inventory targets TP5. AUT4’s domain is open.
 
 | Depth | What we plan to do here |
 | --- | --- |
-| **Core research** | For each agent under test, build the testing profiles and review profiles its risks require. Aim for three representative pairs of valid and defective replies or execution traces at each relevant case complexity level. Compare TP0 with TP1 first. Separately compare no agentic results review (RP0) with RP1, then develop new RPs as gaps emerge. |
+| **Core research** | Compare TP0 with TP1 first. Test simpler alternatives before adding roles. Develop new Review Profiles (RPs) against independently assessed histories, starting with RP0 versus RP1. Build enough matched valid and defective tests across the portfolio to measure each level. |
 | **Research tooling** | Build [configurable batch execution and results comparison](ROADMAP.md#batch-execution-and-results) for selecting cases, testing profiles and review profiles, repeating assessments and comparing saved experiments. |
-| **Limited prototypes** | Vary the oracle twice on a small sample. Try one or two ways to create tests, reconstruct requirements and generate suites. Demonstrate human inspection, dispute resolution and correction on a small set of cases. |
+| **Limited prototypes** | Compare human, deterministic and agent-assisted test creation. Reconstruct acceptance criteria and check the wider requirements. Try two oracle changes on frozen evidence. Demonstrate the full lifecycle through human dispute resolution, correction and retesting. |
 | **Exploratory work** | Try one custom profile, compare it with the existing profile on saved results, check one alternative agent backend and define what an optional Overseer would need to know. |
 
 The [exit criteria](ROADMAP.md#research-exit-criteria) depend on the claim. A single verified example can establish that a failure occurs. Recommending a profile also requires matched controls, repeat assessments, regression checks and a cost comparison. Claims about transfer require evidence from at least two materially different agents.
 
-The planned [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) will link recommendations to verified findings, limitations, confidence and the validation needed during implementation.
+### How far to take testing
+
+**Target Test Complexity (TC) is one above the highest numeric TP level developed.** TP5 calls for TC6 and TP6 for TC7. If the evidence justifies TP7, extend the target to TC8. TP6a and TP6b both count as TP6. We want tests the highest level can verify after simpler alternatives prove inadequate. We can stop there without forcing that level to fail. [Evidence determines the actual level](docs/case-complexity.md#dynamic-tc-target). Existing C labels remain in saved results.
+
+### Final baseline campaign
+
+Once the profiles and suites are ready, [run a controlled comparison across all four agents](ROADMAP.md#final-baseline-campaign). Plan three independent pairs per level for TC1–TC4 and five per level from TC5 through the target, shared across the agents. At TC7 that means **27 pairs and 54 frozen replies or traces** plus regression and held-out controls. Plan five fresh assessments per applicable agentic TP configuration per reply. Measure verification errors, repeatability, time, tokens and cost. Compare reviewers separately on the same completed histories.
+
+Publish reproducible results and limitations with the [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) and [research handover](https://github.com/leonard01/agentic-testing-research/issues/17). The campaign is planned. Its size will depend on confirmed tests, applicable configurations and the approved budget.
 
 ### How we compare testing configurations
 
@@ -121,7 +129,7 @@ Track [unique verification contribution](docs/case-complexity.md#unique-verifica
 
 ## Current research and planned work
 
-**The Workshop TP4 pilot is complete. Two research streams are now running in parallel.** We’re developing [Simulated Inventory Operations](https://github.com/leonard01/agentic-testing-research/issues/14), the third agent under test, and investigating [new Review Profiles](https://github.com/leonard01/agentic-testing-research/issues/43) using saved Classification and Workshop results. The review study can begin before the simulator produces its first trace.
+**The Workshop TP4a/TP4b pilot is complete.** [Inventory](https://github.com/leonard01/agentic-testing-research/issues/14), [Review Profiles](https://github.com/leonard01/agentic-testing-research/issues/43) and the batch runner can proceed in parallel. The [delayed-release experiment](https://github.com/leonard01/agentic-testing-research/blob/da3b47d9b6f3d7e76b092b76f6bfa720c1bc76a3/docs/inventory-follow-up.md#delayed-releases) exposed a false rejection of a valid trace. Missing verdicts on the defective control leave the comparison incomplete. This is a TC6 candidate.
 
 The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comparing no agentic review (RP0) with the current reviewer (RP1). The first new design, **RP2c**, gives one reviewer responsibility for checking verdicts and another for finding gaps in test coverage. We’ll later test whether the same approach catches mistakes hidden in an order’s execution history.
 
@@ -131,7 +139,7 @@ The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comp
 
 For example, once TP5 is available, compare TP4 and TP5 on saved C4 and C5 replies for five rounds, with RP1 reviewing each completed round. Preview the workload, tokens and expected duration at the configured concurrency before starting. The [results view](ROADMAP.md#read-the-report) will compare verification issues, consistency, review findings, time and cost. Open a cell to inspect the underlying trials.
 
-Save, clone, pause or resume a batch, compare it with an earlier run, or [test different reviewers](https://github.com/leonard01/agentic-testing-research/issues/43) on its frozen results without repeating subject or tester calls. Replaying a saved report offline requires no model calls.
+Save, clone, pause or resume a batch, compare it with an earlier run, or [test different reviewers](https://github.com/leonard01/agentic-testing-research/issues/43) on its frozen results without repeating subject or tester calls. Replaying a saved report offline requires no model calls. Unattended GitHub Actions runs are planned with checkpoints and a shared limit of two concurrent Pendra calls across the project.
 
 ### Other research questions
 
@@ -146,10 +154,10 @@ Save, clone, pause or resume a batch, compare it with an earlier run, or [test d
 
 ## Planned for the follow-on project
 
-The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service.
+The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service. General-purpose chat is deferred to that project.
 
 - **Production batch scheduling and adaptive routing** will build on the research runner. The follow-on service will evaluate when a lighter check or escalation is justified and use batch-only results review.
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
 - **[Optional Overseer](https://github.com/leonard01/agentic-testing-research/issues/39)** advice could come from a fresh agent the user starts or a hosted service available by API. Teams will be able to create tests, run comparisons and interpret results without either adviser.
 
-See the [research findings](FINDINGS.md) for observed results and limitations, and the [full roadmap](ROADMAP.md) for experiment dependencies and the progression towards general-purpose conversational agents.
+See the [research findings](FINDINGS.md) for observed results and limitations, and the [roadmap](ROADMAP.md#remaining-research-programme) for planned work and dependencies.
