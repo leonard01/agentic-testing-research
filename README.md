@@ -97,7 +97,8 @@ The aim is to give the implementation team an evidence-based architecture for ag
 | Depth | What we plan to do here |
 | --- | --- |
 | **Core research** | For each agent under test, build the testing profiles and review profiles its risks require. Aim for three representative pairs of valid and defective replies or execution traces at each relevant case complexity level. Compare TP0 with TP1 first. Separately compare no agentic results review (RP0) with RP1, then develop new RPs as gaps emerge. |
-| **Limited prototypes** | Vary the oracle twice on a small sample. Try one or two ways to create tests, reconstruct requirements and generate suites. Demonstrate fixed and adaptive batch execution, reporting and human review on a small set of cases. |
+| **Research tooling** | Build [configurable batch execution and results comparison](ROADMAP.md#batch-execution-and-results) for selecting cases, testing profiles and review profiles, repeating assessments and comparing saved experiments. |
+| **Limited prototypes** | Vary the oracle twice on a small sample. Try one or two ways to create tests, reconstruct requirements and generate suites. Demonstrate human inspection, dispute resolution and correction on a small set of cases. |
 | **Exploratory work** | Try one custom profile, compare it with the existing profile on saved results, check one alternative agent backend and define what an optional Overseer would need to know. |
 
 The [exit criteria](ROADMAP.md#research-exit-criteria) depend on the claim. A single verified example can establish that a failure occurs. Recommending a profile also requires matched controls, repeat assessments, regression checks and a cost comparison. Claims about transfer require evidence from at least two materially different agents.
@@ -120,6 +121,16 @@ Track [unique verification contribution](docs/case-complexity.md#unique-verifica
 
 The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comparing no agentic review (RP0) with the current reviewer (RP1). The first new design, **RP2c**, gives one reviewer responsibility for checking verdicts and another for finding gaps in test coverage. We’ll later test whether the same approach catches mistakes hidden in an order’s execution history.
 
+### Planned batch execution and results comparison
+
+[Ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) brings the batch runner into this research project. Select cases by level, family, previous issues or individual ID. Choose testing and review configurations independently. Set separate repetition counts for the agent under test, testers and reviewers. **Pendra will process one model call at a time across all runs.**
+
+For example, once TP5 is available, compare TP4 and TP5 on saved C4 and C5 replies for five rounds, with RP1 reviewing each completed round. Preview the workload, tokens and serial duration before starting. The [results view](ROADMAP.md#read-the-report) will compare verification issues, consistency, review findings, time and cost. Open a cell to inspect the underlying trials.
+
+Save, clone, pause or resume a batch, compare it with an earlier run, or [test different reviewers](https://github.com/leonard01/agentic-testing-research/issues/43) on its frozen results without repeating subject or tester calls. Replaying a saved report offline requires no model calls.
+
+### Other research questions
+
 | Planned capability | Research question |
 | --- | --- |
 | [Oracle sensitivity](https://github.com/leonard01/agentic-testing-research/issues/32) | If we change the reference twice on a small, fixed set of results, which conclusions survive? Deeper oracle design belongs to a separate project. |
@@ -133,7 +144,7 @@ The [Review Profile study](ROADMAP.md#review-profile-experiments) starts by comp
 
 The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in-the-follow-on-project) will help teams build evidence for trusting their own processes. The aim is to connect [their own agentic service](https://github.com/leonard01/agentic-testing-research/issues/38), create suites and compare how different arrangements of test creators, testers and reviewers perform on their risks. That project will distinguish finer levels of service complexity and establish which testing configurations suit each service.
 
-- **[Batch execution and reporting](https://github.com/leonard01/agentic-testing-research/issues/41)** will compare fixed and adaptive testing strategies, review completed batches and report agent behaviour, tester accuracy, review quality and cost separately.
+- **Production batch scheduling and adaptive routing** will build on the research runner. The follow-on service will evaluate when a lighter check or escalation is justified and use batch-only results review.
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
 - **[Optional Overseer](https://github.com/leonard01/agentic-testing-research/issues/39)** advice could come from a fresh agent the user starts or a hosted service available by API. Teams will be able to create tests, run comparisons and interpret results without either adviser.
 

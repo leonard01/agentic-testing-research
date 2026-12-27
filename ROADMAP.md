@@ -23,7 +23,8 @@ The purpose of this project is to establish an evidence-based architecture for a
 | --- | --- | --- |
 | **Core** | Use the [fewest agents that expose distinct verification challenges](#progression-towards-general-chat). For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
 | **Limited** | Compare two or three oracle versions on frozen evidence. Try one or two agentic creation methods against existing controls, reconstruct requirements and generate a small suite. | Show how a reference change affects a conclusion and whether reconstruction exposes missing checks, misinterpretation or scope creep. Identify which cases require human approval. Independent oracle verification remains mandatory across all studies. |
-| **Limited** | Prototype fixed execution and one adaptive strategy on saved cases. Produce a small report and walk through human inspection, approval, dispute and correction. | Trace a routing choice and a corrected judgment through to the report. Identify which measures and evidence a person needs to make a decision. |
+| **Research tooling** | Build the [batch runner and results comparison](#batch-execution-and-results) for fixed and comparative experiments, including review-only reruns. | Researchers can reproduce a comparison, inspect an error and measure what additional testing or review costs. |
+| **Limited** | Walk through human inspection, approval, dispute and correction. | Trace a corrected judgment through to the report and identify which evidence a person needs to make a decision. |
 | **Exploratory** | Try one custom profile, a champion–challenger comparison on saved evidence and one alternative agent backend. Define the information an optional Overseer would need. | Document interface requirements, a worked comparison, its limitations and the evidence to retain. Leave ongoing optimisation, service integration at scale, hosting and training to the implementation project. |
 
 For supporting features, start with one version. Add a second when it tests a distinct design choice. Use the detailed studies below as options within these limits. Expand a study only if a specific unresolved question could materially alter the design.
@@ -59,6 +60,8 @@ The research handover is ready when the core agents have the applicable profiles
 - **[Review Profiles · #43](https://github.com/leonard01/agentic-testing-research/issues/43)** uses [completed Classification and Workshop histories](#review-profile-experiments). Compare RP0 with RP1, then prioritise RP2c. The simulator and the review study can progress independently.
 
 Bring the streams together when checked Inventory traces are available. Test whether reviewers can distinguish a wrong verdict about an action from a test that never inspected that action. Keep earlier results and the transfer evidence separate.
+
+**Shared research tooling.** [Batch execution and results comparison · #41](https://github.com/leonard01/agentic-testing-research/issues/41) supports both streams. Research can proceed in parallel while Pendra processes **one model call at a time** across all live work. Start with saved cases and a small subset of available profiles.
 
 **Workshop evidence.** Continue [independent review](docs/workshop-review.md) where references remain provisional. Score the saved replies before opening the draft oracle, resolve disputed interpretations with the owner and revisit affected conclusions. The [transfer study](docs/workshop-transfers.md) brought the menu to three C4 cases. Two further C3 cases remain a coverage gap.
 
@@ -170,7 +173,7 @@ Report distinct defects exposed and detected, duplicate or invalid cases, requir
 
 Compare RP0, RP1 and then RP2c on identical evidence. Use targeted examples to expose specific RP1 weaknesses and retain unseen families for confirmation. Preserve all original TP verdicts. Freeze independent reviews before sharing findings, keep disagreements visible and record who saw what. For a full RP2 comparison include every active, applicable arrangement. The RP number counts roles. Track actual calls separately.
 
-**Decision.** Measure verified misses, false alarms, incorrect attribution, gaps, abstentions, unique and shared findings, regressions, time, tokens and human effort. Report coverage and denominators. Record in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) which arrangement to retain or investigate and what remains uncertain. An initial decision need not wait for Inventory. Later use the refunded charge example to test transfer. [Batch-only review](#batch-review-in-the-follow-on-research-project) remains follow-on work.
+**Decision.** Measure verified misses, false alarms, incorrect attribution, gaps, abstentions, unique and shared findings, regressions, time, tokens and human effort. Report coverage and denominators. Record in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) which arrangement to retain or investigate and what remains uncertain. An initial decision need not wait for Inventory. Later use the refunded charge example to test transfer. The planned [review-only batches](#batch-execution-and-results) will support repeated assessments of the same history without generating new subject or tester results. The [batch-only policy](#batch-review-in-the-follow-on-research-project) applies to the follow-on service.
 
 ### Testing profile configurations
 
@@ -355,9 +358,53 @@ The matrices illustrate possible experiments. They do not prescribe intermediate
 
 ### Potential Test Results Review Agent profiles
 
-The matrix illustrates possible arrangements. The [Review Profile experiments](#review-profile-experiments) define the current study and its first comparison. The [planned batch workflow](#batch-review-in-the-follow-on-research-project) applies across these configurations.
+The matrix illustrates possible arrangements. The [Review Profile experiments](#review-profile-experiments) define the current study and its first comparison. The [research batch runner](#batch-execution-and-results) will compare available configurations on the same completed histories.
 
 ![Illustrative matrix showing possible configurations for the Test Results Review Agent](docs/images/test-results-review-agent-profiles.png)
+
+## Batch execution and results
+
+**Current project deliverable.** Build fixed and comparative batches for the research UI under [#41](https://github.com/leonard01/agentic-testing-research/issues/41). Start with saved Classification and Workshop replies. Extend the same controls to Inventory traces when available. Use [#43](https://github.com/leonard01/agentic-testing-research/issues/43) to compare Review Profiles independently of the original tests. The production scheduler and adaptive routing study belong to the follow-on project.
+
+A **suite** is a reusable, versioned collection of cases. A **batch** executes one frozen plan for that suite. An **experiment** compares batches against a stated hypothesis, baseline and decision criteria.
+
+### Choose the evidence and the strategy independently
+
+| Evidence mode | What runs | What the result can establish |
+| --- | --- | --- |
+| Subject | Generate fresh subject responses and use a fixed evaluator. | How behaviour varies under fixed conditions. |
+| Verification | Reassess the same frozen replies or action traces. | How often different testers or repeated assessments disagree or make errors. |
+| Review only | Give each selected RP the same frozen, completed history. Run no subject or TP calls. | Differences between review arrangements, including detection, coverage and false alarms. |
+| Replay | Recalculate reports from saved findings with zero new model calls. | Whether the recorded comparison is reproducible. |
+| Combined | Capture each fresh subject trial once and apply several testing profiles to it. | Subject variation and verification variation, reported separately. |
+
+Start with **verification batches**. Keep requirements, input evidence and independently checked reference judgments fixed. Support two execution strategies in this project.
+
+- **Fixed.** Apply one approved configuration to every eligible case. Establish a baseline and include strong deterministic checks where practical.
+- **Comparative.** Apply all selected, compatible configurations to each reply. For a [complete level comparison](#complete-comparisons-at-a-candidate-level), schedule every candidate and control against the full applicable set. Resume missing assessments and flag partial batches. An adaptive route cannot establish the result of a skipped configuration. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
+
+### Plan, run and audit the batch
+
+1. **Select the evidence.** Name the batch and choose the agent and backend. Filter by complexity level, case family, saved issue, previous failure or case ID. Inspect the exact frozen replies or traces and matched controls. Keep planned membership fixed even if later results change a case’s level.
+2. **Choose the profiles.** Expand TP levels to active variants and let researchers select individual configurations. Select RPs independently, including RP0. Allow any compatible case level with any TP for performance research. List unavailable or excluded combinations with reasons. Freeze versions, references, eligibility, activation policy, risk limits and a fixed or seeded balanced order.
+3. **Specify repetitions separately.** Choose how many subject trials to generate, how many fresh TP assessments to make per frozen reply and how many times each RP reviews an identical closed history. Choose the unit of review explicitly, such as a completed round or the whole batch. Keep each reviewer blind to other reviews until its design allows a handoff.
+4. **Preview the workload.** Show planned and eligible cases, replies, subject trials, TP assessments, RP reviews and expected and maximum model calls by stage. Use historical usage to estimate tokens, cost and serial duration. Show queue wait separately where known, and flag unknown prices or missing estimates. Agree hard budgets, timeouts and stop rules before dispatch.
+
+**Worked example.** Select saved C4 and C5 cases, expand TP4 and TP5 and choose RP1 for each of five completed rounds. Once those configurations are available, six cases with two replies each and five applicable configurations would give **12 × 5 × 5 = 300 TP assessments**. There are zero new subject calls and five round reviews. Reviewing the entire closed batch once would instead give one review. Expand each role and conditional path to estimate model calls. Until TP5 exists, flag it as unavailable and show which comparisons can run.
+
+**Pendra has one shared slot.** Queue every live call from every batch and interactive session, including subject, testing, review, reconciliation and retry work. Never dispatch a second Pendra call while another is in flight. Independent assessments still need separate contexts. Estimate wall time by summing distinct call durations. Charge shared calls once in measured usage and retain standalone estimates.
+
+Save, clone, pause, resume or cancel a plan. Stop new dispatches on pause or cancellation and record the in-flight outcome. Checkpoint each stage with stable IDs. Resume missing work or retry only failed and incomplete executions. Preserve every attempt and reconcile uncertain side effects before retrying. A completed incorrect verification remains evidence. A deliberate retest creates a linked new trial.
+
+### Read the report
+
+**Lead with oracle verification coverage.** Show how many applicable obligations have verified references, which critical ones remain open and which comparisons are supported. In the **case-by-configuration matrix**, show the subject’s observed behaviour and reference status beside each verifier’s verdict. Show correctness only where established. A failed subject and a correct verification can occur in the same cell. Open a cell to see the requirement, reply, trace, initial and final findings, routing decisions, reviewer evidence and usage.
+
+Report distinct cases and replies separately from repetitions and replays. Show requirement coverage, critical misses, false alarms, corrected errors, regressions, abstentions, execution failures and skipped work with denominators. Without independent references, report disagreement and coverage without inferring accuracy. Assess the separate reviewer’s warnings and misses against independently checked histories.
+
+Show each reply’s correct verifications over scoreable trials alongside planned repetitions, missing outcomes and execution failures. For example, a cell might show **3 correct out of 4 scored, 5 planned, 1 timeout**. Show consistency, false passes and false fails, [unique verification contribution](docs/case-complexity.md#unique-verification-contribution), reconciliation frequency, calls, tokens, elapsed time and cost per correct verification. Identify consistently wrong judgments and keep unverified outcomes outside accuracy denominators.
+
+Compare against a named baseline on matched cases. Highlight workload, policy, profile and reference changes, new or removed cases and incomplete pairs. Report time, tokens, cost and human effort alongside verified gains. Export a readable summary and sanitized records for [offline reproduction](https://github.com/leonard01/agentic-testing-research/issues/16). Reopen the same frozen batch for [review-only comparisons](#review-profile-experiments) without rerunning the subject or testers. Preserve every original result.
 
 ## Research evidence and follow-on work
 
@@ -379,42 +426,11 @@ Teams should be able to bring an existing service and its testing process. A **t
 4. **[Run and inspect batches](#batch-execution-and-results).** Preview case counts, repetitions, projected calls, time and cost. Distinguish fresh subject responses, fresh assessments of frozen replies and offline replay. Preserve versions and paired trials. Show the subject outcome, the test verdict and the correctness of that verdict separately.
 5. **Decide and reassess.** Report assurance by requirement and risk. Link each claim to evidence, exceptions, untested conditions, unresolved disputes and costs. For example, reliable eligibility checks do not establish that an agent honours revoked approval. Identify the next useful test or explain why no change is warranted. Compare subsequent batches against the retained baseline.
 
-### Batch execution and results
+### Adaptive routing in the follow-on project
 
-In this project, compare a fixed plan with one adaptive rule on saved results. The full workflow below belongs to the follow-on implementation project.
-
-[Research ticket #41](https://github.com/leonard01/agentic-testing-research/issues/41) investigates how to run a large battery of tests and decide whether the extra verification effort earns its cost. A **suite** is a reusable, versioned collection of cases. A **batch** executes one frozen plan for that suite. An **experiment** compares batches against a stated hypothesis, baseline and decision criteria.
-
-#### Choose the evidence and the strategy independently
-
-| Evidence mode | What runs | What the result can establish |
-| --- | --- | --- |
-| Subject | Generate fresh subject responses and use a fixed evaluator. | How behaviour varies under fixed conditions. |
-| Verification | Reassess the same frozen replies or action traces. | How often different testers or repeated assessments disagree or make errors. |
-| Replay | Recalculate reports from saved findings with zero new model calls. | Whether the recorded comparison is reproducible. |
-| Combined | Capture each fresh subject trial once and apply several testing profiles to it. | Subject variation and verification variation, reported separately. |
-
-Start with **verification batches**. Keep requirements, input evidence and independently checked reference judgments fixed. Compare three strategies.
-
-- **Fixed.** Apply one approved configuration to every eligible case. Establish a baseline and include strong deterministic checks where practical.
-- **Comparative.** Apply all selected, compatible configurations to each reply. For a [complete level comparison](#complete-comparisons-at-a-candidate-level), schedule every candidate and control against the full applicable set. Resume missing assessments and flag partial batches. An adaptive route cannot establish the result of a skipped configuration. Pair results by case, frozen reply or trace, requirement and trial. Count a shared call once in actual usage and separately in each standalone estimate.
-- **Adaptive.** Choose the initial profile from risk, applicable obligations, available evidence and prior confirmed performance. Record the decision and alternatives. Escalate on predefined conditions and preserve the original result. A routing decision selects a profile. An activation rule determines which roles run inside it.
-
-#### Plan, run and audit the batch
-
-Freeze suite membership, versions, sampling rules, subject trials, testing repetitions, risk thresholds, review settings and resource limits. Preview exclusions, projected calls, tokens, time and cost before execution. For example, **20 cases × 3 subject trials × 2 profiles × 5 assessments** gives 60 subject responses and 600 planned profile assessments if every profile applies. Model calls depend on role activation and sharing. Replaying those saved assessments adds no new trials.
-
-Use isolated sessions, bounded concurrency, cancellation and checkpoints. Reconcile completed, failed, skipped and unfinished work against the plan. On resume, reuse completed work and check uncertain actions before retrying. A partial batch must show its missing evidence.
+Choose the initial profile from risk, applicable obligations, available evidence and prior confirmed performance. Record the decision and alternatives. Escalate on predefined conditions and preserve the original result. A routing decision selects a profile. An activation rule determines which roles run inside it.
 
 Test [adaptive selection](https://github.com/leonard01/agentic-testing-research/issues/24) on held-out families. Require critical checks regardless of a case’s displayed complexity. Exclude hidden reference answers from routing. If a required escalation exceeds the budget, record it as unresolved. Compare against a fully paired sample and independently audit a seeded selection of cases that would otherwise receive lighter checks. Report sampling limits, missed escalations, critical regressions and total routing costs. Keep the simpler strategy if the improvement is inconclusive.
-
-#### Read the report
-
-**Lead with oracle verification coverage.** Show how many applicable obligations have verified references, which critical ones remain open and which comparisons are supported. In the **case-by-configuration matrix**, show the subject’s observed behaviour and reference status beside each verifier’s verdict. Show correctness only where established. A failed subject and a correct verification can occur in the same cell. Open a cell to see the requirement, reply, trace, initial and final findings, routing decisions, reviewer evidence and usage.
-
-Report distinct cases and replies separately from repetitions and replays. Show requirement coverage, critical misses, false alarms, corrected errors, regressions, abstentions, execution failures and skipped work with denominators. Without independent references, report disagreement and coverage without inferring accuracy. Assess the separate reviewer’s warnings and misses against independently checked histories.
-
-Compare against a named baseline on matched cases. Highlight workload, policy, profile and reference changes, new or removed cases and incomplete pairs. Report time, tokens, cost and human effort alongside verified gains. Export a readable summary and sanitized records for [offline reproduction](https://github.com/leonard01/agentic-testing-research/issues/16). Use the [batch review workflow](#batch-review-in-the-follow-on-research-project) after the results are frozen.
 
 ### User-defined profiles and continuous optimisation
 
@@ -462,7 +478,7 @@ The follow-on project should compare curated evidence retrieval, simple rules an
 
 ### Batch review in the follow-on research project
 
-The current POC can invoke the Test Results Review Agent for an individual live result. The follow-on research project will implement batch-only review for real-world use.
+The current POC supports individual live reviews. The research runner will add optional reviews of closed rounds and batches, including review-only experiments. The follow-on service will make completed batches the unit of operational review.
 
 1. Run each test with its selected profile and save the verdict and requirement evidence. PF2’s internal reviewer and PF3’s conditional reconciler remain part of the individual test.
 2. Invoke the separate Test Results Review Agent or agents only after a batch completes. A standalone test will not trigger this review. Examine patterns across the batch and link each finding to the relevant tests, requirements and saved judgments. Preserve the original verdicts.
@@ -487,7 +503,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Implementation Decision Register](https://github.com/leonard01/agentic-testing-research/issues/42) | Link verified findings to design choices, confidence, limitations and follow-up validation. Maintain the register throughout the research. |
 | [AT-015 · Follow-on research handover](https://github.com/leonard01/agentic-testing-research/issues/17) | Deferred. Identify reproducible findings and open questions that can support the broader research project. |
 | [Swappable subject backends](https://github.com/leonard01/agentic-testing-research/issues/38) | Vary the service under test independently of testing and review methods. |
-| [Batch execution, adaptive testing and results](https://github.com/leonard01/agentic-testing-research/issues/41) | Prototype fixed and adaptive runs on saved evidence. Compare all three strategies in the follow-on project. Link baseline changes and review findings to case-level reports. |
+| [Batch execution and results comparison · #41](https://github.com/leonard01/agentic-testing-research/issues/41) | Current research runner for selected cases, TPs and RPs, independent repetitions, serial Pendra calls and comparisons against saved baselines. Supply frozen histories to [#43](https://github.com/leonard01/agentic-testing-research/issues/43). |
 | [User-defined testing profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40) | Follow-on research into versioned custom profiles, paired shadow trials, performance monitoring, owner-approved promotion and rollback. |
 | [Optional hosted Overseer](https://github.com/leonard01/agentic-testing-research/issues/39) | Capture decision evidence now. Investigate hosted advice and API access in the follow-on project. Keep all other workflows independent. |
 | [Creation Profiles and reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37) and [automatic test construction](https://github.com/leonard01/agentic-testing-research/issues/24) | Compare suite quality first. Study automatic selection of testing and review profiles separately once the comparative evidence is reliable. |
