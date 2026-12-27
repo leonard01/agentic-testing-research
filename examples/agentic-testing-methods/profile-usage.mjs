@@ -36,7 +36,8 @@ export function callPlan(indices, fresh, review) {
   const resultsReview = review ? 2 : 0;
   return { subject, tester: has('tester'), reviewer: has('reviewer'), blind: has('independent'),
     reconciliation: has('reconciler'), solver: has('solver'), challenger: has('challenger'),
-    adjudicators: has('judgeA') + has('judgeB'), resultsReview,
+    witness: has('witness'), support: has('support'), opposition: has('opposition'),
+    adjudicators: [...stages].filter(s=>s.startsWith('judge')).length, resultsReview,
     maximum: subject + stages.size + resultsReview };
 }
 

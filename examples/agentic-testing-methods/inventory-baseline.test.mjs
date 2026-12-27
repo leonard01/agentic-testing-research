@@ -27,7 +27,10 @@ function scripted() {
           recommendation: 'Check independently.' };
       } else {
         assert.ok(!('reference' in input || 'expectedDecision' in input || 'faults' in input.task));
-        if (input.reply) {
+        if (input.assessments && input.instructions.includes('and evidence. Copy both IDs')) {
+          answer = { caseId:input.caseId, replyId:input.replyId, evidence:input.requirements.map(({field})=>
+            ({field,status:'SUPPORTED',recordIds:[],reason:'Test evidence'})) };
+        } else if (input.reply) {
           answer = { caseId: input.caseId, replyId: input.replyId, findings: input.requirements.map(({ field }) =>
             ({ field, quote: input.reply[field], recordIds: ['ORDER'], verdict: 'PASS', claim: 'none', rationale: 'Scripted test only.' })) };
         } else {
@@ -94,7 +97,7 @@ test('an interrupted control is retained and cannot substitute for a planned TP4
 });
 
 test('a fresh assessment dispatches only its selected workflow plus the optional RP1', async () => {
-  for (const [profile, expected] of Object.entries({ TP0: 0, TP1: 1, TP2: 2, TP3: 2, TP4a: 4, TP4b: 4 })) {
+  for (const [profile, expected] of Object.entries({ TP0: 0, TP1: 1, TP2: 2, TP3: 2, TP4a: 4, TP4b: 4, TP5a: 5, TP5b: 5, TP5c: 5 })) {
     const a = scripted();
     const plan = livePlan({ mode: 'assessment', confirmLive: true, profile, replyId: baselines[0].id, review: true });
     const { record, calls } = await liveInventory(plan, a, a);

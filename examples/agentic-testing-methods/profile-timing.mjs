@@ -25,6 +25,9 @@ function measuredStages(result) {
     case testerReviewerId: return roles === 'tester,reviewer' ? stages : [];
     case pf3Id: return ['tester,independent', 'tester,independent,reconciler'].includes(roles) ? stages : [];
     default:
+      if (result.profile.configuration === 'TP5a' && roles === 'tester,independent,solver,challenger,adjudicator') return stages;
+      if (result.profile.configuration === 'TP5b' && roles === 'tester,independent,solver,witness,adjudicator') return stages;
+      if (result.profile.configuration === 'TP5c' && roles === 'tester,independent,support,opposition,adjudicator') return stages;
       if (result.profile.configuration === 'TP4a' && roles === 'tester,independent,solver,adjudicator') return stages;
       if (result.profile.configuration === 'TP4b' && roles === 'tester,independent,challenger,adjudicator') return stages;
       return [];
@@ -38,11 +41,29 @@ function sameTester(first, other, captured) {
   return isDeepStrictEqual(original(first), original(other));
 }
 
+// A five-role configuration has two possible TP4 baselines. Keep both
+// completed comparisons and require identical initial assessments.
+export function matchedTP4Changes(result, all) {
+  if (result.profile.level!==5 || result.headline.cannotComplete) return undefined;
+  const cost = result.cost.standalone;
+  const comparisons = {};
+  for (const prior of all) {
+    if (prior?.profile.level!==4 || prior.headline.cannotComplete ||
+        ![0,1].every(k=>sameTester(result.stages[k],prior.stages[k],false))) continue;
+    comparisons[prior.profile.configuration] = {
+      tokens:percentChange(cost.tokens,prior.cost.standalone.tokens),
+      time:percentChange(cost.elapsedMs,prior.cost.standalone.elapsedMs)
+    };
+  }
+  return comparisons;
+}
+
 // PF2 contains its own exact PF1 baseline. PF3 needs a sibling PF2 trial.
 // Bundled captures share the hash-validated tester object and omit provider IDs.
 export function profileTiming(result, prior) {
   const id = result.profile.id;
   const fourth = result.profile.level === 4;
+  if (result.profile.level === 5) return { elapsedMs: elapsedTotal(measuredStages(result)), comparedTo: null, baselineMs:null, changePercent:null };
   if (!fourth && ![profileId, testerReviewerId, pf3Id].includes(id)) return null;
   const stages = measuredStages(result);
   const elapsedMs = elapsedTotal(stages);

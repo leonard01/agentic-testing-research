@@ -283,7 +283,7 @@ test('TP4 arms share two reads, then start the solver and challenger independent
       dispatched:1,elapsedMs:10,usage:{total:15},stop:usable?'final-response':'invalid-json'};
   };
   invoke.concurrent = true;
-  const rows = await compareProfiles(fixture,invoke,testingProfiles.slice(4).map(p=>p.id));
+  const rows = await compareProfiles(fixture,invoke,testingProfiles.slice(4,6).map(p=>p.id));
   assert.deepEqual(seen.slice(0,2),['tester','independent']);
   assert.deepEqual(seen.slice(2).sort(),['challenger','solver']);
   assert.deepEqual(rows.map(r=>r.profile.configuration),['TP4a','TP4b']);

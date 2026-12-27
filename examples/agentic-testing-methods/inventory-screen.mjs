@@ -12,7 +12,8 @@ import { resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { inventoryAgent, inventoryVersion } from './inventory.mjs';
 import { challenges, challengeAssessment } from './inventory-discovery.mjs';
 import { callKey, formattedRoles, validateInventoryCall, batchIntervals } from './inventory-archive.mjs';
-import { names } from './inventory-baseline.mjs';
+import { profileNames as names } from './profile-catalogue.mjs';
+import { names as baselineNames } from './inventory-baseline.mjs';
 import { referenceScope } from './inventory-reference.mjs';
 import { describeResult } from './inventory-report.mjs';
 
@@ -70,7 +71,7 @@ export async function screenPair(plan, fetchCall, parallel = false) {
   const solverReady = Promise.withResolvers();
   const { id, profiles, reviews=[] } = plan;
   const c = challenges.find(candidate=>candidate.id===id);
-  assert.ok(c && profiles[0]===c.target && profiles.every(p=>names.includes(p)) &&
+  assert.ok(c && profiles[0]===c.target && profiles.every(p=>baselineNames.includes(p)) &&
     new Set(profiles).size===profiles.length && reviews.every(p=>profiles.includes(p)));
   const calls = new Map();
   const pending = new Map();
@@ -285,7 +286,7 @@ export async function extendScreen(id, adapter, dir, {promote=false,review=false
   const plan = structuredClone(prior?.plan ?? {id,profiles:[c.target],reviews:[]});
   if(promote) {
     if(!prior || prior.summary.disputed) throw Error('Resolve or establish the preceding screen first.');
-    const next = names.filter(n=>!plan.profiles.includes(n) && prior.summary.incorrect.includes(previous(n)));
+    const next = baselineNames.filter(n=>!plan.profiles.includes(n) && prior.summary.incorrect.includes(previous(n)));
     if (!next.length) throw Error('No untested successor with a preceding miss.');
     plan.profiles.push(...next);
   }

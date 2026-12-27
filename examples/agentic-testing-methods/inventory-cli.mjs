@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { captureInventory, replayInventory } from './inventory-archive.mjs';
 import { reviewPack } from './inventory-reference.mjs';
 import { challengeFixtures } from './inventory-discovery.mjs';
-import { discoveryReport, replayScreens, extendScreen } from './inventory-screen.mjs';
+import { replayStudies, studyReport, collectStudy } from './inventory-tp5.mjs';
+import { discoveryReport, extendScreen } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
 import { livePlan, saveInventoryRun } from './inventory-live.mjs';
@@ -13,9 +14,18 @@ const json = argv.includes('--json');
 const args = argv.filter(a => a !== '--json');
 const print = value => console.log(JSON.stringify(value, null, 2));
 async function main() {
+  if (args[0] === '--tp5' && args.length === 1) {
+    const report = studyReport(await replayStudies());
+    if (json) return print(report);
+    console.table(report.rows.flatMap(s=>Object.entries(s.arms).map(([profile,a])=>({
+      case:s.caseId,purpose:s.purpose,profile,valid:a.outcomes[0],defective:a.outcomes[1],
+      correctBoth:s.successful.includes(profile),calls:a.calls,tokens:a.tokens,elapsedMs:a.elapsedMs}))));
+    console.table({newCalls:report.incremental,originals:report.reused});
+    return;
+  }
   if (args[0] === '--discovery' && args[1] === '--review-pack' && args.length === 2) return print(reviewPack(challengeFixtures));
   if (args[0] === '--discovery' && args.length === 1) {
-    const screens = await replayScreens();
+    const screens = await replayStudies();
     const report = discoveryReport(screens);
     if (json) return print({report,screens});
     console.table(report.cases.map(c=>({case:c.caseId,group:c.disputed ? c.observed+' disputed' : c.group,target:c.target,
@@ -34,6 +44,10 @@ async function main() {
   if (args[0] === '--live' && args[1]?.startsWith('--adapter=') && args[1].length > 10) {
     const adapter = await loadLiveAdapter(args[1].slice(10));
     const [mode, name, profile] = args.slice(2);
+    if (mode==='tp5' && args.length===4 && /^[a-z0-9-]+$/.test(name)) {
+      const dir = new URL('../../.agentic-testing-local/inventory-tp5/'+name+'/',import.meta.url);
+      return print(await collectStudy(name,adapter,dir));
+    }
     if (mode === 'screen' && /^[a-z0-9-]+$/.test(name??'') &&
       args.slice(4).every(flag=>['--promote','--review'].includes(flag))) {
       const dir = new URL('../../.agentic-testing-local/inventory-discovery/' + name + '/',import.meta.url);
@@ -52,7 +66,7 @@ async function main() {
       return print(await saveInventoryRun(plan, adapter, adapter));
     }
   }
-  if (args.length) throw new Error('Choose --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], or baseline.');
+  if (args.length) throw new Error('Choose --tp5, --discovery, --json, --review-pack, --controls, --simulate <exercise>, or --live --adapter=<trusted path> followed by subject <exercise>, assessment <reply> <TP>, screen <id> [--promote] [--review], tp5 <id>, or baseline.');
   const session = await replayInventory();
   const report = inventorySummary(session);
   if (json) return print({ report, runs: session.runs });

@@ -12,7 +12,7 @@ export async function withProfileHistory(complexity, history, fixtureFor) {
     if (run.caseId !== complexity.caseId || run.mode !== 'live' || run.subject || !run.reference) continue;
     for (const result of run.results ?? []) {
       const index = testingProfiles.findIndex(p => p.id === result.profile.id);
-      if (index < pairedProfiles.length || result.profile.adjudication !== compactAdjudication
+      if (index < pairedProfiles.length || result.profile.adjudication !== (testingProfiles[index].adjudication ?? compactAdjudication)
           || result.headline.cannotComplete || result.verification?.checks?.some(c => c.referenceConflict)) continue;
       const fixture = fixtureFor(run.replyId);
       if (!fixture || !isDeepStrictEqual(fixture.answer, run.answer)

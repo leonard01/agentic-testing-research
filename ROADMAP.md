@@ -79,6 +79,10 @@ The Test Results Review Agent examines completed results outside the testing pro
 
 Keep TP3 as the baseline. Check the rental reference, investigate each arrangement’s remaining error and agree limits for unseen evaluations before choosing a default. Compare activation policies separately under [#36](https://github.com/leonard01/agentic-testing-research/issues/36).
 
+## TP5 development experiment
+
+[TP5a, TP5b and TP5c](docs/inventory-tp5.md) use five roles each. They combine a solver and challenger, check proposed examples independently, or divide evidence review by direction. They share compatible assessments across configurations. The Inventory comparison covers the delayed-release TC6 candidate and two optional TC5 readiness cases. All three configurations rejected the valid allowance of 155. Inventory currently has **zero verified TC6 cases** and one candidate. A successful TC5 check alone cannot verify TP5.
+
 ## Test and oracle relationships
 
 The diagram shows how test creation, execution, independent reference assessment and review fit together. The oracle proposes judgments from approved requirements and saved evidence. Human adjudication or independent checks establish which judgments can serve as references. The [oracle sensitivity study](#oracle-sensitivity) measures how changing the reference affects our conclusions.

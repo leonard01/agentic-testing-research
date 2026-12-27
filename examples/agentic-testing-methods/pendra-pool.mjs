@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 export const poolDirectory = join(homedir(), '.agentic-testing-local', 'pendra');
 const roles = new Set(['subject', 'tester', 'tester-b', 'independent', 'reviewer', 'reconciler',
-  'challenger', 'solver', 'adjudicator', 'result-reviewer', 'result-reliability-reviewer',
+  'challenger', 'solver', 'witness', 'support', 'opposition', 'adjudicator', 'result-reviewer', 'result-reliability-reviewer',
   'batch-reviewer-blind', 'batch-reviewer-evidence', 'probe']);
 const stops = new Set(['final-response', 'invalid-json', 'output-limit', 'length', 'timeout',
   'provider-error', 'invalid-provider-response', 'content_filter', 'stopped', 'tool_calls']);

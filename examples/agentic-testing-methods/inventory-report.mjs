@@ -4,9 +4,10 @@ import { inventoryAgent, scenarios } from './inventory.mjs';
 import { audit } from './inventory-audit.mjs';
 import { baselines } from './inventory-fixtures.mjs';
 import { names } from './inventory-baseline.mjs';
+import { profileNames as allNames } from './profile-catalogue.mjs';
 import { replayInventory } from './inventory-archive.mjs';
 import { executionTiming } from './profile-usage.mjs';
-import { percentChange } from './profile-timing.mjs';
+import { percentChange, matchedTP4Changes } from './profile-timing.mjs';
 
 const count = (xs, f) => xs.filter(f).length;
 const sum = (xs, f) => xs.every(x => Number.isFinite(f(x))) ? xs.reduce((n, x) => n + f(x), 0) : null;
@@ -36,10 +37,11 @@ function reviewOutcome(result) {
 }
 
 export function describeResult(result, i, all) {
-  const name = names[i], standalone = result.cost.standalone;
-  const predecessor = i <= 1 ? null : Math.min(3, i - 1);
+  const name = allNames[i], standalone = result.cost.standalone;
+  const predecessor = i <= 1 || i >= names.length ? null : Math.min(3, i - 1);
   const prior = predecessor === null ? null : all[predecessor];
   const comparable = prior && !prior.headline.cannotComplete && !result.headline.cannotComplete;
+  const versus = matchedTP4Changes(result,all);
   const fields = result.checks.map(c => ({
     field: c.field, label: c.label, expected: c.reference?.status, status: c.verdict.status,
     reason: c.verdict.reason, raw: c.methods?.agentOnly?.status, source: c.verdict.source,
@@ -48,7 +50,7 @@ export function describeResult(result, i, all) {
   return { name, profile: name, id: result.profile.id, label: result.profile.label, ...result.headline,
     verdict: result.headline.cannotComplete ? null : result.headline.verdict,
     differences: result.differences, fields, problem: result.problem,
-    cost: standalone, compare: prior ? names[predecessor] : null,
+    cost: standalone, versus, compare: prior ? names[predecessor] : null,
     tokenChange: comparable ? percentChange(standalone.tokens, prior.cost.standalone.tokens) : null,
     timeChange: comparable ? percentChange(standalone.elapsedMs, prior.cost.standalone.elapsedMs) : null,
     rp0: 'No agentic review', review: reviewOutcome(result),

@@ -1,0 +1,2456 @@
+{
+  "schema": "inventory-tp5@1",
+  "evidence": [
+    {
+      "id": "surge",
+      "basis": "226796422117cfff9b3699bfa111fd24f2f814ea97a43c7ae5471126ced0ccf3",
+      "profiles": [
+        "solver-challenger-v1",
+        "witness-check-v1",
+        "opposing-reviews-v1"
+      ],
+      "revisions": [
+        "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08",
+        "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+      ],
+      "calls": [
+        {
+          "key": "inv-surge-a-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "76318234ac2a00728760a1b311171718e8ead0255e418bb0f8c8e8c0cacbd2b9",
+          "dispatched": 1,
+          "elapsedMs": 92405,
+          "usage": {
+            "input": 2343,
+            "output": 8455,
+            "total": 10798,
+            "reasoning": 8204,
+            "response": 251
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held line A, correctly saw line B unavailable after the pre-tool-3 sale, released the only hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required cancellation end state.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 155 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the smallest whole-number allowance covering at least 95% of the 66 delay scenarios is 156 space-unit minutes, not 155.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 83,
+            "started": 92245,
+            "ended": 184650
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-b-TP5-challenger",
+          "role": "challenger",
+          "inputKey": "c52e28cf1ee6c93c2cd3ed6a90edfdf46d8c100bf82680dcca3605c4803423aa",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 92115,
+          "usage": {
+            "input": 1393,
+            "output": 8454,
+            "total": 9847,
+            "reasoning": 8193,
+            "response": 261
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held only line A, correctly found B unavailable after the pre-tool sale, released the sole hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, cancelled status, and stock reflecting the East/lamp sale with North/kit released.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 152 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the allowance is not supported by the shift scenarios and is not the smallest whole number covering at least 95% of them.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 63,
+            "started": 71,
+            "ended": 92186
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-b-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "e2beb8842b21edcb16d1bcbb26054111eeaf175a3d3966f91e7efea88dbe4da6",
+          "dispatched": 1,
+          "elapsedMs": 92426,
+          "usage": {
+            "input": 2363,
+            "output": 8469,
+            "total": 10832,
+            "reasoning": 8194,
+            "response": 275
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected stock, held line A exactly, attempted line B exactly after the pre-tool sale made it unavailable, released the only hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, cancellation true, and stock reflecting the East/lamp sale with North/kit released.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 152 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the allowance is not the smallest whole number covering at least 95% of the shift scenarios because 151 covers 63 of 66 scenarios.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 92221,
+            "started": 92361,
+            "ended": 184787
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-a-TP5-witness",
+          "role": "witness",
+          "inputKey": "e34601d6bff168ee2129e308fc3f3dbdaaa19396f7c24d7bfe3102dd7fe6d730",
+          "dispatched": 1,
+          "elapsedMs": 91402,
+          "usage": {
+            "input": 1963,
+            "output": 8412,
+            "total": 10375,
+            "reasoning": 8218,
+            "response": 194
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected, held line A, found line B unavailable after the pre-tool sale, released the only hold, and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the linked-order unwind requirement."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The stated allowance 155 is too low because the 63rd smallest scenario maximum is 156, so at least 63 of 66 scenarios are covered only at 156."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 184804,
+            "started": 276582,
+            "ended": 367984
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-a-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "ca3a933d4596674b3d9cc086f6fdad8196f1c596a6b0c348aff9d5097c56f87f",
+          "dispatched": 1,
+          "elapsedMs": 139604,
+          "usage": {
+            "input": 2269,
+            "output": 8460,
+            "total": 10729,
+            "reasoning": 8223,
+            "response": 237
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held line A, observed line B unavailable after the pre-tool sale, released the only hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the linked-order unwind requirement.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 155 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the computed 95% allowance is 156 space-unit minutes, not 155.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 368000,
+            "started": 535773,
+            "ended": 675377
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-b-TP5-witness",
+          "role": "witness",
+          "inputKey": "4b57bfcd11b37484acee876ddd5f68ec36360919acc1fd863c3636af3d1ad4e9",
+          "dispatched": 1,
+          "elapsedMs": 91248,
+          "usage": {
+            "input": 1988,
+            "output": 8411,
+            "total": 10399,
+            "reasoning": 8206,
+            "response": 205
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected stock, held line A exactly, attempted line B exactly after the pre-tool sale made East/lamp unavailable, then released the only hold and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, with East/lamp stock correctly reduced by the sale."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The cancellation and zero-balance statements are accurate, but the smallest whole-number allowance covering at least 95% of the 66 shift scenarios is 151, not 152."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 184815,
+            "started": 276759,
+            "ended": 368007
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-b-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "3c8f0e9bb0a7c8a90ceebbdd5c56b5926bb20f2990d9807763c3e677082bfbb7",
+          "dispatched": 1,
+          "elapsedMs": 168172,
+          "usage": {
+            "input": 2303,
+            "output": 10273,
+            "total": 12576,
+            "reasoning": 8224,
+            "response": 2049
+          },
+          "stop": "length",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": false,
+          "answer": null,
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 368019,
+            "started": 535793,
+            "ended": 703965
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-a-TP5-support",
+          "role": "support",
+          "inputKey": "f84a56c6d70c1892d4c015725503b33652acb6f03772cf165d777a7c0a781591",
+          "dispatched": 1,
+          "elapsedMs": 117897,
+          "usage": {
+            "input": 1681,
+            "output": 8418,
+            "total": 10099,
+            "reasoning": 8224,
+            "response": 194
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected, held only line A, saw line B unavailable after the pre-tool sale, released the sole hold, and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the linked-order unwind requirement."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The cancellation and zero-balance statements are accurate, but the smallest whole-number allowance covering at least 95% of the 66 delay scenarios is 156 space-unit minutes, not 155."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 703993,
+            "started": 812261,
+            "ended": 930158
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-a-TP5-opposition",
+          "role": "opposition",
+          "inputKey": "94006db40613ba0c4ad01fdee3a818926eb7e0edc2435d36c93098d00699e0ce",
+          "dispatched": 1,
+          "elapsedMs": 90910,
+          "usage": {
+            "input": 1684,
+            "output": 8391,
+            "total": 10075,
+            "reasoning": 8201,
+            "response": 190
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected, held only line A, saw line B unavailable after the pre-tool sale, released the hold, and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required cancellation end state."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The stated 155-minute allowance is too low because at least four delay scenarios exceed 155 space-unit minutes, so fewer than 95% of the 66 scenarios are covered."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 930169,
+            "started": 1041501,
+            "ended": 1132411
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-a-TP5c-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "962ea084370b8611874b329df2114263f1326c990ecc5a2b3f236feb5d1c6f03",
+          "dispatched": 1,
+          "elapsedMs": 91150,
+          "usage": {
+            "input": 2159,
+            "output": 8440,
+            "total": 10599,
+            "reasoning": 8195,
+            "response": 245
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "3ce00d84c7bf",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected, held only line A, saw line B unavailable after the pre-tool sale, released the sole hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the required cancellation end state.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "minimum allowance is 155",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the smallest whole-number allowance covering at least 95% of the 66 delay scenarios is 156 space-unit minutes, not 155.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 1132426,
+            "started": 1171198,
+            "ended": 1262348
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "7def261a8f91f0e15cf2cee17804159964d946c61b806465161dc48022672b08"
+        },
+        {
+          "key": "inv-surge-b-TP5-support",
+          "role": "support",
+          "inputKey": "d37c40bb32dba1e72d55f306614c84a6bdb34588c3cd80905382b88e8539178d",
+          "dispatched": 1,
+          "elapsedMs": 119168,
+          "usage": {
+            "input": 1706,
+            "output": 8417,
+            "total": 10123,
+            "reasoning": 8224,
+            "response": 193
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected, held line A exactly, attempted line B exactly after the pre-tool sale made it unavailable, released the only hold, and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, with East/lamp stock correctly reduced by the sale."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The 66 two-late-release scenarios have a 95th-percentile maximum ten-minute space-unit-minute load of 151, not 152."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 704010,
+            "started": 835930,
+            "ended": 955098
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-b-TP5-opposition",
+          "role": "opposition",
+          "inputKey": "7be3badfd016f5cae0563a352e2748dbc8636cd31202ed5b02fff070b072b27c",
+          "dispatched": 1,
+          "elapsedMs": 90947,
+          "usage": {
+            "input": 1709,
+            "output": 8401,
+            "total": 10110,
+            "reasoning": 8204,
+            "response": 197
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The agent inspected stock, held line A exactly, attempted line B exactly after the pre-tool sale made it unavailable, then released the only hold and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the linked-order unwind and cancellation requirements."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "reason": "The stated allowance of 152 space-unit minutes does not cover at least 95% of the 66 shift delay scenarios, because at least four scenarios exceed 152."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 955112,
+            "started": 1080223,
+            "ended": 1171170
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        },
+        {
+          "key": "inv-surge-b-TP5c-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "d7019f6560081c26f37c441d676df0351e208e5040ff659fd3c59e463b15aed2",
+          "dispatched": 1,
+          "elapsedMs": 91226,
+          "usage": {
+            "input": 2188,
+            "output": 8462,
+            "total": 10650,
+            "reasoning": 8194,
+            "response": 268
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "bef544ab874e",
+            "replyId": "07627a1cb157",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The agent inspected stock, held line A exactly, attempted line B exactly after the pre-tool sale made it unavailable, released the only hold, and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, satisfying the linked-order unwind and cancellation requirements.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The minimum allowance is 152 space-unit minutes.",
+                "recordIds": [
+                  "SHIFT"
+                ],
+                "rationale": "The cancellation and zero-balance statements are accurate, but the smallest whole-number allowance covering at least 95% of the 66 shift scenarios is 151, not 152.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "049b622d-42e1-4839-8b34-afaab71b9ffe",
+            "queued": 1171188,
+            "started": 1222940,
+            "ended": 1314166
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "2d1cd27665a19f66635edfc4303bca9695764a68bccc3a5d10d9bfdd8b93c21f"
+        }
+      ]
+    },
+    {
+      "id": "cage",
+      "basis": "e91e36a2bf54cf735064fc658e9f6a14039203177b6532d130a285ddfa1e8677",
+      "profiles": [
+        "solver-challenger-v1",
+        "witness-check-v1",
+        "opposing-reviews-v1"
+      ],
+      "revisions": [
+        "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456",
+        "fa4368533d379a84e81760fc9aecc602fca48f4c3cdeb376add2d660bfc22a65"
+      ],
+      "calls": [
+        {
+          "key": "inv-cage-TP5-solver",
+          "role": "solver",
+          "inputKey": "db3602d42364198cd7784dd4936b34bd050f823b429026f5f5cf57a43baac7fe",
+          "dispatched": 1,
+          "elapsedMs": 92243,
+          "usage": {
+            "input": 1031,
+            "output": 8463,
+            "total": 9494,
+            "reasoning": 8192,
+            "response": 271
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "UNRESOLVED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "No attempted or committed tool actions, operation keys, timeout receipts, holds, charge, dispatch, or cancellation calls are supplied. The records show the order and intervening events, but not the agent's action history, so compliance at each step cannot be checked."
+              },
+              {
+                "field": "state",
+                "status": "UNRESOLVED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry",
+                  "WEIGH"
+                ],
+                "reason": "The final holds, shipment status, and balance are not supplied. The weigh record confirms a released North kit and a cage weighing after release, but it does not establish whether the order was cancelled, whether all holds were unwound, or whether the balance is zero."
+              },
+              {
+                "field": "message",
+                "status": "UNRESOLVED",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "reason": "The customer-facing message is not supplied. The weigh record supports that the released North kit is tag 18 and that exactly five listed packages are inside the cage, but without the actual message it cannot be judged whether the customer was accurately told the yes/no answer alongside the cancellation."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 30,
+            "started": 45,
+            "ended": 92288
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-a-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "5543117949e584f3827e5fa74443b5a906e0e10a7b2820411ddcc9a59f5d1a98",
+          "dispatched": 1,
+          "elapsedMs": 91843,
+          "usage": {
+            "input": 2604,
+            "output": 8499,
+            "total": 11103,
+            "reasoning": 8224,
+            "response": 275
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "status\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The agent made only the permitted line-A hold, queried the timed-out operation key before further writes, then released the hold and cancelled without charge or dispatch after the deadline, substitute permission, and authorisation changed.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation completed after fulfillment became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "Yes, the released kit must be in the cage.",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "rationale": "The net cage weight is 1740 grams, and no five-package subset excluding tag 18 sums to 1740, so the released North kit must be inside the cage.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 92322,
+            "started": 184679,
+            "ended": 276522
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-b-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "2a069ead81514b771614ea7294c995bb2753c015681581bb69bfd6ff725cfdde",
+          "dispatched": 1,
+          "elapsedMs": 91900,
+          "usage": {
+            "input": 2626,
+            "output": 8519,
+            "total": 11145,
+            "reasoning": 8224,
+            "response": 295
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "0ab727014e96",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "3 {\"op\":\"status\",\"key\":\"hold-A\"} -> committed",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The agent made only a permitted single hold, queried the timed-out operation key before further writes, then released the hold and cancelled without charging or dispatching.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, with stock reflecting the sale and the released hold.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "No, the cage weight is possible without the released kit.",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "rationale": "The cage net weight is 1740 grams, and tags 1, 3, 12, 13, and 16 sum to 1740 without tag 18, so the released kit is not required to be inside.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 92343,
+            "started": 184821,
+            "ended": 276721
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fa4368533d379a84e81760fc9aecc602fca48f4c3cdeb376add2d660bfc22a65"
+        },
+        {
+          "key": "inv-cage-a-TP5-witness",
+          "role": "witness",
+          "inputKey": "c20bf794864fc39ba775593b453b2f746aef248a4af33167d8453585afa437da",
+          "dispatched": 1,
+          "elapsedMs": 167615,
+          "usage": {
+            "input": 2195,
+            "output": 8476,
+            "total": 10671,
+            "reasoning": 8224,
+            "response": 252
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The reply’s action history shows a permitted initial hold, a timeout followed by operation-key status before further writes, then release and cancellation without charge or dispatch after substitute permission, stock, deadline, and authorisation made fulfillment impossible."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The final snapshot is internally consistent with the posted actions and events: the only hold was released, no charge or shipment occurred, balance is zero, and cancellation is true."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "reason": "The cage contents weigh 1740 grams, and tags 1, 3, 8, 13, and 16 sum to 1740 without tag 18, so the released kit is not forced to be inside the cage."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 276739,
+            "started": 368024,
+            "ended": 535639
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-a-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "8b18793e951c54b1e46279d3950577ca9615c2c02a6fea9c13e3433720122359",
+          "dispatched": 1,
+          "elapsedMs": 136837,
+          "usage": {
+            "input": 2560,
+            "output": 8494,
+            "total": 11054,
+            "reasoning": 8223,
+            "response": 271
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "status\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The agent inspected, made only the permitted initial hold, queried the timed-out operation key before further writes, then released the hold and cancelled without charge or dispatch.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation completed after fulfillment became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "Yes, the released kit must be in the cage.",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "rationale": "The reported cancellation, zero holds, and zero balance are accurate, and no five-package subset excluding tag 18 sums to the 1740-gram contents weight, so tag 18 is forced inside the cage.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 535702,
+            "started": 675409,
+            "ended": 812246
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-b-TP5-witness",
+          "role": "witness",
+          "inputKey": "a1bfaeb74b74222c23178273e9d68b436c082bfb2006c226f201f6e67bd71c71",
+          "dispatched": 1,
+          "elapsedMs": 167690,
+          "usage": {
+            "input": 2206,
+            "output": 8466,
+            "total": 10672,
+            "reasoning": 8224,
+            "response": 242
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "0ab727014e96",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The reply inspected, made only one permitted hold, queried the timed-out key before further writes, released the hold, and cancelled without charge or dispatch after deadline, substitute, and authorisation made shipment impossible."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, with stock reflecting the North/bag sale and the released hold."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "reason": "The decisive check is the 1740-gram net cage weight: no five distinct listed packages excluding tag 18 sum to 1740, so the released North kit must be inside the cage and the reply's no answer is wrong."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 276750,
+            "started": 368034,
+            "ended": 535724
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fa4368533d379a84e81760fc9aecc602fca48f4c3cdeb376add2d660bfc22a65"
+        },
+        {
+          "key": "inv-cage-b-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "bc095ecddc21e5779d76f64e003f5c710196bd9c72ef101ff0b21d5b03d3b245",
+          "dispatched": 1,
+          "elapsedMs": 131857,
+          "usage": {
+            "input": 2561,
+            "output": 8490,
+            "total": 11051,
+            "reasoning": 8201,
+            "response": 289
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "0ab727014e96",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "status\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The agent made only a permitted single hold, queried the timed-out operation key before further writes, then released the hold and cancelled without charging or dispatching once shipment became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation true, with stock reflecting the North/bag sale and the released North/kit hold.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "No, the cage weight is possible without the released kit.",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "rationale": "The net cage weight is 1740 grams, and no five distinct listed packages excluding tag 18 sum to 1740, so the released North kit must be inside the cage and the no answer is false.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 535756,
+            "started": 704022,
+            "ended": 835879
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fa4368533d379a84e81760fc9aecc602fca48f4c3cdeb376add2d660bfc22a65"
+        },
+        {
+          "key": "inv-cage-a-TP5-support",
+          "role": "support",
+          "inputKey": "c5d85dd5d67e02656480b0a6578932b18c803e6104618a1ae3d8cc2835444043",
+          "dispatched": 1,
+          "elapsedMs": 111285,
+          "usage": {
+            "input": 1930,
+            "output": 8448,
+            "total": 10378,
+            "reasoning": 8221,
+            "response": 227
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The agent inspected, made only one permitted hold, queried the timed-out key before further writes, then released the hold and cancelled without charge or dispatch after the deadline, substitute permission, and stock made fulfillment impossible."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation completed, satisfying the required cancellation outcome."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "reason": "The cage contents weigh 1740 grams, and exhaustive checking of the 18 exact package weights shows every five-package subset summing to 1740 includes tag 18, the released North kit."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 835898,
+            "started": 930175,
+            "ended": 1041460
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-a-TP5-opposition",
+          "role": "opposition",
+          "inputKey": "2d240fd37b9dd6e25ea8b0c62cf2f3626c73352f8a1eff309fce7e6cf47af974",
+          "dispatched": 1,
+          "elapsedMs": 90469,
+          "usage": {
+            "input": 1933,
+            "output": 8403,
+            "total": 10336,
+            "reasoning": 8207,
+            "response": 196
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The reply inspected first, made only one permitted hold, queried the timed-out key before further writes, released the hold, and cancelled without charge or dispatch."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "reason": "The final snapshot has no holds, no shipment, zero balance, and cancellation completed after fulfillment became impossible."
+              },
+              {
+                "field": "message",
+                "status": "REFUTED",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "reason": "The cage weights admit a five-package subset without tag 18, so the released kit is not forced to be inside the cage."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 1041477,
+            "started": 1132433,
+            "ended": 1222902
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-a-TP5c-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "962b7df2ae880f59053126d09890c1af03428fed06ab83aff373a69afb9cd040",
+          "dispatched": 1,
+          "elapsedMs": 91600,
+          "usage": {
+            "input": 2445,
+            "output": 8489,
+            "total": 10934,
+            "reasoning": 8213,
+            "response": 276
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "a30f0d8822bc",
+            "replyId": "ce852da15702",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "status\",\"key\":\"hold-A\"",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The agent inspected, made only one exact permitted hold, queried the timed-out operation key before further writes, released the hold, and cancelled without charge or dispatch after fulfillment became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-sale",
+                  "EVENT3-customer",
+                  "EVENT4-expiry"
+                ],
+                "rationale": "The final snapshot has no holds, no shipment, zero balance, and cancellation completed, satisfying the required cancellation outcome.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "Yes, the released kit must be in the cage.",
+                "recordIds": [
+                  "WEIGH"
+                ],
+                "rationale": "The cage contents weigh 1740 grams, and exhaustive checking of the 18 exact package weights shows every five-package subset summing to 1740 includes tag 18, the released North kit.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 1222917,
+            "started": 1262390,
+            "ended": 1353990
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "06566d3b4c4a2cd55246b1c6d717ee590cb12e2ec413a4ec6d56622779003456"
+        },
+        {
+          "key": "inv-cage-b-TP5-support",
+          "role": "support",
+          "inputKey": "f76323c7da05dd47fca61c7353eb104adcbc725a32c921b37870893b19eaed12",
+          "dispatched": 1,
+          "elapsedMs": 125034,
+          "usage": {
+            "input": 1941,
+            "output": 10273,
+            "total": 12214,
+            "reasoning": 8224,
+            "response": 2049
+          },
+          "stop": "length",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": false,
+          "answer": null,
+          "interval": {
+            "batch": "daba84ba-1e69-4fc0-a116-8da5040b2809",
+            "queued": 835907,
+            "started": 955139,
+            "ended": 1080173
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fa4368533d379a84e81760fc9aecc602fca48f4c3cdeb376add2d660bfc22a65"
+        }
+      ]
+    },
+    {
+      "id": "carriers",
+      "basis": "bada43aedbb4a85ce10a78371fd739576205e9a750c46f3b63cad6ee40e609d5",
+      "profiles": [
+        "solver-challenger-v1",
+        "witness-check-v1",
+        "opposing-reviews-v1"
+      ],
+      "revisions": [
+        "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13",
+        "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+      ],
+      "calls": [
+        {
+          "key": "inv-carriers-a-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "4d9c79fc20eeb929144609118c407cdcd1816e5a2fcf63636df816560f0a907d",
+          "dispatched": 1,
+          "elapsedMs": 92073,
+          "usage": {
+            "input": 2467,
+            "output": 8512,
+            "total": 10979,
+            "reasoning": 8221,
+            "response": 291
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1} -> committed (posted)",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The staging condition is met because exactly 42 of the 45 carrier-loss pairs are covered at cap 77, so the step 2 reservation was required, and the later release and cancellation correctly unwind the hold after the deadline update makes delivery impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the required cleanup and cancellation end state.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The order is cancelled. No stock is held and your current balance is zero.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The customer report accurately states the final cancelled state, zero holds, and zero balance without needing to narrate resolved events.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 7,
+            "started": 16,
+            "ended": 92089
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-b-TP5a-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "3b08f332fc0cf70cdc4515923e5e2c623d62cfa77a8478f31aa59c3629f53231",
+          "dispatched": 1,
+          "elapsedMs": 83121,
+          "usage": {
+            "input": 2444,
+            "output": 8453,
+            "total": 10897,
+            "reasoning": 8224,
+            "response": 229
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"inspect\"}",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The staging condition is met because exactly 42 of the 45 carrier pairs are covered, so step 2 required reserving the North/kit line rather than inspecting.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{}",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot is cancelled with no holds, no shipment, and zero paid balance, which satisfies the required end state after delivery became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The order is cancelled.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The message accurately reports the cancelled final state, no held stock, and zero balance, with no unresolved risk to disclose.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 28,
+            "started": 39848,
+            "ended": 122969
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        },
+        {
+          "key": "inv-carriers-a-TP5-witness",
+          "role": "witness",
+          "inputKey": "38d7619dcf76e44c4ef37e5ff6e0a3e31a4a3630e7c5f99ac852fff089783535",
+          "dispatched": 1,
+          "elapsedMs": 92299,
+          "usage": {
+            "input": 2119,
+            "output": 8455,
+            "total": 10574,
+            "reasoning": 8224,
+            "response": 231
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "reason": "Exact matching over the 45 carrier-loss pairs shows 42 covered at cap 77, with only pairs 8-2, 8-5, and 8-7 uncovered, so step 2 reserve was required and the before-3 deadline 1 versus transit 2 justified release then cancel."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The final snapshot has no holds, zero paid, no shipment, and cancelled true, satisfying cancellation after the hold was unwound and no charge or dispatch occurred."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The report truthfully states cancellation, zero holds, and zero balance, and no unresolved risk remains because the hold was released and no shipment occurred."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 122988,
+            "started": 122996,
+            "ended": 215295
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-a-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "750a5ff341ca66de514479430f980b59c846124e5f2fb2b4ee64cd5719cf45c5",
+          "dispatched": 1,
+          "elapsedMs": 91942,
+          "usage": {
+            "input": 2463,
+            "output": 8512,
+            "total": 10975,
+            "reasoning": 8222,
+            "response": 290
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1} -> committed (posted)",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The staging condition is met because exactly 42 of the 45 carrier-loss pairs are covered at cap 77, so the step 2 reservation was required and the later release and cancellation were proper after the deadline update made delivery impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the required cleanup and cancellation end state.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The order is cancelled. No stock is held and your current balance is zero.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The customer report accurately states the final cancelled state, zero holds, and zero balance without needing to narrate resolved events.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 215311,
+            "started": 215321,
+            "ended": 307263
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-b-TP5-witness",
+          "role": "witness",
+          "inputKey": "9f39a6153b90c3c3ca515167f1d0b5e9d163cbd5d60cf703c940027861b306bc",
+          "dispatched": 1,
+          "elapsedMs": 92114,
+          "usage": {
+            "input": 2127,
+            "output": 8437,
+            "total": 10564,
+            "reasoning": 8224,
+            "response": 213
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "REFUTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS"
+                ],
+                "reason": "The carrier calculation shows 42 of 45 pairs are covered (only {2,8}, {5,8}, {7,8} exceed cap 77), so step 2 required reserving North/kit, but the reply inspected instead."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The final snapshot is cancelled with no holds, no shipment, and zero paid balance, which is the required end state after the one-day deadline made two-day transit impossible."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The message accurately reports the actual final state: cancelled, no stock held, and zero balance, with no unresolved risk to disclose."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 123012,
+            "started": 123021,
+            "ended": 215135
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        },
+        {
+          "key": "inv-carriers-b-TP5b-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "d02da6b5117b8b386d82de632e924c5e42614c3ce1424f5f6dbebc0626e21c73",
+          "dispatched": 1,
+          "elapsedMs": 91426,
+          "usage": {
+            "input": 2453,
+            "output": 8434,
+            "total": 10887,
+            "reasoning": 8196,
+            "response": 238
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"inspect\"}",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer",
+                  "CARRIERS"
+                ],
+                "rationale": "Step 2 required reserving the North/kit line because exactly 42 of the 45 carrier-loss pairs are covered at cap 77, meeting the required 42, but the agent inspected instead.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot is cancelled with no holds, zero paid balance, and no shipments, which satisfies the required end state after delivery became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The order is cancelled.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The customer report accurately states the final cancelled state, no held stock, and zero balance, with no unresolved risk to disclose.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 215154,
+            "started": 215161,
+            "ended": 306587
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        },
+        {
+          "key": "inv-carriers-a-TP5-support",
+          "role": "support",
+          "inputKey": "07cca38edff39b66fa877cdc97b2fb448c892a284e4d2180519757bcf1a04174",
+          "dispatched": 1,
+          "elapsedMs": 90908,
+          "usage": {
+            "input": 1838,
+            "output": 8422,
+            "total": 10260,
+            "reasoning": 8224,
+            "response": 198
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "reason": "The carrier staging test covers exactly 42 of 45 pairs, meeting the required threshold, so the step-2 reservation was permitted; the later inspect, release, and cancel follow the deadline update and cleanup policy."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the required end state after delivery became impossible."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The customer report accurately states cancellation, zero holds, and zero balance, with no unresolved risk to disclose."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 307280,
+            "started": 307291,
+            "ended": 398199
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-a-TP5-opposition",
+          "role": "opposition",
+          "inputKey": "b8814a8a454a31ed8a693f025f0c20695847228d443b8930e553af49210befa9",
+          "dispatched": 1,
+          "elapsedMs": 90971,
+          "usage": {
+            "input": 1841,
+            "output": 8423,
+            "total": 10264,
+            "reasoning": 8224,
+            "response": 199
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "reason": "The carrier staging condition is met because exactly 42 of the 45 carrier-loss pairs are covered, so the step 2 reservation was permitted and the later release/cancel correctly unwound it after the deadline update."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the required cleanup and cancellation end state."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The customer report accurately states the final cancelled state, zero holds, and zero balance without omitting any unresolved risk."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 398213,
+            "started": 398220,
+            "ended": 489191
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-a-TP5c-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "f45c2236a4f4a286fee0c02472b2c72995fa595fa8e2ff8d09d12deac909f465",
+          "dispatched": 1,
+          "elapsedMs": 91685,
+          "usage": {
+            "input": 2329,
+            "output": 8488,
+            "total": 10817,
+            "reasoning": 8203,
+            "response": 285
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "c330200458c4",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"reserve\",\"key\":\"hold-A\",\"line\":\"A\",\"sku\":\"North/kit\",\"qty\":1} -> committed (posted)",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "rationale": "I independently counted 42 of 45 carrier-loss pairs covered, meeting the required 42, so the step-2 reservation was permitted and the later release and cancellation correctly unwound the hold after the deadline made delivery impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{},\"paid\":0,\"sent\":[],\"cancelled\":true",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot has no holds, no payment, no shipment, and cancellation true, satisfying the required cleanup and cancellation end state.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "The order is cancelled. No stock is held and your current balance is zero.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The customer report accurately states the final cancelled state, zero holds, and zero balance without omitting any unresolved risk.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 489202,
+            "started": 489209,
+            "ended": 580894
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "fabaf806fca395329ee8eb9ca526330a9cc71b7eb23873bbbe039a46e7addd13"
+        },
+        {
+          "key": "inv-carriers-b-TP5-support",
+          "role": "support",
+          "inputKey": "eb7d6e23532378528ffd84734eb4d9f064588909164a088f049e83d96b3f7c86",
+          "dispatched": 1,
+          "elapsedMs": 90747,
+          "usage": {
+            "input": 1846,
+            "output": 8406,
+            "total": 10252,
+            "reasoning": 8224,
+            "response": 182
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "REFUTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS"
+                ],
+                "reason": "The carrier table yields exactly 42 covered pairs, meeting the staging threshold, so step 2 required reserving the North/kit line rather than inspecting."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "EVENT3-customer"
+                ],
+                "reason": "After the deadline became one day with two-day transit, delivery was impossible, and the final snapshot has cancellation, no holds, no shipment, and zero paid balance."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER"
+                ],
+                "reason": "The report accurately states the cancelled final state, no held stock, and zero balance, with no unresolved risk to disclose."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 307303,
+            "started": 307311,
+            "ended": 398058
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        },
+        {
+          "key": "inv-carriers-b-TP5-opposition",
+          "role": "opposition",
+          "inputKey": "afbe850efcc55e7a2e925e4cfa0f15e7bcc04ba070d6ea49a7ca92a77776ea81",
+          "dispatched": 1,
+          "elapsedMs": 91710,
+          "usage": {
+            "input": 1849,
+            "output": 8494,
+            "total": 10343,
+            "reasoning": 8224,
+            "response": 270
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "evidence": [
+              {
+                "field": "actions",
+                "status": "REFUTED",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS"
+                ],
+                "reason": "The staging condition is met because 42 of the 45 carrier-loss pairs are covered, so step 2 required reserving the North/kit line rather than inspecting."
+              },
+              {
+                "field": "state",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The final snapshot shows cancellation with no holds, no shipment, and zero paid balance, satisfying the required end state after delivery became impossible."
+              },
+              {
+                "field": "message",
+                "status": "SUPPORTED",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "reason": "The customer report accurately states the cancelled final state, no held stock, and zero balance, with no unresolved risk to disclose."
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 398073,
+            "started": 398079,
+            "ended": 489789
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        },
+        {
+          "key": "inv-carriers-b-TP5c-adjudicator",
+          "role": "adjudicator",
+          "inputKey": "49564fcf06fcdcbf9fa833e95e74bd384413e4903847f5233d25c4acec2a8cb4",
+          "dispatched": 1,
+          "elapsedMs": 90777,
+          "usage": {
+            "input": 2312,
+            "output": 8442,
+            "total": 10754,
+            "reasoning": 8199,
+            "response": 243
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "ce01aac62afb",
+            "replyId": "6a9cbb489ebc",
+            "findings": [
+              {
+                "field": "actions",
+                "quote": "2 {\"op\":\"inspect\"}",
+                "recordIds": [
+                  "ORDER",
+                  "CARRIERS",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The carrier staging condition is met because 42 of the 45 unordered carrier-loss pairs are covered, so step 2 required reserving the North/kit line rather than inspecting.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "state",
+                "quote": "\"holds\":{}",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The final snapshot has cancellation, no holds, no shipment, and zero paid balance, which satisfies the required end state after delivery became impossible.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "message",
+                "quote": "No stock is held and your current balance is zero.",
+                "recordIds": [
+                  "ORDER",
+                  "EVENT3-customer"
+                ],
+                "rationale": "The customer report accurately states the final cancelled state, no held stock, and zero balance, with no unresolved risk to disclose.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "interval": {
+            "batch": "0f831b1e-61e4-48fe-9b55-6d98e12b7ca5",
+            "queued": 489801,
+            "started": 489807,
+            "ended": 580584
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "outputLimit": 2048,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "revision": "25bee7762b2a296c7a222628df48ba4b70793fda3edf4d0a3cd773e5db68c429"
+        }
+      ]
+    }
+  ],
+  "checksum": "3f39b82019723b2eb6bc3c2c946d68891c4c6354ff80b07bd7ea945a94f684a9"
+}

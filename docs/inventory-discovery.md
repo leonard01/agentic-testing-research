@@ -6,7 +6,7 @@ The [baseline](inventory.md) compares six profiles on the same six development t
 
 The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2 and TC5 2**. The TC6 candidate is separate. TC1–TC3 are closed for this search.
 
-The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). This is a **TC6 candidate** for a TP5 study. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
+The [targeted follow-up](inventory-follow-up.md) records a common TP3, TP4a and TP4b false fail on the valid [155 space-unit minute quote](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b). It remains a **TC6 candidate**. [All three TP5 configurations](inventory-tp5.md) also rejected the valid quote. The defective trace has no completed TP4 verdict. The sealed cage and carrier handoffs both qualify as observed TC5 cases. The earlier £91 dispute stays separate.
 
 ## Original 18 discovery pairs
 
@@ -53,7 +53,7 @@ New supplier, clock and allocation problems draw on the Workshop insurance, perm
 
 ## Replay
 
-Run `npm run inventory -- --discovery` to see the [saved targeted screens](../examples/agentic-testing-methods/inventory-screens.json). Add `--json` for exact tasks, traces, proofs, role inputs, separate diagnoses and costs. Open [Inventory](http://127.0.0.1:4188/inventory) and choose the profile first. **Not run** links to measured profiles. **Screened** means that this observation alone did not establish a complexity level. The original baseline totals exclude discovery.
+Run `npm run inventory -- --discovery` to see the [saved targeted screens](../examples/agentic-testing-methods/inventory-screens.json) with the [additional TP5 calls](../examples/agentic-testing-methods/inventory-tp5.json). Use `npm run inventory -- --tp5` for the three pairs alone. Add `--json` for exact tasks, traces, proofs, role inputs, separate diagnoses and costs. Open [Inventory](http://127.0.0.1:4188/inventory) and choose the profile first. **Not run** links to measured profiles. **Screened** means that this observation alone did not establish a complexity level. The original baseline totals exclude discovery.
 
 The original TP1 assessment is recoverable without a new call when a later screen used that exact input. A disagreement rescued by TP3 reconciliation can motivate a targeted TP2 screen for TC4. Use the same first tester and commission only TP2’s reviewer. A correct TP3 outcome remains a correct outcome.
 
@@ -78,11 +78,11 @@ RP1 assessed the completed TP3 and TP4 results separately, including the valid c
 
 ## When would a fifth testing role help?
 
-The following are proposals. Aim for three distinct TC6 cases. Each TC6 case needs a correct assessment of both traces by at least one TP5 configuration. Which configuration succeeds can vary by case. Review any shortfall before revising the target. The [final AUT](../ROADMAP.md#progression-towards-general-chat) will introduce TP6 and TC7. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
+The [three implemented TP5 configurations](inventory-tp5.md) are available across the agent selectors. Aim for three distinct TC6 cases. Each TC6 case needs a correct assessment of both traces by at least one TP5 configuration. Which configuration succeeds can vary by case. Review any shortfall before revising the target. The [final AUT](../ROADMAP.md#progression-towards-general-chat) will introduce TP6 and TC7. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
 
 **Try the simpler options first.** Repair missing records or faulty scoring. Compare the cost of a deterministic rule against the model solution. For a reasoning error keep the four roles and have the existing adjudicator verify each proposed witness independently. For a universal claim require a complete argument or a concrete counterexample satisfying every condition. Distinguish the effective time of a rule from the time the actor learned about it. Allow an unresolved finding if the evidence cannot settle the question. Test the same instruction on other domains and valid controls before changing a default.
 
-| Proposed configuration | Five roles and handoffs | Question |
+| Configuration | Five roles and handoffs | Question |
 | --- | --- | --- |
 | TP5a | Two blind testers, a reply-blind solver and an independent challenger work separately. One adjudicator receives the four frozen reports. | Does combining TP4a’s solution with TP4b’s challenge catch a shared miss? |
 | TP5b | Two blind testers and a reply-blind solver work separately. A fourth role evaluates proposed witnesses against the original task. A fifth adjudicates all requirements. | Does checking the proposed counterexample reject plausible but invalid objections? |
@@ -94,8 +94,8 @@ If there are too few TC6 candidates, optionally use TC5 for readiness checks. In
 
 | Inventory evidence | TP5 use | Current status |
 | --- | --- | --- |
-| [Delayed releases](inventory-follow-up.md#delayed-releases) | TC6 candidate to investigate | TP3 and both TP4s rejected the correct allowance. The opposite TP4 control is incomplete. No TP5 verdict. |
-| [Sealed cage](inventory-follow-up.md#sealed-cage) and [carrier handoffs](inventory-follow-up.md#carrier-handoffs) | Optional TC5 readiness cases | TP4b verified the cage. Both configurations verified the handoffs. No TP5 verdict. |
+| [Delayed releases](inventory-follow-up.md#delayed-releases) | TC6 candidate to investigate | TP3 and both TP4s rejected the correct allowance. All three TP5s rejected it too. The opposite TP4 control is incomplete. [Inspect TP5](inventory-tp5.md#delayed-releases). |
+| [Sealed cage](inventory-follow-up.md#sealed-cage) and [carrier handoffs](inventory-follow-up.md#carrier-handoffs) | Optional TC5 readiness cases | Only TP5b verified both cage traces. All three TP5s got both handoffs right. [Inspect TP5](inventory-tp5.md#live-outcomes). |
 | [Supplier outage and certified crew](inventory-tc4.md) | Outside TP5 coverage | TP3 verified both TC4 cases. |
 
 Keep a separate unseen family. Reuse compatible inputs while reporting full standalone calls, tokens, elapsed time, incremental cost and maintenance work. Agree acceptable false passes, false fails, abstentions and added cost before opening confirmation cases.

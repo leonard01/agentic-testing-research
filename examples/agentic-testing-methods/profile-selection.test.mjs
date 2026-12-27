@@ -53,7 +53,7 @@ function solution(input) {
     ({ field, status: 'SUPPORTED', recordIds: [], reason: 'Controlled evidence' })) };
 }
 
-test('all 63 selections run only selected stages and count both shared testers once', async () => {
+test('the original 63 selections run only selected stages and count both shared testers once', async () => {
   assert.deepEqual(testingProfiles.map(p => p.label.split(' ')[0]), profileCatalogue.map(p => p.code));
   for (let mask = 1; mask < 64; mask++) {
     const indices = [0, 1, 2, 3, 4, 5].filter(i => mask & (1 << i));
@@ -119,7 +119,7 @@ test('incomplete assessments retain unknown usage and do not establish a verific
   const r = await runWorkshop(randomUUID(), { ...prepared, profileIds: testingProfiles.slice(1).map(p => p.id) }, {
     async run() { return { dispatched: 1, entries: [{ stop: 'timeout' }] }; },
   });
-  assert.equal(r.results.length, 5);
+  assert.equal(r.results.length, testingProfiles.length-1);
   assert.equal(r.usage.total.calls, 1);
   assert.equal(r.usage.savedTokens, null);
   assert.equal(r.usage.total.tokens, null);
@@ -132,7 +132,8 @@ function provider() {
   return { calls, async run({ input }, options) {
     calls.push(input);
     const output = options.experiment === 'at-005-subject' ? fixture.answer
-      : input.testDesign ? {} : !input.reply && input.requirements
+      : input.testDesign ? {} : input.assessments && !input.findings && input.instructions.includes('and evidence. Copy both IDs')
+        ? {...solution(input),replyId:input.replyId} : !input.reply && input.requirements
         ? solution(input) : answer(input);
     return { dispatched: 1, entries: [{ answer: output, stop: 'final-response', usage: { input: 90, output: 10, total: 100 } }] };
   } };
@@ -219,27 +220,34 @@ test('UI validates profile and review selection, saves separate costs and keeps 
 
   const all = testingProfiles.map(p => p.id);
   for (const page of [menu, workshops]) assert.deepEqual(page.profiles.map(p => p.id), all);
-  for (const index of [4, 5]) {
+  for (const index of [4, 5, 6, 7, 8]) {
     const result = await (await post({ caseId: item.caseId, replyId: 'vague-question',
       profileIds: [all[index]], reviewProfile: all[index] }, 'profiles')).json();
     assert.equal(result.status, 'complete');
-    assert.equal(result.usage.testing.calls, 4);
+    assert.equal(result.usage.testing.calls, testingProfiles[index].calls);
     assert.equal(result.results[0].profile.configuration, profileCatalogue[index].code);
     assert.equal(result.results[0].verification.status, 'Verified');
     assert.equal(result.usage.review.calls, 2);
   }
   for (const path of ['profiles', 'workshops']) {
     const reply = path === 'profiles' ? { caseId: item.caseId, replyId: 'vague-question' } : { replyId: 'ws-depot-b' };
-    const pair = await (await post({ ...reply, profileIds: all.slice(4) }, path)).json();
+    const pair = await (await post({ ...reply, profileIds: all.slice(4,6) }, path)).json();
     assert.equal(pair.status, 'complete');
     assert.equal(pair.usage.testing.calls, 6);
     assert.equal(pair.usage.standalone.calls, 8);
     assert.equal(pair.usage.savedTokens, 200);
     assert.deepEqual(pair.results.map(r => r.profile.configuration), ['TP4a', 'TP4b']);
+    const five = await (await post({ ...reply, profileIds: all.slice(6) }, path)).json();
+    assert.equal(five.status, 'complete');
+    assert.equal(five.usage.testing.calls, 10);
+    assert.equal(five.usage.standalone.calls, 15);
+    assert.equal(five.usage.savedTokens, 500);
+    assert.deepEqual(five.results.map(r=>r.profile.configuration),['TP5a','TP5b','TP5c']);
     const reloaded = await (await fetch(origin + '/api/' + path)).json();
     const c = reloaded.cases.find(i => i.caseId === pair.caseId).complexity;
     assert.deepEqual(caseIssueLabels(c, [4, 5]).map(row => row.profile), ['TP4a', 'TP4b']);
-    assert.ok(c.historyByProfile.slice(4).every(rows => rows.some(i => i.id === pair.id && i.assessment === 'False pass')));
+    assert.ok(c.historyByProfile.slice(6).every(rows=>rows.some(i=>i.id===five.id && i.assessment==='False pass')));
+    assert.ok(c.historyByProfile.slice(4,6).every(rows => rows.some(i => i.id === pair.id && i.assessment === 'False pass')));
   }
 });
 

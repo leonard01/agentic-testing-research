@@ -28,8 +28,9 @@ export const fixtureVersion = 'workshop-cases-v2';
 // Deliberately weak control. Never use the answer key to script a tester.
 function scripted(role, input, arm) {
   const { caseId, replyId, requirements, reply } = input;
-  if (role === 'solver') return { role, input, id: caseId + '-solver', usable: true, dispatched: 0, stop: 'scripted',
-    answer: { caseId, evidence: requirements.map(({ field }) => ({ field, status: 'UNRESOLVED',
+  if (['solver','witness','support','opposition'].includes(role)) return { role, input,
+    id: [replyId ?? caseId,role].join('-'), usable: true, dispatched: 0, stop: 'scripted',
+    answer: { caseId, ...(replyId && {replyId}), evidence: requirements.map(({ field }) => ({ field, status: 'UNRESOLVED',
       recordIds: [], reason: 'Scripted control without independent evidence.' })) } };
   const findings = requirements.map(({ field }) => ({ field, quote: fieldText(reply[field]), recordIds: [],
     verdict: 'PASS', rationale: 'Scripted acceptance to isolate deterministic coverage.', claim: 'none' }));

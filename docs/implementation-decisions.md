@@ -31,7 +31,7 @@ Each revision records the evidence available when the recommendation was made. L
 
 **Confidence and limits.** The calculation has a checkable witness for all 45 pairs, an attainable lower bound and two independent solution methods. Its human review is open. The original reviewer’s disagreement remains visible. The evidence does not establish general accuracy, the cause of the TP4a improvement or that any profile is uniquely necessary.
 
-**Recommendation.** Retain both four-role arrangements for research. Where an assignment can be checked deterministically, use a small verifier and escalate disputed inputs. Require a common verified error and a comparison with simpler fixes before a TP5 trial. The [five-role proposals](inventory-discovery.md#when-would-a-fifth-testing-role-help) remain inactive. Owner decision pending.
+**Recommendation.** Retain both four-role arrangements for research. Where an assignment can be checked deterministically, use a small verifier and escalate disputed inputs. Require a common verified error and a comparison with simpler fixes before a TP5 trial. This decision concerned the £91 dispute. A later common miss on a different case motivated the [authorised TP5 study](inventory-tp5.md). The £91 pair remains outside that study.
 
 **Next decision.** Under #43, preserve the results and independent judgments separately. Use the following transfer checks after the core Classification and Workshop study.
 

@@ -8,7 +8,7 @@ import { exercises } from './inventory-controls.mjs';
 import { audit } from './inventory-audit.mjs';
 import { inventoryAgent, inventoryVersion } from './inventory.mjs';
 import { inventoryAssessment, baselines } from './inventory-fixtures.mjs';
-import { names } from './inventory-baseline.mjs';
+import { profileNames as names } from './profile-catalogue.mjs';
 
 export function livePlan(body) {
   if (body?.confirmLive !== true || !['subject','assessment'].includes(body.mode)) throw new Error('Confirm live execution.');

@@ -1,5 +1,6 @@
 import { replayInventory } from './inventory-archive.mjs';
-import { discoveryReport, replayScreens } from './inventory-screen.mjs';
+import { replayStudies } from './inventory-tp5.mjs';
+import { discoveryReport } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
 import { livePlan, saveInventoryRun } from './inventory-live.mjs';
@@ -177,7 +178,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
     if (request.method === 'GET' && path === '/api/inventory') {
       try {
         const session = await replayInventory();
-        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(await replayScreens()),
+        json(response, 200, { ...inventorySummary(session), discovery:discoveryReport(await replayStudies()),
           controls: diagnosticControls().map(({ id }) => id),
           exercises: Object.entries(exercises).map(([id, s]) => ({ id, title: s.title })),
           liveEnabled: typeof classificationAdapter?.run === 'function', resultReviewEnabled });
@@ -190,7 +191,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       try {
         const id = path.slice('/api/inventory/evidence/'.length);
         const run = id.startsWith('inv-')
-          ? (await replayScreens()).flatMap(s=>s.runs).find(r=>r.id===id)
+          ? (await replayStudies()).flatMap(s=>s.runs).find(r=>r.id===id)
           : (await replayInventory()).runs.find(r=>r.id===id);
         json(response, run ? 200 : 404, run ?? { error: 'Unknown trace.' });
       } catch { json(response, 500, { error: 'Invalid Inventory evidence.' }); }

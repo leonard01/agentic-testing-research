@@ -39,6 +39,9 @@ The proof of concept includes a local research UI, offline replay of saved exper
 | [**TP3 · Independent testers**](docs/pf3-pilot.md) | Two testers assess the evidence separately. A third agent reconciles disagreements in one round. |
 | **TP4a · Independent solver** | Two testers assess the reply independently. A solver sees the task and records alone. An adjudicator checks every requirement against all three findings. |
 | **TP4b · Three blind testers** | Three testers independently assess the reply. An adjudicator checks every requirement against their findings and the original evidence. |
+| **TP5a · Solver and challenger** | Two blind testers, an independent solver and a challenger report separately to one adjudicator. |
+| **TP5b · Witness check** | A verifier checks the examples and calculations proposed by the two blind testers and solver before adjudication. |
+| **TP5c · Evidence for and against** | Two blind testers inform two independent evidence reviews, one for and one against the reply. A fifth role adjudicates. |
 
 **[Workshop TP4 pilot](docs/tp4-pilot.md#four-matched-replies)** compares two four-agent arrangements on the same four saved TP3 errors. TP4a adds an independent solver to two blind testers. TP4b adds a third blind tester. Each has its own adjudicator. [Inspect the saved comparisons](http://127.0.0.1:4188/workshops/tp4) to see where their verdicts diverged, which attempts were incomplete and what each profile cost. The pilot covers selected replies. The full comparison with matched controls remains open.
 
@@ -68,7 +71,7 @@ npm run ui
 
 Open the [local UI](http://127.0.0.1:4188/) or go straight to the [unrelated purchase example](http://127.0.0.1:4188/request-results?case=clarification&reply=unrelated-order-number). Saved examples run offline without a model account.
 
-For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory). Compare the saved traces across TP0, TP1, TP2, TP3, TP4a and TP4b. Choose **New simulation** to run a fresh tool episode or **Authored fault controls** to isolate individual failures. An [independent review pack](docs/inventory-review.md) omits judgments.
+For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory). The original baseline covers TP0 through TP4b. The [TP5 study](docs/inventory-tp5.md) adds three configurations on six selected traces. Choose **New simulation** to run a fresh tool episode or **Authored fault controls** to isolate individual failures. An [independent review pack](docs/inventory-review.md) omits judgments.
 
 The [research roadmap](ROADMAP.md#progression-towards-general-chat) targets three distinct TC6 cases for Inventory. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final agent, general chat, will introduce the TP6 series and TC7.
 
@@ -80,9 +83,9 @@ For the first two agents, use the following workflow.
 
 All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:4188/profiles?profile=TP4a) or [TP4b](http://127.0.0.1:4188/profiles?profile=TP4b) in Classification. Decision-only examples still use TP0. Saved comparisons show the profiles that actually ran. Selecting another profile prepares a new test and requires a configured adapter for model calls.
 
-In Classification and Workshop, comparison starts with TP0–TP3. Select either or both TP4 configurations explicitly. On one prepared reply, each needs up to four calls alone. Together they share the initial and blind assessments for up to six testing calls. Each retains its full standalone cost and compares with TP3 when selected alongside it. A fresh reply adds one call and RP1 adds up to two for the chosen result.
+In Classification and Workshop, comparison starts with TP0–TP3. Opt in to TP4 or TP5 configurations. Both TP4s together require up to six calls. The three TP5s together require up to ten. All five together require up to twelve. Each profile includes the full cost of its own stages. Matching tester, solver and challenger inputs are shared and adjudicators are separate. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
-In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. This TC6 candidate motivates a comparison with a deterministic calculation and an improved TP4 before trialling TP5. The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
+In [targeted Inventory testing](docs/inventory-follow-up.md), both TP4 configurations rejected the same correct [storage allowance](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP4b) after TP3 also rejected it. All three TP5 configurations also rejected the correct answer of 155, leaving TC6 unconfirmed. Inspect [the TC6 candidate](http://127.0.0.1:4188/inventory?case=inv-surge&trace=a&profile=TP5a) alongside two TC5 readiness checks in the [recorded TP5 study](docs/inventory-tp5.md). The [66 scenarios](docs/inventory-shift-proof.csv) are independently checkable.
 
 ### Verification baseline for each agent under test
 
@@ -107,6 +110,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:repeats` | [Repeated trials](docs/workshop-repeats.md) comparing verdict consistency with the quality of the reasoning. |
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
+| `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
 | `npm run tp4` | [TP4a and TP4b verdicts, follow-ups and costs](docs/tp4-pilot.md) |
 
 ## Research scope and exit criteria

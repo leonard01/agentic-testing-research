@@ -31,7 +31,7 @@ export function solverRequest(fixture) {
 
 const keys = (value, names) => value && typeof value === 'object' && !Array.isArray(value)
   && isDeepStrictEqual(Object.keys(value).sort(), names);
-export function validSolution(request, answer) {
+export function validSolution(request, answer, statuses = ['SUPPORTED', 'UNRESOLVED']) {
   const { requirements, task } = request;
   const ids = new Set(task.records.map(r => r.id));
   return keys(answer, ['caseId', 'evidence']) && answer.caseId === request.caseId
@@ -40,7 +40,7 @@ export function validSolution(request, answer) {
       const rows = answer.evidence.filter(row => row?.field === field);
       const [row] = rows;
       return rows.length === 1 && keys(row, ['field', 'reason', 'recordIds', 'status'])
-        && ['SUPPORTED', 'UNRESOLVED'].includes(row.status)
+        && statuses.includes(row.status)
         && typeof row.reason === 'string' && row.reason.trim().length > 0
         && Array.isArray(row.recordIds) && new Set(row.recordIds).size === row.recordIds.length
         && row.recordIds.every(id => ids.has(id));
@@ -62,7 +62,7 @@ const scopeCheck = ' Check the exact claim made in the reply before accepting an
   + 'A change across settings cannot refute equality within each setting. '
   + 'Give the decisive counterexample or supporting comparison concisely. Cite each record at most once per finding.';
 
-function challengerRequest(fixture) {
+export function challengerRequest(fixture) {
   const request = makeTestingRequest(fixture);
   return { ...request, instructions: request.instructions
     + ' Independently challenge the exact reply against each requirement. Look for the strongest counterexample, '
@@ -93,7 +93,7 @@ function adjudicationRequest(fixture, [first, blind, third], adjudication) {
 
 const evaluated = (fixture, stage) => evaluateSavedReply(fixture, stage?.usable ? stage.answer : null, {},
   fixture.assessment?.evaluator ?? evaluatorV4);
-const usableTester = (fixture, stage) => evaluated(fixture, stage).checks.every(c => c.methods.agentOnly.status !== 'UNASSESSABLE');
+export const usableTester = (fixture, stage) => evaluated(fixture, stage).checks.every(c => c.methods.agentOnly.status !== 'UNASSESSABLE');
 const shared = stage => stage.dispatched === 1 ? { ...stage, reused: true, dispatched: 0 } : stage;
 
 // Explain unusable citations without repairing or scoring an invalid finding.
@@ -164,12 +164,17 @@ async function runFour(fixture, invoke, adjudication, profile) {
       }
     }
   }
-  const checks = evaluated(fixture, stages[3]).checks.map(row => {
+  return finishAssessment(fixture, { ...profile, adjudication }, stages);
+}
+
+export function finishAssessment(fixture, profile, stages) {
+  const judge = stages.length === profile.calls && stages.at(-1).role === 'adjudicator' ? stages.at(-1) : null;
+  const checks = evaluated(fixture, judge).checks.map(row => {
     const raw = row.methods.agentOnly;
     const verdict = ['PASS', 'FAIL'].includes(raw.status) ? row.methods.withChecks : raw;
     return { ...row, methods: { ...row.methods, withChecks: verdict }, verdict };
   });
-  return result(fixture, { ...profile, adjudication }, stages, checks);
+  return result(fixture, profile, stages, checks);
 }
 
 // An isolated revision experiment. Rebuild all requests, but dispatch only

@@ -1,4 +1,4 @@
-import { profileCatalogue } from './profile-catalogue.mjs';
+import { profileCatalogue,profileNames as names } from './profile-catalogue.mjs';
 import { executionTiming } from './profile-usage.mjs';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -15,7 +15,6 @@ const table = (headers, rows) => '<div class="scroll"><table><thead><tr>' + head
   '<tr class="' + (style ?? '') + '"><th scope="row">' + cells[0] + '</th>' +
   cells.slice(1).map(t => '<td>' + t + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 const selected = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
-const names = profileCatalogue.map(p => p.code);
 const params = new URLSearchParams(location.search);
 const testing = () => $('mode').value === 'baseline';
 const control = () => $('mode').value === 'control';
@@ -83,6 +82,30 @@ function renderReview(o) {
     (review.warning ? '<p class="pending">' + esc(review.warning) + '</p>' : '') +
     '<details id="raw"><summary>Inspect original testing and RP1 calls</summary><div></div></details></section>';
 }
+function studyResults(coverage, profile) {
+  const study = coverage.tp5;
+  if (!study) return '';
+  const readiness = study.purpose === 'readiness';
+  const passed = study.successful.length ? study.successful.join(', ') : 'None';
+  const traceLink = (name,i,value) => {
+    const label = value==='Matches reviewed outcome' ? 'Correct' : value==='Not established' ? 'Incomplete' : value;
+    const style = label==='Correct' ? 'good' : label.startsWith('False') ? 'bad' : 'pending';
+    return '<a href="/inventory?case='+coverage.caseId+'&profile='+name+'&trace='+(i?'b':'a')+'">'+badge(label,style)+'</a>';
+  };
+  return '<section id="tp5-study">'+tag(readiness ? 'TC5 · Readiness only' : 'TC6 · Verification study')+
+    '<h2>TP5 on both traces</h2><p>Correct on every scored requirement for both replies · <strong>'+esc(passed)+'</strong></p>'+
+    table(['Configuration','A · Valid','B · Defective','Calls','Tokens','Call time'],Object.entries(study.arms).map(([name,a])=>({
+      style:profile===name?'selected':'', cells:[name,...a.outcomes.map((v,i)=>traceLink(name,i,v)),
+        num(a.calls),num(a.tokens),a.elapsedMs==null?'—':num(a.elapsedMs)+' ms']
+    })))+
+    note(readiness ? 'A miss on this TC5 pair merits investigation. Two or more correct configurations are preferred. Only TC6 provides TP5 verification evidence.'
+      : 'One configuration must verify both replies and all requirements. Incomplete attempts stay open. These are development results against provisional references.')+
+    note('Correct means the scored findings match the reference. Inspect the explanations separately for reasoning errors.')+
+    note('Standalone totals above include reused calls. This study reused '+study.reused.length+
+      ' original assessments and added '+num(study.newCalls)+' calls · '+num(study.tokens)+' tokens.')+
+    timingNote(study.timing,'New TP5 calls · ')+'</section>';
+}
+
 function renderCase() {
   const coverage = report.coverage.find(c => c.caseId === $('scenario').value);
   const profile = $('profile').value;
@@ -105,12 +128,15 @@ function renderCase() {
     history.replaceState(null,'',link(profile));
     return;
   }
+  const delta = (row,kind) => row.versus && Object.keys(row.versus).length
+    ? Object.entries(row.versus).map(([name,change])=>'<small>'+pct(change[kind])+' vs '+esc(name)+'</small>').join('')
+    : pct(kind==='tokens'?row.tokenChange:row.timeChange);
   const outcomes = trial.outcomes.map(row => ({ style: row === o ? 'selected' : '', cells: [
     '<a href="' + link(row.name) + '">' + esc(row.name) + '</a>', esc(row.verdict ?? 'Incomplete'),
     badge(row.cannotComplete ? 'Unresolved' : row.assessment.startsWith('False') ? row.assessment :
       row.differences.length ? 'Field issue' : 'Matches', row.cannotComplete ? 'pending' :
       row.assessment.startsWith('False') || row.differences.length ? 'bad' : 'good'),
-    esc(row.review.status), num(row.cost.calls), num(row.cost.tokens), pct(row.tokenChange), pct(row.timeChange)] }));
+    esc(row.review.status), num(row.cost.calls), num(row.cost.tokens), delta(row,'tokens'), delta(row,'time')] }));
   $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile) +
     '<span class="chip">' + esc(coverage.group) + ' · Trace ' + selected('trace').toUpperCase() + '</span></div>' +
     '<h2>' + esc(trial.title) + '</h2><p>' + esc(trial.request.request) + '</p>' +
@@ -124,7 +150,7 @@ function renderCase() {
     (coverage.disputed ? note('RP1 disagrees with a draft reference. The observed pattern is held for independent review.') : '') +
     (coverage.sharedMisses?.length ? note('TP3, TP4a and TP4b all gave the wrong overall verdict on '
       + coverage.sharedMisses.map(id=>'trace '+id.split('-').at(-1).toUpperCase()).join(' and ')
-      + '. This nominates the case for TP5. No TP5 result is established.'
+      + (coverage.tp5 ? '. See the paired TP5 results below.' : '. This nominates the case for TP5. No TP5 result is established.')
       + (coverage.unresolved.length ? ' The comparison is incomplete for ' + coverage.unresolved.join(' and ') + '.' : '')) : '') +
     (coverage.reconcileAfterStop ? note('TP3 follow-up · The first reconciliation on trace ' +
       coverage.reconcileAfterStop.split('-').at(-2).toUpperCase() +
@@ -137,10 +163,11 @@ function renderCase() {
     details('Reference status by requirement', table(['Requirement','Draft','Evidence','Method'],trial.scope.map(r => ({
       cells: [esc(r.field),esc(r.expected),esc(r.status),esc(r.method)] })))) +
     details('Original request, inventory, event timing and rules',pretty(trial.request)) + '</section>' +
+    studyResults(coverage,profile) +
     '<section><h2>Same trace across profiles</h2>' +
     (trial.incomplete?.length ? note('No verdict · ' + trial.incomplete.map(v=>v.profile + ' · ' + v.reason).join(' / ')) : '') +
     table(['Profile','Result','Verification','RP1','Calls','Tokens','Token Δ','Time Δ'],outcomes) +
-    note('Standalone costs include shared calls in full. Changes compare with the preceding level. Both TP4 variants compare with TP3. Timing sums provider calls.') +
+    note('Standalone costs include shared calls in full. Changes compare with the preceding level. Both TP4 variants compare with TP3. TP5 compares with each completed TP4 configuration sharing the same two blind reads. Timing sums provider calls.') +
     '</section>' + evidence(trial.trace,trial.ledger) + renderReview(o);
   const id = trial.replyId;
   const node = $('raw');
@@ -161,10 +188,18 @@ function setProfiles() {
   const level = selected('level');
   const previous = $('scenario').value || params.get('case') || 'inventory-recovery';
   const scope = report.coverage.filter(c => level === 'All' || level === c.group);
+  const name = $('profile').value;
+  const available = c => c.screened ? c.screened.includes(name) : report.profiles.some(p=>p.name===name);
+  if (name.startsWith('TP5')) {
+    const rank = c=>!available(c)?2:c.tp5?.purpose==='verification'?0:1;
+    scope.sort((a,b)=>rank(a)-rank(b));
+  }
   $('scenario').replaceChildren(...scope.map(c => new Option(
-    (c.disputed && c.observed ? c.observed + ' disputed' : c.group) + ' · ' + (c.screened && !c.screened.includes($('profile').value) ? 'Not run · ' :
+    (c.disputed && c.observed ? c.observed + ' disputed' : c.group) + ' · ' + (!available(c) ? 'Not run · ' :
       c.issues.includes($('profile').value) ? 'Issue · ' : c.unresolved?.includes($('profile').value) ? 'Incomplete · ' : '') + c.title,c.caseId)));
-  if (scope.some(c => c.caseId === previous)) $('scenario').value = previous;
+  if (scope.some(c => c.caseId === previous && (!name.startsWith('TP5') || available(c) ||
+      (!$('scenario').dataset.initialised && params.has('case'))))) $('scenario').value = previous;
+  $('scenario').dataset.initialised = 'yes';
   reset();
 }
 function preview() {
@@ -177,7 +212,15 @@ function preview() {
   $('estimate').textContent = (testing() ? 'A fresh assessment of this exact trace. ' :
     'Fresh tool history with no inherited reference or review. ') +
     'Up to ' + total + ' provider calls · no automatic retries.';
-  if (testing()) {
+  if (testing() && !report.profiles[index]) {
+    const measured = report.discovery.cases.flatMap(c=>c.trials)
+      .flatMap(t=>t.outcomes.filter(o=>o.name===names[index] && !o.cannotComplete && Number.isFinite(o.cost.tokens)));
+    const average = measured.reduce((sum,o)=>sum+o.cost.tokens,0)/measured.length;
+    $('estimate').textContent += ' ' + profileCatalogue[index].description + (measured.length
+      ? ' About ' + num(Math.round(average)) + ' standalone testing tokens, based on ' + measured.length +
+        ' completed discovery assessments. The six-profile baseline excludes TP5.'
+      : ' No TP5 estimate yet.');
+  } else if (testing()) {
     const p = report.profiles[index];
     const estimate = p.standalone.tokens / p.total;
     $('estimate').textContent += ' Testing only · about ' + num(Math.round(estimate)) + ' standalone tokens' +

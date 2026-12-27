@@ -120,4 +120,4 @@ This is one **TC6 candidate**, with three wrong assessments of one saved reply a
 
 Before adding a fifth role, test a general change to the existing adjudicator. For a claimed minimum, require both a feasibility check at the claimed value and a failing example at the next lower representable value. For a coverage threshold, require the denominator, number of exceptions allowed and evidence for each asserted exception. Compare that with a deterministic computation where the inputs are structured. A fifth model repeating unchecked arithmetic could still make the same error.
 
-Keep the exact A trace for development, complete the missing B controls before comparing reliability, and collect an independent family before drawing general conclusions. No TP5 result or confirmed TC6 level follows from this screen.
+Keep the exact A trace for development, complete the missing B controls before comparing reliability, and collect an independent family before drawing general conclusions. The [subsequent TP5 study](inventory-tp5.md) preserved these results. All three five-role configurations also rejected 155, leaving TC6 unconfirmed.

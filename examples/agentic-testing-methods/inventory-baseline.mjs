@@ -1,12 +1,13 @@
 import { compareProfiles, testingProfiles } from './paired-profiles.mjs';
-import { profileCatalogue } from './profile-catalogue.mjs';
+import { profileNames } from './profile-catalogue.mjs';
 import { resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { inventoryAgent, inventoryVersion } from './inventory.mjs';
 import { baselines, inventoryAssessment } from './inventory-fixtures.mjs';
 
-export const names = profileCatalogue.map(p => p.code);
+// Preserve the original six-profile baseline and its captured review histories.
+export const names = profileNames.slice(0,6);
 export async function compareTrace(fixture, invoke) {
-  const results = await compareProfiles(fixture, invoke, testingProfiles.map(p => p.id));
+  const results = await compareProfiles(fixture, invoke, testingProfiles.slice(0,names.length).map(p => p.id));
   return { id: fixture.id, replyId: fixture.id, caseId: fixture.caseId, mode: 'captured',
     request: { agent: inventoryAgent, fixtureVersion: inventoryVersion, input: fixture.input,
       requirements: fixture.requirements, expectedDecision: fixture.expectedDecision },

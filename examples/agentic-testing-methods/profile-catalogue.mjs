@@ -13,6 +13,13 @@ export const profileCatalogue = [
     description: 'Two testers assess the reply independently. A solver works from the task alone. An adjudicator checks every requirement.' },
   { code: 'TP4b', name: 'Three blind testers', stages: ['tester', 'independent', 'challenger', 'judgeB'],
     description: 'Three testers independently assess the reply. An adjudicator checks every requirement against the records.' },
+  { code: 'TP5a', name: 'Solver and challenger', stages: ['tester','independent','solver','challenger','judge5a'],
+    description: 'Two blind testers, a reply-blind solver and an independent challenger send four reports to one adjudicator.' },
+  { code: 'TP5b', name: 'Witness check', stages: ['tester','independent','solver','witness','judge5b'],
+    description: 'Two blind testers and a solver propose findings. A verifier checks the examples and calculations before adjudication.' },
+  { code: 'TP5c', name: 'Evidence for and against', stages: ['tester','independent','support','opposition','judge5c'],
+    description: 'Two blind assessments go to separate reviewers for supporting and contrary evidence. One adjudicator resolves all requirements.' },
 ];
 
+export const profileNames = profileCatalogue.map(p=>p.code);
 export const profileCode = index => profileCatalogue[index]?.code;

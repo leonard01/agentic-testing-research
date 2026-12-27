@@ -2,8 +2,9 @@ import { profileId, makeTestingRequest, evaluateSavedReply, evaluatorV3, evaluat
 import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tester-reviewer.mjs';
 import { pf3Profile, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
-import { percentChange, profileTiming } from './profile-timing.mjs';
+import { percentChange, profileTiming, matchedTP4Changes } from './profile-timing.mjs';
 import { compactAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
+import { tp5Profiles, runTP5 } from './tp5.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 
 // The frozen four-profile comparison remains the default for historical replays.
@@ -14,7 +15,7 @@ export const pairedProfiles = [
   pf3Profile,
 ];
 
-export const testingProfiles = [...pairedProfiles, tp4Profile, tp4bProfile];
+export const testingProfiles = [...pairedProfiles, tp4Profile, tp4bProfile, ...tp5Profiles];
 
 // Cn candidates need a miss from TP(n-2). An unknown target must never
 // silently select the full baseline, which is a separate experiment.
@@ -81,6 +82,7 @@ export async function compareProfiles(fixture, invoke, profileIds) {
     result.cost.changePercent = index > 1 && prior && !headline.cannotComplete && !prior.headline.cannotComplete
       ? percentChange(result.cost.standalone.tokens, prior.cost.standalone.tokens) : null;
     result.timing = profileTiming(result, prior);
+    if (index===5) result.versus = matchedTP4Changes(result,results);
     if (!prior && result.timing) result.timing.changePercent = null;
     results.push(result);
   }
@@ -110,7 +112,9 @@ export async function compareProfiles(fixture, invoke, profileIds) {
     independent = blind[1];
     add(3, blind, assessPF3(fixture, blind, blindEvaluator).checks);
   }
-  const arms = [[tp4Profile, runTP4], [tp4bProfile, runTP4b]].filter(([p]) => profiles.includes(p));
+  const arms = [[tp4Profile, runTP4], [tp4bProfile, runTP4b],
+    ...tp5Profiles.map(p=>[p,(f,ask)=>runTP5(f,ask,p)])].filter(([p]) => profiles.includes(p));
+  const shared = new Map();
   let sharedBlind = independent && Promise.resolve(independent);
   async function runArm([profile, execute]) {
     const result = await execute(fixture, async (role, input) => {
@@ -127,11 +131,21 @@ export async function compareProfiles(fixture, invoke, profileIds) {
         if (!matchesAssessment(independent, input)) throw new Error('Mismatched shared blind assessment.');
         return { ...independent, reused: true, dispatched: 0 };
       }
+      if (role==='solver' || role==='challenger') {
+        if (!shared.has(role)) {
+          const pending = Promise.resolve(invoke(role,input,profile.configuration));
+          shared.set(role,pending);
+          return pending;
+        }
+        const stage = await shared.get(role);
+        if (!matchesAssessment(stage,input)) throw Error('Mismatched shared '+role+'.');
+        return {...stage,reused:true,dispatched:0};
+      }
       return invoke(role, input, profile.configuration);
     }, compactAdjudication);
     return { ...result, baseline, referenceDecision, differences: result.errors };
   }
-  if (invoke.concurrent && arms.length === 2) {
+  if (invoke.concurrent && arms.length >= 2) {
     const paired = await together(arms.map(arm => () => runArm(arm)));
     for (const row of paired) append(row, row.profile.level);
   } else {

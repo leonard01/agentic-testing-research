@@ -223,7 +223,7 @@ function renderHistory(item, level) {
     }
     issues.append(more);
   }
-  set('history-help', classification ? 'The Classification level uses the TP0–TP3 catalogue. Separate TP4 runs are shown in history. Follow an issue to inspect its source.'
+  set('history-help', classification ? 'The Classification level uses the TP0–TP3 catalogue. Separate TP4 and TP5 runs are shown in history. Follow an issue to inspect its source.'
     : c.pilot ? 'The table shows TP0–TP3 history. TC5 and TC6+ also use completed TP4 verdicts on the same replies. Stopped runs remain unresolved.'
     : 'Open a trial to see its exact reply. Only complete TP0–TP3 comparisons on referenced replies set the level. One trial can expose several profile errors.');
 }
@@ -231,7 +231,8 @@ function renderHistory(item, level) {
 function renderTokens(run) {
   const calls = executionStages(run);
   const roles = { subject: agentRole, tester: 'Initial tester', reviewer: 'TP2 reviewer', independent: 'Blind tester',
-    solver: 'TP4a solver', challenger: 'TP4b third tester', adjudicator: 'Adjudicator',
+    solver: 'Independent solver', challenger: 'Challenger', adjudicator: 'Adjudicator',
+    witness: 'Witness check', support: 'Supporting evidence', opposition: 'Contrary evidence',
     reconciler: 'TP3 reconciliation', 'result-reviewer': 'RP1 independent check', 'result-reliability-reviewer': 'RP1 reliability' };
   const n = value => Number.isFinite(value) ? count(value) : '—';
   const high = calls.filter(s => s.usage?.total >= warningThreshold);
@@ -258,6 +259,10 @@ function renderCosts(run) {
   byId('usage').hidden = mode === 'offline';
   table('costs', ['Profile', 'Agents', 'Calls', 'Tokens', 'Call time', 'Checks matching reference'], results.map(r => {
     const { profile, cost, timing, headline } = r;
+    const comparison = (kind, fallback) => r.versus
+      ? Object.entries(r.versus).filter(([,d])=>Number.isFinite(d[kind]))
+        .map(([name,d])=>change(d[kind])+' vs '+name).join(' · ')
+      : change(fallback);
     const rows = [{ expected: r.referenceDecision?.status, status: r.baseline.decision.status },
       ...r.checks.map(c => ({ expected: c.reference?.status, status: c.verdict.status }))];
     const checked = rows.filter(row => ['PASS','FAIL'].includes(row.expected) && ['PASS','FAIL'].includes(row.status));
@@ -265,8 +270,8 @@ function renderCosts(run) {
     const accuracy = headline.cannotComplete ? 'Incomplete' : !checked.length ? 'Unconfirmed'
       : matches + '/' + checked.length + (checked.length < rows.length ? ' · ' + (rows.length - checked.length) + ' unchecked' : '');
     return [code(profile), r.stages.some(s => s.dispatched == null) ? 'Unknown' : String(new Set(r.stages.filter(s => s.dispatched || s.reused).map(s => s.role)).size),
-      count(cost.standalone.calls), count(cost.standalone.tokens) + change(cost.changePercent),
-      timing?.elapsedMs ? count(timing.elapsedMs) + ' ms' + change(timing.changePercent) : '—', accuracy];
+      count(cost.standalone.calls), count(cost.standalone.tokens) + comparison('tokens',cost.changePercent),
+      timing?.elapsedMs ? count(timing.elapsedMs) + ' ms' + comparison('time',timing.changePercent) : '—', accuracy];
   }));
   set('ledger-title', mode === 'captured' ? 'Original trial costs · replay adds no calls' : 'Execution summary');
   const metrics = [['Total calls', count(usage.total.calls)], ['Total tokens', count(usage.total.tokens)]];
@@ -499,7 +504,7 @@ function syncPlan() {
   set('strategy', !valid ? 'Choose at least two profiles.' : compare
     ? (list.filter(Boolean).length > 1 ? 'One tester is shared. Each profile includes its full cost. ' : '')
       + (list.filter(i => profileCatalogue[i].stages.includes('independent')).length > 1
-        ? 'The blind second assessment is shared too. Each TP4 configuration has its own adjudicator.'
+        ? 'The second blind read and matching solver or challenger reports are shared. Each TP4 and TP5 configuration has its own adjudicator.'
         : list.includes(3) ? 'TP3 never sees TP2’s review.' : '')
     : profileCatalogue[list[0]].description);
   set('review-help', !menu.resultReviewEnabled ? 'A review adapter is required.'
@@ -509,7 +514,8 @@ function syncPlan() {
   set('budget', valid ? (plan.maximum ? 'Up to ' + plan.maximum + (plan.maximum === 1 ? ' call' : ' calls') : '0 calls · local check') : 'Select more profiles');
   const parts = [[agentRole, plan.subject], ['Initial tester', plan.tester], ['TP2 reviewer', plan.reviewer],
     ['Blind tester', plan.blind], ['TP3 reconciliation if needed', plan.reconciliation],
-    ['TP4a solver', plan.solver], ['TP4b third tester', plan.challenger], ['Adjudicators', plan.adjudicators], ['RP1 review', plan.resultsReview]];
+    ['Solver', plan.solver], ['Challenger', plan.challenger], ['Witness check', plan.witness],
+    ['Supporting evidence', plan.support], ['Contrary evidence', plan.opposition], ['Adjudicators', plan.adjudicators], ['RP1 review', plan.resultsReview]];
   set('breakdown', valid && plan.maximum ? parts.filter(([,n]) => n).map(([name,n]) => name + ' ' + n).join(' · ')
     + ' · ' + count(menu.perCallLimit) + ' total tokens per call · ' + count(menu.profileOutputLimit)
     + ' per assessment response · no retries' : '');
@@ -771,7 +777,7 @@ try {
   const target = profileCatalogue.findIndex(p => p.code === query.get('profile'));
   byId('profile').value = labelOnly ? '0' : String(target >= 0 ? target : 1);
   populateCases(initialCase, query.has('case') ? query.get('level') : 'all');
-  set('sample', menu.estimates.replies + ' recorded TP0–TP3 trials. TP0 makes no model calls. TP4a and TP4b each use up to four calls. No paired TP4 estimates yet.');
+  set('sample', menu.estimates.replies + ' recorded TP0–TP3 trials. TP0 makes no model calls. TP4 uses up to four calls per configuration. TP5 uses up to five. Estimates cover TP0–TP3.');
   for (const { name, average, changePercent, timeChangePercent } of Object.values(menu.estimates.profiles).slice(1)) {
     const line = el('p', profileLabel(name) + ' · ≈' + count(average) + ' tokens' + change(changePercent));
     line.append(el('small', profileLabel(name) === 'TP1' ? 'Time baseline' : 'Elapsed time' + change(timeChangePercent)));
