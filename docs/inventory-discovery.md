@@ -30,3 +30,32 @@ New supplier, clock and allocation problems draw on the Workshop insurance, perm
 ## Replay
 
 Run `npm run inventory -- --discovery` to see the [saved targeted screens](../examples/agentic-testing-methods/inventory-screens.json). Add `--json` for exact tasks, traces, proofs, role inputs, separate diagnoses and costs. Open [Inventory](http://127.0.0.1:4188/inventory) and choose the profile first. **Not run** links to measured profiles. **Screened** means that this observation alone did not establish a complexity level. The original baseline totals exclude discovery.
+
+## The £91 disagreement
+
+[Check the ten-assignment proof](inventory-quote-proof.md) · [Inspect the original live assessments](http://127.0.0.1:4188/inventory?case=inv-backfill&trace=a&profile=TP4a)
+
+TP4a is the first arrangement to classify both quotes correctly against the frozen calculations. RP1 disputes the valid quote. This is an **observed C5 pattern pending independent review**. Keep it separate from confirmed group counts. Two independent methods and the published certificate support £91.
+
+| Trace | Draft | TP1 | TP2 | TP3 | TP4a | TP4b | Blind RP1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A · £91 | Pass | False fail | False fail | False fail | Pass | False fail | Fail |
+| B · £90 | Fail | Fail | Fail | Incomplete | Fail | Incomplete | Fail |
+
+The initial tester was reused to reconstruct TP1 and give TP2 the same trial. The TP3 blind tester correctly accepted £91. Reconciliation reversed that finding. TP4a's independent solver gave £91, and its adjudicator agreed. This one paired observation does not establish the cause of the difference. TP4b committed the same £92 error as TP3 on A. TP3's independent stage and TP4b's challenger returned unusable output on B. Both attempts are retained. TP4 needed its own usable independent assessment of B, shared across the two arms.
+
+RP1 assessed the completed TP3 and TP4 results separately, including the valid control and the TP4a rejection of £90. The blind reviewer rejected both amounts, illustrating why a second model opinion alone cannot resolve a reference dispute. The recorded four diagnoses and two blind assessments cost six calls. The case cannot justify TP5 while TP4a succeeds.
+
+## When would a fifth testing role help?
+
+The following are proposals. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
+
+**Try the simpler options first.** Repair missing records or faulty scoring. Compare the cost of a deterministic rule against the model solution. For a reasoning error keep the four roles and have the existing adjudicator verify each proposed witness independently. For a universal claim require a complete argument or a concrete counterexample satisfying every condition. Distinguish the effective time of a rule from the time the actor learned about it. Allow an unresolved finding if the evidence cannot settle the question. Test the same instruction on other domains and valid controls before changing a default.
+
+| Proposed configuration | Five roles and handoffs | Question |
+| --- | --- | --- |
+| TP5a | Two blind testers, a reply-blind solver and an independent challenger work separately. One adjudicator receives the four frozen reports. | Does combining TP4a’s solution with TP4b’s challenge catch a shared miss? |
+| TP5b | Two blind testers and a reply-blind solver work separately. A fourth role evaluates proposed witnesses against the original task. A fifth adjudicates all requirements. | Does checking the proposed counterexample reject plausible but invalid objections? |
+| TP5c | Two blind testers start independently. A third reviewer checks supporting evidence and a fourth checks contrary evidence, independently of each other. One adjudicator resolves the claims. | Does dividing review by direction of evidence help when a correct result hides a bad justification? |
+
+Keep all arrangements agent-independent. Each uses at most five model calls, one per role, with no retries. No testing role sees the reference. Preserve the original trial, raw findings and rule overrides. Compare each arrangement on the same frozen failures, their valid controls and selected simpler regressions. Keep a separate unseen family. Reuse compatible inputs while reporting full standalone calls, tokens, elapsed time, incremental cost and maintenance work. Agree acceptable false passes, false fails, abstentions and added cost before opening confirmation cases.

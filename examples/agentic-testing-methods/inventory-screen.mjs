@@ -37,12 +37,13 @@ export function classifyScreen(c, runs) {
   if (fixedBy.length) group = 'C'+(1+Math.min(4, Math.max(...fixedBy.map(n=>names.indexOf(n)))));
   const sharedMisses = runs.filter(r=>['TP3','TP4a','TP4b'].every(n=>miss(result(r,n)))).map(r=>r.id);
   if (sharedMisses.length) group = 'C6 candidate';
+  const observed = group;
   if (disputed) {
     group = 'Disputed';
     sharedMisses.length = 0;
     fixedBy.length = 0;
   }
-  return {caseId:c.caseId,title:c.title,group,target:c.target,screened,incorrect,unresolved,qualifying,fixedBy,
+  return {caseId:c.caseId,title:c.title,group,observed,target:c.target,screened,incorrect,unresolved,qualifying,fixedBy,
     sharedMisses,disputed,reviewed:screened.filter(n=>runs.every(r=>result(r,n).baselineReview?.analysis?.status==='Complete'))};
 }
 
@@ -64,7 +65,12 @@ export async function screenPair(plan, fetchCall) {
   async function invoke(f, role, request, arm) {
     try {
       if (invalid) throw invalid;
-      const key = callKey(f, role, ['adjudicator','result-reliability-reviewer'].includes(role)?arm:'');
+      let key = callKey(f, role, ['adjudicator','result-reliability-reviewer'].includes(role)?arm:'');
+      // An unusable TP3 response cannot serve as TP4's blind assessment.
+      // Preserve the interrupted trial. Only the separately eligible TP4 pair
+      // can commission its own shared blind input, once across both arms.
+      if (['TP4a','TP4b'].includes(arm) && ['tester','independent'].includes(role) &&
+          calls.get(key)?.usable===false) key = callKey(f,role,'TP4');
       const input = formattedRoles.has(role) ? formatAssessment(request) : request;
       const prior = calls.get(key);
       const row = prior ?? await fetchCall({key,fixture:f,role,request});
@@ -81,13 +87,18 @@ export async function screenPair(plan, fetchCall) {
     reference:f.reference,answer:f.answer,request:{agent:inventoryAgent,fixtureVersion:inventoryVersion,input:f.input,
       requirements:f.requirements,expectedDecision:f.expectedDecision},byName:{}}));
   for (const [i,name] of profiles.entries()) {
-    if (i>0) {
+    const rescore = i>0 && name==='TP1' && ['TP2','TP3'].includes(c.target);
+    if (i>0 && !rescore) {
       const lower = previous(name);
       assert.ok(runs.some(r=>miss(r.byName[lower])), 'An actual preceding-profile miss is required for '+name);
     }
     for (const [j,f] of c.fixtures.entries()) {
+      if (rescore) assert.ok(calls.has(callKey(f,'tester')), 'Cannot infer a missing first assessment');
+      const countBefore = calls.size;
       runs[j].byName[name] = await assess(f,name,(role,input)=>invoke(f,role,input,name));
+      if (rescore) assert.equal(calls.size,countBefore,'Reconstruct TP1 using existing calls only');
     }
+    if (rescore) assert.ok(runs.some(r=>miss(r.byName.TP1)), 'No first-tester error to investigate');
   }
   for (const name of reviews) {
     const targets = runs.map(r=>resultReviewTarget({...r,...r.byName[name]},r.id,challengeAssessment));
@@ -112,7 +123,11 @@ export async function captureScreen(plan, adapter, dir, progress=()=>{}) {
     const saved = {key,...captureCall(stage),settings:stage.settings??null,revision:fixture.revision};
     writeFileSync(file,JSON.stringify(saved,null,2)+'\n',{flag:'wx'});
     progress(saved);
-    if (!stage.usable) throw new Error('Execution stopped at '+key+' · '+stage.stop);
+    // Preserve malformed model output as incomplete. A transport stop halts
+    // collection so a provider outage cannot consume the remaining budget.
+    if (!stage.usable && !['invalid-json','output-limit'].includes(stage.stop)) {
+      throw new Error('Execution stopped at '+key+' · '+stage.stop);
+    }
     return saved;
   });
 }
@@ -135,9 +150,13 @@ export async function replayScreens(archive=read(recordFile)) {
 }
 
 export function discoveryReport(screens) {
-  const usage = calls=>({calls:calls.filter(c=>c.dispatched===1).length,
-    tokens:calls.every(c=>c.usage)?calls.reduce((n,c)=>n+c.usage.total,0):null,
-    elapsedMs:calls.reduce((n,c)=>n+c.elapsedMs,0)});
+  const usage = calls=>{
+    const missingUsage = calls.filter(c=>!c.usage && c.dispatched!==0).length;
+    const measuredTokens = calls.reduce((n,c)=>n+(c.usage?.total??0),0);
+    return {calls:calls.filter(c=>c.dispatched===1).length,missingUsage,measuredTokens,
+      tokens:missingUsage?null:measuredTokens,elapsedMs:calls.reduce((n,c)=>n+c.elapsedMs,0),
+      usableElapsedMs:calls.filter(c=>c.usable).reduce((n,c)=>n+c.elapsedMs,0)};
+  };
   const all = screens.flatMap(s=>s.calls);
   const review = c=>c.role.startsWith('result-');
   return { usage:{testing:usage(all.filter(c=>!review(c))),review:usage(all.filter(review)),total:usage(all)},
@@ -149,8 +168,12 @@ export function discoveryReport(screens) {
         const rows = names.map(n=>r.byName[n]);
         const scope = referenceScope(f, f.ledger, rows.flatMap(row=>row?.baselineReview?.checks
           .filter(check=>check.referenceConflict).map(check=>check.field)??[]));
+        const incomplete = rows.flatMap((r,i)=>r?.headline.cannotComplete?[{profile:names[i],
+          reason:r.problem ?? r.stages.find(s=>!s.usable)?.stop ??
+            r.checks.find(check=>check.methods?.agentOnly?.status==='UNASSESSABLE')?.methods.agentOnly.reason ??
+            'No complete verdict'}]:[]);
         if (c.target==='TP0') scope.find(row=>row.field==='state').method='Stock and commitments under the required disposition, independently of the label';
-        return {caseId:r.caseId,replyId:r.id,title:c.title,scope,discovery:true,expected:rows.find(Boolean).headline.referenceStatus,
+        return {caseId:r.caseId,replyId:r.id,title:c.title,scope,incomplete,discovery:true,expected:rows.find(Boolean).headline.referenceStatus,
           revision:f.revision,trace:f.trace,request:f.input,reference:f.reference,ledger:f.ledger,
           outcomes:rows.flatMap((row,i)=>row?[describeResult(row,i,rows)]:[])};
       })};

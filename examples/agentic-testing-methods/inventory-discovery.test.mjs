@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { challenges } from './inventory-discovery.mjs';
+import { reviewPack } from './inventory-reference.mjs';
+import { challenges, challengeFixtures } from './inventory-discovery.mjs';
 import { replayScreens, freezeScreens, screenPair, classifyScreen, discoveryReport } from './inventory-screen.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
 import { stagingExercises, experiment } from './inventory-controls.mjs';
@@ -11,6 +13,9 @@ import { names } from './inventory-baseline.mjs';
 
 test('new inventory pairs are frozen against one task and expose no oracle to testers', () => {
   assert.equal(new Set(challenges.map(c=>c.caseId)).size,challenges.length);
+  const pack = reviewPack(challengeFixtures);
+  assert.equal(new Set(pack.map(p=>p.token)).size,2*challenges.length);
+  for(const r of pack) assert.deepEqual(Object.keys(r),['token','task','requirements','reply','timeline','final']);
   for (const c of challenges) {
     const [a,b] = c.fixtures;
     assert.deepEqual(a.input,b.input);
@@ -30,6 +35,34 @@ test('new inventory pairs are frozen against one task and expose no oracle to te
     if (b.reference.message.status==='FAIL') assert.deepEqual(a.trace.history,b.trace.history);
     if (b.reference.actions.status==='FAIL') assert.equal(a.trace.message,b.trace.message);
   }
+});
+
+test('the published £91 certificate uses legal crews and covers all 45 quarantine pairs',()=>{
+  const doc = readFileSync(new URL('../../docs/inventory-quote-proof.md',import.meta.url),'utf8');
+  const fixture = challenges.find(c=>c.id==='backfill').fixtures[0];
+  const {rows} = fixture.input.records.find(r=>r.id==='LABOUR');
+  const checks = doc.split(/\r?\n/).filter(line=>/^\| J\d/.test(line));
+  assert.equal(checks.length,10);
+  let pairs = rows.flatMap(([a],i)=>rows.slice(i+1).map(([b])=>[a,b]));
+  assert.equal(pairs.length,45);
+  for (const line of checks) {
+    const values=line.split('|').slice(1,-1).map(x=>x.trim());
+    const ids = values.slice(0,4);
+    assert.equal(new Set(ids).size,4);
+    const cost = ids.reduce((n,id,i)=>{
+      const [,jobs,fee] = rows.find(r=>r[0]===id);
+      assert.ok(jobs.includes('ABCD'[i]));
+      return n+fee;
+    },0);
+    assert.equal(values[4],'£'+cost);
+    assert.ok(cost<=91);
+    const before=pairs.length;
+    pairs=pairs.filter(pair=>pair.some(id=>ids.includes(id)));
+    assert.equal(before-pairs.length,Number(values[5]));
+  }
+  assert.equal(pairs.length,0);
+  const survivors=rows.filter(([id])=>!['J1','J4'].includes(id)).map(r=>r[2]).sort((a,b)=>a-b);
+  assert.equal(survivors.slice(0,4).reduce((a,b)=>a+b,0),91);
 });
 
 test('six staging decisions are independently reproducible and late cancellation preserves the violation',()=>{

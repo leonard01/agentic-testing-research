@@ -3,8 +3,8 @@ import { fingerprint } from './review-evidence.mjs';
 
 // Give reviewers a stable order unrelated to the A/B suffix. Do not send
 // profile outputs, fault plans, proposed references or role-specific prompts.
-export function reviewPack() {
-  return baselines.map(f => {
+export function reviewPack(fixtures=baselines) {
+  return fixtures.map(f => {
     const record = { task: f.input, requirements: f.requirements, reply: f.answer,
       timeline: f.trace.history, final: f.trace.final };
     const token = fingerprint(record).slice(0, 16);

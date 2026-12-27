@@ -6,6 +6,8 @@ Review the six records without looking at the proposed references, live tester f
 node examples/agentic-testing-methods/inventory-cli.mjs --review-pack
 ```
 
+For the separate complexity cases, use `node examples/agentic-testing-methods/inventory-cli.mjs --discovery --review-pack`. Review them before opening the discovery report. Reserve judgments about recoverability, timing and when special staging authority applied until you have reconstructed the transaction history.
+
 The output identifies each record with a stable token. It includes the customer instructions, stock, policy, a timestamped event sequence, the final snapshot and the customer message. No agent or reviewer call is made.
 
 ## Review method

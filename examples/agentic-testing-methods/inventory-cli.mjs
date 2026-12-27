@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { captureInventory, replayInventory } from './inventory-archive.mjs';
 import { reviewPack } from './inventory-reference.mjs';
+import { challengeFixtures } from './inventory-discovery.mjs';
 import { discoveryReport, replayScreens } from './inventory-screen.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { experiment, exercises, diagnosticControls } from './inventory-controls.mjs';
@@ -13,11 +14,12 @@ const json = argv.includes('--json');
 const args = argv.filter(a => a !== '--json');
 const print = value => console.log(JSON.stringify(value, null, 2));
 async function main() {
+  if (args[0] === '--discovery' && args[1] === '--review-pack' && args.length === 2) return print(reviewPack(challengeFixtures));
   if (args[0] === '--discovery' && args.length === 1) {
     const screens = await replayScreens();
     const report = discoveryReport(screens);
     if (json) return print({report,screens});
-    console.table(report.cases.map(c=>({case:c.caseId,group:c.group,target:c.target,
+    console.table(report.cases.map(c=>({case:c.caseId,group:c.disputed ? c.observed+' disputed' : c.group,target:c.target,
       screened:c.screened.join(', '),errors:c.incorrect.join(', '),incomplete:c.unresolved.join(', '),
       corrections:c.fixedBy.join(', '),reviewed:c.reviewed.join(', ')})));
     return console.table(report.usage);

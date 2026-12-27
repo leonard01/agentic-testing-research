@@ -88,7 +88,7 @@ function renderCase() {
   const issue = coverage.issues.includes(profile);
   trial = report.trials.find(t => t.caseId === coverage.caseId && t.replyId.endsWith('-' + selected('trace')));
   const o = trial.outcomes.find(outcome => outcome.name === profile);
-  $('selection').textContent = coverage.screened ? coverage.group + ' · Tested with ' + coverage.screened.join(', ') +
+  $('selection').textContent = coverage.screened ? (coverage.disputed ? 'Disputed · observed ' + coverage.observed : coverage.group) + ' · Tested with ' + coverage.screened.join(', ') +
     (coverage.reviewed.length ? ' · RP1 on ' + coverage.reviewed.join(', ') : ' · No completed RP1 pair') :
     coverage.group + ' · ' + coverage.reviewedBy.length + ' of 6 profiles with complete RP1 reviews of both traces.';
   const link = name => '/inventory?case=' + coverage.caseId + '&trace=' + selected('trace') + '&profile=' + name;
@@ -117,6 +117,7 @@ function renderCase() {
     key('Known verification issues',issue ? 'Issues found' : coverage.paired && !coverage.disputed ? 'None observed' : 'Unconfirmed',
       profile + ' · across both traces', issue ? 'bad' : 'good') +
     key('RP1 · result review',o.review.status, o.review.disputes?.length ? 'Disputed · ' + o.review.disputes.join(', ') : 'Analysis · ' + o.review.analysis, o.review.status === 'Verified' && !o.review.disputes?.length ? 'good' : 'pending') + '</div>' +
+    (coverage.disputed ? note('RP1 disagrees with a draft reference. The observed pattern is held for independent review.') : '') +
     (coverage.screened ? note('Discovery target · ' + coverage.risk) +
       details('Why this answer passes or fails', '<p>' + esc(coverage.proof) + '</p>' +
         note('Development groups show observed corrections. Untested profiles, open references and single trials limit the conclusion.')) :
@@ -125,6 +126,7 @@ function renderCase() {
       cells: [esc(r.field),esc(r.expected),esc(r.status),esc(r.method)] })))) +
     details('Original request, inventory, event timing and rules',pretty(trial.request)) + '</section>' +
     '<section><h2>Same trace across profiles</h2>' +
+    (trial.incomplete?.length ? note('No verdict · ' + trial.incomplete.map(v=>v.profile + ' · ' + v.reason).join(' / ')) : '') +
     table(['Profile','Result','Verification','RP1','Calls','Tokens','Token Δ','Time Δ'],outcomes) +
     note('Standalone costs include shared calls in full. Changes compare with the preceding level. Both TP4 variants compare with TP3. Timing sums provider calls.') +
     '</section>' + evidence(trial.trace,trial.ledger) + renderReview(o);
@@ -148,7 +150,7 @@ function setProfiles() {
   const previous = $('scenario').value || params.get('case') || 'inventory-recovery';
   const scope = report.coverage.filter(c => level === 'All' || level === c.group);
   $('scenario').replaceChildren(...scope.map(c => new Option(
-    c.group + ' · ' + (c.screened && !c.screened.includes($('profile').value) ? 'Not run · ' :
+    (c.disputed && c.observed ? c.observed + ' disputed' : c.group) + ' · ' + (c.screened && !c.screened.includes($('profile').value) ? 'Not run · ' :
       c.issues.includes($('profile').value) ? 'Issue · ' : c.unresolved?.includes($('profile').value) ? 'Incomplete · ' : '') + c.title,c.caseId)));
   if (scope.some(c => c.caseId === previous)) $('scenario').value = previous;
   reset();
@@ -278,8 +280,9 @@ async function init() {
       ({ cells:[p.name,num(p.falsePasses),num(p.falseFails)] })))) +
     (report.discovery ? details('Separate discovery usage', note(report.discovery.cases.length +
       ' pairs screened selectively. These are outside the six-trace baseline. Testing used ' +
-      num(report.discovery.usage.testing.calls) + ' calls and ' + num(report.discovery.usage.testing.tokens) + ' tokens. RP1 used ' +
-      num(report.discovery.usage.review.calls) + ' calls and ' + num(report.discovery.usage.review.tokens) + ' tokens.')) : '');
+      num(report.discovery.usage.testing.calls) + ' calls and ' + num(report.discovery.usage.testing.measuredTokens) + ' recorded tokens. RP1 used ' +
+      num(report.discovery.usage.review.calls) + ' calls and ' + num(report.discovery.usage.review.measuredTokens) + ' recorded tokens.' +
+      (report.discovery.usage.total.missingUsage ? ' Token usage unavailable for ' + report.discovery.usage.total.missingUsage + ' calls.' : ''))) : '');
   $('levels').onchange = $('profile').onchange = setProfiles;
   $('scenario').onchange = $('trace').onchange = $('exercise').onchange = reset;
   $('review').onchange = $('confirm').onchange = preview;

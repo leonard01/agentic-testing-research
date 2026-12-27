@@ -63,6 +63,34 @@ test('staged discovery reuses blind evidence and must show the same miss before 
   assert.equal(screen.calls.filter(call=>call.role==='solver').length,1);
   assert.equal(screen.calls.filter(call=>call.role==='adjudicator').length,4);
   assert.deepEqual(screen.summary.reviewed,['TP3','TP4a','TP4b']);
+  const fromHigh = await captureScreen({id:'backfill',profiles:['TP3']},adapter,folder);
+  const fromShared = await captureScreen({id:'backfill',profiles:['TP3','TP1']},null,folder);
+  assert.deepEqual(fromHigh.calls,fromShared.calls);
+  assert.equal(fromShared.runs[1].byName.TP1.headline.assessment,'False pass');
+});
+
+test('an interrupted control is retained and cannot substitute for a planned TP4 assessment', async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'inventory-interrupted-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const adapter=scripted();
+  const run=adapter.run;
+  adapter.run=async (...args)=>{
+    const value=await run(...args);
+    if(adapter.calls.length===2) {
+      value.entries[0].answer=null;
+      value.entries[0].stop='invalid-json';
+    }
+    return value;
+  };
+  const plan={id:'backfill',profiles:['TP3','TP4a','TP4b']};
+  const screen=await captureScreen(plan,adapter,pathToFileURL(dir+sep));
+  const results=screen.runs[0].byName;
+  assert.ok(results.TP3.headline.cannotComplete);
+  assert.equal(results.TP3.stages[1].usable,false);
+  assert.equal(results.TP4a.stages[1].usable,true);
+  assert.equal(results.TP4a.stages[1].id,results.TP4b.stages[1].id);
+  assert.notEqual(results.TP3.stages[1].id,results.TP4b.stages[1].id);
+  await replayScreens(freezeScreens([screen]));
 });
 
 test('a fresh assessment dispatches only its selected workflow plus the optional RP1', async () => {
