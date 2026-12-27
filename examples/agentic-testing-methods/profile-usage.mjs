@@ -1,3 +1,5 @@
+import { profileCatalogue } from './profile-catalogue.mjs';
+
 // Keep archived profile IDs, timing keys and signed evidence intact.
 export const profileLabel = label => label?.replace(/\bPF(?=\d)/g, 'TP');
 export const warningThreshold = 100_000;
@@ -29,13 +31,13 @@ export function usageText(raw) {
 // The execution ledger counts a shared provider call only once, by call ID.
 export function callPlan(indices, fresh, review) {
   const subject = Number(fresh);
-  const tester = Number(indices.some(i => i > 0));
-  const reviewer = Number(indices.includes(2));
-  const blind = Number(indices.includes(3));
-  const reconciliation = blind;
+  const stages = new Set(indices.flatMap(i => profileCatalogue[i].stages));
+  const has = role => Number(stages.has(role));
   const resultsReview = review ? 2 : 0;
-  return { subject, tester, reviewer, blind, reconciliation, resultsReview,
-    maximum: subject + tester + reviewer + blind + reconciliation + resultsReview };
+  return { subject, tester: has('tester'), reviewer: has('reviewer'), blind: has('independent'),
+    reconciliation: has('reconciler'), solver: has('solver'), challenger: has('challenger'),
+    adjudicators: has('judgeA') + has('judgeB'), resultsReview,
+    maximum: subject + stages.size + resultsReview };
 }
 
 function sum(values) {

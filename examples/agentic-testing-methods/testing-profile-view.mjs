@@ -1,3 +1,4 @@
+import { profileCatalogue } from './profile-catalogue.mjs';
 import { executionCosts, usageText, profileLabel } from './profile-usage.mjs';
 import { assessTestVerdict, blindSpotResultSteps, explainBlindSpotVerdict, replyVerificationLabel } from './blind-spot-verdict.mjs';
 import { testComplexityLabel } from './case-complexity.mjs';
@@ -209,15 +210,16 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   const confirm = by('[data-blind-confirm]');
   const includeReview = by('[data-include-review]');
   includeReview.checked = menu.resultReviewEnabled;
-  by('#execution-mode').addEventListener('change', event => {
-    if (event.target.value === 'compare') {
-      const params = new URLSearchParams({ mode: 'compare' });
-      if (chosenCase()?.hasRequirements) {
-        params.set('case', choose.value);
-        if (source.value === 'live' || reply.value) params.set('reply', source.value === 'live' ? 'fresh' : reply.value);
-      }
-      location.assign('/profiles?' + params);
+  function openRunner(options) {
+    const params = new URLSearchParams(options);
+    if (chosenCase()?.hasRequirements) {
+      params.set('case', choose.value);
+      if (source.value === 'live' || reply.value) params.set('reply', source.value === 'live' ? 'fresh' : reply.value);
     }
+    location.assign('/profiles?' + params);
+  }
+  by('#execution-mode').addEventListener('change', event => {
+    if (event.target.value === 'compare') openRunner({ mode: 'compare' });
   });
   const run = by('[data-blind-run]');
   const status = by('[data-blind-status]');
@@ -230,6 +232,10 @@ export async function mountBlindSpotWorkflow(root, nonce) {
   let busy = false;
 
   profile.append(...menu.profiles.map(({ label, id }) => new Option(profileLabel(label), id)));
+  // The original walkthrough only has scripted examples for TP0–TP3.
+  // Open the common live runner for additional profiles without dispatching a call.
+  const extra = profileCatalogue.slice(menu.profiles.length);
+  profile.append(...extra.map(({ code, name }) => new Option(code + ' · ' + name + ' (profile runner)', code)));
   const estimates = by('[data-token-grid]');
   estimates.before(tokenBasis(menu.tokenEstimates));
   for (const { id } of menu.profiles) {
@@ -436,6 +442,7 @@ export async function mountBlindSpotWorkflow(root, nonce) {
     reset();
   });
   profile.addEventListener('change', () => {
+    if (extra.some(p => p.code === profile.value)) return openRunner({ profile: profile.value });
     loadCases();
     reset();
   });

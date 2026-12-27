@@ -1,3 +1,5 @@
+import { profileCode } from './profile-catalogue.mjs';
+
 function element(tag, value) {
   const node = document.createElement(tag);
   if (value !== undefined) node.textContent = value;
@@ -14,7 +16,7 @@ export function issueHeadline(view) {
 // Use the same per-profile history for case selection and the result headline.
 // Partial live comparisons can reveal an issue without changing the case level.
 export function historyIssues(complexity, index) {
-  return complexity.historyByProfile?.[index] ?? complexity.profiles[index].issues;
+  return complexity.historyByProfile?.[index] ?? complexity.profiles[index]?.issues ?? [];
 }
 
 export function caseIssueLabels(complexity, indices) {
@@ -25,7 +27,7 @@ export function caseIssueLabels(complexity, indices) {
       label: issueHeadline({ issues: [{ assessment }] }),
       replies: [...new Set(issues.filter(issue => issue.assessment === assessment).map(issue => issue.replyId))],
     }));
-    return [{ profile: 'TP' + index, label: issueHeadline({ issues }), byVerdict }];
+    return [{ profile: profileCode(index), label: issueHeadline({ issues }), byVerdict }];
   });
 }
 

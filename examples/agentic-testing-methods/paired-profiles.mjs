@@ -3,13 +3,18 @@ import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tes
 import { pf3Profile, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming } from './profile-timing.mjs';
+import { compactAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
+import { matchesAssessment } from './profile-policy.mjs';
 
+// The frozen four-profile comparison remains the default for historical replays.
 export const pairedProfiles = [
   { id: 'decision-only', label: 'TP0 · Decision only', calls: 0 },
   { id: profileId, label: 'TP1 · One tester', calls: 1 },
   { id: testerReviewerId, label: 'TP2 · Tester and reviewer', calls: 2 },
   pf3Profile,
 ];
+
+export const testingProfiles = [...pairedProfiles, tp4Profile, tp4bProfile];
 
 // Cn candidates need a miss from TP(n-2). An unknown target must never
 // silently select the full baseline, which is a separate experiment.
@@ -20,7 +25,7 @@ export function candidateProfileIds(targetLevel) {
 }
 
 export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProfile) {
-  const profiles = pairedProfiles.filter(p => Array.isArray(ids) && ids.includes(p.id));
+  const profiles = testingProfiles.filter(p => Array.isArray(ids) && ids.includes(p.id));
   if (!profiles.length || profiles.length !== ids.length
       || (reviewProfile !== undefined && !profiles.some(p => p.id === reviewProfile && p.calls > 0))) {
     throw new Error('Choose distinct testing profiles and review only a selected testing agent.');
@@ -31,7 +36,7 @@ export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProf
 // One reply and one initial assessment. Neither downstream path receives the other's work.
 export async function compareProfiles(fixture, invoke, profileIds) {
   const profiles = selectedProfiles(profileIds);
-  const includes = i => profiles.includes(pairedProfiles[i]);
+  const includes = i => profiles.includes(testingProfiles[i]);
   const evaluator = fixture.assessment?.evaluator ?? evaluatorV3;
   const blindEvaluator = fixture.assessment?.evaluator ?? evaluatorV4;
   const first = profiles.some(p => p.calls) ? await invoke('tester', makeTestingRequest(fixture)) : null;
@@ -54,6 +59,10 @@ export async function compareProfiles(fixture, invoke, profileIds) {
       && ['PASS', 'FAIL'].includes(verdict.status) && verdict.status !== reference.status).map(c => c.field);
     const result = { profile, stages, headline, checks, baseline, referenceDecision, differences };
     result.cost = pf3Cost(stages);
+    append(result, index);
+  }
+  function append(result, index) {
+    const { headline } = result;
     const prior = results.find(r => r.profile.id === pairedProfiles[index - 1]?.id);
     result.cost.changePercent = index > 1 && prior && !headline.cannotComplete && !prior.headline.cannotComplete
       ? percentChange(result.cost.standalone.tokens, prior.cost.standalone.tokens) : null;
@@ -70,9 +79,30 @@ export async function compareProfiles(fixture, invoke, profileIds) {
     }
     add(2, stages, assessTesterReview(fixture, first, stages[1], evaluator).checks);
   }
+  let independent;
   if (includes(3)) {
     const blind = await runPF3(fixture, parent(), invoke);
+    independent = blind[1];
     add(3, blind, assessPF3(fixture, blind, blindEvaluator).checks);
+  }
+  for (const [profile, execute] of [[tp4Profile, runTP4], [tp4bProfile, runTP4b]]) {
+    if (!profiles.includes(profile)) continue;
+    const result = await execute(fixture, async (role, input) => {
+      if (role === 'tester') {
+        if (!matchesAssessment(first, input)) throw new Error('Mismatched shared tester.');
+        return parent();
+      }
+      if (role === 'independent') {
+        if (!independent) {
+          independent = await invoke(role, input);
+          return independent;
+        }
+        if (!matchesAssessment(independent, input)) throw new Error('Mismatched shared blind assessment.');
+        return { ...independent, reused: true, dispatched: 0 };
+      }
+      return invoke(role, input, profile.configuration);
+    }, compactAdjudication);
+    append({ ...result, baseline, referenceDecision, differences: result.errors }, profile.level);
   }
   return results;
 }

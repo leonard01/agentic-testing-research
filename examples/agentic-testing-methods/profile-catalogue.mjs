@@ -1,0 +1,18 @@
+// Shared by all agent selectors. Array order is for display, never a TP level.
+// Existing saved runs keep their profile IDs and the stages they actually ran.
+export const profileCatalogue = [
+  { code: 'TP0', name: 'Decision only', stages: [],
+    description: 'Checks the decision label only. No model call.' },
+  { code: 'TP1', name: 'One tester', stages: ['tester'],
+    description: 'One tester checks the reply against each requirement.' },
+  { code: 'TP2', name: 'Tester and reviewer', stages: ['tester', 'reviewer'],
+    description: 'A reviewer sees the initial tester’s findings and can correct them.' },
+  { code: 'TP3', name: 'Blind second tester', stages: ['tester', 'independent', 'reconciler'],
+    description: 'A blind tester sees the reply without earlier findings. One extra call reconciles only disagreements.' },
+  { code: 'TP4a', name: 'Independent solver', stages: ['tester', 'independent', 'solver', 'judgeA'],
+    description: 'Two testers assess the reply independently. A solver works from the task alone. An adjudicator checks every requirement.' },
+  { code: 'TP4b', name: 'Three blind testers', stages: ['tester', 'independent', 'challenger', 'judgeB'],
+    description: 'Three testers independently assess the reply. An adjudicator checks every requirement against the records.' },
+];
+
+export const profileCode = index => profileCatalogue[index]?.code;

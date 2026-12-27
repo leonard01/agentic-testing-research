@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { completion } from './blind-spot-workflow.mjs';
-import { compareProfiles, pairedProfiles } from './paired-profiles.mjs';
-import { runTP4, runTP4b, compactAdjudication } from './tp4.mjs';
+import { compareProfiles, testingProfiles } from './paired-profiles.mjs';
 import { resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { liveSubject } from './inventory-agent.mjs';
 import { exercises } from './inventory-controls.mjs';
@@ -43,17 +42,7 @@ export async function liveInventory(plan, adapter, reviewAdapter, checkpoint = (
     save(stage);
     return stage;
   };
-  let result;
-  if (index < 4) {
-    [result] = await compareProfiles(fixture, invoke, [pairedProfiles[index].id]);
-  } else {
-    const execute = index === 4 ? runTP4 : runTP4b;
-    result = await execute(fixture, invoke, compactAdjudication);
-    const [decision] = await compareProfiles(fixture, invoke, [pairedProfiles[0].id]);
-    result.baseline = decision.baseline;
-    result.referenceDecision = fixture.reference.decision;
-    result.differences = result.errors;
-  }
+  const [result] = await compareProfiles(fixture, invoke, [testingProfiles[index].id]);
   const record = { id: randomUUID(), mode: 'live', replyId: fixture.id, caseId: fixture.caseId,
     request: { input: fixture.input, agent: inventoryAgent, fixtureVersion: inventoryVersion, requirements: fixture.requirements },
     answer: fixture.answer, reference: fixture.reference, revision: fixture.revision, ...result };

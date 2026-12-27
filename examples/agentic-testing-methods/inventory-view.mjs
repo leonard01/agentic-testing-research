@@ -1,3 +1,4 @@
+import { profileCatalogue } from './profile-catalogue.mjs';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pretty = v => '<pre>' + esc(JSON.stringify(v, null, 2)) + '</pre>';
@@ -13,8 +14,7 @@ const table = (headers, rows) => '<div class="scroll"><table><thead><tr>' + head
   '<tr class="' + (style ?? '') + '"><th scope="row">' + cells[0] + '</th>' +
   cells.slice(1).map(t => '<td>' + t + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 const selected = name => document.querySelector('input[name="' + name + '"]:checked')?.value;
-const labels = ['Decision only','One tester','Tester and reviewer','Two blind testers','Independent solver','Three blind testers'];
-const names = ['TP0','TP1','TP2','TP3','TP4a','TP4b'];
+const names = profileCatalogue.map(p => p.code);
 const params = new URLSearchParams(location.search);
 const testing = () => $('mode').value === 'baseline';
 const control = () => $('mode').value === 'control';
@@ -158,7 +158,7 @@ function setProfiles() {
 function preview() {
   const index = names.indexOf($('profile').value);
   const review = $('review').checked;
-  const total = testing() ? [0,1,2,3,4,4][index] + (review ? 2 : 0) : 21;
+  const total = testing() ? profileCatalogue[index].stages.length + (review ? 2 : 0) : 21;
   $('provider').hidden = !report.liveEnabled || control() || (testing() && trial.discovery);
   $('provider-title').textContent = testing() ? 'Retest this trace' : 'Run the model agent';
   $('review-choice').hidden = !testing() || !report.resultReviewEnabled;
@@ -240,7 +240,7 @@ async function init() {
     report.trials.push(...report.discovery.cases.flatMap(c => c.trials));
     report.coverage.push(...report.discovery.cases);
   }
-  $('profile').replaceChildren(...names.map((n,i) => new Option(n + ' · ' + labels[i],n)));
+  $('profile').replaceChildren(...names.map((n,i) => new Option(n + ' · ' + profileCatalogue[i].name,n)));
   $('profile').value = names.includes(params.get('profile')) ? params.get('profile') : 'TP1';
   $('mode').onchange = () => {
     const options = control() ? report.controls.map(id => new Option(id.replaceAll('-',' '),id)) :

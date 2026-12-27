@@ -26,11 +26,14 @@ export const workshopSchema = 'workshop-comparison@1';
 export const fixtureVersion = 'workshop-cases-v2';
 
 // Deliberately weak control. Never use the answer key to script a tester.
-function scripted(role, input) {
+function scripted(role, input, arm) {
   const { caseId, replyId, requirements, reply } = input;
+  if (role === 'solver') return { role, input, id: caseId + '-solver', usable: true, dispatched: 0, stop: 'scripted',
+    answer: { caseId, evidence: requirements.map(({ field }) => ({ field, status: 'UNRESOLVED',
+      recordIds: [], reason: 'Scripted control without independent evidence.' })) } };
   const findings = requirements.map(({ field }) => ({ field, quote: fieldText(reply[field]), recordIds: [],
     verdict: 'PASS', rationale: 'Scripted acceptance to isolate deterministic coverage.', claim: 'none' }));
-  return { role, input, id: replyId + '-' + role, usable: true, dispatched: 0,
+  return { role, input, id: [replyId, arm, role].filter(Boolean).join('-'), usable: true, dispatched: 0,
     stop: 'scripted', answer: { caseId, replyId, findings } };
 }
 
@@ -169,7 +172,9 @@ export function workshopComplexity(item, history) {
   // A contributor's original call and its public recording represent a single observation.
   const captured = new Set(history.filter(r => r.mode === 'captured').map(r => r.results[1].stages[0])
     .map(s => fingerprint([s.input, s.answer, s.usage, s.elapsedMs])));
-  for (const run of history) {
+  for (const saved of history) {
+    // Extra configurations have separate history. Keep the original pairing rules for TC1–TC4.
+    const run = { ...saved, results: saved.results.filter(r => profiles.some(p => p.id === r.profile.id)) };
     const reply = item.replies.find(r => r.id === run.replyId);
     if (!reply || run.caseId !== item.caseId || !['live', 'captured'].includes(run.mode) || run.status !== 'complete'
       || run.request.fixtureVersion !== fixtureVersion || !isDeepStrictEqual(run.request.input, item.input)

@@ -1,3 +1,4 @@
+import { profileCatalogue, profileCode } from './profile-catalogue.mjs';
 import { testComplexityLabel } from './case-complexity.mjs';
 import { callPlan, executionCosts, executionStages, usageBreakdown, usageText, warningThreshold, profileLabel } from './profile-usage.mjs';
 import { issueHeadline, historyIssues, caseIssueLabels } from './verification-issues-view.mjs';
@@ -7,13 +8,9 @@ const classification = location.pathname === '/profiles';
 const api = classification ? '/api/profiles' : '/api/workshops';
 const agent = classification ? 'Classification' : 'Workshop scheduling';
 const agentRole = classification ? 'Classifier' : 'Scheduler';
-const code = profile => 'TP' + menu.profiles.findIndex(p => p.id === profile.id);
+const code = profile => profileCode(menu.profiles.findIndex(p => p.id === profile.id));
 const count = n => Number.isFinite(n) ? n.toLocaleString('en-US') : 'Unknown';
-const names = ['Decision only', 'One tester', 'Tester and reviewer', 'Blind second tester'];
-const descriptions = ['Checks the decision label only. No model call.',
-  'One tester checks the reply against each requirement.',
-  'A reviewer sees the initial tester’s findings and can correct them.',
-  'A blind tester sees the reply without earlier findings. One extra call reconciles only disagreements.'];
+const optionLabel = i => profileCode(i) + ' · ' + profileCatalogue[i].name;
 const byId = id => document.getElementById(id);
 const set = (id, value) => { byId(id).textContent = value; };
 const progress = message => set('progress', message);
@@ -121,7 +118,8 @@ function renderOverview(run) {
   else set('headlines', run.subject?.error || run.subject?.stop || 'No usable response.');
   set('headline-help', 'Test result covers this reply. History covers the case. Verified means the Review Agent agreed on every check.');
   if (run.sourceRunId) set('note', 'Diagnostic run · original reply and initial assessment reused. Only new calls count toward execution. No independent reference.');
-  if (mode === 'captured') set('note', 'Saved trial · no new calls. The run settings apply to your next test.');
+  if (mode === 'captured') set('note', 'Saved trial · ' + results.map(r => code(r.profile)).join(', ')
+    + ' only. The selected profiles apply to your next test. Replaying adds no calls.');
 }
 
 function replyName(id) {
@@ -190,8 +188,8 @@ function renderHistory(item, level) {
   }
   if (!links.childElementCount) links.textContent = 'No complete paired trial in the archive for this case.';
   const lower = c.state === 'Lower bound';
-  set('case-note', c.levelNote ?? (lower ? 'Every profile has a recorded error across these replies. ' + level + ' is a lower bound. Whether a more complex profile would solve the problem is unknown.'
-    : c.state === 'Observed' ? 'TP' + (c.level - 1) + ' is the first profile with no known issues in the evidence used for this level.'
+  set('case-note', c.levelNote ?? (lower ? 'Every profile in the original comparison has a recorded error across these replies. ' + level + ' is a lower bound. Whether a more complex profile would solve the problem is unknown.'
+    : c.state === 'Observed' ? profileCode(c.level - 1) + ' is the first profile with no known issues in the evidence used for this level.'
     : c.state === 'Mixed results' ? 'A higher profile has an issue where a lower profile has none recorded.' : 'More evidence is needed.'));
   if (c.pilot?.completed || c.pilot?.incomplete) {
     const link = el('a', 'Inspect TP4 evidence');
@@ -201,7 +199,7 @@ function renderHistory(item, level) {
   const issues = byId('issues');
   issues.replaceChildren();
   if (c.comparisons?.length) {
-    table('issues', ['Trial', 'Reference', ...names.map((_, i) => 'TP' + i)], c.comparisons.map(row => [
+    table('issues', ['Trial', 'Reference', ...c.profiles.map((_, i) => profileCode(i))], c.comparisons.map(row => [
       { text: replyName(row.replyId), href: evidenceLink(row), sub: row.trial }, row.reference,
       ...row.outcomes.map(o => {
         const wrong = o.assessment.startsWith('False');
@@ -211,28 +209,29 @@ function renderHistory(item, level) {
       }),
     ]));
   }
-  const separate = c.profiles.flatMap((_, i) => historyIssues(c, i)
-    .filter(issue => !c.comparisons?.some(row => row.id === issue.id)).map(issue => ({ ...issue, index: i })));
+  const separate = menu.profiles.flatMap((_, i) => historyIssues(c, i)
+    .filter(issue => i >= c.profiles.length || !c.comparisons?.some(row => row.id === issue.id)).map(issue => ({ ...issue, index: i })));
   if (separate.length) {
     const more = el('details', '');
     more.append(el('summary', classification ? 'Open verification issue evidence' : 'Other runs with issues · excluded from level'));
     for (const issue of separate) {
       const link = el('a', replyName(issue.replyId));
       link.href = evidenceLink(issue);
-      const p = el('p', ['TP' + issue.index, issue.assessment, issue.field].filter(Boolean).join(' · ') + ' · ');
+      const p = el('p', [profileCode(issue.index), issue.assessment, issue.field].filter(Boolean).join(' · ') + ' · ');
       p.append(link);
       more.append(p);
     }
     issues.append(more);
   }
-  set('history-help', classification ? 'The test complexity level uses current Classification evidence. Follow an issue to inspect its source.'
+  set('history-help', classification ? 'The Classification level uses the TP0–TP3 catalogue. Separate TP4 runs are shown in history. Follow an issue to inspect its source.'
     : c.pilot ? 'The table shows TP0–TP3 history. TC5 and TC6+ also use completed TP4 verdicts on the same replies. Stopped runs remain unresolved.'
-    : 'Open a trial to see its exact reply. Only complete comparisons of all four profiles on referenced replies set the level. One trial can expose several profile errors.');
+    : 'Open a trial to see its exact reply. Only complete TP0–TP3 comparisons on referenced replies set the level. One trial can expose several profile errors.');
 }
 
 function renderTokens(run) {
   const calls = executionStages(run);
-  const roles = { subject: agentRole, tester: 'Initial tester', reviewer: 'TP2 reviewer', independent: 'TP3 blind tester',
+  const roles = { subject: agentRole, tester: 'Initial tester', reviewer: 'TP2 reviewer', independent: 'Blind tester',
+    solver: 'TP4a solver', challenger: 'TP4b third tester', adjudicator: 'Adjudicator',
     reconciler: 'TP3 reconciliation', 'result-reviewer': 'RP1 independent check', 'result-reliability-reviewer': 'RP1 reliability' };
   const n = value => Number.isFinite(value) ? count(value) : '—';
   const high = calls.filter(s => s.usage?.total >= warningThreshold);
@@ -244,7 +243,8 @@ function renderTokens(run) {
     const status = stage.httpStatus === 429 ? 'Provider busy or rate limited (HTTP 429)'
       : stage.stop === 'length' ? 'Output truncated' : stage.stop === 'final-response' ? '' : stage.stop;
     const notes = [stage.reused && run.mode === 'live' && !stage.dispatched ? 'Reused · no new charge' : '', status, stage.reasoningLimitReached ? 'Reasoning cap reached' : ''].filter(Boolean);
-    return [{ text: roles[stage.role] ?? stage.role, sub: notes.join(' · ') }, n(usage?.input), n(usage?.reasoning), n(usage?.response),
+    return [{ text: stage.role === 'adjudicator'
+      ? code(run.results.find(r => r.stages.includes(stage)).profile) + ' adjudicator' : roles[stage.role] ?? stage.role, sub: notes.join(' · ') }, n(usage?.input), n(usage?.reasoning), n(usage?.response),
       { text: n(usage?.total), sub: usage?.output != null && usage.reasoning == null ? count(usage.output) + ' combined output' : '' }];
   }));
   set('token-help', calls.length ? 'Each call appears once. Total includes input, reasoning and response. A dash means the provider did not report that detail.'
@@ -280,7 +280,7 @@ function renderCosts(run) {
   }));
   const detail = (label, row) => label + ' · ' + count(row.calls) + ' calls · ' + count(row.tokens) + ' tokens';
   set('extra', [detail(agentRole, usage.subject), detail('Testing', usage.testing), detail('Result review', usage.review)].join('  /  ')
-    + (results.length > 1 ? '. Savings count the shared tester once and exclude the agent under test and result review.' : '')
+    + (results.length > 1 ? '. Savings count each shared call once and exclude the agent under test and result review.' : '')
     + (run.status === 'incomplete' ? ' Includes attempted calls. Incomplete profiles have no performance comparison.' : ''));
 }
 
@@ -342,9 +342,9 @@ function renderResults(run) {
         detail.append(el('p', 'TP3 · Initial tester ' + check.independent[0].status),
           el('p', 'Blind assessment · ' + check.independent[1].status + ' · ' + check.independent[1].reason));
         if (check.disagreement) detail.append(el('p', 'Reconciliation · ' + raw.status + ' · ' + raw.reason));
-      } else detail.append(el('p', 'TP' + i + ' · ' + raw.status + ' · ' + raw.reason));
+      } else detail.append(el('p', profileCode(i) + ' · ' + raw.status + ' · ' + raw.reason));
       if (differences?.includes(field)) {
-        detail.append(el('p', 'TP' + i + ' differs from the reference. Check the wording and evidence.'));
+        detail.append(el('p', profileCode(i) + ' differs from the reference. Check the wording and evidence.'));
         detail.open = true;
       }
       if (verdict.source !== 'testing-agent') detail.append(el('p', 'Final · ' + verdict.status + ' · ' + verdict.reason));
@@ -475,7 +475,7 @@ function syncPlan() {
   review.replaceChildren();
   if (menu.resultReviewEnabled) for (const i of list.filter(Boolean)) {
     const p = menu.profiles[i];
-    review.add(new Option('TP' + i + ' · ' + names[i], p.id));
+    review.add(new Option(optionLabel(i), p.id));
   }
   if ([...review.options].some(o => o.value === prior)) review.value = prior;
   const eligible = review.options.length > 0;
@@ -495,15 +495,18 @@ function syncPlan() {
     : 'Only the selected profile runs. Saved results show the profiles used at the time.');
   set('strategy', !valid ? 'Choose at least two profiles.' : compare
     ? (list.filter(Boolean).length > 1 ? 'One tester is shared. Each profile includes its full cost. ' : '')
-      + (list.includes(3) ? 'TP3 never sees TP2’s review.' : '')
-    : descriptions[list[0]]);
+      + (list.filter(i => profileCatalogue[i].stages.includes('independent')).length > 1
+        ? 'The blind second assessment is shared too. Each TP4 configuration has its own adjudicator.'
+        : list.includes(3) ? 'TP3 never sees TP2’s review.' : '')
+    : profileCatalogue[list[0]].description);
   set('review-help', !menu.resultReviewEnabled ? 'A review adapter is required.'
-    : !eligible ? 'Choose TP1, TP2 or TP3 to review a testing agent’s findings.'
+    : !eligible ? 'Select a testing agent to enable RP1. TP0 checks the decision locally.'
     : rp.value ? 'RP1 checks ' + code({ id: review.value }) + ' independently, then assesses reliability. Up to two extra calls.'
     : 'The separate Review Agent will not run.');
   set('budget', valid ? (plan.maximum ? 'Up to ' + plan.maximum + (plan.maximum === 1 ? ' call' : ' calls') : '0 calls · local check') : 'Select more profiles');
   const parts = [[agentRole, plan.subject], ['Initial tester', plan.tester], ['TP2 reviewer', plan.reviewer],
-    ['TP3 blind tester', plan.blind], ['Reconciliation if needed', plan.reconciliation], ['RP1 review', plan.resultsReview]];
+    ['Blind tester', plan.blind], ['TP3 reconciliation if needed', plan.reconciliation],
+    ['TP4a solver', plan.solver], ['TP4b third tester', plan.challenger], ['Adjudicators', plan.adjudicators], ['RP1 review', plan.resultsReview]];
   set('breakdown', valid && plan.maximum ? parts.filter(([,n]) => n).map(([name,n]) => name + ' ' + n).join(' · ')
     + ' · ' + count(menu.perCallLimit) + ' total tokens per call · ' + count(menu.profileOutputLimit)
     + ' per assessment response · no retries' : '');
@@ -512,7 +515,7 @@ function syncPlan() {
   const consent = byId('consent');
   consent.parentElement.hidden = !plan.maximum;
   byId('run').disabled = running || !valid || Boolean(plan.maximum && (!menu.liveEnabled || !consent.checked));
-  set('run', compare ? 'Compare selected profiles' : 'Run TP' + list[0]);
+  set('run', compare ? 'Compare selected profiles' : 'Run ' + profileCode(list[0]));
 }
 
 function resetConsent() {
@@ -534,6 +537,7 @@ function showReply(requestedSource) {
   const capture = captures.find(r => r.trial === sources.value);
   const params = new URLSearchParams({ case: item.caseId, reply: id });
   if (comparing()) params.set('mode', 'compare');
+  else params.set('profile', profileCode(indices()[0]));
   if (currentLevel() === 'all') params.set('level', 'all');
   if (captures.length) params.set('trial', sources.value);
   history.replaceState(null, '', location.pathname + '?' + params);
@@ -570,7 +574,7 @@ function caseWarnings() {
   notice.className = rows.length ? 'flag' : 'muted';
   notice.replaceChildren();
   if (!list.length) notice.textContent = 'Select profiles to see known verification issues.';
-  else if (!rows.length) notice.textContent = 'No issues recorded for ' + list.map(i => 'TP' + i).join(', ') + '.';
+  else if (!rows.length) notice.textContent = 'No issues recorded for ' + list.map(profileCode).join(', ') + '.';
   else {
     for (const { profile, byVerdict } of rows) {
       for (const { label, replies } of byVerdict) {
@@ -591,7 +595,7 @@ function filterCases(preferred) {
   const level = currentLevel();
   const group = casesAt(level);
   const description = menu.complexityGroups.find(g => g.id === level)?.description;
-  const profiles = list.map(i => 'TP' + i).join(', ');
+  const profiles = list.map(profileCode).join(', ');
   const flagged = el('optgroup', '');
   const clear = el('optgroup', '');
   const unsupported = el('optgroup', '');
@@ -694,8 +698,13 @@ function changeSelection() {
   const url = new URL(location.href);
   if (currentLevel() === 'all') url.searchParams.set('level', 'all');
   else url.searchParams.delete('level');
-  if (comparing()) url.searchParams.set('mode', 'compare');
-  else url.searchParams.delete('mode');
+  if (comparing()) {
+    url.searchParams.set('mode', 'compare');
+    url.searchParams.delete('profile');
+  } else {
+    url.searchParams.delete('mode');
+    url.searchParams.set('profile', profileCode(indices()[0]));
+  }
   history.replaceState(null, '', url);
 }
 byId('levels').onchange = changeSelection;
@@ -739,15 +748,15 @@ try {
   document.title = agent + ' · Agentic Testing';
   set('title', agent);
   menu = await request(api);
-  for (const [i, name] of names.entries()) {
+  for (const [i, { name, description }] of profileCatalogue.entries()) {
     const label = el('label', '');
     label.className = 'choice';
     const input = document.createElement('input');
     input.type = 'checkbox';
-    input.checked = true;
+    input.checked = i < 4; // Opt in to extra calls. Keep the original comparison default.
     input.value = i;
-    const info = el('span', 'TP' + i + ' · ' + name);
-    info.append(el('small', descriptions[i]));
+    const info = el('span', profileCode(i) + ' · ' + name);
+    info.append(el('small', description));
     label.append(input, info);
     byId('profiles').append(label);
   }
@@ -755,10 +764,11 @@ try {
   const initialCase = query.get('case') ?? (classification ? menu.captures[0]?.caseId : null);
   const labelOnly = menu.cases.find(c => c.caseId === initialCase)?.requirements.length === 0;
   if (labelOnly) document.querySelector('input[value=single]').checked = true;
-  byId('profile').replaceChildren(...menu.profiles.map((p, i) => new Option('TP' + i + ' · ' + names[i], i)));
-  byId('profile').value = labelOnly ? '0' : '1';
+  byId('profile').replaceChildren(...menu.profiles.map((p, i) => new Option(optionLabel(i), i)));
+  const target = profileCatalogue.findIndex(p => p.code === query.get('profile'));
+  byId('profile').value = labelOnly ? '0' : String(target >= 0 ? target : 1);
   populateCases(initialCase, query.has('case') ? query.get('level') : 'all');
-  set('sample', menu.estimates.replies + ' recorded trials. Changes compare with the previous profile. TP0 makes no model calls.');
+  set('sample', menu.estimates.replies + ' recorded TP0–TP3 trials. TP0 makes no model calls. TP4a and TP4b each use up to four calls. No paired TP4 estimates yet.');
   for (const { name, average, changePercent, timeChangePercent } of Object.values(menu.estimates.profiles).slice(1)) {
     const line = el('p', profileLabel(name) + ' · ≈' + count(average) + ' tokens' + change(changePercent));
     line.append(el('small', profileLabel(name) === 'TP1' ? 'Time baseline' : 'Elapsed time' + change(timeChangePercent)));

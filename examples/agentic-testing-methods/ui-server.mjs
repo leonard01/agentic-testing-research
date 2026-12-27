@@ -13,10 +13,11 @@ import { classificationSchema, classificationCases, classificationOptions, class
 import { reviewProfileRun } from './profile-run.mjs';
 import { execFile } from 'node:child_process';
 import { localRuns } from './request-comparison.mjs';
-import { workshopMenuCases } from './workshop-cases.mjs';
+import { withProfileHistory } from './profile-history.mjs';
+import { workshopMenuCases, workshopFixture } from './workshop-cases.mjs';
 import { replayWording, replacementAudit } from './workshop-study.mjs';
 import { recordedExperiments } from './workshop-limits.mjs';
-import { pairedProfiles } from './paired-profiles.mjs';
+import { pairedProfiles, testingProfiles } from './paired-profiles.mjs';
 import { workshopSchema, workshopControls, replayWorkshops, pilotCaptures, workshopCapturesWithReviews, replayCrewClarification, workshopOptions, workshopComplexity, runWorkshop, reviewWorkshop } from './workshop-run.mjs';
 import { pf3Report, profileTokenEstimates } from './pf3-report.mjs';
 import { profileTiming } from './profile-timing.mjs';
@@ -49,7 +50,7 @@ const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['case-complexity.mjs', 'profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['case-complexity.mjs', 'profile-catalogue.mjs', 'profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -240,12 +241,15 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         const history = archive.filter(r => r.schema === classificationSchema);
         const captures = await classificationCaptures(archive);
         json(response, 200, {
-          cases: classificationCases().map(item => ({ ...item,
-            complexity: caseDecision(item.caseId, archive, cases.find(c => c.id === item.caseId), issues) })),
+          cases: await Promise.all(classificationCases().map(async item => {
+            const base = caseDecision(item.caseId, archive, cases.find(c => c.id === item.caseId), issues);
+            const lookup = id => item.replies.some(r => r.id === id) && classificationOptions({ caseId: item.caseId, replyId: id });
+            return { ...item, complexity: await withProfileHistory(base, history, lookup) };
+          })),
           estimates: tokenEstimates, captures, baseline: verificationBaseline(classificationCases(), captures),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) =>
             ({ id, caseId, replyId, status, startedUtc, profileIds })).sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          profiles: pairedProfiles, complexityGroups: complexityGroups(pairedProfiles.length),
+          profiles: testingProfiles, complexityGroups: complexityGroups(pairedProfiles.length),
           perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled, liveEnabled: typeof classificationAdapter?.run === 'function',
         });
       } catch {
@@ -267,14 +271,19 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           estimates: profileTokenEstimates({ replies: captures.length, pf1: totals(1), pf2: totals(2), pf3: totals(3) }),
           captures, baseline: verificationBaseline(workshopMenuCases, captures), wording: [...await replayWording(), await replayCrewClarification()].filter(Boolean), replacements: replacementAudit(),
           experiments: await recordedExperiments(captures),
-          cases: workshopMenuCases.map(item => {
+          cases: await Promise.all(workshopMenuCases.map(async item => {
             const oracle = proposeOracle(item);
             const baseline = workshopComplexity(item, [...captures, ...history]);
-            return { ...item, oracle, complexity: workshopLevel(baseline, oracle, [...pilot.runs, ...pilot.comparisons]) };
-          }),
+            const level = workshopLevel(baseline, oracle, [...pilot.runs, ...pilot.comparisons]);
+            const lookup = id => {
+              const reply = item.replies.find(r => r.id === id);
+              return reply && workshopFixture(item, reply);
+            };
+            return { ...item, oracle, complexity: await withProfileHistory(level, history, lookup) };
+          })),
           history: history.map(({ id, caseId, replyId, status, startedUtc, profileIds }) => ({ id, caseId, replyId, status, startedUtc, profileIds }))
             .sort((a, b) => b.startedUtc.localeCompare(a.startedUtc)),
-          controls: await workshopControls(workshopMenuCases), profiles: pairedProfiles, complexityGroups: workshopGroups(),
+          controls: await workshopControls(workshopMenuCases), profiles: testingProfiles, complexityGroups: workshopGroups(),
           perCallLimit: profileLimit, profileOutputLimit, resultReviewEnabled,
           liveEnabled: typeof classificationAdapter?.run === 'function',
         });

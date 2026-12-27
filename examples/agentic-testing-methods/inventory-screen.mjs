@@ -5,8 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { completion } from './blind-spot-workflow.mjs';
 import { fingerprint } from './review-evidence.mjs';
 import { formatAssessment } from './profile-policy.mjs';
-import { pairedProfiles, compareProfiles } from './paired-profiles.mjs';
-import { compactAdjudication, runTP4, runTP4b } from './tp4.mjs';
+import { testingProfiles, compareProfiles } from './paired-profiles.mjs';
 import { captureCall } from './tp4-pilot.mjs';
 import { resultReviewTarget, reviewResult } from './result-verification.mjs';
 import { inventoryAgent, inventoryVersion } from './inventory.mjs';
@@ -50,10 +49,7 @@ export function classifyScreen(c, runs) {
 
 async function assess(f, name, get) {
   const index = names.indexOf(name);
-  if (index < 4) return (await compareProfiles(f,get,[pairedProfiles[index].id]))[0];
-  const raw = await (index===4 ? runTP4 : runTP4b)(f,get,compactAdjudication);
-  const [zero] = await compareProfiles(f,get,[pairedProfiles[0].id]);
-  return {...raw,baseline:zero.baseline,referenceDecision:f.reference.decision,differences:raw.errors};
+  return (await compareProfiles(f, get, [testingProfiles[index].id]))[0];
 }
 
 export async function screenPair(plan, fetchCall) {

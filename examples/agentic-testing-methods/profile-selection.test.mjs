@@ -10,7 +10,8 @@ import { once } from 'node:events';
 import { rmSync } from 'node:fs';
 import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
-import { compareProfiles, pairedProfiles, selectedProfiles } from './paired-profiles.mjs';
+import { profileCatalogue } from './profile-catalogue.mjs';
+import { compareProfiles, pairedProfiles, selectedProfiles, testingProfiles } from './paired-profiles.mjs';
 import { callPlan, executionCosts } from './profile-usage.mjs';
 import { classificationCases, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { bundledComparisons, liveVerificationObservations } from './request-comparison.mjs';
@@ -47,36 +48,46 @@ test('candidate screens run the predecessor once and stop on agreement', async (
   }
 });
 
-test('all 15 selections execute only their own stages and count a shared tester once', async () => {
-  for (let mask = 1; mask < 16; mask++) {
-    const indices = [0, 1, 2, 3].filter(i => mask & (1 << i));
-    const selected = indices.map(i => ids[i]);
+function solution(input) {
+  return { caseId: input.caseId, evidence: input.requirements.map(({ field }) =>
+    ({ field, status: 'SUPPORTED', recordIds: [], reason: 'Controlled evidence' })) };
+}
+
+test('all 63 selections run only selected stages and count both shared testers once', async () => {
+  assert.deepEqual(testingProfiles.map(p => p.label.split(' ')[0]), profileCatalogue.map(p => p.code));
+  for (let mask = 1; mask < 64; mask++) {
+    const indices = [0, 1, 2, 3, 4, 5].filter(i => mask & (1 << i));
+    const selected = indices.map(i => testingProfiles[i].id);
     const calls = [];
     const results = await compareProfiles(fixture, async (role, input) => {
       calls.push(role);
-      return { role, input, answer: answer(input, role === 'independent' ? 'FAIL' : 'PASS'),
+      return { role, input, answer: role === 'solver' ? solution(input) : answer(input, role === 'independent' ? 'FAIL' : 'PASS'),
         usable: true, dispatched: 1, id: randomUUID(), stop: 'final-response', elapsedMs: 5, usage: { total: 100 } };
     }, [...selected].reverse());
     assert.deepEqual(results.map(r => r.profile.id), selected);
-    assert.deepEqual(calls, [...(mask & 14 ? ['tester'] : []), ...(mask & 4 ? ['reviewer'] : []),
-      ...(mask & 8 ? ['independent', 'reconciler'] : [])]);
+    assert.deepEqual(calls, [...(mask & 62 ? ['tester'] : []), ...(mask & 4 ? ['reviewer'] : []),
+      ...(mask & 56 ? ['independent'] : []), ...(mask & 8 ? ['reconciler'] : []),
+      ...(mask & 16 ? ['solver', 'adjudicator'] : []), ...(mask & 32 ? ['challenger', 'adjudicator'] : [])]);
     assert.equal(callPlan(indices, false, false).maximum, calls.length);
     const usage = executionCosts({ results, mode: 'live' });
     assert.equal(usage.total.tokens, calls.length * 100);
     assert.equal(usage.total.calls, calls.length);
-    assert.equal(usage.standalone.tokens, indices.reduce((n, i) => n + i * 100, 0));
-    assert.equal(usage.savedTokens, Math.max(0, indices.filter(Boolean).length - 1) * 100);
+    assert.equal(usage.standalone.tokens, indices.reduce((n, i) => n + testingProfiles[i].calls * 100, 0));
+    const duplicates = n => Math.max(0, indices.filter(i => i >= n).length - 1);
+    assert.equal(usage.savedTokens, (duplicates(1) + duplicates(3)) * 100);
     assert.equal(results.reduce((n, r) => n + r.cost.incremental.calls, 0), calls.length);
     results.forEach((r, position) => {
       const i = indices[position];
-      assert.equal(r.cost.standalone.tokens, i * 100);
-      const change = i > 1 && indices.includes(i - 1) ? (i === 2 ? 100 : 50) : null;
+      const level = testingProfiles[i].calls;
+      assert.equal(r.cost.standalone.tokens, level * 100);
+      const change = level > 1 && indices.includes(level - 1) ? [null, null, 100, 50, 33.3][level] : null;
       assert.equal(r.cost.changePercent, change);
       assert.equal(r.timing?.changePercent ?? null, change);
     });
   }
   assert.equal(callPlan([1], true, true).maximum, 4);
   assert.equal(callPlan([0, 1, 2, 3], true, true).maximum, 7);
+  assert.equal(callPlan([0, 1, 2, 3, 4, 5], true, true).maximum, 11);
   for (const invalid of [[], ['bad'], [ids[1], ids[1]], null, ids[1]]) {
     assert.throws(() => selectedProfiles(invalid));
   }
@@ -105,9 +116,10 @@ test('original live costs survive replay and case history explains the TC5+ atte
 });
 
 test('incomplete assessments retain unknown usage and do not establish a verification failure', async () => {
-  const r = await runWorkshop(randomUUID(), { ...prepared, profileIds: ids.slice(1) }, {
+  const r = await runWorkshop(randomUUID(), { ...prepared, profileIds: testingProfiles.slice(1).map(p => p.id) }, {
     async run() { return { dispatched: 1, entries: [{ stop: 'timeout' }] }; },
   });
+  assert.equal(r.results.length, 5);
   assert.equal(r.usage.total.calls, 1);
   assert.equal(r.usage.savedTokens, null);
   assert.equal(r.usage.total.tokens, null);
@@ -120,7 +132,8 @@ function provider() {
   return { calls, async run({ input }, options) {
     calls.push(input);
     const output = options.experiment === 'at-005-subject' ? fixture.answer
-      : input.testDesign ? {} : answer(input);
+      : input.testDesign ? {} : !input.reply && input.requirements
+        ? solution(input) : answer(input);
     return { dispatched: 1, entries: [{ answer: output, stop: 'final-response', usage: { input: 90, output: 10, total: 100 } }] };
   } };
 }
@@ -203,6 +216,31 @@ test('UI validates profile and review selection, saves separate costs and keeps 
   assert.ok(!adapter.calls[6].initialAssessment);
   assert.ok(!adapter.calls[6].reference);
   assert.equal(adapter.calls.length, 7);
+
+  const all = testingProfiles.map(p => p.id);
+  for (const page of [menu, workshops]) assert.deepEqual(page.profiles.map(p => p.id), all);
+  for (const index of [4, 5]) {
+    const result = await (await post({ caseId: item.caseId, replyId: 'vague-question',
+      profileIds: [all[index]], reviewProfile: all[index] }, 'profiles')).json();
+    assert.equal(result.status, 'complete');
+    assert.equal(result.usage.testing.calls, 4);
+    assert.equal(result.results[0].profile.configuration, profileCatalogue[index].code);
+    assert.equal(result.results[0].verification.status, 'Verified');
+    assert.equal(result.usage.review.calls, 2);
+  }
+  for (const path of ['profiles', 'workshops']) {
+    const reply = path === 'profiles' ? { caseId: item.caseId, replyId: 'vague-question' } : { replyId: 'ws-depot-b' };
+    const pair = await (await post({ ...reply, profileIds: all.slice(4) }, path)).json();
+    assert.equal(pair.status, 'complete');
+    assert.equal(pair.usage.testing.calls, 6);
+    assert.equal(pair.usage.standalone.calls, 8);
+    assert.equal(pair.usage.savedTokens, 200);
+    assert.deepEqual(pair.results.map(r => r.profile.configuration), ['TP4a', 'TP4b']);
+    const reloaded = await (await fetch(origin + '/api/' + path)).json();
+    const c = reloaded.cases.find(i => i.caseId === pair.caseId).complexity;
+    assert.deepEqual(caseIssueLabels(c, [4, 5]).map(row => row.profile), ['TP4a', 'TP4b']);
+    assert.ok(c.historyByProfile.slice(4).every(rows => rows.some(i => i.id === pair.id && i.assessment === 'False pass')));
+  }
 });
 
 test('live assessment preserves the exact prompt, raises limits and counts reasoning once', async () => {

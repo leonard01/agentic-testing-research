@@ -37,6 +37,8 @@ The proof of concept includes a local research UI, offline replay of saved exper
 | **TP1 · One tester** | One agent assesses individual requirements. Deterministic checks validate its findings and check supported facts. |
 | [**TP2 · Tester and internal reviewer**](planning/AT-007-PF2-Tester-and-Reviewer.md) | A reviewer examines the tester’s finding in a separate conversation with the same evidence. |
 | [**TP3 · Independent testers**](docs/pf3-pilot.md) | Two testers assess the evidence separately. A third agent reconciles disagreements in one round. |
+| **TP4a · Independent solver** | Two testers assess the reply independently. A solver sees the task and records alone. An adjudicator checks every requirement against all three findings. |
+| **TP4b · Three blind testers** | Three testers independently assess the reply. An adjudicator checks every requirement against their findings and the original evidence. |
 
 **[Workshop TP4 pilot](docs/tp4-pilot.md#four-matched-replies)** compares two four-agent arrangements on the same four saved TP3 errors. TP4a adds an independent solver to two blind testers. TP4b adds a third blind tester. Each has its own adjudicator. [Inspect the saved comparisons](http://127.0.0.1:4188/workshops/tp4) to see where their verdicts diverged, which attempts were incomplete and what each profile cost. The pilot covers selected replies. The full comparison with matched controls remains open.
 
@@ -71,6 +73,10 @@ For the first two agents, use the following workflow.
 1. Choose [Classification](http://127.0.0.1:4188/profiles?mode=compare) or [Workshop Scheduling](http://127.0.0.1:4188/workshops). Use **Single test** for one profile or **Compare testing profiles** to give several profiles the same reply.
 2. Choose the profiles, filter by **Complexity level** and select a case. A prepared reply skips the agent under test. Open **Case history** and expand **Saved verification baseline** to inspect recorded trials.
 3. For a live evaluation, [configure an adapter](examples/agentic-testing-methods/README.md#run-in-the-browser) and confirm the model calls. RP1 is on by default for eligible profiles and can be switched off. A fresh reply needs its own reference assessment.
+
+All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:4188/profiles?profile=TP4a) or [TP4b](http://127.0.0.1:4188/profiles?profile=TP4b) in Classification. Decision-only examples still use TP0. Saved comparisons show the profiles that actually ran. Selecting another profile prepares a new test and requires a configured adapter for model calls.
+
+In Classification and Workshop, comparison starts with TP0–TP3. Select either or both TP4 configurations explicitly. On one prepared reply, each needs up to four calls alone. Together they share the initial and blind assessments for up to six testing calls. Each retains its full standalone cost and compares with TP3 when selected alongside it. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
 ### Verification baseline for each agent under test
 
