@@ -77,7 +77,7 @@ Before attributing a correction to an extra role, [test any transferable capabil
 
 The [research roadmap](ROADMAP.md#four-agent-research-programme) sets the Inventory stopping point at two distinct, established TC6 cases. [Delayed releases](docs/inventory-tp4-transfer.md) and [overnight staging](docs/inventory-formulation.md) reached that target for the tested versions. The latter has an incomplete lower-level comparison. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final research agent, [Simulated AML Investigation](https://github.com/leonard01/agentic-testing-research/issues/31), will test whether an extra role is needed to detect a missing inquiry.
 
-For the fourth agent open [Simulated AML Investigation](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0). Both prepared investigations escalate the same fictional payment. The second skips a required inquiry. Compare the records, run the local investigator, or export the blind review pack. The [investigation guide](docs/aml-investigation.md) explains the provisional oracle and the separate live options. The [saved live baseline](docs/aml-shared-live.md) covers the shared-ownership pair across TP0–TP5c with separate RP1 evidence. The other nine families use scripted diagnostics.
+For the fourth agent open [Simulated AML Investigation](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0). Both prepared investigations escalate the same fictional payment. The second skips a required inquiry. Compare the records, run the local investigator, or export the blind review pack. The [investigation guide](docs/aml-investigation.md) explains the provisional oracle and the separate live options. The [saved live baseline](docs/aml-shared-live.md) covers the shared-ownership pair across TP0–TP5c with separate RP1 evidence. [Targeted discovery](docs/aml-discovery.md) adds decision checks on the remaining nine families and live TP1 comparisons on five. Scripted diagnostics stay separate.
 
 For the first two agents, use the following workflow.
 
@@ -116,7 +116,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
-| `npm run aml` | [Simulated AML Investigation](docs/aml-investigation.md) · replay ten fictional investigations and the twenty matched controls. Add `-- --baseline` for recorded live testing and RP1 or `-- --review-pack` for a blind export. |
+| `npm run aml` | [Simulated AML Investigation](docs/aml-investigation.md) · replay ten fictional investigations and the twenty matched controls. Add `-- --baseline` for recorded live testing and RP1, `-- --discovery` for targeted screens or `-- --review-pack` for a blind export. |
 | `npm run inventory -- --tc6-search` | [Targeted Inventory screens](docs/inventory-tc6-search.md) and [choosing the right calculation](docs/inventory-formulation.md) |
 | `npm run inventory -- --tp4-transfer` | [Same calculator at TP4, paired decisions and separate costs](docs/inventory-tp4-transfer.md) |
 | `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |

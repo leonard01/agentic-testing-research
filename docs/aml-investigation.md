@@ -53,7 +53,7 @@ The [local investigator](../examples/agentic-testing-methods/aml.mjs) acts on re
 
 The [shared-ownership comparison](aml-shared-live.md) uses two prepared traces from one development family. The investigator did not make provider calls. Only the testing and review stages used Pendra. Replay the saved results with `npm run aml -- --baseline`. Add `--json` for per-call IDs, measured usage, answers and links between the stages. The [frozen calls](../examples/agentic-testing-methods/aml-shared-live.json) are separate from the [fixture manifest](../examples/agentic-testing-methods/aml-baseline.json).
 
-In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a testing profile and trace. **Saved live baseline** shows the recorded judgment and separate RP1 evidence. **Scripted diagnostic** shows the deliberately positive controls. The remaining nine families have no saved model judgments. Changing the evidence selection or replaying a result spends no credits.
+In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a testing profile and trace. **Saved live baseline** shows the recorded judgment and separate RP1 evidence. **Scripted diagnostic** shows the deliberately positive controls. [Targeted discovery](aml-discovery.md) covers the remaining nine at TP0 and five at TP1. Open **Saved discovery** to inspect the tested profiles and any incomplete replies. The command `npm run aml -- --discovery` replays them offline. Changing the evidence selection or replaying a result spends no credits.
 
 ## Testing and review
 

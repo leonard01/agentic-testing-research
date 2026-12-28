@@ -203,6 +203,11 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal(data.cases.length,10);
   assert.equal(data.profiles.length,9);
   assert.equal(data.saved.id,'shared');
+  const outage=data.discovery.cases.find(c=>c.id==='outage');
+  assert.equal(outage.profiles.TP0.b.assessment,'False pass');
+  assert.equal(outage.profiles.TP1.b.assessment,'Matches');
+  assert.equal(outage.profiles.TP2,undefined);
+  assert.equal(outage.review,'Not run');
   assert.equal(data.saved.profiles.TP1.b.review.status,'Verified');
   assert.equal(data.saved.profiles.TP1.b.assessment,'Matches');
   assert.equal(data.cases.find(c=>c.id==='shared').traces.b.profiles.TP1.assessment,'False pass');

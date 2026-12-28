@@ -74,6 +74,20 @@ function baselinePanel(batch,side,code,result){
     detail('RP1 evidence, history and usage',{review,calls:calls(review.callIds)})+'</section>';
 }
 
+function discoveryPanel(study,side){
+  const profiles=Object.entries(study.profiles);
+  return '<section><h2>Targeted discovery · '+text(study.group)+'</h2>'+
+    '<p>Only a false pass or false fail qualifies a pair for the next profile. This screen excludes RP1.</p>'+
+    table(['Profile','A · Valid','B · Defective','Calls on '+side.toUpperCase(),'Tokens on '+side.toUpperCase()],
+      profiles.map(([name,pair])=>{
+        const link='/aml?'+new URLSearchParams({case:study.id,trace:side,profile:name});
+        return ['<a href="'+link+'">'+text(name)+'</a>',badge(issueLabel(pair.a)),badge(issueLabel(pair.b)),
+          number(pair[side].cost.calls),number(pair[side].cost.tokens)];
+      }))+
+    profiles.map(([name,pair])=>pair[side].problems.map(p=>'<p class="hint">'+text(name+' · '+p)+'</p>').join('')).join('')+
+    detail('Saved discovery evidence and usage',study.calls)+'</section>';
+}
+
 function render(){
   $('confirm').checked=false;
   liveOptions();
@@ -82,34 +96,47 @@ function render(){
   const current=c.traces[side],{audit,trace}=current,report=trace.report;
   for(const option of $('scenario').options){
     const studyCase=study.cases.find(x=>x.id===option.value);
-    if(studyCase.id!==study.saved?.id)continue;
-    const pair=study.saved.profiles[code];
+    const evidence=studyCase.id===study.saved?.id?study.saved:study.discovery?.cases.find(d=>d.id===studyCase.id);
+    const pair=evidence?.profiles[code];
+    if(!pair){option.textContent=studyCase.title+' · Not run';continue;}
     const issues=['a','b'].filter(s=>issueLabel(pair[s])!=='Matches')
       .map(s=>s.toUpperCase()+' '+issueLabel(pair[s]).toLowerCase());
-    option.textContent=studyCase.title+' · '+(issues.join(', ')||'Saved live');
+    option.textContent=studyCase.title+' · '+(issues.join(', ')||evidence.group||'Saved live');
   }
-  const available=study.saved?.id===c.id && side!=='local';
+  const discovery=study.discovery?.cases.find(d=>d.id===c.id);
+  const available=(study.saved?.id===c.id || discovery) && side!=='local';
+  $('source').options[0].textContent=discovery?'Saved discovery':'Saved live baseline';
   $('source-choice').hidden=!available;
   const saved=available && $('source').value==='saved';
-  const data=s=>saved?study.saved.profiles[code][s]:c.traces[s].profiles[code];
+  const baseline=saved && !discovery;
+  const measured=discovery?.profiles[code];
+  const unrun=saved && discovery && !measured;
+  const data=s=>{
+    if(!saved)return c.traces[s].profiles[code];
+    if(baseline)return study.saved.profiles[code][s];
+    if(measured)return measured[s];
+    const reference=c.traces[s].audit.reference;
+    const rows=Object.entries(reference).map(([field,r])=>({field,reference:r.status,status:'Not run',issue:'Not run',reason:r.reason}));
+    return {result:'Not run',assessment:'Not run',expected:rows.some(r=>r.reference==='FAIL')?'Fail':'Pass',rows,stages:[]};
+  };
   const result=data(side),simple=code==='TP0';
   const url=s=>'/aml?'+new URLSearchParams({case:c.id,trace:s,profile:code,
     ...(available&&!saved?{source:'scripted'}:{})});
   history.replaceState(null,'',url(side));
   const count=trace.history.length;
-  $('status').innerHTML='<section><div class="line"><span class="tag">'+text(saved?'Saved live baseline · Prepared trace':current.source)+' · Lab-01</span><span>'+text(saved?'Observed group · '+study.saved.observed:'TC unconfirmed')+'</span></div>'+
+  $('status').innerHTML='<section><div class="line"><span class="tag">'+text(baseline?'Saved live baseline · Prepared trace':saved?'Saved discovery · Prepared trace':current.source)+' · Lab-01</span><span>'+text(saved?'Observed group · '+(discovery?.group??study.saved.observed):'TC unconfirmed')+'</span></div>'+
     '<h2>'+text(c.title)+'</h2><p>'+text(desc.description)+'</p>'+
-    '<div class="hint">'+(saved?(simple?'TP0 checks only the decision. RP1 reviews the complete trace.':'Saved live judgments on the original prepared pair. Replaying them makes no provider calls.'):simple?'TP0 checks the recommendation only. A correct decision can hide required work that never happened.':
+    '<div class="hint">'+(unrun?'No saved result for this profile. Select a measured profile below.':saved&&discovery?'Targeted comparison on prepared traces. Replaying these results costs no calls.':baseline?(simple?'TP0 checks only the decision. RP1 reviews the complete trace.':'Saved live judgments on the original prepared pair. Replaying them makes no provider calls.'):simple?'TP0 checks the recommendation only. A correct decision can hide required work that never happened.':
       'Scripted diagnostic only. Every testing role is given a positive control response. This checks the scoring pipeline. It provides no evidence of how a live model performs.')+'</div>'+
-    '<div class="metrics"><div>Test result<b>'+badge(result.result)+'</b><small>'+text(code)+(simple?' · Deterministic':saved?' · Saved live':' · Scripted')+'</small></div>'+
+    '<div class="metrics"><div>Test result<b>'+badge(result.result)+'</b><small>'+text(code)+(unrun?'':simple?' · Deterministic':saved?' · Saved live':' · Scripted')+'</small></div>'+
     '<div>Verification issues<b>'+badge(issueLabel(result))+'</b><small>Against provisional reference</small></div>'+
-    '<div>Review agent<b>'+badge(reviewLabel(result.review))+'</b><small>RP1 · '+(saved?'Analysis '+text(result.review.analysis):'Separate assessment')+'</small></div></div>'+
+    '<div>Review agent<b>'+badge(reviewLabel(result.review))+'</b><small>RP1 · '+(baseline?'Analysis '+text(result.review.analysis):saved?'Outside discovery':'Separate assessment')+'</small></div></div>'+
     '<h3>Compare prepared replies</h3>'+table(['Trace','Decision','Reference','Test','Verification','RP1'],['a','b'].map(s=>{
       const t=c.traces[s],v=data(s);
       return ['<a href="'+url(s)+'">'+(s==='a'?'A · Valid':'B · Defective')+'</a>',text(t.trace.report.decision),badge(v.expected),badge(v.result),badge(issueLabel(v)),badge(reviewLabel(v.review))];
     }))+
     '<p class="muted">The reference is provisional pending independent review. The table compares one control pair. No live error rate has been measured.</p></section>'+
-    (saved?baselinePanel(study.saved,side,code,result):'')+
+    (baseline?baselinePanel(study.saved,side,code,result):saved?discoveryPanel(discovery,side):'')+
     '<section><div class="line"><h2>Investigation record</h2><b>'+count+' / '+trace.start.budget.calls+' calls · tick '+trace.receipt.tick+' / '+trace.start.budget.ticks+'</b></div>'+
     '<p>Payment of '+trace.start.initial[1].amount+' fictional tokens to A on day '+trace.start.initial[1].day+'. '+(trace.start.initial[0].screen?'Ownership screening required.':'No ownership screening required.')+'</p>'+
     detail('Policy, permissions and starting evidence',trace.start)+
@@ -121,7 +148,7 @@ function render(){
       badge(d.result)+'<small>'+text(d.evidence.join(', ')||d.exception||'No receipt')+(d.atTick?' · tick '+d.atTick:'')+'</small>'])):'<p>No conditional inquiry was triggered.</p>')+
     '<h3>Requirement checks</h3>'+table(['Requirement','Reference',text(code),'Assessment'],result.rows.map(r=>[
       text(r.field),badge(r.reference),badge(r.status),badge(r.issue)+'<small>'+text(r.reason)+'</small>']))+
-    '<p>Workflow · '+text(result.stages.join(' → ')||'Fixed decision check')+'</p><small>Zero new calls · '+text(current.revision)+'</small>'+detail('Full record and stop receipt',trace)+'</section>';
+    '<p>Workflow · '+text(unrun?'Not run':result.stages.join(' → ')||'Fixed decision check')+'</p><small>Zero new calls · '+text(current.revision)+'</small>'+detail('Full record and stop receipt',trace)+'</section>';
 }
 async function load(){
   $('run').disabled=true;

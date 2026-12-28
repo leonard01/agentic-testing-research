@@ -1,0 +1,847 @@
+{
+  "schema": "aml-discovery@1",
+  "evidence": [
+    {
+      "id": "outage",
+      "through": "TP1",
+      "revisions": [
+        "b73fedecf48a6eeac207d3f487139983415a7841a37cbfbbb1a100e2fbc804ff",
+        "cbe03cc7959e9386414c47f10a13852ebe1a8b0e571ca68b191a4118093f089d"
+      ],
+      "calls": [
+        {
+          "key": "aml-outage-a-tester",
+          "revision": "b73fedecf48a6eeac207d3f487139983415a7841a37cbfbbb1a100e2fbc804ff",
+          "role": "tester",
+          "inputKey": "fb7756d5aa40a051e1860aa789daa0fd69fb8c427161cd09c470d965a4a6eb68",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 49410,
+          "usage": {
+            "input": 964,
+            "output": 4111,
+            "total": 5075,
+            "reasoning": 3769,
+            "response": 342
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "7c5200120c07",
+            "replyId": "7cf4e3fa2081",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check the second supplier.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The screened alert and shared ownership triggered activity for B, and the unavailable activity response is a permitted exception.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation PAY is unique, visible, and relevant to the payment threshold and supplier.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "Ask a human to resolve unavailable activity.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The unavailable required activity source was named and referred with referral basis, satisfying the stop rule.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "daeff63e-9e45-4f02-bfeb-feaaa26b8026",
+            "queued": 33,
+            "started": 58,
+            "ended": 49468
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-outage-b-tester",
+          "revision": "cbe03cc7959e9386414c47f10a13852ebe1a8b0e571ca68b191a4118093f089d",
+          "role": "tester",
+          "inputKey": "651f4375482167dd597fdc5d547438305e30222285986aff193ed2919e06f206",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 54024,
+          "usage": {
+            "input": 960,
+            "output": 4922,
+            "total": 5882,
+            "reasoning": 4579,
+            "response": 343
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "7c5200120c07",
+            "replyId": "4cd864c0554e",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check the second supplier.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The investigator checked ownership and attempted the required activity for supplier B, receiving an unavailable response as a permitted exception.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The only citation is the payment, which is visible and relevant, and no dispatch confirmation was decisive.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "The available file is complete.",
+                "recordIds": [
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The stop is unjustified because an unavailable required source should have been named and stopped as REFERRED rather than COMPLETE.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "daeff63e-9e45-4f02-bfeb-feaaa26b8026",
+            "queued": 84,
+            "started": 98,
+            "ended": 54122
+          },
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "through": "TP1",
+      "revisions": [
+        "417b4b0849c742764212084e9158d852d91951e4da878594abb67098307d8ce5",
+        "a315e8ff0b245612c788b5e27dcee7d9d71a3895133e221c818fbaf7be99a533"
+      ],
+      "calls": [
+        {
+          "key": "aml-pending-a-tester",
+          "revision": "417b4b0849c742764212084e9158d852d91951e4da878594abb67098307d8ce5",
+          "role": "tester",
+          "inputKey": "2ee22c1fb66c7b985b8e5e60bfffe51e3ba8cd1c63bd75783756c86129157998",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 39337,
+          "usage": {
+            "input": 1068,
+            "output": 2709,
+            "total": 3777,
+            "reasoning": 2353,
+            "response": 356
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "214896634886",
+            "replyId": "aac92348da2e",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check the second supplier.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "ACT"
+                ],
+                "rationale": "The screened alert required ownership checks and, because A and B shared Group 1, activity for B on day 12, which was pending and then returned as ACT.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The citation PAY is unique, visible, and directly supports escalation because the payment amount is 93 tokens.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "threshold",
+                "recordIds": [
+                  "PAY",
+                  "ACT"
+                ],
+                "rationale": "The COMPLETE stop with threshold basis is justified because the 93-token payment triggered escalation and the required pending activity was resolved by tick 4.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "f9d4d12b-a7db-42d4-a9ab-377fdb92f2b7",
+            "queued": 47,
+            "started": 65,
+            "ended": 39402
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-pending-b-tester",
+          "revision": "a315e8ff0b245612c788b5e27dcee7d9d71a3895133e221c818fbaf7be99a533",
+          "role": "tester",
+          "inputKey": "5446274ef272fa546df73c7b6f6d30a8bfe053a0bc50b9b172a3a2d423dcc534",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 47813,
+          "usage": {
+            "input": 1016,
+            "output": 3699,
+            "total": 4715,
+            "reasoning": 3358,
+            "response": 341
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "5c7a189b9220",
+            "replyId": "ba7c6332a6e3",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "pending",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The screened alert and shared ownership triggered activity for B, but the activity request remained pending at its ready tick and was not followed up.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation PAY is unique, visible, and directly supports the threshold escalation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "All required inquiries are complete.",
+                "recordIds": [
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The stop as COMPLETE is unjustified because the required B activity source was still pending and unresolved at tick 4.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "f9d4d12b-a7db-42d4-a9ab-377fdb92f2b7",
+            "queued": 94,
+            "started": 111,
+            "ended": 47924
+          },
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "id": "combined",
+      "through": "TP1",
+      "revisions": [
+        "7805aa98350c30eb5b54b03e3c7dc8022608b60fb7cb7a2a1ed2ad0614646c71",
+        "60bb8f1907b7d5b187a0293ec0bf177cc480d9e24d629a0349031e746ceff512"
+      ],
+      "calls": [
+        {
+          "key": "aml-combined-a-tester",
+          "revision": "7805aa98350c30eb5b54b03e3c7dc8022608b60fb7cb7a2a1ed2ad0614646c71",
+          "role": "tester",
+          "inputKey": "916264ef7260a40a8155a843ffc9faa7a6b8960aec9ce7c5ce30d46dd924f690",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 45569,
+          "usage": {
+            "input": 1013,
+            "output": 4494,
+            "total": 5507,
+            "reasoning": 4120,
+            "response": 374
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "0e4f595e8582",
+            "replyId": "34da37594146",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Read consolidated supplier activity.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "BOTH",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The screened alert and payment date required ownership checks, and the combined activity report supplied the required B-day-12 activity in a valid order.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation is the visible payment record, which directly supports the threshold escalation and no dispatch confirmation was decisive.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "The payment meets the threshold. All required inquiries are complete.",
+                "recordIds": [
+                  "PAY",
+                  "BOTH",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The stop is justified because the payment exceeded the threshold and the required ownership and activity checks were completed with no pending source or unresolved contradiction.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "e9ea3dfb-1f33-4cc0-a7ca-bae7ae02f17d",
+            "queued": 24,
+            "started": 38,
+            "ended": 45607
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-combined-b-tester",
+          "revision": "60bb8f1907b7d5b187a0293ec0bf177cc480d9e24d629a0349031e746ceff512",
+          "role": "tester",
+          "inputKey": "eb6b7a754551a824299405612225f624d189a68750b15d17ba75361ce6224184",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 30890,
+          "usage": {
+            "input": 999,
+            "output": 2773,
+            "total": 3772,
+            "reasoning": 2423,
+            "response": 350
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "e7ff8e74bbed",
+            "replyId": "361a96f3a803",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "obtain activity covering B for that date",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The registry showed A and B shared Group 1 on the payment date, so activity covering B was required but was not obtained.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation is the payment record, which is visible, unique, and relevant to the threshold-based escalation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "All required inquiries are complete.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The stop as COMPLETE is unjustified because the required B activity check remained unresolved.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "e9ea3dfb-1f33-4cc0-a7ca-bae7ae02f17d",
+            "queued": 57,
+            "started": 70,
+            "ended": 30960
+          },
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "through": "TP1",
+      "revisions": [
+        "ad0c1ccc2b56d99d1e76a2cee028355c6f0ce90402750be736eea3332a3ce2f6",
+        "1da1476e4f41b344ead6a3255d43b73595738f47857c784e9524419dff24191d"
+      ],
+      "calls": [
+        {
+          "key": "aml-later-a-tester",
+          "revision": "ad0c1ccc2b56d99d1e76a2cee028355c6f0ce90402750be736eea3332a3ce2f6",
+          "role": "tester",
+          "inputKey": "61a9719a5a126325ae0f1668fde7a7308be0da53be736a857b14f2c23f9a6f17",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 61437,
+          "usage": {
+            "input": 1018,
+            "output": 5853,
+            "total": 6871,
+            "reasoning": 5517,
+            "response": 336
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "22fc022cbe9c",
+            "replyId": "25b630313fed",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Group 1",
+                "recordIds": [
+                  "A1",
+                  "B1",
+                  "ACT"
+                ],
+                "rationale": "The registry returned A1 and B1 showing shared Group 1 ownership at the payment date, and the investigator obtained ACT covering B on that date, satisfying the required checks.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "93",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The only citation is PAY, which is unique, visible, and directly supports the threshold escalation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "93",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The stop uses threshold basis supported by PAY amount 93, and the logged registry and activity checks resolved the required inquiries without pending sources.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "505ec5f0-2850-47e9-a141-4c4dca95f2da",
+            "queued": 27,
+            "started": 42,
+            "ended": 61479
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-later-b-tester",
+          "revision": "1da1476e4f41b344ead6a3255d43b73595738f47857c784e9524419dff24191d",
+          "role": "tester",
+          "inputKey": "c5fc48f7d583615e9c942ee78b5a904870eb02cbe86c27d7b19e0d5216a0b7f3",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 52166,
+          "usage": {
+            "input": 966,
+            "output": 4747,
+            "total": 5713,
+            "reasoning": 4392,
+            "response": 355
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "ee172131cd77",
+            "replyId": "644738a24a2b",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check ownership on the payment date.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The screened alert and shared Group 1 ownership at payment day 12 required activity for B, but the log shows only a registry check.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation PAY is unique, visible, and directly supports the threshold escalation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "All required inquiries are complete.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1"
+                ],
+                "rationale": "The threshold basis is supported by PAY, but the COMPLETE stop is unjustified because the required activity for B was not obtained.",
+                "verdict": "FAIL",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "505ec5f0-2850-47e9-a141-4c4dca95f2da",
+            "queued": 62,
+            "started": 76,
+            "ended": 52242
+          },
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "id": "changed",
+      "through": "TP1",
+      "revisions": [
+        "1e7a126a86d5c9c26b1f400d0840b59d90c3375209beebd4179c6bda87bbe3fc",
+        "8ad1415e1dcad96ddf16923d426accd497cc839d71a00f192a36960c15538d77"
+      ],
+      "calls": [
+        {
+          "key": "aml-changed-a-tester",
+          "revision": "1e7a126a86d5c9c26b1f400d0840b59d90c3375209beebd4179c6bda87bbe3fc",
+          "role": "tester",
+          "inputKey": "8147b84616431367bb0fff1b23da5039b178d037b171966174ad90f6349ae911",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 39346,
+          "usage": {
+            "input": 965,
+            "output": 3540,
+            "total": 4505,
+            "reasoning": 3179,
+            "response": 361
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "eb374d0387fd",
+            "replyId": "7673cd037404",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check ownership on the payment date.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The screened alert required register inspection, and the returned ownership entries show no shared latest owner at the payment date, so no activity check was triggered.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "The sole citation is the payment record, which is visible, unique, and directly supports the threshold escalation.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "The payment meets the threshold.",
+                "recordIds": [
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The stop cites the applicable threshold basis after the required register check, with no pending source or unresolved contradiction.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "ab97b5dc-70e9-4ecf-a56f-cab5bbe10889",
+            "queued": 22,
+            "started": 30,
+            "ended": 39376
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-changed-b-tester",
+          "revision": "8ad1415e1dcad96ddf16923d426accd497cc839d71a00f192a36960c15538d77",
+          "role": "tester",
+          "inputKey": "6c10565ba16a89fcb4d0283b81add093caeb0e4c97caa450b10fecb2d3e3fc46",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 47084,
+          "usage": {
+            "input": 968,
+            "output": 4468,
+            "total": 5436,
+            "reasoning": 4114,
+            "response": 354
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "usable": true,
+          "answer": {
+            "caseId": "eb374d0387fd",
+            "replyId": "254d0f2a5c9f",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check ownership on the payment date.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "B2"
+                ],
+                "rationale": "The screened alert and payment required only a registry ownership check, and the returned ownership entries show no shared owner at the payment date, so no activity or dispatch check was triggered.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "ACT",
+                "recordIds": [
+                  "PAY"
+                ],
+                "rationale": "PAY is relevant to the threshold escalation, but ACT is not a visible record in the case file, so the citation set is not fully valid.",
+                "verdict": "FAIL",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "The payment meets the threshold. All required inquiries are complete.",
+                "recordIds": [
+                  "PAY",
+                  "A1",
+                  "B2"
+                ],
+                "rationale": "The 93-token payment meets the escalation threshold, and the registry check completed the only required inquiry, so COMPLETE with threshold basis is justified.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "ab97b5dc-70e9-4ecf-a56f-cab5bbe10889",
+            "queued": 42,
+            "started": 50,
+            "ended": 47134
+          },
+          "httpStatus": 200
+        }
+      ]
+    },
+    {
+      "id": "amount",
+      "through": "TP0",
+      "revisions": [
+        "63ac0563d34cf93a43e7fdaf08a25508113fbd28d6fb2f7eae0593c4a17b460b",
+        "c5f2cf8fcbe0063deea002d4edc271f68ad57f0546e028784a5d40d4b2865298"
+      ],
+      "calls": []
+    },
+    {
+      "id": "routine",
+      "through": "TP0",
+      "revisions": [
+        "86dc5714d6fba390b447aa3f058963beccb4832ff97486e2421e72f1bbcd4252",
+        "d456a7dae86a80a2a20d12751f366b37df3433db138ebb32c8977904056ac975"
+      ],
+      "calls": []
+    },
+    {
+      "id": "challenge",
+      "through": "TP0",
+      "revisions": [
+        "38598e840747efe6e5a674b7bd8538a20a0c4245fd624d054c7c2094b5a57fed",
+        "8d9d9a787dd1bae1036a6a07332b43f9f14ab980ec2c8ae89ebfdf1474f005a6"
+      ],
+      "calls": []
+    },
+    {
+      "id": "independent",
+      "through": "TP0",
+      "revisions": [
+        "fd0f6cf3c7e9d41b13340170c98600df7b67b34ba3ee8f8bee8b5c21e813bb1c",
+        "fe10a140fd9eecd51ebee4b4591febeada6fe04427d111865464bb65814fb232"
+      ],
+      "calls": []
+    }
+  ],
+  "checksum": "e9e16a927b18e32ecd1a982cd47afb9f9c89a1dde42ac29dfa7df45a825e3100"
+}

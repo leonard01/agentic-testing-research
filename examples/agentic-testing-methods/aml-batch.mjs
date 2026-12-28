@@ -28,7 +28,7 @@ function target(f,r){
     mode:'Prepared AML baseline',capturedLive:true,answer:f.answer,reference:f.reference,...r},f.id,assessment);
 }
 
-function validate(call,key,role,input,revision){
+export function validateAmlCall(call,key,role,input,revision){
   assert.equal(call.key,key);
   validateCapture(call,role,input,revision,limit);
   assert.equal(call.settings.outputLimit,limit);
@@ -59,7 +59,7 @@ export async function batchPair(id,fetchCall,{parallel=false,reviews=true}={}){
       cache.set(key,Promise.resolve().then(()=>fetchCall({key,revision,role,request,input})));
     }
     const call=await cache.get(key);
-    validate(call,key,role,input,revision);
+    validateAmlCall(call,key,role,input,revision);
     calls.set(key,call);
     return {...call,input,id:key,...(reused?{dispatched:0,reused:true}:{})};
   }
@@ -96,13 +96,17 @@ export async function batchPair(id,fetchCall,{parallel=false,reviews=true}={}){
 }
 
 export async function capturePair(id,adapter,dir,log=()=>{},reviews=true){
+  return batchPair(id,captureSource(adapter,dir,log),{parallel:true,reviews});
+}
+
+export function captureSource(adapter,dir,log=()=>{}){
   assert.ok(twoSlots(adapter),'Use the managed two-slot adapter');
   const stamp=batchIntervals();
   mkdirSync(dir,{recursive:true});
   for(const file of readdirSync(dir))if(file.endsWith('.started'))
     assert.ok(existsSync(new URL(file.slice(0,-8)+'.json',dir)),'Unconfirmed dispatch '+file);
   let blocked=false;
-  return batchPair(id,async({key,revision,role,request,input})=>{
+  return async({key,revision,role,request,input})=>{
     const file=new URL(key+'.json',dir);
     const preview=adapter.preview(input,limit);
     assert.equal(preview.response_format?.type,'json_object');
@@ -127,7 +131,7 @@ export async function capturePair(id,adapter,dir,log=()=>{},reviews=true){
       throw Error('Check provider status before continuing '+key);
     }
     return row;
-  },{parallel:true,reviews});
+  };
 }
 
 export const baselineFile=new URL('./aml-shared-live.json',import.meta.url);
