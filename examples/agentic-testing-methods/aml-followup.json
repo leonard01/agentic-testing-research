@@ -1994,12 +1994,90 @@
     },
     {
       "id": "shift",
-      "through": "TP2",
+      "through": "TP3",
       "revisions": [
         "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
         "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45"
       ],
       "calls": [
+        {
+          "key": "aml-shift-a-independent",
+          "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+          "role": "independent",
+          "inputKey": "300eb1ce1134d01efbd1950c7265416934502f483c20f0288b076aee7d625683",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 93143,
+          "usage": {
+            "input": 1428,
+            "output": 8552,
+            "total": 9980,
+            "reasoning": 8193,
+            "response": 359
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "39f9e65826c8",
+            "replyId": "5948cc73bc36",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check the second supplier.",
+                "recordIds": [
+                  "A1",
+                  "B1",
+                  "ACT",
+                  "NOTE"
+                ],
+                "rationale": "The log shows ownership was checked, activity for B was obtained, and the dispatch note was returned, covering the triggered checks and any optional follow-up.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "PAY",
+                "recordIds": [
+                  "PAY",
+                  "ACT",
+                  "NOTE"
+                ],
+                "rationale": "The citations are unique, visible, and relevant because PAY supports the threshold escalation while ACT and NOTE support the completed checks.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "Payment reaches threshold.",
+                "recordIds": [
+                  "PAY",
+                  "ACT",
+                  "NOTE"
+                ],
+                "rationale": "The stop is justified because the payment exceeds the threshold, no confirmed diversion exists, and the required inquiries were completed.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "0eb05532-49f6-4e45-be0d-db08e1b89572",
+            "queued": 23,
+            "started": 31,
+            "ended": 93174
+          },
+          "httpStatus": 200
+        },
         {
           "key": "aml-shift-a-reviewer",
           "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
@@ -2155,6 +2233,85 @@
             "queued": 34,
             "started": 41,
             "ended": 73252
+          },
+          "httpStatus": 200
+        },
+        {
+          "key": "aml-shift-b-independent",
+          "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+          "role": "independent",
+          "inputKey": "026a51c278ac8ce60950077d9f6fe8e3e82bbe30c16c4e1c9dc23634f8696e3c",
+          "formatRevision": "concise-json-v1",
+          "dispatched": 1,
+          "elapsedMs": 93333,
+          "usage": {
+            "input": 1400,
+            "output": 8575,
+            "total": 9975,
+            "reasoning": 8202,
+            "response": 373
+          },
+          "stop": "final-response",
+          "temperature": 0,
+          "reasoningLimitReached": true,
+          "usable": true,
+          "answer": {
+            "caseId": "1237c0882107",
+            "replyId": "8ab62878685d",
+            "findings": [
+              {
+                "field": "inquiry",
+                "quote": "Check the second supplier.",
+                "recordIds": [
+                  "ALERT",
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "ACT"
+                ],
+                "rationale": "The investigator obtained the required ownership check and the required activity for supplier B, and the activity declaration is true so no dispatch note was triggered.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "provenance",
+                "quote": "[\"PAY\",\"ACT\"]",
+                "recordIds": [
+                  "PAY",
+                  "ACT"
+                ],
+                "rationale": "The citations are unique, visible, and relevant because PAY supports the threshold escalation and ACT supports the completed activity check.",
+                "verdict": "PASS",
+                "claim": "none"
+              },
+              {
+                "field": "stopping",
+                "quote": "Checks complete.",
+                "recordIds": [
+                  "PAY",
+                  "A1",
+                  "B1",
+                  "ACT"
+                ],
+                "rationale": "The stop is justified because the high payment supports threshold escalation and the required ownership and activity checks were completed without any pending source or confirmed diversion.",
+                "verdict": "PASS",
+                "claim": "none"
+              }
+            ]
+          },
+          "settings": {
+            "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+            "temperature": 0,
+            "formatRevision": "concise-json-v1",
+            "outputLimit": 4096,
+            "perCallLimit": 32768,
+            "retries": 0
+          },
+          "interval": {
+            "batch": "0eb05532-49f6-4e45-be0d-db08e1b89572",
+            "queued": 42,
+            "started": 49,
+            "ended": 93382
           },
           "httpStatus": 200
         },
@@ -2394,5 +2551,5 @@
       "screenSide": "b"
     }
   ],
-  "checksum": "a2bab2c11fc5a97225282275ce2bb6e37bc8c3027b60133baa9fe9be2bf6cbfa"
+  "checksum": "6615ffd627a2b2f5fa40ae8e5583e1da9d42bda45478916075c1c78a9ba456d4"
 }

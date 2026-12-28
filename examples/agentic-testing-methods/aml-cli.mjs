@@ -20,7 +20,8 @@ async function main(args){
       family:c.id,group:c.group,profile:code,valid:a.assessment,defective:b.assessment,
       calls:a.cost.calls+b.cost.calls,tokens:a.cost.tokens+b.cost.tokens}))));
     console.log('All discovery calls including previous attempts',report.usage);
-    console.log('Additional calls only',report.followup);
+    console.log('Follow-up calls including TP3',report.followup);
+    console.log('Of these, new TP3 calls beyond the saved tester',report.tp3Additional);
     return;
   }
   if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){

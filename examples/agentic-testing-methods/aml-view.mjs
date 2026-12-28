@@ -78,7 +78,16 @@ function discoveryPanel(study,side){
   const profiles=Object.entries(study.profiles);
   const readings=profiles.filter(([,pair])=>pair[side].callIds.length);
   const notices=Object.values(study.calls).filter(c=>c.reasoningLimitReached && c.key.startsWith('aml-'+study.id+'-'+side+'-'));
-  const findings=readings.map(([,pair])=>study.calls[pair[side].callIds.at(-1)].answer?.findings??[]);
+  const tp3=study.profiles.TP3?.[side];
+  const extra=tp3?.callIds.slice(1).map(id=>study.calls[id])??[];
+  const resolution=extra.find(c=>c.role==='reconciler');
+  const findings=readings.map(([name,pair])=>{
+    if(name==='TP3'){
+      // A resolution covers only disputed fields. Agreements retain the first judgment.
+      return [...(resolution?.answer?.findings??[]),...(study.calls[tp3.callIds[0]].answer?.findings??[])];
+    }
+    return study.calls[pair[side].callIds.at(-1)].answer?.findings??[];
+  });
   return '<section><h2>Targeted discovery · '+text(study.group)+'</h2>'+
     '<p>Only a false pass or false fail qualifies a pair for the next profile. This screen excludes RP1.</p>'+
     table(['Profile','A · Valid','B · Defective','Calls on '+side.toUpperCase(),'Tokens on '+side.toUpperCase()],
@@ -88,6 +97,12 @@ function discoveryPanel(study,side){
           pair[side].result==='Not run'?'—':number(pair[side].cost.calls),pair[side].result==='Not run'?'—':number(pair[side].cost.tokens)];
       }))+
     (study.profiles.TP2?'<p>TP2 reuses the saved TP1 finding and adds one reviewer per reply. Counts above are standalone.</p>':'')+
+    (tp3?'<p>TP3 reused TP1 on trace '+side.toUpperCase()+' and obtained a blind second assessment. '+
+      (resolution?'Reconciliation covered '+text(resolution.answer?.findings?.map(r=>r.field).join(', ')||'an unresolved dispute')+'. ':
+        'No reconciliation was run. ')+
+      'Additional cost · '+number(extra.length)+' new '+(extra.length===1?'call':'calls')+' · '+
+      number(extra.every(c=>c.usage)?extra.reduce((sum,c)=>sum+c.usage.total,0):null)+' tokens.</p>'+
+      detail('TP3 blind findings and any reconciliation',extra.map(c=>({role:c.role,findings:c.answer?.findings}))):'')+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+
       table(['Requirement','Reference',...readings.map(([name])=>text(name))],
         study.profiles.TP0[side].rows.filter(r=>r.field!=='decision').map(r=>[

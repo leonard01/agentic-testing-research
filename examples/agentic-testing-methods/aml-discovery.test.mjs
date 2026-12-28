@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {makeIndependentRequest,makeReconciliationRequest} from './pf3.mjs';
 import {makeReviewerRequest} from './tester-reviewer.mjs';
 import {makeTestingRequest} from './testing-profile.mjs';
 import {formatAssessment} from './profile-policy.mjs';
@@ -154,17 +155,19 @@ test('the peak false pass is paired with the exact TP1 inputs delivered to both 
   }
   for(const c of report.cases){
     if(c.profiles.TP2)assert.ok(Object.values(c.profiles.TP1).some(t=>['False pass','False fail'].includes(t.assessment)));
-    assert.equal(c.profiles.TP3,undefined);
+    if(c.profiles.TP3){
+      assert.equal(c.id,'shift');
+      assert.equal(c.profiles.TP2.b.assessment,'False pass');
+    }
   }
 });
 
 test('the follow-up charges only new assessments, gates the two promotions and records limit notices',async()=>{
   const report=await currentDiscovery();
-  assert.equal(report.followup.calls,26);
-  assert.equal(report.followup.tokens,203271);
-  assert.equal(report.followup.reasoningLimitNotices,7);
+  assert.equal(report.followup.calls-report.tp3Additional.calls,26);
+  assert.equal(report.followup.tokens-report.tp3Additional.tokens,203271);
+  assert.equal(report.followup.reasoningLimitNotices-report.tp3Additional.reasoningLimitNotices,7);
   const shift=report.cases.find(c=>c.id==='shift');
-  assert.equal(shift.group,'TC4 candidate');
   assert.equal(shift.profiles.TP2.b.assessment,'False pass');
   assert.equal(shift.profiles.TP2.a.assessment,'Matches');
   assert.equal(shift.calls['aml-shift-b-reviewer'].reasoningLimitReached,undefined);
@@ -194,4 +197,43 @@ test('the follow-up charges only new assessments, gates the two promotions and r
     assert.equal(a.batch,b.batch);
     assert.ok(Math.max(a.started,b.started)<Math.min(a.ended,b.ended));
   }
+});
+
+test('shift TP3 reuses each TP1 finding, makes two blind reads and needs no reconciliation',async()=>{
+  const {cases,tp3Additional,usage}=await currentDiscovery();
+  const shift=cases.find(c=>c.id==='shift');
+  assert.deepEqual(cases.filter(c=>c.profiles.TP3).map(c=>c.id),['shift']);
+  assert.equal(shift.group,'TC5 candidate');
+  assert.equal(shift.profiles.TP3.a.assessment,'Matches');
+  assert.equal(shift.profiles.TP3.b.assessment,'False pass');
+  const errors=t=>t.rows.filter(r=>r.issue==='Verifier mismatch').map(r=>r.field);
+  assert.deepEqual(errors(shift.profiles.TP3.a),[]);
+  assert.deepEqual(errors(shift.profiles.TP3.b),['inquiry','stopping']);
+  assert.equal(shift.profiles.TP4a,undefined);
+  assert.equal(Object.keys(shift.calls).length,6);
+  const intervals=['a','b'].map(side=>{
+    const f=fixture('shift',side);
+    const first=shift.profiles.TP1[side].callIds[0];
+    const tp3=shift.profiles.TP3[side];
+    assert.deepEqual(tp3.callIds,[first,f.id+'-independent']);
+    const stages=tp3.callIds.map(id=>shift.calls[id]);
+    const request=makeIndependentRequest(f);
+    assert.equal(request.initialAssessment,undefined);
+    assert.equal(request.assessments,undefined);
+    assert.equal(stages[1].inputKey,fingerprint(formatAssessment(request)));
+    assert.equal(stages[1].settings.retries,0);
+    assert.ok(stages[1].usable && stages[1].reasoningLimitReached);
+    assert.equal(makeReconciliationRequest(f,stages),null);
+    assert.equal(tp3.cost.calls,2);
+    assert.equal(tp3.cost.tokens,stages[0].usage.total+stages[1].usage.total);
+    return stages[1].interval;
+  });
+  const [a,b]=intervals;
+  assert.equal(a.batch,b.batch);
+  assert.ok(Math.max(a.started,b.started)<Math.min(a.ended,b.ended));
+  assert.equal(tp3Additional.calls,2);
+  assert.equal(tp3Additional.tokens,19955);
+  assert.equal(tp3Additional.reasoningLimitNotices,2);
+  assert.equal(usage.calls,36+tp3Additional.calls);
+  assert.equal(usage.tokens,254524+tp3Additional.tokens);
 });

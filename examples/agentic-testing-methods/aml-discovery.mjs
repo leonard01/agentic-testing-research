@@ -168,5 +168,6 @@ export async function currentDiscovery(archive=read(followupFile)){
     cases.set(study.id,study);
   }
   return {cases:[...cases.values()],usage:usage([...original.cases.flatMap(c=>Object.values(c.calls)),...fresh]),
-    followup:usage(fresh)};
+    followup:usage(fresh),
+    tp3Additional:usage(fresh.filter(c=>c.role==='independent' || c.role==='reconciler'))};
 }
