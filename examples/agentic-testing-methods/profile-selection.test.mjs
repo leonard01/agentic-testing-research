@@ -12,7 +12,7 @@ import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
 import { profileCatalogue } from './profile-catalogue.mjs';
 import { compareProfiles, pairedProfiles, selectedProfiles, testingProfiles } from './paired-profiles.mjs';
-import {simpleAdjudication} from './tp4.mjs';
+import {checkedAdjudication} from './profile-calculation.mjs';
 import { callPlan, executionCosts } from './profile-usage.mjs';
 import { classificationCases, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { bundledComparisons, liveVerificationObservations } from './request-comparison.mjs';
@@ -245,7 +245,7 @@ test('UI validates profile and review selection, saves separate costs and keeps 
     assert.equal(five.usage.standalone.calls, 15);
     assert.equal(five.usage.savedTokens, 500);
     assert.deepEqual(five.results.map(r=>r.profile.configuration),['TP5a','TP5b','TP5c']);
-    assert.ok([...pair.results,...five.results].every(r=>r.profile.adjudication===simpleAdjudication));
+    assert.ok([...pair.results,...five.results].every(r=>r.profile.adjudication===checkedAdjudication));
     const reloaded = await (await fetch(origin + '/api/' + path)).json();
     const c = reloaded.cases.find(i => i.caseId === pair.caseId).complexity;
     assert.deepEqual(caseIssueLabels(c, [4, 5]).map(row => row.profile), ['TP4a', 'TP4b']);

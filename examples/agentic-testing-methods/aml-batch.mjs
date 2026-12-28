@@ -197,21 +197,26 @@ export function observedGroup(profiles){
   return 'TC'+(first+1);
 }
 
+export function summarizeReview(rp,result,incomplete){
+  const blind=rp?.stage,analysis=rp?.analysis;
+  const reviewCalls=rp?[blind,...analysis.attempts]:[];
+  const decided=rp?.checks.length && rp.checks.every(c=>['PASS','FAIL'].includes(c.reviewStatus));
+  const verdict=decided?(rp.checks.some(c=>c.reviewStatus==='FAIL')?'Fail':'Pass'):null;
+  return {verdict,agreesOnResult:verdict?verdict===result:null,status:rp?.status??'Not run',reason:rp?.reason??(incomplete?'Testing incomplete':'Review not commissioned'),
+    ...(analysis?.calculation?{calculation:analysis.calculation}:{}),
+    checks:rp?.checks??[],analysis:analysis?.status??'Not run',diagnosis:analysis?.diagnosis??null,
+    warning:analysis?.reliabilityWarning??null,analysisReason:analysis?.reason??null,
+    conflicts:rp?.checks.filter(c=>c.referenceConflict).map(c=>c.field)??[],
+    callIds:reviewCalls.map(c=>c.id),key:rp?.key,history:analysis?.evidence.trials.map(({id,group,exclusion})=>({id,group,exclusion})),
+    standalone:totals(reviewCalls.map(c=>c.reused?{...c,dispatched:1}:c))};
+}
+
 export function pairReport({id,trials,calls}){
   const profiles=Object.fromEntries(names.map((code,i)=>{
     const sides=trials.map(t=>{
       const r=t.results[i],rp=t.reviews[i],s=t.summaries[i];
       const masked=s.rows.filter(row=>row.issue==='Verifier mismatch').map(row=>row.field);
-      const blind=rp?.stage,analysis=rp?.analysis;
-      const reviewCalls=rp?[blind,...analysis.attempts]:[];
-      const decided=rp?.checks.length && rp.checks.every(c=>['PASS','FAIL'].includes(c.reviewStatus));
-      const verdict=decided?(rp.checks.some(c=>c.reviewStatus==='FAIL')?'Fail':'Pass'):null;
-      const review={verdict,agreesOnResult:verdict?verdict===s.result:null,status:rp?.status??'Not run',reason:rp?.reason??(t.targets[i].incomplete?'Testing incomplete':'Review not commissioned'),
-        checks:rp?.checks??[],analysis:analysis?.status??'Not run',diagnosis:analysis?.diagnosis??null,
-        warning:analysis?.reliabilityWarning??null,analysisReason:analysis?.reason??null,
-        conflicts:rp?.checks.filter(c=>c.referenceConflict).map(c=>c.field)??[],
-        callIds:reviewCalls.map(c=>c.id),key:rp?.key,history:analysis?.evidence.trials.map(({id,group,exclusion})=>({id,group,exclusion})),
-        standalone:totals(reviewCalls.map(c=>c.reused?{...c,dispatched:1}:c))};
+      const review=summarizeReview(rp,s.result,t.targets[i].incomplete);
       return {...s,id:t.id,revision:t.revision,profileId:r.profile.id,evaluator:r.profile.evaluator,
         problem:r.problem??null,masked:s.assessment==='Matches'?masked:[],
         callIds:r.stages.map(c=>c.id),cost:r.cost.standalone,review};

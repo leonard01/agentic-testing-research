@@ -2,7 +2,8 @@ import { collectRoles } from './profile-parallel.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { assessPF3, makeIndependentRequest, pf3Cost, pf3Profile, runPF3 } from './pf3.mjs';
-import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge, simpleOptions, withSimpleFormula } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge,
+  simpleOptions, withSimpleFormula, checkedAdjudication, checkedOptions } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { elapsedTotal, percentChange } from './profile-timing.mjs';
 import { evaluatorV4, evaluateSavedReply, fieldText, makeTestingRequest } from './testing-profile.mjs';
@@ -168,9 +169,9 @@ function calculationRequest(fixture,solve) {
 
 // Identical role requests are reusable across TP4 and TP5. The solver
 // always starts from the reply-blind task, the challenger sees the reply.
-export function simpleRoleRequest(fixture,role){
-  if(role==='solver')return withSimpleFormula(solverRequest(fixture),{solver:true});
-  if(role==='challenger')return withSimpleFormula(challengerRequest(fixture));
+export function simpleRoleRequest(fixture,role,{lists=false}={}){
+  if(role==='solver')return withSimpleFormula(solverRequest(fixture),{solver:true,lists});
+  if(role==='challenger')return withSimpleFormula(challengerRequest(fixture),{lists});
   throw Error('Expected solver or challenger');
 }
 
@@ -186,12 +187,12 @@ export function validRoleReport(fixture,request,stage,solve,options) {
 }
 
 async function runFour(fixture, invoke, adjudication, profile) {
-  const simple=adjudication===simpleAdjudication || adjudication===firstSimpleAdjudication;
+  const simple=[simpleAdjudication,firstSimpleAdjudication,checkedAdjudication].includes(adjudication);
   const nestedColumns=adjudication===nestedAdjudication;
   const scan=nestedColumns || adjudication===scanAdjudication;
   const audit=simple || scan || adjudication===calculationAdjudication;
   const options=adjudication===firstSimpleAdjudication?{...simpleOptions,chains:false}
-    :simple?simpleOptions:audit?{scan,allowBare:scan,nestedColumns}:null;
+    :adjudication===checkedAdjudication?checkedOptions:simple?simpleOptions:audit?{scan,allowBare:scan,nestedColumns}:null;
   if (!audit && ![originalAdjudication, scopedAdjudication, compactAdjudication].includes(adjudication)) {
     throw new Error('Unknown TP4 adjudication revision.');
   }
@@ -207,7 +208,7 @@ async function runFour(fixture, invoke, adjudication, profile) {
   if (!invalid) {
     const solve = profile === tp4Profile;
     const role=solve?'solver':'challenger';
-    const request = simple ? simpleRoleRequest(fixture,role)
+    const request = simple ? simpleRoleRequest(fixture,role,options)
       : audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
     if(scan)request.instructions+=scanFormat;
     if(nestedColumns){

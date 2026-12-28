@@ -5,7 +5,8 @@ import { pf3Profile, calculatorProfile, makeIndependentRequest, runPF3, assessPF
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming, matchedTP4Changes } from './profile-timing.mjs';
 import { compactAdjudication, simpleAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
-import { tp5Profiles, simpleTP5Profiles, runTP5 } from './tp5.mjs';
+import { tp5Profiles, simpleTP5Profiles, checkedTP5Profiles, runTP5 } from './tp5.mjs';
+import { checkedAdjudication } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 
 // The frozen four-profile comparison remains the default for historical replays.
@@ -109,8 +110,11 @@ export async function compareProfiles(fixture, invoke, profileIds, { tp3Revision
     independent = blind[1];
     add(3, blind, assessPF3(fixture, blind, blindEvaluator, tp3Revision).checks);
   }
+  const previous=compactFormulas===simpleAdjudication;
+  const four=previous?simpleAdjudication:compactFormulas?checkedAdjudication:compactAdjudication;
+  const five=previous?simpleTP5Profiles:compactFormulas?checkedTP5Profiles:tp5Profiles;
   const arms = [[tp4Profile, runTP4], [tp4bProfile, runTP4b],
-    ...tp5Profiles.map((p,i)=>[p,(f,ask)=>runTP5(f,ask,compactFormulas?simpleTP5Profiles[i]:p)])].filter(([p]) => profiles.includes(p));
+    ...tp5Profiles.map((p,i)=>[p,(f,ask)=>runTP5(f,ask,five[i])])].filter(([p]) => profiles.includes(p));
   const shared = new Map();
   // The calculator request differs from the TP4/TP5 blind request.
   let sharedBlind = !calculated && independent && Promise.resolve(independent);
@@ -142,7 +146,7 @@ export async function compareProfiles(fixture, invoke, profileIds, { tp3Revision
       return invoke(role, input, profile.configuration);
     };
     ask.concurrent = invoke.concurrent;
-    const result = await execute(fixture, ask, compactFormulas?simpleAdjudication:compactAdjudication);
+    const result = await execute(fixture, ask, four);
     return { ...result, baseline, referenceDecision, differences: result.errors };
   }
   if (invoke.concurrent && arms.length >= 2) {

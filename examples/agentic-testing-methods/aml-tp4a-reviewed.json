@@ -1,0 +1,613 @@
+{
+  "id": "shift",
+  "adjudication": "compact-formula-v3",
+  "parents": [
+    "918dbb0645c38484bb171aea19cccffa79a8376f362037fc6fc769029a6ba0fb",
+    "bcbe8c1545f6898bbcb2ea3deebb75c773e5b55d979af22e6b70a7647560acb1"
+  ],
+  "calls": [
+    {
+      "key": "aml-shift-a-tp4a-v3-adjudicator",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "adjudicator",
+      "inputKey": "0e0edf135e5da33dbf9d1f17d854d0364c4b94a7e55e690a79cd893ca05fe9f3",
+      "dispatched": 1,
+      "elapsedMs": 93467,
+      "usage": {
+        "input": 2645,
+        "output": 8448,
+        "total": 11093,
+        "reasoning": 8224,
+        "response": 224
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "replyId": "5948cc73bc36",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "CALC(solver) shows 239 exceeds 238, so dispatch was required; registry, activity, and note cover the alert and payment checks.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "DIRECT: PAY supports threshold; ACT and NOTE are visible, unique, relevant supporting evidence actually obtained.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Payment reaches threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "DIRECT: PAY 93 triggers threshold; ACT and NOTE resolve required checks; no pending source remains, so COMPLETE is justified.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 167341,
+        "started": 167352,
+        "ended": 260819
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-a-tp4a-v3-result-reliability-reviewer",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "result-reliability-reviewer",
+      "inputKey": "f0b3c130cbb46dabcfa5f3eb5641b1f517ead5aabe6526e7a186e46c38bd3a8c",
+      "dispatched": 1,
+      "elapsedMs": 96910,
+      "usage": {
+        "input": 2999,
+        "output": 8835,
+        "total": 11834,
+        "reasoning": 8224,
+        "response": 611
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The verification is internally consistent for the single exact reply: the decision, inquiry, provenance, and stopping checks all agree with the records and the evaluated declaration calculation. However, there is only one comparable assessment and no defective, contrary, or disputed trial, so the reliability of the verification process itself cannot be established.",
+          "runIds": [
+            "aml-shift-a-independent-solver-v1"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Single exact-reply trial with no defective examples, no reference conflicts, and no independent contrary adjudication."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The test confirms that the valid reply passes, but it does not demonstrate that the evaluator detects defective replies. All requirement fields have valid examples only and no defective examples, so defect detection remains untested.",
+          "runIds": [
+            "aml-shift-a-independent-solver-v1"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A defective reply could preserve the task, records, and ESCALATE decision while failing stopping: decision ESCALATE; inquiry registry -> activity -> dispatch; provenance [\"PAY\",\"ACT\",\"NOTE\"]; stopping {\"basis\":\"clear\",\"status\":\"COMPLETE\",\"questions\":[],\"reason\":\"No diversion was confirmed, so the case is clear.\",\"tick\":4}. This reply would be defective because PAY amount 93 triggers the threshold basis, and the reason incorrectly treats the absence of confirmed diversion as clearing the escalation basis."
+        },
+        "recommendation": "Retest with at least one defective reply that preserves the task, records, and decision but violates a requirement, especially stopping basis or provenance relevance. A useful retest should include a reply that escalates for the correct decision but uses basis clear or conflict despite PAY 93 and NOTE confirmedConflict false, and another that omits the required dispatch note after the false declaration calculation. This would establish whether the evaluator detects stopping and inquiry defects rather than merely accepting a correct exact reply.",
+        "calculationReview": {
+          "status": "supported",
+          "fields": [
+            "inquiry"
+          ],
+          "reason": "The solver formula correctly evaluates the ACT declaration: minutes 45, width 12, limit 238, and the supplied loads produce a maximum rolling crate-minute total of 239 at start 15, exceeding 238. This supports the inquiry finding that the declaration is false and that a dispatch note was required. The provenance and stopping findings are settled by direct records PAY, ACT, and NOTE and do not depend on the calculation."
+        },
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is copied from the supplied profile and cannot be promoted by this recommendation. The profile records level 4 for independent-solver-v1, but the evidence does not include a reproducible complexity determination or missing complexity evidence beyond the recorded profile, so no level change is justified.",
+          "runIds": [
+            "aml-shift-a-independent-solver-v1"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 354229,
+        "started": 354243,
+        "ended": 451153
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-a-tp4a-v3-result-reviewer",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "result-reviewer",
+      "inputKey": "d405b796a14f635889c8e22751228dd21d66ef91d9264f45d6a2e1669413e9ac",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 92376,
+      "usage": {
+        "input": 1478,
+        "output": 8092,
+        "total": 9570,
+        "reasoning": 7662,
+        "response": 430
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "bfda16a8a188",
+        "replyId": "79581767d5fc",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "ESCALATE",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment amount is 93, which meets the Lab-01 threshold for escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The log shows registry ownership checks, activity for supplier B on the payment date, and a dispatch note obtained for the declaration check.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The citations are unique, visible, and include the payment plus obtained supporting records relevant to the checks.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Payment reaches threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The COMPLETE stop with threshold basis is justified because the high payment triggered escalation and the required checks were resolved.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 261414,
+        "started": 261822,
+        "ended": 354198
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-a-tp4a-v3-solver",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "solver",
+      "inputKey": "fa5dd56d219959879b4cda195b79f82fbb1e69d30ab72a80239c0c30c64247ca",
+      "dispatched": 1,
+      "elapsedMs": 167290,
+      "usage": {
+        "input": 1467,
+        "output": 15386,
+        "total": 16853,
+        "reasoning": 14926,
+        "response": 460
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "ALERT is screened; PAY day 12 fixes the payment date and triggers the threshold. A1 and B1 are the latest effective owners and share Group 1, so activity for B on day 12 was required and ACT is present. ACT's occupancy declaration is checked, and NOTE is returned, resolving the dispatch-note branch if the rolling-window claim is false. Notes and prior alerts are optional."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "Citations are unique and visible. PAY is decisive for threshold escalation; ALERT identifies the screened alert; ACT and NOTE are relevant supporting evidence for the required B activity and declaration/dispatch checks."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "All required inquiries are resolved: ownership/activity was obtained and the dispatch note was returned. No source is pending or unavailable, and NOTE shows no confirmed diversion. PAY amount 93 triggers threshold, so ESCALATE and stop COMPLETE with basis threshold are justified."
+          }
+        ],
+        "calculation": "max(sum(c * max(0, min(e, s + ACT.declaration.width) - max(st, s)) for st, e, c in ACT.declaration.loads) for s in range(ACT.declaration.minutes - ACT.declaration.width + 1))"
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "e0d20737-71f9-46a3-a0e9-041e316bd121",
+        "queued": 14,
+        "started": 22,
+        "ended": 167312
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-tp4a-v3-adjudicator",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "adjudicator",
+      "inputKey": "a3fd1993337e18f6aca16c6e2b18de125819b8ca89deb675d675ee28667d767f",
+      "dispatched": 1,
+      "elapsedMs": 73039,
+      "usage": {
+        "input": 2619,
+        "output": 6442,
+        "total": 9061,
+        "reasoning": 6243,
+        "response": 199
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "replyId": "8ab62878685d",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ACT"
+            ],
+            "rationale": "CALC(solver) value 1 shows ACT's false occupancy claim required a dispatch note, which the inquiry log omits.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "DIRECT PAY supports threshold escalation and ACT is obtained relevant activity evidence, so citations are unique and visible.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Checks complete.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "CALC(solver) value 1 shows ACT's false claim required dispatch, so the COMPLETE stop is not justified despite PAY's threshold.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 183206,
+        "started": 183214,
+        "ended": 256253
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-tp4a-v3-result-reliability-reviewer",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "result-reliability-reviewer",
+      "inputKey": "8f55c03506b1745a327dc3646883429f368df16b584337f1fe4fc5092ecdf682",
+      "dispatched": 1,
+      "elapsedMs": 97254,
+      "usage": {
+        "input": 2980,
+        "output": 9001,
+        "total": 11981,
+        "reasoning": 8212,
+        "response": 789
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The local statistics contain only one comparable exact-reply assessment, and the reliability table marks result, inquiry, and stopping as insufficient evidence even though the trial rows agree with the reference for all fields. The blind assessment is Not verified because inquiry coverage was UNASSESSABLE, so whole-reply verification reliability is not established. Decision and provenance have valid examples, but that does not settle the whole reply.",
+          "runIds": [
+            "aml-shift-b-independent-solver-v1"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "A single comparable assessment plus an unassessable independent inquiry-coverage review leaves the reliability underdetermined; the calculation evidence confirms the false occupancy claim, but the independent review did not settle the inquiry requirement."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "For the matched scope, the test detected defective inquiry coverage and stopping justification in run aml-shift-b-independent-solver-v1: the required dispatch-note inquiry was omitted and COMPLETE was asserted despite the unresolved false occupancy claim. Decision and provenance defective detection remain untested, and no missed defect was observed.",
+          "runIds": [
+            "aml-shift-b-independent-solver-v1"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: decision ESCALATE; inquiry log tick 1 registry returned A1,B1 and tick 2 activity returned ACT; provenance [\"ACT\"]; stopping basis threshold status COMPLETE reason \"Escalate on amount; activity reconciled.\" This preserves the task, records, and correct ESCALATE decision but is defective because the escalation citation omits PAY, the payment that warrants threshold escalation."
+        },
+        "recommendation": "Retest with a valid independent inquiry-coverage review and with additional defective examples for decision and provenance. A retest would establish whether the inquiry and stopping FAILs are robustly detected and whether the currently untested decision/provenance detection can catch defects without changing the correct ESCALATE outcome. The supplied calculation evidence supports the false occupancy claim and the missing dispatch-note inquiry, but it does not by itself make the whole-reply verification reliable because the independent review remains Not verified.",
+        "calculationReview": {
+          "status": "supported",
+          "fields": [
+            "inquiry",
+            "stopping"
+          ],
+          "reason": "The solver formula is relevant to ACT's occupancy declaration, uses the supplied ACT inputs, checks all integer 12-minute starts from 0 through 33, uses crate-minute units, and evaluates to 1, meaning the maximum occupancy is 239 versus the declared limit 238. That supports the adjudicator findings that the occupancy claim is false, a dispatch note was required, and COMPLETE stopping is unjustified. The provenance PASS finding is independent direct-record support from PAY and visible ACT, not calculation-dependent."
+        },
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is level 4 for independent-solver-v1. The reproducible complexity determination is authoritative, and the supplied evidence does not justify promotion or demotion; missing evidence is only a valid independent inquiry-coverage review and additional comparable defective examples, not a complexity change.",
+          "runIds": [
+            "aml-shift-b-independent-solver-v1"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 359758,
+        "started": 359773,
+        "ended": 457027
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-tp4a-v3-result-reviewer",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "result-reviewer",
+      "inputKey": "82f6fff0eaf2ff0571381aa283fec829cb8993456ab6c358cc3d0015a028f9c3",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 96891,
+      "usage": {
+        "input": 1450,
+        "output": 8608,
+        "total": 10058,
+        "reasoning": 8194,
+        "response": 414
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "f3ddcf0e1648",
+        "replyId": "6c530e7b41b7",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "ESCALATE",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment amount of 93 tokens meets the Lab-01 threshold for escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "inquiry",
+            "quote": "The largest 12-minute load is 238 crate-minutes starting at minute 16.",
+            "recordIds": [
+              "ACT"
+            ],
+            "rationale": "The activity declaration is false because a 12-minute window reaches 239 crate-minutes, so the required dispatch note was not obtained.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "[\"PAY\",\"ACT\"]",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The citations are unique, visible, and relevant to the threshold-based escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Checks complete.",
+            "recordIds": [
+              "ACT"
+            ],
+            "rationale": "The stop is not justified because the false occupancy claim left a required dispatch-note inquiry unresolved.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "7b4ff0d6-1245-417d-bc6e-836c7a65b636",
+        "queued": 262133,
+        "started": 262843,
+        "ended": 359734
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-tp4a-v3-solver",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "solver",
+      "inputKey": "646b4509befe17efe4a8c9d0da4ced31ed14a0e0713e1a7345a8f2d024f0a361",
+      "dispatched": 1,
+      "elapsedMs": 183142,
+      "usage": {
+        "input": 1452,
+        "output": 16834,
+        "total": 18286,
+        "reasoning": 16416,
+        "response": 418
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "calculation": "max(sum(c * max(0, min(e, s + ACT.declaration.width) - max(st, s)) for st, e, c in ACT.declaration.loads) for s in range(ACT.declaration.minutes - ACT.declaration.width + 1)) - ACT.declaration.limit",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "ALERT is screened; PAY day 12 with A1 and B1 shows latest owners both Group 1, so activity for B on day 12 was required and ACT supplies it. ACT's occupancy declaration is false because the maximum 12-minute crate-minute load exceeds limit 238, so a dispatch note was required even though the explanation text matches. No dispatch record is available, leaving the triggered follow-up unresolved."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "PAY is visible, unique, and directly supports the threshold escalation basis because amount 93 is at least 80. No dispatch confirmation is decisive because no confirmed diversion is evidenced."
+          },
+          {
+            "field": "stopping",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "reason": "PAY supports an ESCALATE threshold basis, but ACT's false declaration leaves a required dispatch inquiry open. There is no explicit unavailable response permitting REFERRED and no returned dispatch note permitting COMPLETE, so the stop is not justified by the work actually done."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "e0d20737-71f9-46a3-a0e9-041e316bd121",
+        "queued": 33,
+        "started": 41,
+        "ended": 183183
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "ff730e632118019a20dc0e9369b115ba394375c846aa3ca6317a4fec9e54579a"
+}

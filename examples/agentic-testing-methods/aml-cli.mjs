@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadLiveAdapter} from './pendra-pool.mjs';
-import {compactSolverDiscovery} from './aml-discovery.mjs';
+import {reviewedDiscovery} from './aml-discovery.mjs';
 import {replayPair,pairReport} from './aml-batch.mjs';
 import {developmentFamilies} from './aml.mjs';
 import {reviewPack} from './aml-cases.mjs';
@@ -13,11 +13,13 @@ const print=value=>console.log(JSON.stringify(value,null,2));
 async function main(args){
   assert.deepEqual(manifest(),JSON.parse(readFileSync(new URL('./aml-baseline.json',import.meta.url))),'Changed AML evidence');
   if(args[0]==='--discovery' && (args.length===1 || args.length===2 && args[1]==='--json')){
-    const report=await compactSolverDiscovery();
+    const report=await reviewedDiscovery();
     if(args[1])return print(report);
-    console.log('Targeted discovery · provisional references · no RP1 · zero new calls');
+    console.log('Targeted discovery · provisional references · saved RP1 where shown · zero new calls');
     console.table(report.cases.flatMap(c=>Object.entries(c.profiles).map(([code,{a,b}])=>({
       family:c.id,group:c.group,profile:code,valid:a.assessment,defective:b.assessment,
+      reviewA:a.review?.status??'—',reviewB:b.review?.status??'—',
+      supportA:a.review?.calculation?.status??'—',supportB:b.review?.calculation?.status??'—',
       calls:a.cost.calls+b.cost.calls,tokens:a.cost.tokens+b.cost.tokens}))));
     console.log('All discovery calls including previous attempts',report.usage);
     console.log('Original follow-up including standard TP3',report.followup);
@@ -29,6 +31,8 @@ async function main(args){
     console.log('TP3 compact formulas · new calls only',report.simpleAdditional);
     console.log('TP4a compact formula · original parser · new calls only',report.firstCompactSolverAdditional);
     console.log('TP4a compact formulas · chained comparisons · new calls only',report.compactSolverAdditional);
+    console.log('TP4a numerical evidence · new calls only',report.checkedSolverAdditional);
+    console.log('RP1 review of TP4a · new calls only',report.rp1Additional);
     return;
   }
   if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){

@@ -36,8 +36,9 @@ async function live(){
     const data=await res.json();
     if(!res.ok)throw Error(data.error);
     panel.innerHTML='<section><div class="tag">Separate live run · '+text(data.id)+'</div>'+
-      (data.trials?'<h2>'+text(data.profile)+' · Prepared pair</h2>'+table(['Trace','Test','Verification','RP1','Analysis'],
-        data.trials.map(t=>[text(t.id),badge(t.summary.result),badge(t.summary.assessment),text(t.review),text(t.analysis)])):
+      (data.trials?'<h2>'+text(data.profile)+' · Prepared pair</h2>'+table(['Trace','Test','Verification','RP1','Analysis','Numerical evidence'],
+        data.trials.map(t=>[text(t.id),badge(t.summary.result),badge(t.summary.assessment),text(t.review),text(t.analysis),
+          text(t.calculation?.status??'—')+(t.warning?'<small>'+text(t.warning)+'</small>':'')])):
         '<h2>Model investigator · '+text(data.trace.report.decision)+'</h2>'+
         table(['Requirement','Provisional judgment'],Object.entries(data.audit.reference??{}).map(([k,v])=>[text(k),badge(v.status)])))+
       '<small>'+data.callsRecorded+' stages saved · '+text(data.runId)+'</small>'+detail('Evidence and usage',data)+'</section>';
@@ -95,6 +96,22 @@ function formulaTrials(study,side){
     trials.map(([name,trial])=>detail(name+' · Trace '+side.toUpperCase()+' findings and calculation',trial.traces[side])).join('');
 }
 
+function numericalReview(review,calls){
+  if(!review)return '';
+  const {calculation,standalone}=review;
+  return '<h3>RP1 · Review of TP4a</h3><p>'+badge(reviewLabel(review))+' · '+text(review.reason)+'</p>'+
+    (calculation?'<p><b>Numerical evidence · '+text(calculation.status)+'</b> · '+text(calculation.reason??'Review incomplete')+'</p>':'')+
+    (review.citationIssues??[]).map(c=>'<p class="hint">RP1 quoted “'+text(c.quote)+'” for <b>'+text(c.field)+
+      '</b>. That quote is absent from the field.'+(c.foundIn.length?' It appears in <b>'+text(c.foundIn.join(', '))+'</b>.':'')+
+      ' This check remains unassessable.</p>').join('')+
+    (review.checks.length?table(['Requirement','TP4a','Blind RP1','RP1 reasoning'],review.checks.map(c=>[
+      text(c.label),badge(c.profileStatus),badge(c.reviewStatus),text(c.explanation||c.reason||'—')])):'')+
+    '<p>Analysis · '+text(review.analysis)+' · '+number(standalone.calls)+' calls · '+number(standalone.measuredTokens)+' tokens</p>'+
+    (review.diagnosis?'<p><b>Reliability</b> · '+text(review.diagnosis.reliability.finding)+'</p>':'')+
+    (review.warning?'<p class="hint">'+text(review.warning)+'</p>':'')+
+    detail('RP1 findings, history and usage',{review,calls:review.callIds.map(key=>calls[key])});
+}
+
 function discoveryPanel(study,side,code){
   const profiles=Object.entries(study.profiles);
   const readings=profiles.filter(([,pair])=>pair[side].callIds.length);
@@ -102,6 +119,7 @@ function discoveryPanel(study,side,code){
     .map(id=>study.calls[id]??study.previousTP3?.calls[id]).filter(c=>c?.reasoningLimitReached);
   const tp3=study.profiles.TP3?.[side];
   const tp4=study.profiles.TP4a?.[side];
+  const priorCompact=study.compactTP4a?.[side];
   const firstCompact=study.firstCompactTP4a?.[side];
   const earlierSolver=study.previousTP4a?.[side];
   const judge=tp4?.callIds.map(id=>study.calls[id]).find(c=>c?.role==='adjudicator');
@@ -115,7 +133,8 @@ function discoveryPanel(study,side,code){
     return study.calls[pair[side].callIds.at(-1)].answer?.findings??[];
   });
   return '<section><h2>Targeted discovery · '+text(study.group)+'</h2>'+
-    '<p>Only a false pass or false fail qualifies a pair for the next profile. This screen excludes RP1.</p>'+
+    '<p>Only a false pass or false fail qualifies a pair for the next profile. '+
+    (tp4?.review?'RP1 reviewed the latest completed TP4a results separately.':'No RP1 review was commissioned for this screen.')+'</p>'+
     table(['Profile','A · Valid','B · Defective','Calls on '+side.toUpperCase(),'Tokens on '+side.toUpperCase()],
       profiles.map(([name,pair])=>{
         const link='/aml?'+new URLSearchParams({case:study.id,trace:side,profile:name});
@@ -150,11 +169,13 @@ function discoveryPanel(study,side,code){
         '<p class="hint">The adjudicator returned one finding outside the required report. No overall verdict was recorded.</p>'+
         '<p>Unscored '+text(judge.answer.field)+' finding · '+text(judge.answer.rationale)+'</p>':'')+
       '<p>Trace '+side.toUpperCase()+' · '+number(tp4.additional.calls)+(tp4.additional.calls===1?' new call':' new calls')+' · '+number(tp4.additional.tokens)+' additional tokens</p>'+
-      (firstCompact?.callIds.length?'<p>The first calculator rejected a chained comparison. The updated calculator ran the same solver formula. Only the adjudicator ran again.</p>'+
+      detail('Solver evidence, calculation and adjudication',{calculations:tp4.calculations,attribution:tp4.attribution,
+        calls:tp4.callIds.map(id=>study.calls[id]??study.previousTP3.calls[id])})+
+      numericalReview(tp4.review,study.calls)+
+      (priorCompact?detail('Previous compact solver and adjudicator',{...priorCompact,calls:priorCompact.callIds.slice(2).map(id=>study.calls[id])}):'')+
+      (firstCompact?.callIds.length?
         detail('First compact formula trial and costs',{...firstCompact,judge:study.calls[firstCompact.callIds.at(-1)]}):'')+
-      (earlierSolver?.callIds.length?detail('Original solver trial and costs',{...earlierSolver,calls:earlierSolver.callIds.slice(2).map(id=>study.calls[id])}):'')+
-      detail('Solver evidence, calculation and adjudication',{calculations:tp4.calculations,
-        calls:tp4.callIds.map(id=>study.calls[id]??study.previousTP3.calls[id])}):'')+
+      (earlierSolver?.callIds.length?detail('Original solver trial and costs',{...earlierSolver,calls:earlierSolver.callIds.slice(2).map(id=>study.calls[id])}):''):'')+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+
       table(['Requirement','Reference',...readings.map(([name])=>text(name))],
         study.profiles.TP0[side].rows.filter(r=>r.field!=='decision').map(r=>[
@@ -215,7 +236,9 @@ function render(){
       'Scripted diagnostic only. Every testing role is given a positive control response. This checks the scoring pipeline. It provides no evidence of how a live model performs.')+'</div>'+
     '<div class="metrics"><div>Test result<b>'+badge(result.result)+'</b><small>'+text(code)+(unrun?'':simple?' · Deterministic':saved?' · Saved live':' · Scripted')+'</small></div>'+
     '<div>Verification issues<b>'+badge(issueLabel(result))+'</b><small>Against provisional reference</small></div>'+
-    '<div>Review agent<b>'+badge(reviewLabel(result.review))+'</b><small>RP1 · '+(baseline?'Analysis '+text(result.review.analysis):saved?'Outside discovery':'Separate assessment')+'</small></div></div>'+
+    '<div>Review agent<b>'+badge(reviewLabel(result.review))+'</b><small>RP1 · '+(result.review?'Analysis '+text(result.review.analysis):saved?'Not run':'Separate assessment')+'</small></div></div>'+
+    (result.review?.calculation?'<p class="hint"><b>Numerical evidence · '+text(result.review.calculation.status)+'</b> · '+
+      text(result.review.calculation.warning||result.review.calculation.reason)+'</p>':'')+
     '<h3>Compare prepared replies</h3>'+table(['Trace','Decision','Reference','Test','Verification','RP1'],['a','b'].map(s=>{
       const t=c.traces[s],v=data(s);
       return ['<a href="'+url(s)+'">'+(s==='a'?'A · Valid':'B · Defective')+'</a>',text(t.trace.report.decision),badge(v.expected),badge(v.result),badge(issueLabel(v)),badge(reviewLabel(v.review))];

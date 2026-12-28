@@ -79,6 +79,7 @@ function renderReview(o) {
       '</p></div>' + note(diagnosis.recommendation) : note('Reliability and adequacy · ' + review.analysis)) +
     (review.cost ? note('RP1 standalone · ' + num(review.cost.calls) + ' calls · ' + num(review.cost.tokens) +
       ' tokens. Identical blind findings are reused across profiles. Each diagnosis is separate.') : '') +
+    (review.calculation ? note('Numerical evidence · '+review.calculation.status+' · '+(review.calculation.reason??'Review incomplete')) : '') +
     (review.warning ? '<p class="pending">' + esc(review.warning) + '</p>' : '') +
     '<details id="raw"><summary>Inspect original testing and RP1 calls</summary><div></div></details></section>';
 }

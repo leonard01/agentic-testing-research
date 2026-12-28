@@ -7,6 +7,7 @@ import {captureSource,validateAmlCall} from './aml-batch.mjs';
 import {budgetFile,formulaFile,simpleFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
 import {solverFile,firstCompactSolverFile,compactSolverFile,replaySolverTrial} from './aml-tp4a.mjs';
 import {firstSimpleAdjudication,simpleAdjudication} from './tp4.mjs';
+import {reviewedFile,replayReviewedPair} from './aml-tp4a-review.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {together} from './profile-parallel.mjs';
@@ -316,6 +317,23 @@ export async function compactSolverDiscovery(archive=read(compactSolverFile)){
   assert.ok(report.cases.find(c=>c.id===archive.id)?.firstCompactTP4a,'Missing compact solver trial');
   await attachSolver(report,archive,simpleAdjudication);
   report.compactSolverAdditional=usage(archive.calls);
+  return report;
+}
+
+export async function reviewedDiscovery(archive=read(reviewedFile)){
+  const report=await compactSolverDiscovery();
+  const source=report.cases.find(c=>c.id===archive.id);
+  assert.ok(source?.firstCompactTP4a,'Missing earlier compact comparison');
+  source.compactTP4a=source.profiles.TP4a;
+  source.profiles.TP4a=await replayReviewedPair(source,archive);
+  source.review='TP4a only';
+  for(const call of archive.calls){
+    assert.ok(!source.calls[call.key],'Duplicate call in review history');
+    source.calls[call.key]=call;
+  }
+  report.checkedSolverAdditional=usage(archive.calls.filter(c=>!c.role.startsWith('result-')));
+  report.rp1Additional=usage(archive.calls.filter(c=>c.role.startsWith('result-')));
+  report.usage=usage(historyCalls(report));
   return report;
 }
 

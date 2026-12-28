@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { compareProfiles, pairedProfiles, testingProfiles } from './paired-profiles.mjs';
 import { formatAssessment, formatRevision } from './profile-policy.mjs';
 import { compactAdjudication, simpleAdjudication } from './tp4.mjs';
+import { checkedAdjudication } from './profile-calculation.mjs';
 
 // Supplement the original four-column history without changing its TC evidence.
 // Replay the exact recorded inputs through the current scorer, never the provider.
@@ -12,7 +13,8 @@ export async function withProfileHistory(complexity, history, fixtureFor) {
     if (run.caseId !== complexity.caseId || run.mode !== 'live' || run.subject || !run.reference) continue;
     for (const result of run.results ?? []) {
       const index = testingProfiles.findIndex(p => p.id === result.profile.id);
-      const compactFormulas=result.profile.adjudication===simpleAdjudication;
+      const compactFormulas=result.profile.adjudication===simpleAdjudication?simpleAdjudication:
+        result.profile.adjudication===checkedAdjudication;
       if (index < pairedProfiles.length || (!compactFormulas && result.profile.adjudication !== (testingProfiles[index].adjudication ?? compactAdjudication))
           || result.headline.cannotComplete || result.verification?.checks?.some(c => c.referenceConflict)) continue;
       const fixture = fixtureFor(run.replyId);

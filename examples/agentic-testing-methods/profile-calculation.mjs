@@ -1,6 +1,8 @@
 import {parseFormula,formulaInstructionsFor} from './simple-formula.mjs';
 
-export const simpleOptions=Object.freeze({simple:true,allowBare:true,nestedColumns:true});
+export const simpleOptions=Object.freeze({simple:true,allowBare:true,nestedColumns:true,lists:false});
+export const checkedOptions=Object.freeze({...simpleOptions,lists:true,attribution:true});
+export const checkedAdjudication='compact-formula-v3';
 
 export function withSimpleFormula(request,format){
   const columns=numericColumns(request.task.records);
@@ -50,7 +52,7 @@ function compare(op,x,y){
   }
 }
 
-export function calculate(expression,records,{scan=false,simple=false,chains=true}={}) {
+export function calculate(expression,records,{scan=false,simple=false,chains=true,lists=true}={}) {
   let remaining=4_000_000;
   const used = new Set();
   function charge(units=1) {
@@ -68,6 +70,11 @@ export function calculate(expression,records,{scan=false,simple=false,chains=tru
     const [op,a,b,c]=array(node);
     const argc=node.length-1;
     const get = arg=>run(arg,env,depth+1);
+    if(simple && lists && op==='list'){
+      requireValue(argc>0 && argc<=128,'Result too large');
+      charge(argc);
+      return node.slice(1).map(term=>integer(get(term)));
+    }
     if (op==='data' && argc===2) {
       requireValue(typeof a==='string' && typeof b==='string');
       const row=records.find(r=>r.id===a);
@@ -172,7 +179,7 @@ export function calculate(expression,records,{scan=false,simple=false,chains=tru
     throw Error('Unsupported operation or argument count');
   }
   try {
-    const value=run(simple?parseFormula(expression,{chains}):expression,new Map(),0);
+    const value=run(simple?parseFormula(expression,{chains,lists}):expression,new Map(),0);
     requireValue(used.size,'No source record read');
     if (Array.isArray(value)) {
       requireValue(value.length<=128,'Result too large');
@@ -234,8 +241,10 @@ export function proposedCalculations(input,stages,options) {
 
 export function auditJudge(input,stages,options) {
   const calculations=proposedCalculations(input,stages,options);
+  const attribution=options?.attribution?
+    ' Begin each rationale with one evidence label. Use CALC(role) with the actual supplied role, for example CALC(solver), only for a relevant evaluated expression. Cite its value and how it decides the check. Use DIRECT for a conclusion supported by records alone. If a formula failed, explain why the conclusion holds without it. Never repeat an unsupported numerical assertion, even if other reports agree. If a required calculation is missing, unavailable or insufficient and the evidence cannot independently settle the check, use UNRESOLVED with verdict UNCERTAIN. Keep the existing JSON fields.':'';
   return {...input,calculations,instructions:input.instructions+
     (options?.allowBare?' A calculation with field null was submitted without a label. Verify relevance from the expression and records before using it.':'')+
     ' The attached calculations are local evaluations of proposed expressions over the supplied records. Check the formulas for the exact claim, coverage, constraints, units, indexing and boundaries. A successful evaluation verifies arithmetic only. Ignore invalid formulas and unavailable results. Reports are not votes. A pending reviewer calculation may now be settled by its value.'+
-    ' Prefer a valid, reproducible calculation over unsupported assertions. For a required share use the exact required count and inspect ties. Give a compact checkable count at the claimed bound and its stricter neighbour when testing optimality. If evidence is insufficient, use UNCERTAIN. Do not require the reply to show its work unless asked. Return only the findings JSON.'};
+    ' Prefer a valid, reproducible calculation over unsupported assertions. For a required share use the exact required count and inspect ties. Give a compact checkable count at the claimed bound and its stricter neighbour when testing optimality. If evidence is insufficient, use UNCERTAIN. Do not require the reply to show its work unless asked. Return only the findings JSON.'+attribution};
 }

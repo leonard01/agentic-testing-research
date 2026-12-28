@@ -12,7 +12,7 @@ export const solverFile=new URL('./aml-tp4a.json',import.meta.url);
 export const firstCompactSolverFile=new URL('./aml-tp4a-simple-v1.json',import.meta.url);
 export const compactSolverFile=new URL('./aml-tp4a-simple.json',import.meta.url);
 
-function parents(source,side,adjudication){
+export function solverParents(source,side,adjudication){
   const prior=source.previousTP3?.profiles??source.profiles.TP3;
   assert.ok(['False pass','False fail'].includes(prior.b.assessment),'Missing historical TP3 error');
   const [first,second]=prior[side].callIds;
@@ -36,7 +36,7 @@ function parents(source,side,adjudication){
 export async function solverTrial(source,side,fetchCall,adjudication=nestedAdjudication){
   assert.ok([nestedAdjudication,firstSimpleAdjudication,simpleAdjudication].includes(adjudication));
   const f=fixture(source.id,side);
-  const parent=parents(source,side,adjudication);
+  const parent=solverParents(source,side,adjudication);
   const result=await runTP4(f,async(role,request)=>{
     const input=formattedRoles.has(role)?formatAssessment(request):request;
     const saved=parent[role];
@@ -63,7 +63,7 @@ export async function solverTrial(source,side,fetchCall,adjudication=nestedAdjud
 export function freezeSolverTrial(source,calls,adjudication=nestedAdjudication){
   const sides=calls.some(c=>c.key.startsWith('aml-'+source.id+'-a-'))?['b','a']:['b'];
   const body={id:source.id,adjudication,
-    parents:sides.map(side=>fingerprint(parents(source,side,adjudication))),calls};
+    parents:sides.map(side=>fingerprint(solverParents(source,side,adjudication))),calls};
   return {...body,checksum:fingerprint(body)};
 }
 

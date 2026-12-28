@@ -11,7 +11,7 @@ import { reviewPack } from './inventory-reference.mjs';
 import { captureInventory, replayInventory, archiveOf } from './inventory-archive.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { fingerprint } from './review-evidence.mjs';
-import { simpleAdjudication } from './tp4.mjs';
+import { checkedAdjudication } from './profile-calculation.mjs';
 
 function scripted() {
   const calls = [];
@@ -26,6 +26,7 @@ function scripted() {
         const item = { field: 'result', conclusion: 'insufficient', finding: 'One test.', runIds: [], contraryRunIds: [] };
         answer = { reliability: { ...item, possibleCause: 'Unknown' }, adequacy: { ...item, counterexample: 'Incorrect total.' },
           recommendation: 'Check independently.' };
+        if(input.calculationEvidence)answer.calculationReview={status:'independent',fields:[],reason:'Direct evidence.'};
       } else {
         assert.ok(!('reference' in input || 'expectedDecision' in input || 'faults' in input.task));
         if (input.assessments && (input.instructions.includes('and evidence. Copy both IDs')
@@ -105,7 +106,7 @@ test('a fresh assessment dispatches only its selected workflow plus the optional
     const plan = livePlan({ mode: 'assessment', confirmLive: true, profile, replyId: baselines[0].id, review: true });
     const { record, calls } = await liveInventory(plan, a, a);
     assert.equal(calls.length, expected + 2, profile);
-    if(expected>=4)assert.equal(record.profile.adjudication,simpleAdjudication);
+    if(expected>=4)assert.equal(record.profile.adjudication,checkedAdjudication);
     assert.equal(record.verification.analysis.status, 'Complete');
     assert.equal(record.verification.key.length, 64);
     assert.equal(calls.at(-2).role, 'result-reviewer');

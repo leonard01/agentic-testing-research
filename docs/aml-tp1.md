@@ -170,8 +170,25 @@ On A the solver submitted a two-item list where the parser expected a comprehens
 
 The five new Pendra calls used **63,462 tokens** including the first adjudication. The final pair would use eight calls and 92,421 tokens standalone. All three calls on B reached their reasoning budgets and returned complete responses. Neither new call on A reached its reasoning budget. Limits were unchanged, including the solver’s 16,384 reasoning allowance. There were no retries, new tester calls, RP1 reviews or other live configurations. This is one pair with provisional references.
 
+## TP4a and RP1 numerical evidence
+
+**TP4a matched all eight reference checks. RP1 verified A. Its review of B remains Not verified because it quoted the wrong field.** Both RP1 evidence reviews found the calculations supported. The [saved live calls](../examples/agentic-testing-methods/aml-tp4a-reviewed.json) keep the original quotations and verdicts. The [replay tests](../examples/agentic-testing-methods/aml-tp4a-review.test.mjs) check both formulas, the tester IDs, the missed citation and the costs.
+
+| Trace | Formula result | TP4a | RP1 blind review | RP1 numerical support | New TP4a tokens | RP1 tokens |
+|---|---|---|---|---|---:|---:|
+| [A · Valid](http://127.0.0.1:4188/aml?case=shift&trace=a&profile=TP4a) | Maximum 239 | Correct pass | Verified | Inquiry supported | 27,946 | 21,404 |
+| [B · Defective](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP4a) | Maximum minus limit = 1 | Correct fail | Not verified | Inquiry and stopping supported | 27,347 | 22,039 |
+
+Both solvers used the public ID `ACT`. Each calculated the exact overlap of every load with each candidate window. All 34 totals per reply agreed with the independent minute-by-minute reference. Only the window starting at minute 15 breached 238. A returned the required note. B omitted it and stopped too early. The two live formulas returned single numbers. The new flat-list syntax was tested offline.
+
+On B, the solver marked inquiry and stopping unresolved but still asserted a breach before evaluation. The local evaluation subsequently confirmed it. Both adjudicators now cite the evaluated result for the inquiry finding. B also cites it for stopping. A’s stopping rationale uses the records directly because the note was already available.
+
+RP1 independently identified the missing note and chose FAIL for B’s inquiry. It quoted “The largest 12-minute load is 238 crate-minutes starting at minute 16.” from the stopping explanation. That sentence is absent from the inquiry log, so the inquiry finding is unassessable. The raw FAIL cannot count as a validated independent finding. The second RP1 phase confirmed the arithmetic and left the blind review unchanged. Neither review established repeatability from one exact trial. The records differ between the two traces, so RP1 treats them as different inputs for reliability statistics.
+
+The run reused the original two testers on each reply. The revised solver and adjudicator prompts required four new TP4a calls. RP1 made one blind assessment and one evidence review per reply. Both Pendra slots ran concurrently. **Eight new calls used 98,736 tokens** with no retries. TP4a alone used 55,293 new tokens or 95,153 standalone including both testers per reply. RP1 used 43,443 tokens separately. Five calls reached their reasoning budgets and returned final answers. The group remains provisional TC4 based on the earlier TP3 correction. A review citation problem is separate from a TP4a verification error.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 56 physical calls and 530,093 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 64 physical calls and 628,829 tokens including the four RP1 calls on the revised TP4a pair. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.

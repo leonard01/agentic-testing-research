@@ -229,10 +229,15 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal(shift.previousTP4a.b.result,'Incomplete');
   assert.equal(shift.previousTP4a.a.result,'Not run');
   assert.equal(shift.firstCompactTP4a.b.calculations[0].result.reason,'Chained comparison');
-  assert.equal(shift.profiles.TP4a.b.calculations[0].result.value,239);
-  assert.equal(shift.profiles.TP4a.b.additional.calls,1);
+  assert.equal(shift.compactTP4a.b.calculations[0].result.value,239);
+  assert.equal(shift.compactTP4a.b.additional.calls,1);
   assert.equal(data.discovery.firstCompactSolverAdditional.calls,2);
   assert.equal(data.discovery.compactSolverAdditional.calls,3);
+  assert.equal(data.discovery.checkedSolverAdditional.calls,4);
+  assert.equal(data.discovery.rp1Additional.calls,4);
+  assert.equal(shift.profiles.TP4a.a.calculations[0].result.value,239);
+  assert.equal(shift.profiles.TP4a.b.calculations[0].result.value,1);
+  assert.equal(shift.profiles.TP4a.b.review.callIds.length,2);
   assert.equal(shift.profiles.TP4a.a.result,'Pass');
   assert.equal(shift.profiles.TP4a.b.result,'Fail');
   assert.equal(data.discovery.solverAdditional.calls,2);

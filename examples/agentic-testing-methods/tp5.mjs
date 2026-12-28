@@ -1,5 +1,6 @@
 import { collectRoles } from './profile-parallel.mjs';
-import { calculationFormat, scanFormat, validCalculation, auditJudge, simpleOptions, withSimpleFormula, proposedCalculations } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, validCalculation, auditJudge, simpleOptions, withSimpleFormula,
+  proposedCalculations, checkedAdjudication, checkedOptions } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
 import { makeIndependentRequest } from './pf3.mjs';
@@ -12,6 +13,7 @@ export const tp5Profiles = profileCatalogue.filter(p=>p.code.startsWith('TP5')).
   adjudication:'evidence-review-v1',
 }));
 export const simpleTP5Profiles=Object.freeze(tp5Profiles.map(p=>Object.freeze({...p,adjudication:simpleAdjudication})));
+export const checkedTP5Profiles=Object.freeze(tp5Profiles.map(p=>Object.freeze({...p,adjudication:checkedAdjudication})));
 
 const directions = {
   witness: 'Independently validate each material example, counterexample or calculation proposed by the testers and solver. Check feasibility, arithmetic, completeness and timing from the original records. A purported disproof needs an actual valid counterexample. If the examples disagree, identify the decisive check.',
@@ -73,7 +75,7 @@ function auditRequest(fixture,role,stages,options) {
       request.calculations=proposedCalculations(request,[stages[2]],options);
       request.instructions+=' Check the solver formula against the records independently. A computed value alone does not establish relevance. Ignore unavailable results.';
     }
-    return withSimpleFormula(request,{evidence:true});
+    return withSimpleFormula(request,{evidence:true,lists:options.lists});
   }
   request.instructions+=' calculation is null or {"field":"copy one field","expression":[...]}. Keep it concise. The calculator performs the arithmetic, so do not spend your budget evaluating the expression yourself. '+
     calculationFormat+(options.scan?scanFormat:'');
@@ -90,11 +92,12 @@ function auditEvidence(input,answer,options) {
 // No reference, expected verdict or other arm's judgments enter any request.
 // A failed intermediate stage never authorises an adjudication.
 export async function runTP5(fixture,invoke,profile) {
-  const simple=simpleTP5Profiles.includes(profile);
+  const checked=checkedTP5Profiles.includes(profile);
+  const simple=checked || simpleTP5Profiles.includes(profile);
   const allowBare=profile===scanListTP5c;
   const scan=allowBare || profile===scanTP5b || profile===scanTP5c;
   const audit = simple || scan || profile===auditedTP5b || profile===auditedTP5c;
-  const options=simple?simpleOptions:{scan,allowBare};
+  const options=checked?checkedOptions:simple?simpleOptions:{scan,allowBare};
   if (!audit && profile!==calculationTP5a && !tp5Profiles.includes(profile)) throw Error('Unknown TP5 configuration.');
   const stages = [];
   const valid = (stage,input,role) => {
@@ -112,8 +115,8 @@ export async function runTP5(fixture,invoke,profile) {
       ['independent',makeIndependentRequest(fixture)]]);
   if (blindFailure) return finish(blindFailure);
   if (arm!=='TP5c') {
-    const evidence=[['solver',simple?simpleRoleRequest(fixture,'solver'):solverRequest(fixture)]];
-    if (arm==='TP5a') evidence.push(['challenger',simple?simpleRoleRequest(fixture,'challenger'):challengerRequest(fixture)]);
+    const evidence=[['solver',simple?simpleRoleRequest(fixture,'solver',options):solverRequest(fixture)]];
+    if (arm==='TP5a') evidence.push(['challenger',simple?simpleRoleRequest(fixture,'challenger',options):challengerRequest(fixture)]);
     const failure=await ask(evidence);
     if (failure) return finish(failure);
   }

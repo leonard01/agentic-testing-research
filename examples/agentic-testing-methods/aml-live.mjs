@@ -52,6 +52,7 @@ export async function saveStudy(body,adapter,reviewAdapter){
   writeFileSync(new URL('result.json',directory),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
   return {runId,callsRecorded:n,id,mode,profile,trace:result.trace,audit:result.audit,
     trials:result.trials?.map(t=>({id:t.fixture.id,summary:t.summary,review:t.review?.status??'Incomplete',
-      analysis:t.review?.analysis?.status??'Incomplete',cost:t.result.cost})),
+      analysis:t.review?.analysis?.status??'Incomplete',calculation:t.review?.analysis?.calculation,
+      warning:t.review?.analysis?.reliabilityWarning,cost:t.result.cost})),
     stages:result.stages?.map(({role,elapsedMs,usage,stop,dispatched})=>({role,elapsedMs,usage,stop,dispatched}))};
 }

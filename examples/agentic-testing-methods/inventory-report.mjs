@@ -31,6 +31,7 @@ function reviewOutcome(result) {
     detected: comparable ? missed(result) && disagreement : null,
     falseAlarm: comparable && !missed(result) && disagreement,
     diagnosis: v.analysis?.diagnosis ?? null, warning: v.analysis?.reliabilityWarning,
+    ...(v.analysis?.calculation?{calculation:v.analysis.calculation}:{}),
     checks: v.checks, unresolved: !complete,
     cost: physical([v.stage, ...(v.analysis?.attempts ?? [])].filter(Boolean)
       .map(s => ({ ...s, dispatched: s.reused ? 1 : s.dispatched }))) };

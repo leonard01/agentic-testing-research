@@ -19,6 +19,18 @@ const sample=[{id:'R',items:[[2,4],[3,1]],values:[3,1,4],n:3},{id:'P-2',count:8}
 const simple={simple:true};
 const run=expression=>calculate(expression,sample,simple);
 
+test('compact lists contain only bounded integer measurements with exact record names',()=>{
+  const formula='[min(R.values),max(R.values),R.n]';
+  assert.deepEqual(run(formula),{status:'evaluated',recordIds:['R'],value:[1,4,3]});
+  assert.deepEqual(run('[R.n]').value,[3]);
+  assert.deepEqual(run('[x for x in R.values if x >= 3]').value,[3,4]);
+  assert.equal(calculate(formula,sample,{...simple,lists:false}).status,'unavailable');
+  assert.equal(run('[R.n,'+Array(127).fill('1').join(',')+']').value.length,128);
+  for(const bad of ['[R.values,R.n]','[[R.n]]','[R.n,]','[R.n,NO.R.n]','[R.n,R.n>1]',
+    '[]','[R.n,'+Array(128).fill('1').join(',')+']'])
+    assert.equal(run(bad).status,'unavailable',bad);
+});
+
 test('compact expressions preserve safe integer arithmetic, scope, filters and aggregates',()=>{
   for(const [expression,value] of [
     ['sum(q*p for q,p in R.items)',11],

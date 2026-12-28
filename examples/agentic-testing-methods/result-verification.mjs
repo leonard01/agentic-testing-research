@@ -1,4 +1,5 @@
 import { profileOutputLimit } from './profile-policy.mjs';
+import { calculationEvidence, calculationReviewInstructions, reviewCalculation } from './calculation-review.mjs';
 import { pf3Id, pf3Instructions } from './pf3.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { assessTestVerdict, explainBlindSpotVerdict } from './blind-spot-verdict.mjs';
@@ -33,9 +34,11 @@ export function resultReviewTarget(record, id = record.id, assessment) {
     profile.id === 'decision-only', record.status !== 'stopped');
   const incomplete = record.status === 'stopped' || headline.cannotComplete;
   // Keep the pre-AT-011A key so previously saved blind assessments can still be opened.
-  const key = legacyKey({ version: reviewVersion(fixture), fixture, profile: [profile.id, profile.evaluator],
-    rows: rows.map(({ field, status, reference }) => [field, status, reference]), incomplete });
   const stages = report.stages?.filter(({ role }) => role !== 'subject') ?? [];
+  const numerical = calculationEvidence(profile,stages);
+  const key = legacyKey({ version: reviewVersion(fixture), fixture, profile: [profile.id, profile.evaluator],
+    rows: rows.map(({ field, status, reference }) => [field, status, reference]), incomplete,
+    ...(numerical ? {calculationEvidence:fingerprint(numerical)} : {}) });
   const source = record.calibration ? 'Scripted calibration' : report.source ?? record.source ?? record.mode;
   const settings = stages.map((stage) => stage.settings ?? record.settings ?? null);
   const configuration = profile.id === pf3Id
@@ -51,6 +54,7 @@ export function resultReviewTarget(record, id = record.id, assessment) {
   const trialId = record.calibration ? id : last?.id && (last.dispatched === 1 || report.capturedLive)
     && (!last.reused || report.capturedLive) && last.usable ? last.id : null;
   return { id, caseId: record.caseId, replyId: record.replyId ?? id, fixture, rows, key, incomplete, profile, configuration,
+    ...(numerical ? {calculationEvidence:numerical} : {}),
     design, referenceRevision, settings, replyKey: fingerprint(answer), trialId, pairId: record.parentId ?? stages.find(({ role }) =>
       role === 'tester' && stages.some(({ role }) => role === 'reviewer'))?.id,
     comparable: Boolean(record.calibration || (settings.length && settings.every((item) => item?.model))), source,
@@ -115,10 +119,14 @@ function makeEvidenceReviewRequest(target, blind, evidence, complexity) {
     + '"contraryRunIds":["contradictory id"],"possibleCause":"text"},'
     + '"adequacy":{"field":"field","conclusion":"label","finding":"text","runIds":["supporting id"],'
     + '"contraryRunIds":["contradictory id"],"counterexample":"text"},'
-    + '"recommendation":"text","complexityRecommendation":{"state":"copy","level":null,"reason":"text","runIds":[]}}. '
+    + '"recommendation":"text",'+(target.calculationEvidence?
+      '"calculationReview":{"status":"label","fields":["requirement field"],"reason":"text"},':'')
+    + '"complexityRecommendation":{"state":"copy","level":null,"reason":"text","runIds":[]}}. '
     + 'Use result for the whole-reply field. '
     + 'Use empty citation arrays when evidence is unavailable. Explain the recorded complexity state and missing evidence. '
-    + 'The reproducible complexity determination is authoritative and cannot be promoted by a recommendation.',
+    + 'The reproducible complexity determination is authoritative and cannot be promoted by a recommendation.'
+    + (target.calculationEvidence?' '+calculationReviewInstructions:''),
+    ...(target.calculationEvidence?{calculationEvidence:target.calculationEvidence}:{}),
     labels: { reliability: reliabilityLabels, adequacy: adequacyLabels },
     testDesign: { ...testDesign, selectedRun: target.id, profile: target.profile },
     blindAssessment: { status: blind.status, reason: blind.reason, checks: blind.checks },
@@ -188,10 +196,15 @@ export async function reviewResult(target, invoke, { history = [], issues = [], 
   if (!blind.stage?.usable) return pending;
   const stage = await invokeOnce('result-reliability-reviewer', makeEvidenceReviewRequest(target, blind, evidence, pending.analysis.caseComplexity));
   const diagnosis = readDiagnosis(target, evidence, stage, pending.analysis.caseComplexity);
+  const calculation=reviewCalculation(target.calculationEvidence,stage.usable?stage.answer?.calculationReview:null);
+  const incompleteCalculation=calculation?.status==='unassessed';
+  const warnings=[reliabilityWarning(diagnosis,evidence),calculation?.warning].filter(Boolean);
   const analysis = { ...pending.analysis, attempts: [...pending.analysis.attempts, stage],
-    status: diagnosis ? 'Complete' : 'Incomplete', diagnosis,
-    reliabilityWarning: reliabilityWarning(diagnosis, evidence),
-    reason: diagnosis ? null : stage.error ?? 'The reliability and adequacy response could not be validated.' };
+    status: diagnosis && !incompleteCalculation ? 'Complete' : 'Incomplete', diagnosis,
+    ...(calculation?{calculation}:{}),
+    reliabilityWarning: warnings.join(' ')||null,
+    reason: !diagnosis ? stage.error ?? 'The reliability and adequacy response could not be validated.'
+      : incompleteCalculation ? calculation.warning : null };
   const reviewed = { ...blind, analysis };
   await checkpoint(reviewed);
   return reviewed;

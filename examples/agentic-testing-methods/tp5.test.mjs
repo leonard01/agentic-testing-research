@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join,sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import { challengerRequest, simpleAdjudication } from './tp4.mjs';
+import { challengerRequest } from './tp4.mjs';
+import { checkedAdjudication } from './profile-calculation.mjs';
 import { fixture as amlFixture } from './aml-cases.mjs';
 import { fieldText,makeTestingRequest } from './testing-profile.mjs';
 import { compareProfiles,testingProfiles } from './paired-profiles.mjs';
@@ -60,10 +61,11 @@ test('compact TP4 and TP5 share only compatible roles, with bounded calculations
       assert.equal(calls.filter(c=>c.role==='adjudicator').length,5);
       assert.equal(results.reduce((n,r)=>n+r.cost.incremental.calls,0),12);
       for(const [i,r] of results.entries()){
-        assert.equal(r.profile.adjudication,simpleAdjudication);
+        assert.equal(r.profile.adjudication,checkedAdjudication);
         assert.equal(r.cost.standalone.calls,i<2?4:5);
         assert.deepEqual(r.stages.map(s=>s.role),['tester','independent',...roles[i],'adjudicator']);
         const judge=r.stages.at(-1).input;
+        assert.match(judge.instructions,/CALC\(role\)/);
         assert.deepEqual(judge.calculations.map(c=>c.role),f===aml?roles[i]:[]);
         assert.ok(judge.calculations.every(c=>c.result.value===18));
         for(const s of r.stages)assert.ok(!s.input.reference && !s.input.audit);
