@@ -1,5 +1,6 @@
-import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge, proposedCalculations } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
+import { simpleFormulaFormat } from './simple-formula.mjs';
 import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
 
 export const pf3Id = 'independent-reconciliation-v1';
@@ -11,16 +12,21 @@ export const pf3Profile = {
 // Opt-in transfer of the TP4 calculator. Historical requests stay on revision 2.
 export const calculationRevision = 3;
 export const formulaRevision = 4;
+export const simpleRevision = 5;
 // Matched budget experiment. This setting is only for the TP3 independent
 // role, never an instruction in the prompt or a budget for reconciliation.
 export const tp3IndependentReasoningLimit = 16_384;
 export const calculatedTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r3-calculation' });
 export const formulaTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r4-formula' });
+export const simpleTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r5-simple' });
 export function calculatorProfile(revision) {
+  if (revision === simpleRevision) return simpleTP3;
   if (revision === formulaRevision) return formulaTP3;
   if (revision === calculationRevision) return calculatedTP3;
 }
 const calculationOptions = { scan: true, allowBare: true, nestedColumns: true };
+const optionsFor = revision => revision === simpleRevision
+  ? {simple:true,allowBare:true,nestedColumns:true} : calculationOptions;
 
 // Keep the language, evaluator and reconciliation unchanged. The example
 // illustrates composition over unrelated inputs and never supplies a case rule.
@@ -56,6 +62,8 @@ export function makeIndependentRequest(fixture, revision = 2) {
   const blind = { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
   if (!calculatorProfile(revision)) return blind;
   const columns = numericColumns(request.task.records);
+  if (revision === simpleRevision) return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
+    instructions: blind.instructions + ' ' + simpleFormulaFormat };
   return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
     instructions: blind.instructions + (revision === formulaRevision ? ' ' + formulaInstructions + ' '
       : ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '
@@ -78,13 +86,21 @@ function comparison(fixture, stages, evaluator, revision) {
   if (calculatorProfile(revision) && second?.usable) {
     const { calculation, ...answer } = second.answer ?? {};
     // Validate the extra property separately. Keep the raw answer in the audit.
-    second = validCalculation(fixture, calculation, calculationOptions) ? { ...second, answer } : null;
+    second = validCalculation(fixture, calculation, optionsFor(revision)) ? { ...second, answer } : null;
   }
   const a = assess(fixture, stages[0], evaluator).checks;
   const b = assess(fixture, second, evaluator).checks;
   const usable = valid(a) && valid(b);
   const disputes = usable ? fixture.requirements.filter((_, i) => raw(a[i]).status !== raw(b[i]).status) : [];
   return { a, b, usable, disputes };
+}
+
+// A matched trial must check both formulas, even when agreement means
+// there is no reconciliation input. This diagnostic never changes a finding.
+export function independentCalculation(fixture,stages,revision){
+  if(!calculatorProfile(revision))return;
+  const {usable}=comparison(fixture,stages,fixture.assessment?.evaluator??evaluatorV4,revision);
+  if(usable)return proposedCalculations(makeTestingRequest(fixture),[stages[1]],optionsFor(revision))[0];
 }
 
 export function makeReconciliationRequest(fixture, stages, revision = 2) {
@@ -94,7 +110,7 @@ export function makeReconciliationRequest(fixture, stages, revision = 2) {
   const fields = new Set(disputes.map(r => r.field));
   const input = { ...request, instructions: request.instructions + reconcile + clarify(disputes, revision),
     assessments: [a, b].map(rows => rows.filter(row => fields.has(row.field)).map(row => row.finding)) };
-  return calculatorProfile(revision) ? auditJudge(input, [stages[1]], calculationOptions) : input;
+  return calculatorProfile(revision) ? auditJudge(input, [stages[1]], optionsFor(revision)) : input;
 }
 
 export function compatiblePF3(fixture, stages, revision = 2) {

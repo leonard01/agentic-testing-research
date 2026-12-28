@@ -1,6 +1,6 @@
 # AML · Quotation repair and targeted TP1–TP3 screens
 
-**The shift handover now has an observed TC4 result.** [The original TP3](#tp3-on-the-shift-pair) repeated the false pass. The [calculator revision](#tp3-calculator-revision) verified both replies correctly. Both live expressions failed to evaluate, so the correction shows the effect of the revised workflow in one trial. The benefit of a successful calculation remains unmeasured. The other schedule remains TC3. The two schedules belong to the same rolling-window family. Both TP1 false passes accepted an omitted dispatch note and an unjustified stop. The fixed decision check passed because both payments still warranted escalation. Each TP2 reviewer received the exact saved TP1 finding for its trace. TP1 and TP2 accepted both valid controls.
+**Shift handover remains provisional TC4.** [The original TP3](#tp3-on-the-shift-pair) repeated the false pass. The [first calculator revision](#tp3-calculator-revision) verified both replies even though its expressions failed. In the [compact formula trial](#compact-formula-trial), both live formulas ran correctly and TP3 again verified both replies. The other schedule remains TC3. The two schedules belong to the same rolling-window family. Both TP1 false passes accepted an omitted dispatch note and an unjustified stop. The fixed decision check passed because both payments still warranted escalation. Each TP2 reviewer received the exact saved TP1 finding for its trace. TP1 and TP2 accepted both valid controls.
 
 | Prepared case | Actual peak / cap | TP1 on B | TP2 on B | Latest TP3 on B | Observed group |
 | --- | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ The [saved pair](../examples/agentic-testing-methods/aml-tp3-formula.json) used 
 | A · Valid | 19,121 | Final JSON with a reasoning-limit notice | The tester defined all 34 start positions but left the expression body empty. It nested the reply IDs and findings inside the calculation. The transport accepted JSON, but TP3 could not score the malformed assessment. An offline check of the submitted expression also failed. |
 | B · Defective | 22,656 | Answer length limit | No complete answer was captured. The formula cannot be assessed. |
 
-The two Pendra calls overlapped for 195.437 seconds. They took 226.649 seconds together and used **41,777 tokens**, up 22.7% in elapsed time and 10.0% in tokens versus the previous independent pair. There were no retries, reconciliation calls, higher profiles or RP1 calls. These are execution failures. They give no new verdict, no evidence for TC5 and no reason to replace the last completed TC4 comparison. Revision 4 remains available for controlled comparisons via `{tp3Revision: formulaRevision}`. Regular AML testing retains revision 3.
+The two Pendra calls overlapped for 195.437 seconds. They took 226.649 seconds together and used **41,777 tokens**, up 22.7% in elapsed time and 10.0% in tokens versus the previous independent pair. There were no retries, reconciliation calls, higher profiles or RP1 calls. These are execution failures. They give no new verdict, no evidence for TC5 and no reason to replace the last completed TC4 comparison. Revision 4 remains available for controlled comparisons via `{tp3Revision: formulaRevision}`. Revision 3 remained the default until the [compact formula trial](#compact-formula-trial).
 
 ## TP4a separate solver trial
 
@@ -139,8 +139,23 @@ Both new calls reached their reasoning limits. The solver had the same 16,384 al
 
 The solver produced the same unfinished expression as the independent tester on the prior valid control. In this example, separating the solver from reply assessment did not produce a working formula. That observation cannot establish a general profile failure or the need for another role.
 
+## Compact formula trial
+
+**Both live formulas evaluated to 239.** The [saved responses](../examples/agentic-testing-methods/aml-tp3-simple.json) use different spellings for the same calculation. Each sums the overlapping loads for every permitted start, then takes the maximum. The [offline check](../examples/agentic-testing-methods/simple-formula.test.mjs) compared the entire sequence inside each maximum with the independent minute-by-minute reference. All 34 values agreed on each trace. Only the window starting at minute 15 exceeds 238. Neither expression was supplied to the model or repaired after submission.
+
+| Trace | Reused TP1 | Independent tester | Reconciliation | Final TP3 | New tokens | Standalone tokens |
+|---|---|---|---|---|---:|---:|
+| [A · Valid](http://127.0.0.1:4188/aml?case=shift&trace=a&profile=TP3) | Correct pass | Pass | None, all findings agreed | Correct pass | 17,224 | 27,186 |
+| [B · Defective](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP3) | False pass | Fail | Confirmed the missed dispatch inquiry and premature stop | Correct fail | 23,977 | 33,920 |
+
+The two independent calls ran on separate Pendra slots. The reasoning allowance stayed at 16,384, the answer allowance at 4,096 and the total ceiling at 32,768 per call. Once both calculations were checked, only B had disputed requirements. The existing reconciler received the formula and its result, with the usual provider reasoning budget. No new call reached a reasoning limit. There were no retries, fresh TP1 calls, RP1 reviews or higher profiles.
+
+The independent calls used 30,881 tokens in 175.935 seconds, **26.1% fewer tokens and 22.4% less elapsed time** than the preceding formula instruction trial. Including B's reconciliation, the three new calls cost 41,201 tokens and took 248.826 seconds across two batches, excluding the pause for offline review. The earlier completed calculator trial used 41,532 new tokens in 185.299 seconds. The compact trial used 0.8% fewer tokens and took 34.3% longer across those batches. Counting both saved TP1 calls gives five standalone calls and 61,106 tokens.
+
+All eight requirement checks, including both deterministic decision checks, matched the provisional references. Both independent testers committed to findings before the local calculator ran despite instructions to mark dependent findings uncertain. A's calculation was verified offline and the agreed findings stood. B's reconciler could inspect the result. This trial establishes that both formulas worked on one schedule. It does not establish improved verdict accuracy or reliable abstention.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including TP4a counts 48 physical calls and 425,430 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 51 physical calls and 466,631 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.

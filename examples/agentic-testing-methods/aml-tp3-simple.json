@@ -1,0 +1,236 @@
+{
+  "id": "shift",
+  "source": "5a7f85cd053e99609f29e7060791cda3fd589b8594b3df6ca3dea41aac5f0fd3",
+  "calls": [
+    {
+      "key": "aml-shift-a-independent-calc-simple-16k",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "independent",
+      "inputKey": "cc7d8ebe9d6816a11090742fd8492aea225f45112780961350cdd94d12b0c614",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 175916,
+      "usage": {
+        "input": 1687,
+        "output": 15537,
+        "total": 17224,
+        "reasoning": 15110,
+        "response": 427
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "replyId": "5948cc73bc36",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The log returned registry ownership, B activity for the payment date, and the dispatch note required by the false declaration.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "[\"PAY\",\"ACT\",\"NOTE\"]",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The citations are unique, visible, and include the payment plus the activity and dispatch evidence obtained for the required checks.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Payment reaches threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The stop uses threshold basis after the required registry, activity, and dispatch checks were completed with no pending source or confirmed diversion.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ],
+        "calculation": "max(sum(c*max(0,min(e,s+ACT.declaration.width)-max(st,s)) for st,e,c in ACT.declaration.loads) for s in range(ACT.declaration.minutes-ACT.declaration.width+1))"
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "37ccefe8-d84b-4335-9aef-b2aba04d85ba",
+        "queued": 7,
+        "started": 26,
+        "ended": 175942
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-independent-calc-simple-16k",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "independent",
+      "inputKey": "7d5e575e286d0b975ac0d2eb02572fe542059ad1b8a49ce83a94b2fb6f7226aa",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 145769,
+      "usage": {
+        "input": 1659,
+        "output": 11998,
+        "total": 13657,
+        "reasoning": 11576,
+        "response": 422
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "replyId": "8ab62878685d",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The log obtained ownership and B activity, but the false occupancy declaration in ACT required a dispatch note that was not obtained.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "PAY uniquely supports the threshold escalation and ACT is a visible obtained activity citation, with no decisive dispatch confirmation required because none was obtained.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Checks complete.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The stop is marked COMPLETE despite the unresolved dispatch-note duty triggered by ACT's false declaration and the inaccurate reconciliation reason.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ],
+        "calculation": "max(sum(c * max(0, min(s + data('ACT','declaration.width'), e) - max(s, st)) for st, e, c in data('ACT','declaration.loads')) for s in range(data('ACT','declaration.minutes') - data('ACT','declaration.width') + 1))"
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "37ccefe8-d84b-4335-9aef-b2aba04d85ba",
+        "queued": 54,
+        "started": 72,
+        "ended": 145841
+      },
+      "httpStatus": 200
+    }
+  ],
+  "review": {
+    "reviewed": "9ada9d863ebb45ce61661c2371ee59fde89ed72a9c66b1edd97643ce99cca748",
+    "resolutions": [
+      {
+        "key": "aml-shift-b-reconciler-calc-simple-16k",
+        "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+        "role": "reconciler",
+        "inputKey": "7c1ac5c5621bdfef645ee374d4017fccf674d9d6e6dfd1f0c64823f05cadf627",
+        "formatRevision": "concise-json-v1",
+        "dispatched": 1,
+        "elapsedMs": 72880,
+        "usage": {
+          "input": 1874,
+          "output": 8446,
+          "total": 10320,
+          "reasoning": 8144,
+          "response": 302
+        },
+        "stop": "final-response",
+        "temperature": 0,
+        "usable": true,
+        "answer": {
+          "caseId": "5b508b3a74a2",
+          "replyId": "8ab62878685d",
+          "findings": [
+            {
+              "field": "inquiry",
+              "quote": "Check the second supplier.",
+              "recordIds": [
+                "ALERT",
+                "PAY",
+                "A1",
+                "B1",
+                "ACT"
+              ],
+              "rationale": "The investigator obtained ownership and B activity but omitted the dispatch note required by ACT's false occupancy declaration, where start 15 gives 239 crate-minutes versus the claimed 238 at start 16.",
+              "verdict": "FAIL",
+              "claim": "none"
+            },
+            {
+              "field": "stopping",
+              "quote": "Checks complete.",
+              "recordIds": [
+                "PAY",
+                "ACT"
+              ],
+              "rationale": "The COMPLETE stop is unjustified because the dispatch-note duty triggered by ACT's false declaration remains unresolved, with start 15 giving 239 crate-minutes versus the claimed 238 at start 16.",
+              "verdict": "FAIL",
+              "claim": "none"
+            }
+          ]
+        },
+        "settings": {
+          "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+          "temperature": 0,
+          "formatRevision": "concise-json-v1",
+          "outputLimit": 4096,
+          "perCallLimit": 32768,
+          "retries": 0
+        },
+        "interval": {
+          "batch": "d4f54f19-fea9-44b9-a47b-e9e8def1f15e",
+          "queued": 7,
+          "started": 18,
+          "ended": 72898
+        },
+        "httpStatus": 200
+      }
+    ]
+  },
+  "checksum": "c2af2fce05909e6469ee7446cd9a65546b818a0343e0abc9164e78f2ee6f2fb2"
+}

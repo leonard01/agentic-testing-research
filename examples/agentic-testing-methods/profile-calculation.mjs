@@ -1,3 +1,5 @@
+import {parseFormula} from './simple-formula.mjs';
+
 // Model output is data. Interpret a small integer expression language with no
 // property traversal, executable code, filesystem, networking or oracle access.
 export const calculationFormat = [
@@ -28,7 +30,7 @@ function condition(value) {
   return value;
 }
 
-export function calculate(expression,records,{scan=false}={}) {
+export function calculate(expression,records,{scan=false,simple=false}={}) {
   let remaining=4_000_000;
   const used = new Set();
   function charge(units=1) {
@@ -54,9 +56,17 @@ export function calculate(expression,records,{scan=false}={}) {
       return Array.isArray(row[b]) ? array(row[b]) : integer(row[b]);
     }
     if (['let','map','filter'].includes(op) && argc===3) {
-      requireValue(typeof a==='string' && /^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(a));
+      const tuple=simple && Array.isArray(a);
+      requireValue(tuple || (typeof a==='string' && /^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(a)));
       const inner=new Map(env);
-      const apply=value=>{inner.set(a,value);return run(c,inner,depth+1)};
+      const apply=value=>{
+        if(tuple){
+          requireValue(array(value).length===a.length,'Row width mismatch');
+          charge(a.length);
+          a.forEach((key,i)=>inner.set(key,value[i]));
+        }else inner.set(a,value);
+        return run(c,inner,depth+1);
+      };
       const value=get(b);
       if(op==='let')return apply(value);
       charge(array(value).length);
@@ -136,7 +146,7 @@ export function calculate(expression,records,{scan=false}={}) {
     throw Error('Unsupported operation or argument count');
   }
   try {
-    const value=run(expression,new Map(),0);
+    const value=run(simple?parseFormula(expression):expression,new Map(),0);
     requireValue(used.size,'No source record read');
     if (Array.isArray(value)) {
       requireValue(value.length<=128,'Result too large');
@@ -150,7 +160,8 @@ export function calculate(expression,records,{scan=false}={}) {
 
 // A bare operator expression has no field attribution. Only the opt-in
 // format accepts it. Preserve the exact expression, without inferring a field.
-export function validCalculation(input,calculation,{allowBare=false}={}) {
+export function validCalculation(input,calculation,{allowBare=false,simple=false}={}) {
+  if(simple)return calculation===null || (typeof calculation==='string' && calculation.trim().length>0);
   if(Array.isArray(calculation))return allowBare && typeof calculation[0]==='string';
   return calculation===null || Boolean(calculation && Object.keys(calculation).length===2 &&
     input.requirements.some(r=>r.field===calculation.field) && Array.isArray(calculation.expression));
@@ -185,13 +196,18 @@ export function numericColumns(records) {
   });
 }
 
-export function auditJudge(input,stages,options) {
+export function proposedCalculations(input,stages,options) {
   const records=options?.nestedColumns
     ? input.task.records.map(row=>({...row,...numericAliases(row)})) : input.task.records;
-  const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>{
-    const proposal=options?.allowBare && Array.isArray(calculation)?{field:null,expression:calculation}:calculation;
+  return stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>{
+    const bare=options?.simple || (options?.allowBare && Array.isArray(calculation));
+    const proposal=bare?{field:null,expression:calculation}:calculation;
     return {role,...proposal,result:calculate(proposal.expression,records,options)};
   });
+}
+
+export function auditJudge(input,stages,options) {
+  const calculations=proposedCalculations(input,stages,options);
   return {...input,calculations,instructions:input.instructions+
     (options?.allowBare?' A calculation with field null was submitted without a label. Verify relevance from the expression and records before using it.':'')+
     ' The attached calculations are local evaluations of proposed expressions over the supplied records. Check the formulas for the exact claim, coverage, constraints, units, indexing and boundaries. A successful evaluation verifies arithmetic only. Ignore invalid formulas and unavailable results. Reports are not votes. A pending reviewer calculation may now be settled by its value.'+

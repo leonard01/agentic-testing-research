@@ -1,4 +1,4 @@
-import {calculationRevision} from './pf3.mjs';
+import {simpleRevision} from './pf3.mjs';
 import {together,twoSlots} from './profile-parallel.mjs';
 import {compareProfiles,testingProfiles} from './paired-profiles.mjs';
 import {profileCatalogue,profileNames} from './profile-catalogue.mjs';
@@ -68,7 +68,7 @@ export async function assessPair(id,profile,adapter,reviewAdapter,save=()=>{}){
   // Use one lane per commissioned reply. A single investigator's tool
   // choices and each reviewer's two dependent phases stay sequential.
   const test=async f=>{
-    const [r]=await screen(f,invoke,[profile],profile==='TP3'?{tp3Revision:calculationRevision}:undefined);
+    const [r]=await screen(f,invoke,[profile],profile==='TP3'?{tp3Revision:simpleRevision}:undefined);
     return {fixture:f,result:r,target:reviewTarget(f,r),summary:describe(f,r)};
   };
   const trials=twoSlots(adapter)?await together(pair.map(f=>()=>test(f))):

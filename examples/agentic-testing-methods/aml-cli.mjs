@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadLiveAdapter} from './pendra-pool.mjs';
-import {solverDiscovery} from './aml-discovery.mjs';
+import {simpleDiscovery} from './aml-discovery.mjs';
 import {replayPair,pairReport} from './aml-batch.mjs';
 import {developmentFamilies} from './aml.mjs';
 import {reviewPack} from './aml-cases.mjs';
@@ -13,7 +13,7 @@ const print=value=>console.log(JSON.stringify(value,null,2));
 async function main(args){
   assert.deepEqual(manifest(),JSON.parse(readFileSync(new URL('./aml-baseline.json',import.meta.url))),'Changed AML evidence');
   if(args[0]==='--discovery' && (args.length===1 || args.length===2 && args[1]==='--json')){
-    const report=await solverDiscovery();
+    const report=await simpleDiscovery();
     if(args[1])return print(report);
     console.log('Targeted discovery · provisional references · no RP1 · zero new calls');
     console.table(report.cases.flatMap(c=>Object.entries(c.profiles).map(([code,{a,b}])=>({
@@ -26,6 +26,7 @@ async function main(args){
     console.log('TP3 reasoning trial only · stopped before reconciliation · no new verdict',report.budgetAdditional);
     console.log('TP3 formula instructions · stopped before reconciliation · no new verdict',report.formulaAdditional);
     console.log('TP4a comparison with original TP3 · new calls only',report.solverAdditional);
+    console.log('TP3 compact formulas · new calls only',report.simpleAdditional);
     return;
   }
   if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){

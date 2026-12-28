@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {calculationRevision,calculatedTP3,formulaRevision} from './pf3.mjs';
+import {calculationRevision,calculatedTP3,formulaRevision,simpleRevision} from './pf3.mjs';
 import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
-import {budgetFile,formulaFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
+import {budgetFile,formulaFile,simpleFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
 import {solverFile,replaySolverTrial} from './aml-tp4a.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
@@ -239,8 +239,8 @@ export async function calculationDiscovery(archive=read(tp3TransferFile)){
 function historyCalls(report){
   return report.cases.flatMap(c=>[
     ...Object.values(c.calls),...Object.values(c.previousTP3?.calls??{}),
-    ...Object.values(c.budgetTrial?.traces??{}).map(t=>t.call),
-    ...Object.values(c.formulaTrial?.traces??{}).map(t=>t.call),
+    ...[c.budgetTrial,c.formulaTrial].flatMap(trial=>
+      Object.values(trial?.traces??{}).map(t=>t.call)),
     ...Object.values(c.previous??{}).map(p=>p.call)
   ]);
 }
@@ -288,6 +288,55 @@ export async function solverDiscovery(archive=read(solverFile)){
   source.profiles.TP4a={a:a??unrunTrace(source.profiles.TP0.a),b};
   for(const call of archive.calls)source.calls[call.key]=call;
   report.solverAdditional=usage(archive.calls);
+  report.usage=usage(historyCalls(report));
+  return report;
+}
+
+export async function simpleDiscovery(archive=read(simpleFile)){
+  const report=await solverDiscovery();
+  const {source,trial}=readTrial(report,archive,simpleRevision);
+  source.simpleTrial=trial;
+  const extra=[...archive.calls,...(archive.review?.resolutions??[])];
+  if(archive.review){
+    assert.ok(trial.executable,'Both expressions must evaluate before reconciliation');
+    assert.equal(archive.review.reviewed,fingerprint(sides.map(side=>trial.traces[side].calculation)));
+    const remaining=new Map(archive.review.resolutions.map(c=>[c.key,c]));
+    assert.equal(remaining.size,archive.review.resolutions.length,'Duplicate reconciliation');
+    const profiles={};
+    for(const side of sides){
+      const trace=trial.traces[side],first=source.calls[trace.reused];
+      const f=fixture(source.id,side);
+      const [result]=await screen(f,(role,request)=>{
+        const input=formatAssessment(request);
+        const key=role==='tester'?first.key:role==='independent'?trace.call.key:
+          trace.call.key.replace('-independent-calc-','-reconciler-calc-');
+        const call=role==='tester'?first:role==='independent'?trace.call:remaining.get(key);
+        assert.ok(call,'Missing '+role+' for '+side);
+        validateAmlCall(call,key,role,input,f.revision);
+        if(role==='reconciler'){
+          assert.deepEqual(call.settings,first.settings);
+          assert.ok(call.dispatched===1 && call.httpStatus===200 && !call.outcomeUnknown);
+          assert.deepEqual(request.calculations,[trace.calculation]);
+          remaining.delete(key);
+          trace.resolution=call;
+        }
+        return {...call,id:key,input,...(role==='tester'?{reused:true,dispatched:0}:{})};
+      },['TP3'],{tp3Revision:simpleRevision});
+      const summary=describe(f,result);
+      profiles[side]={...summary,id:f.id,setup:result.profile.setup,profile:result.profile.id,
+        callIds:result.stages.map(s=>s.id),calculations:[trace.calculation],cost:result.cost.standalone,
+        masked:summary.assessment==='Matches'?result.differences:[],problems:[]};
+    }
+    assert.equal(remaining.size,0,'Unexpected reconciliation');
+    trial.reconciled=archive.review.resolutions.length>0;
+    trial.profiles=profiles;
+    if(sides.every(side=>profiles[side].result!=='Incomplete')){
+      source.calculatorTP3=source.profiles.TP3;
+      source.profiles.TP3=profiles;
+    }
+  }
+  for(const call of extra)source.calls[call.key]=call;
+  report.simpleAdditional=usage(extra);
   report.usage=usage(historyCalls(report));
   return report;
 }

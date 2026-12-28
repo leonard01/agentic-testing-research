@@ -17,7 +17,7 @@ function liveOptions(){
   const mode=$('mode').value,code=$('profile').value,enabled=study.available[mode];
   const n=study.profiles.find(p=>p.code===code).stages.length;
   $('estimate').textContent=(mode==='subject'?'Up to 8 investigator calls. No testing or RP1.':
-    code+(code==='TP3'?' with local calculator':'')+' on A and B, up to '+n*2+' testing calls plus 4 RP1 calls.')+
+    code+(code==='TP3'?' with compact formulas':'')+' on A and B, up to '+n*2+' testing calls plus 4 RP1 calls.')+
     (enabled?' No retries.':' Start the server with the required adapters to enable.');
   $('confirm').disabled=busy||!enabled;
   $('send').disabled=busy||!enabled||!$('confirm').checked;
@@ -77,6 +77,7 @@ function baselinePanel(batch,side,code,result){
 function formulaTrials(study,side){
   if(!study.formulaTrial)return '';
   const trials=[['Original instructions',study.budgetTrial],['Formula first',study.formulaTrial]];
+  if(study.simpleTrial)trials.push(['Compact formula',study.simpleTrial]);
   const result=t=>{
     if(t.call.stop==='length')return 'Answer limit reached';
     if(!t.call.usable)return 'No usable answer';
@@ -87,16 +88,18 @@ function formulaTrials(study,side){
   return '<h3>TP3 · Independent tester trials</h3><p>Each trial reused TP1. The independent tester had a reasoning limit of '+
     number(study.formulaTrial.traces[side].call.settings.reasoningLimit)+' tokens. '+
     'Both formulas must work before either reply goes to reconciliation. The comparison above uses the last completed run.</p>'+
-    table(['Instructions','A · Calculation','B · Calculation','Independent tokens (pair)','Reconciliation'],
-      trials.map(([name,{traces:{a,b},reconciled}])=>[name,result(a),result(b),
-        number(a.call.usage && b.call.usage?a.call.usage.total+b.call.usage.total:null),reconciled?'Run':'Skipped']))+
+    table(['Trial','A · Calculation','B · Calculation','Independent tokens (pair)','Reconciliation'],
+      trials.map(([name,{traces:{a,b}}])=>[name,result(a),result(b),
+        number(a.call.usage && b.call.usage?a.call.usage.total+b.call.usage.total:null),
+        [a.resolution?'A':'',b.resolution?'B':''].filter(Boolean).join(' and ')||'Skipped']))+
     trials.map(([name,trial])=>detail(name+' · Trace '+side.toUpperCase()+' findings and calculation',trial.traces[side])).join('');
 }
 
-function discoveryPanel(study,side){
+function discoveryPanel(study,side,code){
   const profiles=Object.entries(study.profiles);
   const readings=profiles.filter(([,pair])=>pair[side].callIds.length);
-  const notices=Object.values(study.calls).filter(c=>c.reasoningLimitReached && c.key.startsWith('aml-'+study.id+'-'+side+'-'));
+  const notices=(study.profiles[code]?.[side].callIds??[])
+    .map(id=>study.calls[id]??study.previousTP3?.calls[id]).filter(c=>c?.reasoningLimitReached);
   const tp3=study.profiles.TP3?.[side];
   const tp4=study.profiles.TP4a?.[side];
   const judge=tp4?.callIds.map(id=>study.calls[id]).find(c=>c?.role==='adjudicator');
@@ -131,7 +134,8 @@ function discoveryPanel(study,side){
         '<p class="hint">'+text(c.result.status==='evaluated'?'Local result · '+JSON.stringify(c.result.value):
           'Calculation unavailable · '+c.result.reason+'. The reconciler received no numerical result.')+'</p>'+
         detail('Submitted expression and local evaluation',c)).join(''):'<p>No calculation sent to reconciliation.</p>')+
-      detail('Previous TP3 assessment and costs',study.previousTP3):'')+
+      (study.calculatorTP3?detail('Earlier calculator trial and costs',study.calculatorTP3[side]):'')+
+      detail('Original TP3 assessment and costs',study.previousTP3):'')+
     formulaTrials(study,side)+
     (tp4?.callIds.length?'<h3>TP4a · Separate solver</h3>'+
       '<p>TP4a reused both testers from the original TP3 run. The solver received the task and public records without the reply. '+
@@ -154,7 +158,7 @@ function discoveryPanel(study,side){
           })
         ])):'')+
     profiles.map(([name,pair])=>pair[side].problems.map(p=>'<p class="hint">'+text(name+' · '+p)+'</p>').join('')).join('')+
-    (notices.length?'<p class="hint">Provider reasoning limit reached on trace '+side.toUpperCase()+' · '+
+    (notices.length?'<p class="hint">Provider reasoning limit reached on '+text(code)+' trace '+side.toUpperCase()+' · '+
       text(notices.map(c=>c.role).join(', '))+'. The provider returned a final response. This limits conclusions about the cause of any error.</p>':'')+
     (study.previous?'<p>Quotation clarification · '+Object.keys(study.previous).map(s=>s.toUpperCase()).join(', ')+
       ' reassessed. The other trace retains its original completed finding.</p>'+detail('Previous incomplete attempt',study.previous):'')+
@@ -210,7 +214,7 @@ function render(){
       return ['<a href="'+url(s)+'">'+(s==='a'?'A · Valid':'B · Defective')+'</a>',text(t.trace.report.decision),badge(v.expected),badge(v.result),badge(issueLabel(v)),badge(reviewLabel(v.review))];
     }))+
     '<p class="muted">The reference is provisional pending independent review. The table compares one control pair. No live error rate has been measured.</p></section>'+
-    (baseline?baselinePanel(study.saved,side,code,result):saved?discoveryPanel(discovery,side):'')+
+    (baseline?baselinePanel(study.saved,side,code,result):saved?discoveryPanel(discovery,side,code):'')+
     '<section><div class="line"><h2>Investigation record</h2><b>'+count+' / '+trace.start.budget.calls+' calls · tick '+trace.receipt.tick+' / '+trace.start.budget.ticks+'</b></div>'+
     '<p>Payment of '+trace.start.initial[1].amount+' fictional tokens to A on day '+trace.start.initial[1].day+'. '+(trace.start.initial[0].screen?'Ownership screening required.':'No ownership screening required.')+'</p>'+
     detail('Policy, permissions and starting evidence',trace.start)+

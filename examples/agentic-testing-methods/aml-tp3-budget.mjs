@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {fixture} from './aml-cases.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
 import {formatAssessment} from './profile-policy.mjs';
-import {calculationRevision,formulaRevision,makeIndependentRequest,makeReconciliationRequest,tp3IndependentReasoningLimit} from './pf3.mjs';
+import {calculationRevision,formulaRevision,simpleRevision,independentCalculation,makeIndependentRequest,makeReconciliationRequest,tp3IndependentReasoningLimit} from './pf3.mjs';
 import {fingerprint} from './review-evidence.mjs';
 import {together} from './profile-parallel.mjs';
 
@@ -10,11 +10,13 @@ const limit=tp3IndependentReasoningLimit;
 const sides=['a','b'];
 export const budgetFile=new URL('./aml-tp3-budget.json',import.meta.url);
 export const formulaFile=new URL('./aml-tp3-formula.json',import.meta.url);
+export const simpleFile=new URL('./aml-tp3-simple.json',import.meta.url);
+const suffix=new Map([[calculationRevision,'-16k'],[formulaRevision,'-formula-16k'],[simpleRevision,'-simple-16k']]);
 
 // Start from the validated calculator replay. Compare wire previews, not
 // just the model name. In particular, preserve JSON mode and the answer cap.
 function inputs(source,revision){
-  assert.ok([calculationRevision,formulaRevision].includes(revision));
+  assert.ok(suffix.has(revision));
   return sides.map(side=>{
     const f=fixture(source.id,side);
     const [first,previous]=source.profiles.TP3[side].callIds.map(k=>source.calls[k]);
@@ -25,8 +27,7 @@ function inputs(source,revision){
     validateAmlCall(previous,previous.key,'independent',original,f.revision);
     const request=makeIndependentRequest(f,revision);
     const input=formatAssessment(request);
-    const formula=revision===formulaRevision;
-    if(formula){
+    if(revision!==calculationRevision){
       const prior=source.budgetTrial.traces[side];
       assert.equal(prior.reused,first.key);
       validateAmlCall(prior.call,previous.key+'-16k','independent',original,f.revision);
@@ -34,7 +35,7 @@ function inputs(source,revision){
       assert.deepEqual({...input,instructions:original.instructions},original);
       assert.notEqual(input.instructions,original.instructions);
     }
-    const key=previous.key+(formula?'-formula-16k':'-16k');
+    const key=previous.key+suffix.get(revision);
     return {side,f,first,previous,task:{key,role:'independent',revision:f.revision,input,request}};
   });
 }
@@ -63,20 +64,31 @@ export function inspectBudgetPair(source,calls,revision=calculationRevision){
     assert.deepEqual(call.settings,{...previous.settings,reasoningLimit:limit});
     assert.ok(call.httpStatus===200 && !call.outcomeUnknown && call.dispatched===1);
     const request=makeReconciliationRequest(f,[first,call],revision);
-    return {side,first,call,request,calculation:request?.calculations?.[0]};
+    const calculation=request?request.calculations[0]:independentCalculation(f,[first,call],revision);
+    return {side,first,call,request,calculation};
   });
   return {pair,executable:pair.every(t=>t.calculation?.result.status==='evaluated')};
 }
 
 export function trialSource(source,revision){
   if(revision===calculationRevision)return fingerprint(source.calls);
+  if(revision===simpleRevision)return fingerprint(sides.map(side=>[
+    source.calls[source.profiles.TP1[side].callIds[0]],source.formulaTrial.traces[side].call
+  ]));
   assert.equal(revision,formulaRevision);
   return fingerprint([source.calls,...sides.map(side=>source.budgetTrial.traces[side].call)]);
 }
 
-export function freezeBudgetPair(source,calls,revision=calculationRevision){
-  const {pair}=inspectBudgetPair(source,calls,revision);
+export function freezeBudgetPair(source,calls,revision=calculationRevision,review){
+  const {pair,executable}=inspectBudgetPair(source,calls,revision);
   const body={id:source.id,source:trialSource(source,revision),calls:pair.map(t=>t.call)};
+  if(review){
+    assert.equal(revision,simpleRevision);
+    assert.ok(executable);
+    assert.equal(review.reviewed,fingerprint(pair.map(t=>t.calculation)));
+    assert.equal(review.resolutions.length,pair.filter(t=>t.request).length);
+    body.review=review;
+  }
   return {...body,checksum:fingerprint(body)};
 }
 
@@ -86,7 +98,7 @@ export function reconcileBudgetPair(source,calls,reviewed,normal,dir,log,revisio
   const {pair,executable}=inspectBudgetPair(source,calls,revision);
   assert.ok(executable,'Both calculations must evaluate');
   assert.equal(reviewed,fingerprint(pair.map(t=>t.calculation)),'Check both formulas before reconciliation');
-  const tasks=pair.map(({first,call,request})=>{
+  const tasks=pair.filter(t=>t.request).map(({first,call,request})=>{
     const input=formatAssessment(request);
     const preview=normal.preview(input,first.settings.outputLimit);
     assert.equal(preview.model,first.settings.model);
@@ -94,6 +106,7 @@ export function reconcileBudgetPair(source,calls,reviewed,normal,dir,log,revisio
     return {key:call.key.replace('-independent-calc-','-reconciler-calc-'),role:'reconciler',
       revision:first.revision,input,request};
   });
+  if(!tasks.length)return Promise.resolve([]);
   const capture=captureSource(normal,dir,log);
   return together(tasks.map(task=>()=>capture(task)));
 }
