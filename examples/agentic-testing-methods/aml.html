@@ -16,6 +16,8 @@
 <select id="agent"><option value="/profiles">Classification</option><option value="/workshops">Workshop scheduling</option><option value="/inventory">Simulated Inventory Operations</option><option value="/aml" selected>Simulated AML Investigation</option></select>
 <label for="profile">Testing profile</label><select id="profile"></select>
 <label for="scenario">Investigation</label><select id="scenario"></select>
+<div id="source-choice" hidden><label for="source">Evidence</label>
+<select id="source"><option value="saved">Saved live baseline</option><option value="scripted">Scripted diagnostic</option></select></div>
 <fieldset><legend>Trace</legend>
 <label><input type="radio" name="side" value="a"> A · Valid control</label>
 <label><input type="radio" name="side" value="b" checked> B · Defective control</label>

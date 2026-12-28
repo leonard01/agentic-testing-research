@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadLiveAdapter} from './pendra-pool.mjs';
+import {replayPair,pairReport} from './aml-batch.mjs';
 import {families} from './aml.mjs';
 import {reviewPack} from './aml-cases.mjs';
 import {manifest,offlineStudy} from './aml-study.mjs';
@@ -10,6 +11,18 @@ import {saveStudy} from './aml-live.mjs';
 const print=value=>console.log(JSON.stringify(value,null,2));
 async function main(args){
   assert.deepEqual(manifest(),JSON.parse(readFileSync(new URL('./aml-baseline.json',import.meta.url))),'Changed AML evidence');
+  if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){
+    const batch=await replayPair();
+    const report=pairReport(batch);
+    if(args[1])return print({report,calls:batch.calls});
+    console.log('Saved live assessments on prepared controls · provisional reference · zero new calls');
+    console.table(Object.entries(report.profiles).flatMap(([profile,{a,b}])=>[a,b].map(t=>({
+      profile,trace:t.id,result:t.result,verification:t.assessment,masked:t.masked.join(', '),
+      RP1:t.review.status,analysis:t.review.analysis,conflicts:t.review.conflicts.join(', '),
+      calls:t.cost.calls,tokens:t.cost.tokens,RP1Tokens:t.review.standalone.measuredTokens}))));
+    console.log('Observed group',report.observed,report.coverage,report.usage);
+    return;
+  }
   if(args.length===1 && args[0]==='--review-pack')return print(reviewPack());
   if(!args.length || args.length===1 && args[0]==='--json'){
     const study=await offlineStudy();

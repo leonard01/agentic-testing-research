@@ -1,3 +1,4 @@
+import { captureCall } from './profile-capture.mjs';
 import { randomUUID } from 'node:crypto';
 import { completion } from './blind-spot-workflow.mjs';
 import { classificationAssessment } from './classification-assessment.mjs';
@@ -68,12 +69,7 @@ async function historicalMisses() {
 
 // Public evidence is an allowlist. Omit account details, wire traces, provider
 // identifiers, invalid free text and any internal reasoning.
-export function captureCall(stage) {
-  const { role, input, formatRevision, usage, elapsedMs, dispatched, stop, usable, answer, reasoningLimitReached } = stage;
-  return { role, inputKey: fingerprint(input), formatRevision, dispatched, elapsedMs, usage, stop,
-    temperature: stage.settings?.temperature ?? null,
-    ...(reasoningLimitReached ? { reasoningLimitReached } : {}), usable, answer: usable ? answer : null };
-}
+export { captureCall };
 
 export async function captureTrial(replyId, trial, invoke, contract = currentContract) {
   const { fixture, oracle } = target(replyId);

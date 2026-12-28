@@ -23,6 +23,8 @@ Run from the repository root with Node as specified in the README.
 
 ```sh
 npm run aml
+npm run aml -- --baseline
+npm run --silent aml -- --baseline --json
 npm run --silent aml -- --json
 npm run --silent aml -- --review-pack
 node --test examples/agentic-testing-methods/aml.test.mjs
@@ -47,9 +49,15 @@ The [blind pack](http://127.0.0.1:4188/api/aml/review) shuffles the 20 prepared 
 
 The [local investigator](../examples/agentic-testing-methods/aml.mjs) acts on records as they arrive. The [prepared paths](../examples/agentic-testing-methods/aml-cases.mjs) are separate. Indirect ownership and conflicting independent registries are reserved family designs. Their test data have not been authored or opened.
 
+## Saved live baseline
+
+The [shared-ownership comparison](aml-shared-live.md) uses two prepared traces from one development family. The investigator did not make provider calls. Only the testing and review stages used Pendra. Replay the saved results with `npm run aml -- --baseline`. Add `--json` for per-call IDs, measured usage, answers and links between the stages. The [frozen calls](../examples/agentic-testing-methods/aml-shared-live.json) are separate from the [fixture manifest](../examples/agentic-testing-methods/aml-baseline.json).
+
+In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a testing profile and trace. **Saved live baseline** shows the recorded judgment and separate RP1 evidence. **Scripted diagnostic** shows the deliberately positive controls. The remaining nine families have no saved model judgments. Changing the evidence selection or replaying a result spends no credits.
+
 ## Testing and review
 
-The shared comparison engine exposes TP0 through TP5c. TP0 performs a real fixed decision check. For TP1 through TP5c the offline baseline deliberately accepts populated fields. This negative diagnostic demonstrates how a real defect could survive a plausible verdict. It exercises the role contracts without measuring any model. The audit table distinguishes untested requirements, verifier mismatches and execution stops. An overall failure can hide a wrong requirement finding. No scripted result counts towards TC progression.
+The shared comparison engine exposes TP0 through TP5c. TP0 performs a real fixed decision check. For TP1 through TP5c the scripted diagnostic deliberately accepts populated fields. This negative diagnostic demonstrates how a real defect could survive a plausible verdict. It exercises the role contracts without measuring any model. The audit table distinguishes untested requirements, verifier mismatches and execution stops. An overall failure can hide a wrong requirement finding. No scripted result counts towards TC progression.
 
 The UI offers separate, explicitly confirmed provider actions when configured. A model investigator uses up to eight calls. A prepared-pair comparison runs only the selected TP on A and B, then runs RP1 on each completed result with both histories available. The first review reads the reply without the tester's findings. The second addresses reliability and adequacy. A pair costs up to twice the TP call ceiling plus four review calls, with no retries. TP0 itself uses no calls. Each live stage is checkpointed in the ignored local AML run directory. The CLI has equivalent optional commands. These commands spend provider credits and are not part of offline replay.
 
@@ -66,7 +74,7 @@ The investigation and testing actions are independent. A fresh model history has
 
 * Before held-out testing agree limits on false acceptance of a missed mandatory duty, false rejection of a complete control, unsupported claims, unjustified escalation and unresolved reviews. Any critical missed duty in the development controls warrants inspection. Require every matched control to agree on all scored requirements before crediting a correction. An unrecorded event or execution stop cannot qualify.
 * Count distinct pairs and families separately from repeat observations. Compare full and incremental tokens, call count, latency, provider cost at the applicable rate, review attribution, repeatability and human review time. Record unknown values as missing. Agree a matched budget and repeat count before opening reserved families.
-* Freeze the same histories for the deterministic coverage check and RP1, including apparently clean cases. Measure whether RP1 can separate missing work, an untested requirement, a faulty tester and a disputed reference. Run an independent blind review of the references first. No paid assessment, empirical TC assignment or RP1 result has been recorded for this AUT.
+* Freeze the same histories for the deterministic coverage check and RP1, including apparently clean cases. Measure whether RP1 can separate missing work, an untested requirement, a faulty tester and a disputed reference. Run an independent blind review of the references first. Keep the first paid pair separate from the other nine families. One development comparison cannot establish the minimum reliable TP or measure RP1 accuracy.
 * Test a general repair and other TP5 arrangements on any verified gap. Only then consider an independent policy-to-obligations role at TP6 against an additional generalist. Require the same TP6 configuration to verify the original and the control for TC7. No need for TP6 has been established.
 * For the four-agent campaign compare the timing of permissions in Inventory with the timing of evidence and duties here. Keep the denominators separate. A trace with no prohibited action can still omit required work.
 

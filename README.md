@@ -77,7 +77,7 @@ Before attributing a correction to an extra role, [test any transferable capabil
 
 The [research roadmap](ROADMAP.md#four-agent-research-programme) sets the Inventory stopping point at two distinct, established TC6 cases. [Delayed releases](docs/inventory-tp4-transfer.md) and [overnight staging](docs/inventory-formulation.md) reached that target for the tested versions. The latter has an incomplete lower-level comparison. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final research agent, [Simulated AML Investigation](https://github.com/leonard01/agentic-testing-research/issues/31), will test whether an extra role is needed to detect a missing inquiry.
 
-For the fourth agent open [Simulated AML Investigation](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0). Both prepared investigations escalate the same fictional payment. The second skips a required inquiry. Compare the records, run the local investigator, or export the blind review pack. The [investigation guide](docs/aml-investigation.md) explains the provisional oracle and the separate live options. The bundled TP1–TP5c responses are scripted diagnostics. Live testing and RP1 remain open.
+For the fourth agent open [Simulated AML Investigation](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0). Both prepared investigations escalate the same fictional payment. The second skips a required inquiry. Compare the records, run the local investigator, or export the blind review pack. The [investigation guide](docs/aml-investigation.md) explains the provisional oracle and the separate live options. The [saved live baseline](docs/aml-shared-live.md) covers the shared-ownership pair across TP0–TP5c with separate RP1 evidence. The other nine families use scripted diagnostics.
 
 For the first two agents, use the following workflow.
 
@@ -100,8 +100,9 @@ Run `npm run verification:baseline` to replay the saved comparisons or add `-- -
 | Classification | 4 of 22 | 0 |
 | Workshop Scheduling | 19 of 19 | 7 |
 | Inventory Operations · TP0–TP4b | 3 of 3 | 3 |
+| [Simulated AML Investigation · TP0–TP5c](docs/aml-shared-live.md) | 1 of 10 | 1 |
 
-Classification and Workshop use TP0–TP3 for this table. Inventory also includes both TP4 arrangements. The [separate test complexity screens](docs/inventory-discovery.md) use only the profiles relevant to each claim. Its [baseline report](docs/inventory.md) distinguishes completed review analysis from agreement with a verdict.
+Classification and Workshop use TP0–TP3 for this table. Inventory also includes both TP4 arrangements. The AML comparison includes all nine current configurations on one selected family. The [separate test complexity screens](docs/inventory-discovery.md) use only the profiles relevant to each claim. Its [baseline report](docs/inventory.md) distinguishes completed review analysis from agreement with a verdict.
 
 The Workshop baseline covers the original 19 cases. The Workshop menu also includes amended permit and equipment rental from the TP4 pilot. Classification also has one reply from another case. These counts measure **coverage of the saved comparisons**. They say nothing about how many reference judgments have been independently verified. Replaying a saved trial shows what happened then. A fresh evaluation tests whether it happens again.
 
@@ -115,7 +116,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
-| `npm run aml` | [Simulated AML Investigation](docs/aml-investigation.md) · replay ten fictional investigations and the twenty matched controls. Add `-- --review-pack` for a blind export. |
+| `npm run aml` | [Simulated AML Investigation](docs/aml-investigation.md) · replay ten fictional investigations and the twenty matched controls. Add `-- --baseline` for recorded live testing and RP1 or `-- --review-pack` for a blind export. |
 | `npm run inventory -- --tc6-search` | [Targeted Inventory screens](docs/inventory-tc6-search.md) and [choosing the right calculation](docs/inventory-formulation.md) |
 | `npm run inventory -- --tp4-transfer` | [Same calculator at TP4, paired decisions and separate costs](docs/inventory-tp4-transfer.md) |
 | `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |

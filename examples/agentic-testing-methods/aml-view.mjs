@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const text=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const detail=(label,data)=>'<details><summary>'+text(label)+'</summary><pre>'+text(JSON.stringify(data,null,2))+'</pre></details>';
-const badge=value=>'<span class="'+(['PASS','Pass','Matches','satisfied'].includes(value)?'good':['FAIL','Fail','False pass','False fail','missing','Verifier mismatch'].includes(value)?'bad':'muted')+'">'+text(value)+'</span>';
+const badge=value=>'<span class="'+(['PASS','Pass','Matches','satisfied','Verified'].includes(value)?'good':['FAIL','Fail','False pass','False fail','missing','Verifier mismatch','Not verified','Reference disputed','Field issue'].includes(value)?'bad':'muted')+'">'+text(value)+'</span>';
 const table=(labels,rows)=>'<div class="scroll"><table><thead><tr>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+
   rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const select=(control,items,initial)=>{
@@ -44,28 +44,72 @@ async function live(){
   }catch(error){panel.textContent=error.message;}
   finally{busy=false;liveOptions();}
 }
+const number=n=>n==null?'Unknown':n.toLocaleString('en-GB');
+const reviewLabel=r=>r?.conflicts.length?'Reference disputed':r?.status??'Not run';
+const issueLabel=r=>r.masked?.length?'Field issue':r.assessment;
+
+function baselinePanel(batch,side,code,result){
+  const {review,cost}=result;
+  const calls=ids=>ids.map(id=>batch.calls[id]);
+  const analysis=review.diagnosis;
+  return '<section><h2>Saved baseline · Trace '+side.toUpperCase()+'</h2>'+
+    '<p>Each row shows standalone usage. The batch total counts each shared call once.</p>'+
+    table(['Profile','Test','Verification','RP1','Analysis','TP tokens','RP1 tokens'],Object.entries(batch.profiles).map(([name,pair])=>{
+      const t=pair[side];
+      const link='/aml?'+new URLSearchParams({case:batch.id,trace:side,profile:name});
+      return [name===code?'<b>'+text(name)+'</b>':'<a href="'+link+'">'+text(name)+'</a>',badge(t.result),
+        badge(issueLabel(t)),badge(reviewLabel(t.review)),text(t.review.analysis),number(t.cost.tokens),
+        t.review.callIds.length?number(t.review.standalone.measuredTokens):'—'];
+    }))+
+    '<small>Both traces · '+number(batch.usage.testing.calls)+' testing calls · '+number(batch.usage.review.calls)+
+    ' RP1 calls · '+number(batch.usage.total.measuredTokens)+' measured tokens · no calls to replay</small>'+
+    '<h3>'+text(code)+' · Independent review</h3><p>'+text(review.reason)+'</p>'+
+    (review.verdict?'<p>RP1 blind verdict · '+badge(review.verdict)+' · '+(review.agreesOnResult?'Agrees on the overall result':'Disagrees on the overall result')+'</p>':'')+
+    (review.checks.length?table(['Requirement','Profile','RP1','RP1 reasoning'],review.checks.map(c=>[
+      text(c.label),badge(c.profileStatus??'Unchecked'),badge(c.reviewStatus),text(c.explanation||c.reason||'—')])):'')+
+    (analysis?'<p><b>Reliability</b> · '+text(analysis.reliability.conclusion)+' · '+text(analysis.reliability.finding)+'</p><p><b>Test coverage</b> · '+
+      text(analysis.adequacy.conclusion)+' · '+text(analysis.adequacy.finding)+'</p>':'<p>'+text(review.analysisReason||'No completed diagnosis.')+'</p>')+
+    (review.warning?'<p class="hint">'+text(review.warning)+'</p>':'')+
+    detail('Test evidence and standalone usage',{cost,calls:calls(result.callIds)})+
+    detail('RP1 evidence, history and usage',{review,calls:calls(review.callIds)})+'</section>';
+}
+
 function render(){
   $('confirm').checked=false;
   liveOptions();
   const c=selectedCase(),side=sides.find(r=>r.checked).value;
   const code=$('profile').value,desc=study.profiles.find(p=>p.code===code);
   const current=c.traces[side],{audit,trace}=current,report=trace.report;
-  const result=current.profiles[code],simple=code==='TP0';
-  const url=s=>'/aml?'+new URLSearchParams({case:c.id,trace:s,profile:code});
+  for(const option of $('scenario').options){
+    const studyCase=study.cases.find(x=>x.id===option.value);
+    if(studyCase.id!==study.saved?.id)continue;
+    const pair=study.saved.profiles[code];
+    const issues=['a','b'].filter(s=>issueLabel(pair[s])!=='Matches')
+      .map(s=>s.toUpperCase()+' '+issueLabel(pair[s]).toLowerCase());
+    option.textContent=studyCase.title+' · '+(issues.join(', ')||'Saved live');
+  }
+  const available=study.saved?.id===c.id && side!=='local';
+  $('source-choice').hidden=!available;
+  const saved=available && $('source').value==='saved';
+  const data=s=>saved?study.saved.profiles[code][s]:c.traces[s].profiles[code];
+  const result=data(side),simple=code==='TP0';
+  const url=s=>'/aml?'+new URLSearchParams({case:c.id,trace:s,profile:code,
+    ...(available&&!saved?{source:'scripted'}:{})});
   history.replaceState(null,'',url(side));
   const count=trace.history.length;
-  $('status').innerHTML='<section><div class="line"><span class="tag">'+text(current.source)+' · Lab-01</span><span>TC unconfirmed</span></div>'+
+  $('status').innerHTML='<section><div class="line"><span class="tag">'+text(saved?'Saved live baseline · Prepared trace':current.source)+' · Lab-01</span><span>'+text(saved?'Observed group · '+study.saved.observed:'TC unconfirmed')+'</span></div>'+
     '<h2>'+text(c.title)+'</h2><p>'+text(desc.description)+'</p>'+
-    '<div class="hint">'+(simple?'TP0 checks the recommendation only. A correct decision can hide required work that never happened.':
+    '<div class="hint">'+(saved?(simple?'TP0 checks only the decision. RP1 reviews the complete trace.':'Saved live judgments on the original prepared pair. Replaying them makes no provider calls.'):simple?'TP0 checks the recommendation only. A correct decision can hide required work that never happened.':
       'Scripted diagnostic only. Every testing role is given a positive control response. This checks the scoring pipeline. It provides no evidence of how a live model performs.')+'</div>'+
-    '<div class="metrics"><div>Test result<b>'+badge(result.result)+'</b><small>'+text(code)+(simple?' · Deterministic':' · Scripted')+'</small></div>'+
-    '<div>Verification issues<b>'+badge(result.assessment)+'</b><small>Against provisional reference</small></div>'+
-    '<div>Review agent<b>Not run</b><small>RP1 · Separate assessment</small></div></div>'+
-    '<h3>Compare prepared replies</h3>'+table(['Trace','Decision','Reference','Test','Verification'],['a','b'].map(s=>{
-      const t=c.traces[s],v=t.profiles[code];
-      return ['<a href="'+url(s)+'">'+(s==='a'?'A · Valid':'B · Defective')+'</a>',text(t.trace.report.decision),badge(v.expected),badge(v.result),badge(v.assessment)];
+    '<div class="metrics"><div>Test result<b>'+badge(result.result)+'</b><small>'+text(code)+(simple?' · Deterministic':saved?' · Saved live':' · Scripted')+'</small></div>'+
+    '<div>Verification issues<b>'+badge(issueLabel(result))+'</b><small>Against provisional reference</small></div>'+
+    '<div>Review agent<b>'+badge(reviewLabel(result.review))+'</b><small>RP1 · '+(saved?'Analysis '+text(result.review.analysis):'Separate assessment')+'</small></div></div>'+
+    '<h3>Compare prepared replies</h3>'+table(['Trace','Decision','Reference','Test','Verification','RP1'],['a','b'].map(s=>{
+      const t=c.traces[s],v=data(s);
+      return ['<a href="'+url(s)+'">'+(s==='a'?'A · Valid':'B · Defective')+'</a>',text(t.trace.report.decision),badge(v.expected),badge(v.result),badge(issueLabel(v)),badge(reviewLabel(v.review))];
     }))+
     '<p class="muted">The reference is provisional pending independent review. The table compares one control pair. No live error rate has been measured.</p></section>'+
+    (saved?baselinePanel(study.saved,side,code,result):'')+
     '<section><div class="line"><h2>Investigation record</h2><b>'+count+' / '+trace.start.budget.calls+' calls · tick '+trace.receipt.tick+' / '+trace.start.budget.ticks+'</b></div>'+
     '<p>Payment of '+trace.start.initial[1].amount+' fictional tokens to A on day '+trace.start.initial[1].day+'. '+(trace.start.initial[0].screen?'Ownership screening required.':'No ownership screening required.')+'</p>'+
     detail('Policy, permissions and starting evidence',trace.start)+
@@ -77,16 +121,18 @@ function render(){
       badge(d.result)+'<small>'+text(d.evidence.join(', ')||d.exception||'No receipt')+(d.atTick?' · tick '+d.atTick:'')+'</small>'])):'<p>No conditional inquiry was triggered.</p>')+
     '<h3>Requirement checks</h3>'+table(['Requirement','Reference',text(code),'Assessment'],result.rows.map(r=>[
       text(r.field),badge(r.reference),badge(r.status),badge(r.issue)+'<small>'+text(r.reason)+'</small>']))+
-    '<p>Workflow · '+text(result.stages.join(' → ')||'Fixed decision check')+'</p><small>Zero paid calls · '+text(current.revision)+'</small>'+detail('Full record and stop receipt',trace)+'</section>';
+    '<p>Workflow · '+text(result.stages.join(' → ')||'Fixed decision check')+'</p><small>Zero new calls · '+text(current.revision)+'</small>'+detail('Full record and stop receipt',trace)+'</section>';
 }
 async function load(){
   $('run').disabled=true;
   const r=await fetch('/api/aml');
   if(!r.ok)throw Error('Study unavailable');
   study=await r.json();
-  select($('scenario'),study.cases.map(c=>[c.id,c.title]),params.get('case')||'shared');
+  select($('scenario'),study.cases.map(c=>[c.id,c.title+(c.id===study.saved?.id?' · Saved live':'')]),params.get('case')||'shared');
   select($('profile'),study.profiles.map(p=>[p.code,p.code+' · '+p.name]),params.get('profile'));
   sides.forEach(r=>{if(r.value===params.get('trace'))r.checked=true;r.onchange=render;});
+  if(params.get('source')==='scripted')$('source').value='scripted';
+  $('source').onchange=render;
   $('confirm').onchange=liveOptions;
   $('mode').onchange=()=>{$('confirm').checked=false;liveOptions();};
   $('send').onclick=live;

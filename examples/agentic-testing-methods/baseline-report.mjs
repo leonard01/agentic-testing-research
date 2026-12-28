@@ -2,6 +2,7 @@ import { classificationCases, classificationCaptures } from './classification-pr
 import { bundledComparisons } from './request-comparison.mjs';
 import { workshopCases } from './workshop-cases.mjs';
 import { workshopCapturesWithReviews } from './workshop-run.mjs';
+import { portfolioReport } from './aml-batch.mjs';
 import { inventoryReport } from './inventory-report.mjs';
 import { verificationBaseline } from './verification-baseline.mjs';
 
@@ -9,6 +10,7 @@ const reports = {
   Classification: verificationBaseline(classificationCases(), await classificationCaptures(bundledComparisons())),
   Workshop: verificationBaseline(workshopCases, await workshopCapturesWithReviews()),
   Inventory: await inventoryReport(),
+  AML: await portfolioReport(),
 };
 
 if (process.argv.includes('--json')) console.log(JSON.stringify(reports, null, 2));

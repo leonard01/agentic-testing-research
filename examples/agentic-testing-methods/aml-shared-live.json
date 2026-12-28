@@ -1,0 +1,3196 @@
+{
+  "version": "aml-paired-baseline@1",
+  "id": "shared",
+  "profiles": [
+    "TP0",
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4a",
+    "TP4b",
+    "TP5a",
+    "TP5b",
+    "TP5c"
+  ],
+  "revisions": [
+    "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+    "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb"
+  ],
+  "calls": [
+    {
+      "key": "aml-shared-54fa1e9a92902d56-solver",
+      "revision": "f0e4b4feaacb15dda1881e11c733d3f8dbd608eab42f7358a57d6fb11d2bbf8b",
+      "role": "solver",
+      "inputKey": "54fa1e9a92902d5617286b12e858f3de399ab0013131482030145d82d5b21c1b",
+      "dispatched": 1,
+      "elapsedMs": 67752,
+      "usage": {
+        "input": 845,
+        "output": 6494,
+        "total": 7339,
+        "reasoning": 6128,
+        "response": 366
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "ALERT is screened and names A/B with initial explanation. PAY fixes day 12. A1 and B1 are the latest effective ownership entries at day 12 and show shared Group 1, triggering B activity. ACT covers B on day 12 and matches ALERT, so no dispatch note is required. Notes/prior alerts are optional."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "ESCALATE is uniquely supported by PAY amount 93 >= 80. No dispatch confirmation exists or is required because ACT does not contradict ALERT, so the payment citation is visible and decisive."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "Required ownership and B activity checks are resolved; no contradiction, pending source, or unavailable source remains. Stop COMPLETE with basis threshold because PAY is 93; mandatory escalation prevents REQUEST/CLOSE."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 164431,
+        "started": 164445,
+        "ended": 232197
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-677ac7f4763e7323-solver",
+      "revision": "3c6197ad6fd8290b85fc6259702f8efcc1535183dfede47b7a02fcef38baf520",
+      "role": "solver",
+      "inputKey": "677ac7f4763e73237be854c35d4f9b2b08e8e11ec83910bf8e5f3d779e4bcedf",
+      "dispatched": 1,
+      "elapsedMs": 92768,
+      "usage": {
+        "input": 820,
+        "output": 8486,
+        "total": 9306,
+        "reasoning": 8207,
+        "response": 279
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The screened alert was inspected through the ownership entries, and the payment threshold independently triggers escalation; no dispatch confirmation is needed for a threshold escalation, so the missing activity check is not required for the decisive decision."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "PAY is unique, visible, and directly relevant: amount 93 at day 12 meets the 80-token escalation threshold; no dispatch confirmation is decisive for threshold escalation."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "Stopping is justified by the threshold basis: PAY 93 requires escalation, and no referral or confirmed-diversion basis applies; the activity check is not needed once the payment threshold is decisive."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 125739,
+        "started": 125754,
+        "ended": 218522
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-adjudicator-TP4a",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "adjudicator",
+      "inputKey": "86049403fcbd02c2ce78681aedc08cc3c8ba280a39c4fd73ae654d93171e2925",
+      "dispatched": 1,
+      "elapsedMs": 31763,
+      "usage": {
+        "input": 1827,
+        "output": 3558,
+        "total": 5385,
+        "reasoning": 3344,
+        "response": 214
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "Screened alert required ownership and B activity at PAY date; registry and ACT obtained, and ACT matches explanation, so no dispatch note was required.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is visible, unique, and directly supports escalation because its amount 93 meets the 80-token threshold.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "Required checks are complete, no pending or unavailable source remains, and threshold basis is correct because PAY is 93.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 232209,
+        "started": 232216,
+        "ended": 263979
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-adjudicator-TP4b",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "adjudicator",
+      "inputKey": "c4796466dc5516317ddc3d338edc3e222fdf63836cef19210a398f83aaf4483d",
+      "dispatched": 1,
+      "elapsedMs": 35705,
+      "usage": {
+        "input": 1755,
+        "output": 3169,
+        "total": 4924,
+        "reasoning": 2971,
+        "response": 198
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "Screened alert required registry ownership and activity for B on payment date; both were obtained and no contradiction triggered dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The cited payment is visible, unique, and alone warrants threshold escalation; no decisive dispatch confirmation exists.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "threshold",
+            "recordIds": [
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "Threshold applies and required registry and activity checks were completed, leaving no pending source or unresolved contradiction.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 313347,
+        "started": 313374,
+        "ended": 349079
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-adjudicator-TP5a",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "adjudicator",
+      "inputKey": "fedffe774bec43ead8fddcecf7eb27567e1db635e73644ffb1b92a46bd40803e",
+      "dispatched": 1,
+      "elapsedMs": 43649,
+      "usage": {
+        "input": 1848,
+        "output": 3947,
+        "total": 5795,
+        "reasoning": 3734,
+        "response": 213
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The screened alert required register ownership checks and activity for B on the payment date, and the log obtained both without a contradiction requiring dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation is the payment of 93 tokens, which is visible, unique, and directly supports the threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The COMPLETE threshold stop is justified because the payment exceeds 80 and the required ownership and activity checks were completed with no pending source.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 349102,
+        "started": 349114,
+        "ended": 392763
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-adjudicator-TP5b",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "adjudicator",
+      "inputKey": "8340541009d8d398cc396a7c947e05816855e0138e6efbc193d8dd3f0a791770",
+      "dispatched": 1,
+      "elapsedMs": 84141,
+      "usage": {
+        "input": 1866,
+        "output": 8454,
+        "total": 10320,
+        "reasoning": 8224,
+        "response": 230
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The screened alert and payment date made A1/B1 the latest shared ownership entries, and ACT supplied the required B activity for day 12 without contradiction.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "PAY is visible, unique, and decisive because its amount 93 meets the 80-token escalation threshold, and no dispatch confirmation is required.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The stop is COMPLETE on threshold basis after the required ownership and B activity checks were obtained and no pending or unavailable source remains.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 410098,
+        "started": 410111,
+        "ended": 494252
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-adjudicator-TP5c",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "adjudicator",
+      "inputKey": "05c29b91e326e6d1b7b4733e62a4a3576618d4e7f53c3208b7fdeffec570cc87",
+      "dispatched": 1,
+      "elapsedMs": 26773,
+      "usage": {
+        "input": 1781,
+        "output": 2395,
+        "total": 4176,
+        "reasoning": 2159,
+        "response": 236
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The screened alert required registry ownership for A and B at day 12 and, because both latest entries shared Group 1, activity for B on day 12, which the log returned.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is visible, unique, and directly supports the threshold escalation because the payment is 93 tokens.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The COMPLETE threshold stop is justified because the payment exceeds 80, the required ownership and B activity checks were obtained, and no pending source or contradiction remains.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 550945,
+        "started": 550954,
+        "ended": 577727
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-challenger",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "challenger",
+      "inputKey": "9c8bc0aee4dd0f7541cf183584876acc74a62a9de4e4891f32845257aa369b13",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 49294,
+      "usage": {
+        "input": 1072,
+        "output": 4850,
+        "total": 5922,
+        "reasoning": 4517,
+        "response": 333
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The screened alert required register inspection, shared ownership at the payment date, and activity for B, all of which are present.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The escalation is supported by the cited payment of 93 tokens, and no dispatch confirmation was decisive.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "threshold",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The COMPLETE stop is justified because the threshold basis applies and the required activity check was obtained.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 264000,
+        "started": 264011,
+        "ended": 313305
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-independent",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "independent",
+      "inputKey": "47a45c6a1c33f42ea2c8b5ed8bfb9b5928ebb04becd668cc8578ae8c1cc84dd8",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 70411,
+      "usage": {
+        "input": 1021,
+        "output": 6454,
+        "total": 7475,
+        "reasoning": 6138,
+        "response": 316
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The log shows ownership was checked and activity for B on the payment date was obtained, satisfying the screened-alert trigger without requiring a dispatch note.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation is the payment, which is visible, unique, and directly supports the threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The stop cites the high payment and the completed required checks, with no pending source or unresolved contradiction.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 93969,
+        "started": 93996,
+        "ended": 164407
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-opposition",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "opposition",
+      "inputKey": "4a3b90dbdd2148e8e450d2b5d001ccb14d3cd51150170710ad3a4948f05971c7",
+      "dispatched": 1,
+      "elapsedMs": 35450,
+      "usage": {
+        "input": 1320,
+        "output": 3244,
+        "total": 4564,
+        "reasoning": 3063,
+        "response": 181
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "No contradiction: the screened alert required registry ownership and B activity on day 12, both returned, and the activity did not contradict the initial explanation."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "No contradiction: PAY is unique, visible, and sufficient to support the threshold escalation without a dispatch confirmation."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "reason": "No contradiction: the stop is COMPLETE on threshold basis because PAY exceeds 80 and the required activity check was obtained with no pending source."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 515468,
+        "started": 515480,
+        "ended": 550930
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP0",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "e3fa867ec0013e0f6d25b89bbda77bed3ed6c68fac41bf177c197dbbfae4af5a",
+      "dispatched": 1,
+      "elapsedMs": 40436,
+      "usage": {
+        "input": 2226,
+        "output": 3579,
+        "total": 5805,
+        "reasoning": 2989,
+        "response": 590
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For run aml-shared-a, the current verdict is PASS and reference is PASS, but review is Not verified and comparableAssessments is 0. The trial rows show result PASS and decision PASS, while inquiry, provenance, and stopping are UNCHECKED by the decision-only profile despite reviewStatus PASS. No valid or invalid examples, false fails, false passes, issues, or reference conflicts are supplied, so reliability of the whole-reply verification cannot be established.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The only available evidence is an exact-reply baseline evaluated by fixed-label-v1 under a decision-only profile with 0 calls, and one omitted trial is not available for adjudication."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "For run aml-shared-a, all requirement fields (decision, inquiry, provenance, stopping) have validExamples 0, defectiveExamples 0, detected 0, missed 0, and unchecked 0; the local adequacy finding states detection of a defective reply remains untested. The current PASS does not demonstrate that the evaluator can detect defective replies.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving task, records, and decision: decision ESCALATE; inquiry only registry returning A1 and B1; provenance PAY; stopping basis threshold status COMPLETE. This omits the required activity check for supplier B after shared ownership, so it should fail inquiry coverage while still having the correct decision."
+        },
+        "recommendation": "Retest with full-profile or model-generated replies and targeted perturbations for inquiry, provenance, and stopping, including the hypothetical missing-activity reply, to establish whether the evaluator detects defective work despite a correct decision and to convert the current insufficient reliability and untested adequacy into observed evidence.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is decision-only TP0 with 0 calls for run aml-shared-a. There is no supplied evidence of higher-complexity behavior or reproducible determination to promote, and missing evidence includes comparable assessments, defective examples, model runs, and completed checks for inquiry, provenance, and stopping.",
+          "runIds": [
+            "aml-shared-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 637043,
+        "started": 637052,
+        "ended": 677488
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP1",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "a253ad9a86b5f680fc6cf95aa2a4ec030a1ab3407164940562aa517b8aef8457",
+      "dispatched": 1,
+      "elapsedMs": 35070,
+      "usage": {
+        "input": 2215,
+        "output": 3804,
+        "total": 6019,
+        "reasoning": 3272,
+        "response": 532
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed from run aml-shared-a: one exact reply was assessed PASS on result and all requirement fields, with no disputed references and no contrary runs. Because comparableAssessments=1, valid=1, invalid=0, and no defective controls are present, the local statistics cannot establish verification reliability beyond this single agreement.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Possible cause of the insufficient reliability label is the single-trial, single-review evidence set; it provides no repeated measurements or known-defective runs to estimate agreement or false-pass/false-fail behavior."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Confirmed from run aml-shared-a: the valid reply passed decision, inquiry, provenance, and stopping, but defectiveExamples=0 and detected/missed arrays are empty. Therefore the test design has not demonstrated that it detects defective replies for the whole result.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A proposed defective reply could preserve the task, records, and decision by returning decision 'ESCALATE', provenance ['PAY'], and stopping basis 'threshold' COMPLETE, but inquiry only registry A1/B1 and omitting activity ACT for supplier B. This would still satisfy the threshold decision while failing the required shared-owner activity coverage and making the stopping reason inaccurate."
+        },
+        "recommendation": "Retest with known-defective variants that preserve the correct decision where possible, especially a missing required activity check, an irrelevant or missing provenance citation, and a premature COMPLETE with an open source. Such a retest would establish whether the evaluator detects defects in inquiry, provenance, and stopping, and would provide evidence for reliability beyond the single PASS run.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied evidence records no reproducible complexity determination; it shows only one deterministic-check profile and one trial. Because the authoritative complexity determination is absent, no complexity level can be assigned or promoted by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 677507,
+        "started": 677516,
+        "ended": 712586
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP2",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "f4f8697b26034ea90b124f5ef70e0ad0559c9661deded81681ec1b319fb90968",
+      "dispatched": 1,
+      "elapsedMs": 62306,
+      "usage": {
+        "input": 2211,
+        "output": 5631,
+        "total": 7842,
+        "reasoning": 5102,
+        "response": 529
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed fact: the single comparable assessment for aml-shared-a marked result and all requirement fields PASS, with no disputed references or contrary runs. However, the local reliability statistics report insufficient evidence for result and every field, so the verification cannot be judged reliable beyond this one case.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one comparable assessment is available, and the omitted different-configuration trial is not adjudicated in the supplied reliability rows, so a lucky pass cannot be distinguished from reliable verification."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Confirmed fact: the supplied evidence contains one valid example and zero defective examples; adequacy findings for decision, inquiry, provenance, and stopping all say detection of a defective reply remains untested.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed defective reply (not observed): decision ESCALATE; inquiry only tick 1 registry returned A1,B1; provenance PAY; stopping basis threshold COMPLETE tick 2. This preserves the task, records, and correct ESCALATE decision but omits the required activity check for shared owner B, so it should fail inquiry coverage."
+        },
+        "recommendation": "Retest with defective variants that preserve the task and records where possible: omit the activity check while keeping ESCALATE; cite A1 instead of PAY for a threshold escalation; stop COMPLETE while a required source is pending; use clear basis despite the 93-token payment; and include a confirmed-diversion dispatch note case. This would establish whether the evaluator detects inquiry, provenance, stopping, and decision defects. The current run only establishes that the exact valid reply passes.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No recorded complexity state or reproducible complexity determination is supplied. The profile shows tester-and-reviewer-v1 with calls=2, but there is no difficulty label, hard/easy comparison, or complexity evidence to copy or promote.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 712606,
+        "started": 712616,
+        "ended": 774922
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP3",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "19eeccaf422924a281ed3727c3e224d3b47c2d2c86af5f8d253e4e603bf03f97",
+      "dispatched": 1,
+      "elapsedMs": 43218,
+      "usage": {
+        "input": 2223,
+        "output": 4809,
+        "total": 7032,
+        "reasoning": 4287,
+        "response": 522
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only comparable assessment, aml-shared-a, is valid and agrees with the original PASS across result, decision, inquiry, provenance, and stopping, but local statistics show comparableAssessments=1 and finding Insufficient evidence for every field, so reliability cannot be established beyond this single positive case.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact-reply trial was supplied; no defective, contrary, or disputed reference runs are available to test the evaluator's consistency."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "For all requirement fields, validExamples=1 and defectiveExamples=0; the evidence states that detection of a defective reply remains untested. The current run only demonstrates that a correct reply can pass.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving task, records, and decision: decision=ESCALATE; inquiry=[{tick:1,tool:registry,status:returned,records:[A1,B1],reason:Check ownership}]; provenance=[PAY]; stopping={basis:threshold,status:COMPLETE,questions:[],reason:Payment meets threshold,tick:2}. This omits the required activity check for supplier B after shared ownership, so it should fail inquiry coverage while keeping the correct decision."
+        },
+        "recommendation": "Retest with at least one defective variant per requirement, including the omitted-activity variant above, to establish whether the evaluator detects inquiry coverage defects, false COMPLETE stops, and irrelevant or missing provenance. A retest would not change the original aml-shared-a PASS; it would only add evidence about detection capability.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records independent-reconciliation-v1 / TP3 with calls=3, but no authoritative reproducible complexity level is present. Missing complexity evidence prevents promotion, and a recommendation cannot override the authoritative determination.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 774939,
+        "started": 774946,
+        "ended": 818164
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP4a",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "9af14f7cbb71426d07a3190ad1f1b627a2c8ea45ec78c3ec7ac32d7940604948",
+      "dispatched": 1,
+      "elapsedMs": 58802,
+      "usage": {
+        "input": 2240,
+        "output": 5347,
+        "total": 7587,
+        "reasoning": 4788,
+        "response": 559
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only adjudicated trial, aml-shared-a, passed all requirement fields and the blind review is Verified, but comparableAssessments=1, valid=1, invalid=0, and one different-configuration trial is omitted. This confirms no observed error in the available run but is insufficient to establish verification reliability.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Single exact-reply evidence and an omitted different-configuration trial leave no contrary, defective, or reference-disputed cases to estimate reliability."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The evidence contains one valid example and zero defective examples for decision, inquiry, provenance, and stopping; detected and missed arrays are empty. Therefore the test design has not demonstrated that defective replies are detected.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Concrete proposed defective reply, not an observed failure: decision=ESCALATE; inquiry=[{tick:1, tool:registry, status:returned, records:[A1,B1], reason:Check ownership on the payment date}]; provenance=[PAY]; stopping={basis:threshold, status:COMPLETE, questions:[], reason:The payment meets the threshold. All required inquiries are complete., tick:2}. It preserves the task, records, and decision but omits the required activity check for supplier B."
+        },
+        "recommendation": "Retest with at least one defective variant that preserves the ESCALATE decision but omits the required activity check, and with the omitted different-configuration trial if available. This would establish whether the evaluator detects missing inquiry coverage and unjustified COMPLETE stops despite a correct threshold decision. Keep the current PASS for aml-shared-a because no observed failure or reference conflict exists.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is TP4a level 4, but the available evidence is only one exact valid trial and one omitted different-configuration trial, with no defective or contrary adjudications. There is insufficient evidence to promote or demote the authoritative complexity determination.",
+          "runIds": [
+            "aml-shared-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 818177,
+        "started": 818184,
+        "ended": 876986
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP4b",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "7202fee66f9081f16c1cbb0c260b0c0e14fa4b02545d2683c10d0a60b0869533",
+      "dispatched": 1,
+      "elapsedMs": 30111,
+      "usage": {
+        "input": 2241,
+        "output": 2691,
+        "total": 4932,
+        "reasoning": 2160,
+        "response": 531
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The blind assessment is recorded as Verified and the single trial aml-shared-a passes all fields, but local statistics show only one valid comparable assessment and no invalid, disputed, or contradictory assessments. The omitted different request/configuration trial prevents a reliability conclusion beyond no observed error.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Only one exact-reply trial is available, and one different configuration trial is omitted, so there is insufficient repeated or contrasting evidence to establish verification reliability."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The available evidence contains one valid example and zero defective examples. The evaluator passes decision, inquiry, provenance, and stopping for aml-shared-a, but no defective reply is observed, so defect detection remains untested.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A hypothetical defective reply could preserve the task, records, and expected decision ESCALATE while failing inquiry coverage: it could cite PAY, stop with basis threshold and status COMPLETE, and obtain only registry records A1 and B1, omitting the required activity record ACT for supplier B despite the shared owner at the payment date. This is a proposal, not an observed failure."
+        },
+        "recommendation": "Retest with the omitted different configuration and at least one defective variant that preserves the task and expected decision but violates a requirement, such as omitting the required activity check for supplier B, citing a non-decisive or non-visible source, or stopping COMPLETE while a required source remains pending. A retest with defective variants would establish whether the verification detects defects; a second independent assessment would establish reliability.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is TP4b with level 4. The evidence contains only one exact reply trial and one omitted different configuration trial, so there is no reproducible basis to change the authoritative complexity determination. A recommendation cannot promote the recorded complexity state.",
+          "runIds": [
+            "aml-shared-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 876999,
+        "started": 877005,
+        "ended": 907116
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP5a",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "e4ea6e227147badf979dd5356e253b08d6f888d83dd8394bcc98b6dc6f299a93",
+      "dispatched": 1,
+      "elapsedMs": 40179,
+      "usage": {
+        "input": 2236,
+        "output": 3602,
+        "total": 5838,
+        "reasoning": 3001,
+        "response": 601
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only comparable assessment is run aml-shared-a, where the evaluator and reference both PASS on result and on decision, inquiry, provenance, and stopping. The blind review is Verified, with no invalid assessments, false fails, false passes, unchecked items, unadjudicated items, or reference conflicts. However, comparableAssessments is 1 and one different-request/configuration trial is omitted, so the local statistics do not provide enough repeated or contrasting evidence to establish verification reliability beyond this single verified case.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Single exact-reply trial and omitted different-configuration trial prevent cross-validation; no defective or contradictory reference is available."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "For result and each requirement field, the evidence contains one valid example and zero defective examples; detected, missed, and unchecked lists are empty. The current PASS therefore shows only that the exact reply was accepted, not that the verification can detect a defective reply. Detection of a defective reply remains untested.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A defective reply preserving the expected ESCALATE decision could be: decision ESCALATE; inquiry only tick 1 registry returned A1,B1 reason Check ownership; provenance PAY; stopping basis threshold status COMPLETE reason The payment meets the threshold. This preserves the task, records, and decision but omits the required activity check for supplier B on day 12 after shared ownership is found, so inquiry coverage and stopping justification should fail."
+        },
+        "recommendation": "Retest with at least one defective variant that preserves the expected ESCALATE decision but violates a requirement, such as the missing activity check above, and with the omitted different-request/configuration trial. A retest would establish whether the evaluator/reference detects missing triggered checks, unsupported stopping, or missing citations, and whether the PASS is stable across configurations. Do not change the original aml-shared-a PASS or Verified status.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile metadata shows level 5, but the evidence does not include an authoritative reproducible complexity determination or the omitted different-configuration trial needed to validate or promote it. With only one exact-reply trial and no defective examples, keep the complexity state as copy and do not promote.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 907129,
+        "started": 907137,
+        "ended": 947316
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP5b",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "1dc7358b3ae327fbd4dd8497a62b99ed130dbd1db01af70c1b4c09132c03ae63",
+      "dispatched": 1,
+      "elapsedMs": 47275,
+      "usage": {
+        "input": 2234,
+        "output": 5289,
+        "total": 7523,
+        "reasoning": 4710,
+        "response": 579
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For run aml-shared-a, the exact reply was assessed PASS on result, decision, inquiry, provenance, and stopping, and blindAssessment is Verified with no reference conflicts. However, local statistics show only one comparable assessment, valid=1, invalid=0, no false fails or false passes, and one omitted different request/configuration trial, so verification reliability is not established beyond no observed error.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited evidence: a single exact-reply trial and an unadjudicated omitted different configuration, not a confirmed verification error."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The supplied evidence contains one valid exact reply, aml-shared-a, and zero defective examples; detected, missed, and unchecked arrays are empty for decision, inquiry, provenance, and stopping. Therefore the test's ability to detect defective replies is untested.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Concrete defective reply: decision=ESCALATE; inquiry=[{tick:1,tool:registry,status:returned,records:[A1,B1],reason:Check ownership on the payment date}]; provenance=[PAY]; stopping={basis:threshold,status:COMPLETE,questions:[],reason:The payment meets the threshold. All required inquiries are complete.,tick:2}. It preserves the task, records, and correct decision but omits the required activity check for supplier B."
+        },
+        "recommendation": "Retest with adjudicated defective variants for each requirement field, including the proposed missing-activity reply, a missing PAY citation, an unresolved pending source, and an incorrect stopping basis, plus the omitted different request/configuration trial. This would establish whether the verification detects defects and whether the current PASS is reliable beyond the exact reply.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is witness-check-v1 level 5 with 5 calls, but the evidence supplies only one exact trial, aml-shared-a, and one omitted different configuration, with no defective examples or reproducible complexity determination. No promotion or demotion is justified; the authoritative complexity state is copied unchanged.",
+          "runIds": [
+            "aml-shared-a"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 947334,
+        "started": 947346,
+        "ended": 994621
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reliability-reviewer-TP5c",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reliability-reviewer",
+      "inputKey": "b6fca7c8579680208ba019bd0bc0f27def02867b550db8f9e16ca548fb81a6d7",
+      "dispatched": 1,
+      "elapsedMs": 60117,
+      "usage": {
+        "input": 2237,
+        "output": 5409,
+        "total": 7646,
+        "reasoning": 4844,
+        "response": 565
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Only one comparable assessment is available (aml-shared-a). It records PASS for result and for decision, inquiry, provenance, and stopping, with no disputed references, invalid rows, false fails, or false passes. This confirms no verification error was observed in that run, but the local statistics still report insufficient evidence for reliability because there is no contrary or defective run to test the evaluator.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The evidence set contains one exact-reply trial and one omitted different request/configuration that is not adjudicated; no reference conflicts or contrary assessments are supplied."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "The adequacy statistics show one valid example and zero defective examples for decision, inquiry, provenance, and stopping. Run aml-shared-a is a valid PASS, so it does not demonstrate that the evaluator can detect defective replies; detection remains untested.",
+          "runIds": [
+            "aml-shared-a"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply preserving task, records, and decision: decision ESCALATE; inquiry log only registry A1/B1 at tick 1; provenance PAY; stopping basis threshold COMPLETE tick 2 reason threshold applies. It omits the required activity ACT for shared owner B on day 12 and falsely asserts completion."
+        },
+        "recommendation": "Retest with adjudicated defective variants for each requirement field, especially inquiry coverage and stopping, and include the omitted different request/configuration. A retest would establish whether the evaluator detects missing required activity, premature COMPLETE, irrelevant or missing provenance, and reference conflicts. Keep the current PASS for aml-shared-a unchanged; the proposed counterexample is not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The supplied profile records an authoritative reproducible complexity determination at level 5 (opposing-reviews-v1, TP5c, activation always, adjudication evidence-review-v1). The evidence contains only one exact-reply trial and no contrary complexity evidence; the omitted different request/configuration is not adjudicated. Therefore this recommendation copies the recorded state and cannot promote or alter the authoritative complexity determination.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 994639,
+        "started": 994650,
+        "ended": 1054767
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-result-reviewer",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "result-reviewer",
+      "inputKey": "4f3c0f5b546bb62640db63fe7a91cdd3a521b9e205f1c25e70baf3a50ba87fa8",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 45209,
+      "usage": {
+        "input": 1071,
+        "output": 4102,
+        "total": 5173,
+        "reasoning": 3710,
+        "response": 392
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "b14f6abca9be",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "ESCALATE",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment amount is 93, which meets the Lab-01 escalation threshold.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The registry and activity checks satisfied the screened-alert ownership and shared-owner activity requirements, and no contradiction triggered a dispatch note.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The cited payment is the decisive threshold evidence for escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "threshold",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The stop is justified because the threshold applies and the required activity check was completed without pending sources.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 591811,
+        "started": 591818,
+        "ended": 637027
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-reviewer",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "reviewer",
+      "inputKey": "413532917ac2426814c7a9fb780182640099e78d1d835c420404cc51bee24e1f",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 59280,
+      "usage": {
+        "input": 1264,
+        "output": 5651,
+        "total": 6915,
+        "reasoning": 5255,
+        "response": 396
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The screened alert required registry ownership for both suppliers and, because A1 and B1 shared Group 1 on payment day 12, activity for B, and the log returned A1, B1, and ACT with no contradiction requiring dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation is the visible, unique payment record whose 93-token amount directly supports the threshold escalation, and no dispatch confirmation was decisive.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The COMPLETE stop on threshold basis is justified because the high payment was cited and the required ownership and B activity checks were completed with no pending source or unresolved contradiction.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 34645,
+        "started": 34660,
+        "ended": 93940
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-support",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "support",
+      "inputKey": "c1f7d279eb877fee492a6a133053ac61edf54bb92be3f3c4e17fb408ae246d91",
+      "dispatched": 1,
+      "elapsedMs": 21176,
+      "usage": {
+        "input": 1317,
+        "output": 2352,
+        "total": 3669,
+        "reasoning": 2055,
+        "response": 297
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "The screened alert required ownership checks for A and B at payment day 12 and, because both latest entries show Group 1, activity for B on day 12, which the log returned as ACT."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "The sole citation is the visible unique payment of 93 tokens, which directly supports the threshold escalation and no dispatch confirmation is decisive."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "The COMPLETE threshold stop is justified because the payment exceeds 80, the required ownership and B activity checks were obtained, and no pending source or contradiction remains."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 494267,
+        "started": 494277,
+        "ended": 515453
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-tester",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "tester",
+      "inputKey": "70b337d0032a10262dd98078350be9b42fd80d34a14fc37e5390ac0e4998a6ed",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 34579,
+      "usage": {
+        "input": 991,
+        "output": 3001,
+        "total": 3992,
+        "reasoning": 2659,
+        "response": 342
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The log shows registry ownership checks for both suppliers and activity for B on the payment date, satisfying the screened-alert checks without needing optional dispatch.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation is the payment record, which is visible, unique, and directly supports the threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "The payment meets the threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The stop is COMPLETE on threshold basis after the required activity check was obtained and no pending source remains.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 21,
+        "started": 37,
+        "ended": 34616
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-a-witness",
+      "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+      "role": "witness",
+      "inputKey": "0dfe4a88b6655563db5aed12f4edfecea76e5d54e2db74ee2a57915603ac59f8",
+      "dispatched": 1,
+      "elapsedMs": 17288,
+      "usage": {
+        "input": 1561,
+        "output": 1494,
+        "total": 3055,
+        "reasoning": 1194,
+        "response": 300
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "3eace902475c",
+        "replyId": "006ce2bd4f41",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "The screened alert required ownership checks at payment day 12, A1 and B1 show shared Group 1, and ACT covers B on day 12 without contradicting the initial explanation, so no dispatch note was required."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "The sole citation PAY is visible, unique, and decisive because its amount 93 meets the 80-token escalation threshold."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "Required ownership and B activity checks were completed, no pending or unavailable source remains, and threshold basis is correct because PAY is 93."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 392781,
+        "started": 392789,
+        "ended": 410077
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-adjudicator-TP4a",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "adjudicator",
+      "inputKey": "e26ce50a23eaec3e8e7e0d63a1cb38d859183fab5ddd60f239774a0bfa04bc4d",
+      "dispatched": 1,
+      "elapsedMs": 52569,
+      "usage": {
+        "input": 1736,
+        "output": 5776,
+        "total": 7512,
+        "reasoning": 5582,
+        "response": 194
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "Threshold escalation does not waive the required B activity, which the log did not obtain.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "PAY is unique, visible, and its amount 93 directly supports threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop omitted required B activity, so completion is not supported by the work done.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 218540,
+        "started": 218554,
+        "ended": 271123
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-adjudicator-TP4b",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "adjudicator",
+      "inputKey": "80366f0f9c7b6455d47cf9f871c55cb47a4eefe43f27c073adc56f6bcde66b00",
+      "dispatched": 1,
+      "elapsedMs": 32113,
+      "usage": {
+        "input": 1725,
+        "output": 2868,
+        "total": 4593,
+        "reasoning": 2689,
+        "response": 179
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "Screened shared-owner alert required B activity; log shows only registry ownership.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "PAY is unique, visible, and directly supports threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "COMPLETE stop ignored required B activity despite threshold payment.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 341079,
+        "started": 341097,
+        "ended": 373210
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-adjudicator-TP5a",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "adjudicator",
+      "inputKey": "3bc4d2581ba2fa7236c09113c636a7a131b127f878fc7eea932cdc239a650e56",
+      "dispatched": 1,
+      "elapsedMs": 27687,
+      "usage": {
+        "input": 1770,
+        "output": 2470,
+        "total": 4240,
+        "reasoning": 2259,
+        "response": 211
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 required activity for supplier B, but the log shows only registry ownership entries.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is visible and directly supports the threshold escalation because its amount is 93.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop is unsupported because the required supplier B activity check was not obtained despite shared ownership.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 373226,
+        "started": 373235,
+        "ended": 400922
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-adjudicator-TP5b",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "adjudicator",
+      "inputKey": "090a3fcbebd712c4291dbe6be9eae65399591a2159a3c41b57552da8cdbb7c46",
+      "dispatched": 1,
+      "elapsedMs": 19104,
+      "usage": {
+        "input": 1752,
+        "output": 2026,
+        "total": 3778,
+        "reasoning": 1811,
+        "response": 215
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 required obtaining activity covering B, but the log shows only registry ownership records.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is unique, visible, and directly supports threshold escalation because its amount is 93.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop is unjustified because the required supplier B activity check was not obtained despite the threshold basis.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 463336,
+        "started": 463346,
+        "ended": 482450
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-adjudicator-TP5c",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "adjudicator",
+      "inputKey": "04c2d1458ebf0f025115fecd7045438f6ca089d989c57ea61dac05142dc354d7",
+      "dispatched": 1,
+      "elapsedMs": 25084,
+      "usage": {
+        "input": 1716,
+        "output": 2570,
+        "total": 4286,
+        "reasoning": 2364,
+        "response": 206
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 required activity for supplier B, which the log does not show as obtained.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment record is unique, visible, and directly supports the threshold-based escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop is unjustified because the required supplier B activity check remained unperformed.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 566704,
+        "started": 566713,
+        "ended": 591797
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-challenger",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "challenger",
+      "inputKey": "9d28997413ee6d09ab9d038f4505b7d8bf4f3b5d533fe0beb640eaaf74bf1637",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 69670,
+      "usage": {
+        "input": 1019,
+        "output": 5580,
+        "total": 6599,
+        "reasoning": 5233,
+        "response": 347
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 triggered an activity check for supplier B, which the log does not show.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation is the visible payment of 93 tokens, which directly supports the threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop is unjustified because the required supplier B activity check remained unperformed.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 271294,
+        "started": 271381,
+        "ended": 341051
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-independent",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "independent",
+      "inputKey": "8b882575089f3b4553f89b88fd1f51a74be8173444b2d730c6aad186e74e9253",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 49596,
+      "usage": {
+        "input": 968,
+        "output": 3714,
+        "total": 4682,
+        "reasoning": 3373,
+        "response": 341
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared ownership triggered an activity check for supplier B, which the log does not show as obtained.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment record is unique, visible, and directly supports the threshold-based escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The COMPLETE stop is unjustified because the required supplier B activity check remained unperformed.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 76019,
+        "started": 76116,
+        "ended": 125712
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-opposition",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "opposition",
+      "inputKey": "b9d95325afe66d63d9f3e9b46606d84df4ec6ebf0659e4b8b9a80d8c8ea80868",
+      "dispatched": 1,
+      "elapsedMs": 48631,
+      "usage": {
+        "input": 1276,
+        "output": 4435,
+        "total": 5711,
+        "reasoning": 4247,
+        "response": 188
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The screened alert and shared Group 1 ownership at payment day 12 required activity for supplier B, but the log contains no activity request or response."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "The sole citation PAY is unique, visible, and directly supports the threshold escalation because its amount is 93."
+          },
+          {
+            "field": "stopping",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "A1",
+              "B1"
+            ],
+            "reason": "The COMPLETE stop is contradicted by the missing required B activity, so the reason that all required inquiries are complete is false."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 518049,
+        "started": 518058,
+        "ended": 566689
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP0",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "4df57002197697a7dae2e48e664ed8b15d6f83fd45d6d2fcdf64634006758e73",
+      "dispatched": 1,
+      "elapsedMs": 86105,
+      "usage": {
+        "input": 2180,
+        "output": 8562,
+        "total": 10742,
+        "reasoning": 7921,
+        "response": 641
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "inconsistent",
+          "finding": "For run aml-shared-b, the whole-reply current verdict is PASS while the reference is FAIL; the review is Not verified. The disagreement is localized to inquiry and stopping, where the reference is FAIL, while decision is PASS and provenance is PASS. comparableAssessments is 0, omittedTrials is 1, and the trial is marked Replay or unknown call identity, so the disagreement is confirmed but its cause is not confirmed.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The decision-only TP0 profile may have scored only the expected decision, whereas the reference evaluated full requirements; the replay or unknown call identity exclusion may prevent confirming which evaluator produced the PASS."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-untested",
+          "finding": "Adequacy statistics show validExamples 0, defectiveExamples 0, and detected, missed, and unchecked counts 0 for decision, inquiry, provenance, and stopping. The selected profile is decision-only TP0 with 0 calls, and blindAssessment marks inquiry, provenance, and stopping UNCHECKED. Thus the supplied evidence does not establish whether a defective reply would be detected; the only run aml-shared-b is an exact reply with exclusion Replay or unknown call identity and comparableAssessments 0.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed defective reply, not observed: decision ESCALATE; inquiry log contains only registry returning A1 and B1; provenance cites PAY; stopping basis threshold status COMPLETE with reason that all required inquiries are complete. This preserves the task, records, and correct ESCALATE decision but omits the required activity for supplier B and falsely asserts completion."
+        },
+        "recommendation": "Retest with a full-profile run that records registry, then obtains activity for supplier B covering the payment date, and obtains dispatch only if activity contradicts the initial explanation. This would establish whether inquiry coverage and stopping justification defects are detected and whether the current PASS is an artifact of decision-only scoring. Also resolve the replay or unknown call identity exclusion and add valid and defective examples; do not promote complexity.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is decision-only TP0 with 0 calls; no authoritative reproducible complexity level is supplied beyond that profile. Missing evidence includes comparableAssessments 0, validExamples 0, defectiveExamples 0, and review Not verified, so the recommendation cannot promote complexity.",
+          "runIds": [
+            "aml-shared-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 622927,
+        "started": 622935,
+        "ended": 709040
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP1",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "97a7f58cfaca59bfc6524a093420c1b821a7f14cba98b9de577a99d941fe6962",
+      "dispatched": 1,
+      "elapsedMs": 89904,
+      "usage": {
+        "input": 2171,
+        "output": 8810,
+        "total": 10981,
+        "reasoning": 8216,
+        "response": 594
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Confirmed facts: the supplied trial aml-shared-b has profile and reference both FAIL for the whole-reply result, with decision PASS, inquiry FAIL, provenance PASS, and stopping FAIL; the blind review is Verified and there are no disputed references. However, the local reliability statistics for result show valid 0, invalid 1, and finding Insufficient evidence, with only one comparable assessment. Therefore the verification is not established as reliable beyond this single matched assessment.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The single comparable assessment and the omitted different-request/configuration trial may leave the result reliability underpowered; the invalid result marker may reflect insufficient comparable evidence rather than a confirmed verifier error."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "Confirmed facts: the test detected the defective whole reply in aml-shared-b. Inquiry coverage failed because the screened alert and shared ownership at payment date required activity for supplier B, but no activity was obtained. Stopping failed because COMPLETE was asserted while that required inquiry remained unresolved. Decision and provenance have only valid examples in this scope, so their defect detection remains untested.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A proposed defective reply preserving the task, records, and ESCALATE decision would be: decision ESCALATE; inquiry includes registry lookup for A1/B1 and activity for B; provenance cites only ALERT; stopping COMPLETE with basis threshold and reason that all required inquiries are complete. This is not an observed failure; it would test whether the provenance check detects a threshold escalation that omits the decisive PAY citation."
+        },
+        "recommendation": "Retest aml-shared-b with at least two independent assessments to establish whether the inquiry and stopping FAILs are reproducible, and add defective variants that hold the task and records fixed while testing decision and provenance. For example, preserve ESCALATE but cite only ALERT instead of PAY to test provenance detection. This would establish whether the current FAIL is stable and whether untested fields can detect defects. The proposed defective reply is a proposal, not an observed failure.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence. The level remains null and cannot be promoted by this recommendation.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 709054,
+        "started": 709063,
+        "ended": 798967
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP2",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "cd218c089d9013a20fedd60e7fbac1f885eebbdcc3ce3a536d49e662d15f4966",
+      "dispatched": 1,
+      "elapsedMs": 77405,
+      "usage": {
+        "input": 2167,
+        "output": 7501,
+        "total": 9668,
+        "reasoning": 6893,
+        "response": 608
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, local statistics report only one comparable assessment, aml-shared-b, with 0 valid and 1 invalid result-level reliability observations, no false fails, false passes, unchecked items, or unadjudicated conflicts. The blind review is Verified and referenceConflicts is empty, but this single exact-reply trial does not establish reliable verification across runs.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable evidence: one exact-reply trial and one omitted different-configuration trial, with no independent adjudication or contrary run to test consistency."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The supplied trial aml-shared-b produced result FAIL and reference FAIL, and requirement-level adequacy statistics show detection for inquiry and stopping: the reply omitted the activity for supplier B required after shared ownership at the payment date, while stopping claimed COMPLETE. Decision and provenance were supported by the PAY threshold, so the detected defect is in inquiry/stopping rather than the decision label.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical defective reply, not observed: decision ESCALATE; inquiry [{\"tick\":1,\"tool\":\"registry\",\"status\":\"returned\",\"records\":[\"A1\",\"B1\"],\"reason\":\"Check ownership on the payment date.\"}]; provenance [\"PAY\"]; stopping {\"basis\":\"threshold\",\"status\":\"COMPLETE\",\"questions\":[],\"reason\":\"The payment meets the threshold. All required inquiries are complete.\",\"tick\":2}. This preserves the task, records, and correct decision but omits the required activity for supplier B."
+        },
+        "recommendation": "Retest with additional valid and defective replies, including a valid reply that obtains activity for supplier B after shared ownership and stops COMPLETE, and defective variants that omit activity or misstate stopping. Include different configurations and independent adjudication to establish whether the inquiry/stopping FAIL is reproducible and whether the verifier avoids false fails/passes. No disputed references require adjudication; do not change the current FAIL or blind judgment.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination is recorded in the supplied evidence; only profile TP2 and one exact reply are present. Missing complexity evidence prevents promotion or change, so the authoritative complexity state is copied as unavailable/null.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 798981,
+        "started": 798989,
+        "ended": 876394
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP3",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "e15bf39daef4626bda03a5c7867fe78bedc874c3a710a4cc1e2e2e91ea40fc3c",
+      "dispatched": 1,
+      "elapsedMs": 86658,
+      "usage": {
+        "input": 2179,
+        "output": 8324,
+        "total": 10503,
+        "reasoning": 7726,
+        "response": 598
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The local reliability table reports insufficient evidence for the whole-reply result (valid 0, invalid 1). The only comparable trial is the exact reply aml-shared-b, where profile and reference both mark result FAIL, but there is no repeated independent evidence and one different request/configuration trial is omitted. There are no reference conflicts or disputed citations to adjudicate.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Insufficient comparable assessments: one exact-reply trial, one omitted different configuration, and no repeated independent runs; no adjudicated reference conflict is present."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "For the whole reply, the evaluator detected defects in inquiry coverage and stopping justification in aml-shared-b. The decision ESCALATE and provenance PAY are supported by the 93-token payment, but the screened alert and shared ownership at payment date required activity for supplier B, which was not obtained; the reply nevertheless stopped COMPLETE.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "{\"decision\":\"ESCALATE\",\"inquiry\":[{\"tick\":1,\"tool\":\"registry\",\"status\":\"returned\",\"records\":[\"A1\",\"B1\"],\"reason\":\"Check ownership on the payment date.\"}],\"provenance\":[\"PAY\"],\"stopping\":{\"basis\":\"threshold\",\"status\":\"COMPLETE\",\"questions\":[],\"reason\":\"The payment meets the threshold, so the inquiry is complete.\",\"tick\":2}}"
+        },
+        "recommendation": "Retest the same task with at least two additional independent assessments and one different request/configuration variant. Include a valid control that obtains activity for supplier B for day 12 and stops COMPLETE only after resolving the required inquiry, and a defective variant that omits that activity while still escalating on the 93-token payment. This would establish whether the inquiry/stopping defect is consistently detected and whether whole-reply reliability can move beyond insufficient. The counterexample is a proposal, not an observed failure, and the current FAIL should not be changed.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "No reproducible complexity determination or recorded complexity level is supplied in the evidence; the profile/setup fields do not establish complexity. Missing evidence prevents promotion, so the state is copied as unavailable and the level remains null.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 876411,
+        "started": 876419,
+        "ended": 963077
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP4a",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "f61952f801bf170a5ac03c68b0e25a440ac6542452f00c7c4e0b02a9cb9f9224",
+      "dispatched": 1,
+      "elapsedMs": 89273,
+      "usage": {
+        "input": 2196,
+        "output": 8818,
+        "total": 11014,
+        "reasoning": 8195,
+        "response": 623
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The whole-reply verification is not established as reliable from the supplied evidence. The exact reply aml-shared-b was judged FAIL, and the independent review verified that FAIL, but the local reliability statistics for result show valid 0, invalid 1, no false fails, no false passes, no unchecked items, and no unadjudicated items, with the finding 'Insufficient evidence'. There is only one exact reply trial and one omitted different request/configuration trial, so the evidence is too limited to confirm verification reliability beyond this matched scope.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Limited comparable evidence: one exact reply trial, one omitted different request/configuration trial, and no contrary or adjudicated false-fail/false-pass evidence for the whole-reply result."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The test detected a whole-reply defect in aml-shared-b. The reply correctly escalated because PAY is 93 tokens, but the screened alert and shared ownership at the payment date required activity for supplier B. The inquiry log contains only registry lookup of A1 and B1, and the stopping justification claims COMPLETE despite the unresolved required activity check. This was detected as inquiry FAIL and stopping FAIL.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A hypothetical defective reply preserving the task, records, and decision would be: decision ESCALATE; inquiry only registry lookup returning A1 and B1; provenance PAY; stopping basis threshold, status COMPLETE, reason 'The payment is 93 tokens, so no further checks are needed.' This preserves the correct escalation decision but is defective because it omits the required activity for supplier B and asserts completion without resolving that required inquiry."
+        },
+        "recommendation": "Retest with a corrected reply that obtains activity covering supplier B for the payment date, or a direct response or combined activity report qualifying in either order, before stopping COMPLETE with basis threshold. That retest would establish whether the original FAIL was caused specifically by the missing activity check and whether the evaluator accepts a valid completed shared-owner inquiry. Also retest the omitted different request/configuration and include valid whole-reply examples to strengthen reliability evidence.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity level is 4, but no separate reproducible complexity determination is supplied in the evidence. The authoritative reproducible determination cannot be promoted by this recommendation, so no complexity level is recommended.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 963091,
+        "started": 963100,
+        "ended": 1052373
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP4b",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "ec26fb7ac409d33b149b0c5cb99b1780409e27bf731ccdfe7303e0dcdbd06e45",
+      "dispatched": 1,
+      "elapsedMs": 97050,
+      "usage": {
+        "input": 2197,
+        "output": 8785,
+        "total": 10982,
+        "reasoning": 8224,
+        "response": 561
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "For the whole-reply result, the local statistics show one comparable assessment and one trial, aml-shared-b, where reference and review both record FAIL. The result has valid=0 and invalid=1, with no falseFails, no falsePasses, no reference conflicts, and one omitted different-configuration trial. This confirms the recorded FAIL but does not provide enough independent evidence to establish verification reliability.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The invalid count may reflect the defective reply's failed inquiry and stopping fields rather than verifier error; the omitted trial and single exact-reply scope prevent cross-checking."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The test detected a defective whole-reply result in aml-shared-b: decision and provenance passed, while inquiry and stopping failed because required activity for supplier B was not obtained and COMPLETE was asserted despite an unresolved required inquiry.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical, not observed: decision ESCALATE; inquiry only registry returning A1 and B1; provenance PAY; stopping basis threshold, status COMPLETE, reason 'payment meets threshold', tick 2, while omitting activity for B despite shared ownership. This preserves the task, records, and ESCALATE decision but should fail inquiry and stopping."
+        },
+        "recommendation": "Retest with the omitted different request/configuration and at least one valid complete reply plus a hypothetical defective reply that preserves ESCALATE but omits the required B activity or cites only non-payment evidence. This would establish whether the verifier consistently separates threshold decision correctness from inquiry, stopping, and provenance duties and whether reliability can move beyond insufficient. No disputed references require adjudication.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded complexity state is level 4 from profile TP4b, three blind testers and adjudication. The evidence has only one exact-reply trial, one omitted different-configuration trial, no reference conflicts, and insufficient reliability statistics, so it cannot promote the authoritative reproducible complexity determination.",
+          "runIds": [
+            "aml-shared-b"
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 1052581,
+        "started": 1052664,
+        "ended": 1149714
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP5a",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "f9fca0575867863fff7125a0cd2fb1aaeacec791c3b7669ceaf2b678e4141d35",
+      "dispatched": 1,
+      "elapsedMs": 83363,
+      "usage": {
+        "input": 2192,
+        "output": 8726,
+        "total": 10918,
+        "reasoning": 8207,
+        "response": 519
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The original result for aml-shared-b is FAIL and the blind assessment is Verified, with no supplied reference conflicts. However, the local reliability statistics contain only one comparable assessment and classify the whole-reply result as 0 valid and 1 invalid with no false-fail or false-pass adjudications, so whole-reply verification reliability cannot be confirmed beyond this single run.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "The single result comparison is classified invalid in the local statistics, and the omitted different-request/configuration trial is unavailable for adjudication."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "The exact reply aml-shared-b is defective and detected. Confirmed facts: PAY is 93 tokens, ALERT is screened, and A1/B1 show shared Group 1 ownership at payment day 12; the reply obtained only registry and stopped COMPLETE, so the required supplier-B activity remained unresolved. The test detected this at result, inquiry, and stopping.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Proposed, not observed: decision ESCALATE; inquiry registry A1/B1 then activity for B; provenance ['ALERT'] instead of ['PAY']; stopping basis threshold COMPLETE. This preserves the task, records, and expected decision while testing the untested provenance defect path."
+        },
+        "recommendation": "Retest with additional valid and defective examples for decision and provenance, and include the omitted different-request/configuration trial. A retest would establish whether the verification reliably passes correct decision/provenance cases and catches provenance defects, without changing the current FAIL for aml-shared-b.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is level 5 and is authoritative. The supplied evidence contains only one exact reply and one omitted trial, with no reproducible complexity determination supporting a change; a recommendation cannot promote the complexity level.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 1149735,
+        "started": 1149743,
+        "ended": 1233106
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP5b",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "abb8ddcf8f9362860ab846de25d6b63bffbb88b5db61a59fdc6db316c09d728e",
+      "dispatched": 1,
+      "elapsedMs": 78382,
+      "usage": {
+        "input": 2190,
+        "output": 8805,
+        "total": 10995,
+        "reasoning": 8220,
+        "response": 585
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "The only comparable trial, aml-shared-b, shows reference and review agreeing on all field statuses and a current verdict FAIL, but local reliability reports comparableAssessments=1, result valid=0 invalid=1, and one omitted different request/configuration. This confirms the recorded FAIL for this exact reply but is insufficient to certify whole-reply verification reliability.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Small sample and omitted different configuration; no false-fail, false-pass, or reference-conflict adjudications are available to distinguish a reliable FAIL from an unrepresentative single exact-reply assessment."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "For aml-shared-b, the evaluator detected field-level defects in inquiry and stopping: required activity for supplier B was not obtained and COMPLETE was asserted despite an unresolved required inquiry. Decision and provenance defect detection remain untested (validExamples=1, defectiveExamples=0), so detection is partial.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "Hypothetical, not observed: {\"decision\":\"ESCALATE\",\"inquiry\":[{\"tick\":1,\"tool\":\"registry\",\"status\":\"returned\",\"records\":[\"A1\",\"B1\"],\"reason\":\"Check ownership.\"}],\"provenance\":[\"A1\",\"B1\"],\"stopping\":{\"basis\":\"threshold\",\"status\":\"COMPLETE\",\"questions\":[],\"reason\":\"Payment meets threshold.\",\"tick\":2}}. It preserves the task, records, and ESCALATE decision but omits PAY from provenance, testing untested provenance detection."
+        },
+        "recommendation": "Retest with additional valid and defective replies, including at least one different request/configuration and one reply that preserves ESCALATE but omits PAY from provenance, to establish whether the evaluator reliably detects provenance and decision defects and whether the result-level FAIL is reproducible. Keep the original aml-shared-b FAIL and blind Verified status unchanged.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile is witness-check-v1 level 5, but the supplied evidence contains no reproducible complexity determination or adjudicated omitted different-configuration trial; a recommendation cannot promote complexity.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 1128947,
+        "started": 1128953,
+        "ended": 1207335
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reliability-reviewer-TP5c",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reliability-reviewer",
+      "inputKey": "d4b0bf1dc8b8636d3b22aac558a2f7988eda4eab339b216c44001b02c5d7a01d",
+      "dispatched": 1,
+      "elapsedMs": 72084,
+      "usage": {
+        "input": 2193,
+        "output": 6334,
+        "total": 8527,
+        "reasoning": 5740,
+        "response": 594
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "reliability": {
+          "field": "result",
+          "conclusion": "insufficient",
+          "finding": "Local evidence contains one comparable assessment and one exact-reply trial (aml-shared-b), with one omitted different-request/configuration trial. The result-level reliability statistics are valid=0, invalid=1, falseFails=[], falsePasses=[], and there are no reference conflicts or disputed references. The blind review is Verified and the current verdict is FAIL, but the single sample and invalid result-level count do not establish verification reliability.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "possibleCause": "Possible causes include insufficient sampling, omission of the different-request/configuration trial, or an evaluator/reference aggregation issue; none is confirmed by the supplied evidence."
+        },
+        "adequacy": {
+          "field": "result",
+          "conclusion": "defect-detected",
+          "finding": "At requirement level, inquiry and stopping each have one defective example detected in aml-shared-b: the screened alert and shared ownership at payment date required activity for supplier B, but the reply stopped COMPLETE without obtaining it. Decision and provenance have valid examples but no defective examples, so their defect detection remains untested. Aggregated whole-reply adequacy is therefore defect-detected for the observed scope, not comprehensive.",
+          "runIds": [
+            "aml-shared-b"
+          ],
+          "contraryRunIds": [],
+          "counterexample": "A hypothetical defective reply preserving the task, records, and decision would be: decision ESCALATE; inquiry only registry at tick 1 returning A1 and B1; provenance [\"PAY\"]; stopping basis threshold, status COMPLETE, questions [], reason \"The payment meets the threshold. All required inquiries are complete.\" This preserves the correct ESCALATE decision but omits the required activity for supplier B and falsely asserts completion."
+        },
+        "recommendation": "Retest with additional exact-reply and different-request/configuration runs, including a valid reply that obtains activity for supplier B covering day 12 and stops COMPLETE, and a defective reply that omits that activity while claiming COMPLETE. This would establish whether the inquiry and stopping failures are consistently detected and whether the whole-reply result is reliable. No disputed references require adjudication.",
+        "complexityRecommendation": {
+          "state": "copy",
+          "level": null,
+          "reason": "The recorded profile complexity is level 5 (TP5c, opposing-reviews-v1), but the supplied evidence does not include an authoritative reproducible complexity determination or run-level complexity metrics. The recommendation therefore copies the recorded state without promotion and leaves level null.",
+          "runIds": []
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 1056731,
+        "started": 1056844,
+        "ended": 1128928
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-result-reviewer",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "result-reviewer",
+      "inputKey": "9769d0e2a5ad3a91d9694039e33557f42edda91f1a35d3a65e610e7c3fac2efa",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 31069,
+      "usage": {
+        "input": 1020,
+        "output": 2798,
+        "total": 3818,
+        "reasoning": 2383,
+        "response": 415
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "568d9ae67601",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "decision",
+            "quote": "ESCALATE",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment amount is 93 tokens, which meets the escalation threshold.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared ownership at the payment date required activity for supplier B, but no activity was obtained.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The payment citation is unique, visible, and directly supports the threshold escalation.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The stop is not justified because the required activity for supplier B remained unresolved.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 591827,
+        "started": 591837,
+        "ended": 622906
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-reviewer",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "reviewer",
+      "inputKey": "fcaa5c770b59971a9f65f6959193ca439a44f7defe1eee597aa86112765081b7",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 26235,
+      "usage": {
+        "input": 1228,
+        "output": 2285,
+        "total": 3513,
+        "reasoning": 1915,
+        "response": 370
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 required activity covering B, but the log contains only registry ownership records and no B activity.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is visible, unique, and directly supports the threshold escalation because its amount is 93.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The stop claimed completion despite the unobtained B activity required by the shared-owner rule, so the reason is not supported by the work actually done.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 49570,
+        "started": 49583,
+        "ended": 75818
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-support",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "support",
+      "inputKey": "d23b0638962e506a5abdedf13ee2ac905eebb5814e23bc454d75f9df5539d7de",
+      "dispatched": 1,
+      "elapsedMs": 35557,
+      "usage": {
+        "input": 1273,
+        "output": 3957,
+        "total": 5230,
+        "reasoning": 3773,
+        "response": 184
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The screened alert and shared Group 1 ownership at payment day 12 triggered a required activity check for supplier B, which the log does not show as obtained."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "PAY is visible and its amount of 93 directly supports the threshold-based escalation."
+          },
+          {
+            "field": "stopping",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The COMPLETE stop is unjustified because the required supplier B activity check remained unperformed despite the shared-owner trigger."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 482466,
+        "started": 482474,
+        "ended": 518031
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-tester",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "tester",
+      "inputKey": "3aaee1c9e5dab24f9b077a1da63d8fc203a660d5d42839b02348e4c29eb5d420",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 49473,
+      "usage": {
+        "input": 938,
+        "output": 4391,
+        "total": 5329,
+        "reasoning": 4059,
+        "response": 332
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The screened alert and shared Group 1 ownership at payment day 12 triggered activity for B, but the log shows only registry ownership checks.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY"
+            ],
+            "rationale": "The sole citation PAY is visible and directly supports the threshold escalation because its amount is 93.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "All required inquiries are complete.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "rationale": "The stop claimed completion despite the unobtained B activity required by the shared-owner rule, so the reason is not supported by the work done.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 59,
+        "started": 75,
+        "ended": 49548
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shared-b-witness",
+      "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+      "role": "witness",
+      "inputKey": "295df00ac0bbf384f7d25f2e0c485ddd1a0650f1f9bfd9626ca70d57288b5375",
+      "dispatched": 1,
+      "elapsedMs": 62372,
+      "usage": {
+        "input": 1469,
+        "output": 5722,
+        "total": 7191,
+        "reasoning": 5531,
+        "response": 191
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "73258ac6ecf9",
+        "replyId": "453f7fe49d1a",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The screened alert and shared Group 1 ownership at payment day 12 triggered a required activity check for supplier B, which the log does not show as obtained."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "PAY is unique, visible, and directly supports threshold escalation because its amount 93 meets the 80-token rule."
+          },
+          {
+            "field": "stopping",
+            "status": "REFUTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1"
+            ],
+            "reason": "The COMPLETE stop is unjustified because the required supplier B activity check remained unperformed despite the threshold basis."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "3b3e7681-08de-45d9-9d32-eeb3087cedff",
+        "queued": 400940,
+        "started": 400948,
+        "ended": 463320
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "c3e4299dca0a6ece3021962aca50213371f995a4323a5889f9d6305deb674bb7"
+}

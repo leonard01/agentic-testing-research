@@ -202,6 +202,11 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   const data=await (await fetch(origin+'/api/aml')).json();
   assert.equal(data.cases.length,10);
   assert.equal(data.profiles.length,9);
+  assert.equal(data.saved.id,'shared');
+  assert.equal(data.saved.profiles.TP1.b.review.status,'Verified');
+  assert.equal(data.saved.profiles.TP1.b.assessment,'Matches');
+  assert.equal(data.cases.find(c=>c.id==='shared').traces.b.profiles.TP1.assessment,'False pass');
+  assert.equal(data.saved.calls['aml-shared-b-result-reviewer'].role,'result-reviewer');
   assert.equal(data.paidCalls,0);
   const local=await (await fetch(origin+'/api/aml/local/challenge')).json();
   assert.equal(local.trace.history.at(-1).tool,'dispatch');
