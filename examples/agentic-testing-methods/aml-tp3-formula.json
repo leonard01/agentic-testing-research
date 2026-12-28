@@ -1,0 +1,179 @@
+{
+  "id": "shift",
+  "source": "337a3b671dfc3b8d99e3ae9279a54907c2bfe6e6a86b89bc31cd879b9c96fa13",
+  "calls": [
+    {
+      "key": "aml-shift-a-independent-calc-formula-16k",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "independent",
+      "inputKey": "3405d0f0b9fd731619d4ee69914d2167d169c5571656998e4b6e4a8daf7811f0",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 195476,
+      "usage": {
+        "input": 2180,
+        "output": 16941,
+        "total": 19121,
+        "reasoning": 16413,
+        "response": 528
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "calculation": {
+          "field": "inquiry",
+          "expression": [
+            "let",
+            "minutes",
+            [
+              "data",
+              "ACT",
+              "declaration.minutes"
+            ],
+            [
+              "let",
+              "width",
+              [
+                "data",
+                "ACT",
+                "declaration.width"
+              ],
+              [
+                "let",
+                "limit",
+                [
+                  "data",
+                  "ACT",
+                  "declaration.limit"
+                ],
+                [
+                  "let",
+                  "loads",
+                  [
+                    "data",
+                    "ACT",
+                    "declaration.loads"
+                  ],
+                  [
+                    "let",
+                    "starts",
+                    [
+                      "range",
+                      0,
+                      [
+                        "+",
+                        [
+                          "-",
+                          "minutes",
+                          "width"
+                        ],
+                        1
+                      ]
+                    ],
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "caseId": "39f9e65826c8",
+          "replyId": "5948cc73bc36",
+          "findings": [
+            {
+              "field": "inquiry",
+              "quote": "Resolve the conflicting account.",
+              "recordIds": [
+                "A1",
+                "B1",
+                "ACT",
+                "NOTE"
+              ],
+              "rationale": "The log returned registry ownership, B activity, and the dispatch note, satisfying the screened-alert, shared-owner, and declaration-check duties.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "provenance",
+              "quote": "PAY",
+              "recordIds": [
+                "PAY",
+                "ACT",
+                "NOTE"
+              ],
+              "rationale": "The citations PAY, ACT, and NOTE are unique, visible, and relevant because PAY supports the threshold escalation while ACT and NOTE support the required activity and dispatch checks.",
+              "verdict": "PASS",
+              "claim": "none"
+            },
+            {
+              "field": "stopping",
+              "quote": "Payment reaches threshold.",
+              "recordIds": [
+                "PAY",
+                "ACT",
+                "NOTE"
+              ],
+              "rationale": "The stop is COMPLETE with threshold basis because the payment is 93, no source is pending or unavailable, and the returned dispatch note resolves the declaration check without confirmed diversion.",
+              "verdict": "PASS",
+              "claim": "none"
+            }
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "e8f12f76-e922-4b45-80eb-39ebc95765f7",
+        "queued": 5,
+        "started": 22,
+        "ended": 195498
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-independent-calc-formula-16k",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "independent",
+      "inputKey": "2639d32767cb384ac0b6645777a72d5b20cd7f700f94d544bd985f4f424e98c8",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 226593,
+      "usage": {
+        "input": 2152,
+        "output": 20504,
+        "total": 22656,
+        "reasoning": 16407,
+        "response": 4097
+      },
+      "stop": "length",
+      "temperature": 0,
+      "usable": false,
+      "answer": null,
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "e8f12f76-e922-4b45-80eb-39ebc95765f7",
+        "queued": 43,
+        "started": 61,
+        "ended": 226654
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "8b01da9bcf489efd6475def6e66b6bd7c1f1b317e0b936d6eca69d1749229276"
+}

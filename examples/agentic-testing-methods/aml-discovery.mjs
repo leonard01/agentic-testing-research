@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {calculationRevision,calculatedTP3} from './pf3.mjs';
+import {calculationRevision,calculatedTP3,formulaRevision} from './pf3.mjs';
 import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
-import {budgetFile,inspectBudgetPair} from './aml-tp3-budget.mjs';
+import {budgetFile,formulaFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {together} from './profile-parallel.mjs';
@@ -238,18 +238,36 @@ function historyCalls(report){
   ]);
 }
 
-// A stopped budget probe adds cost and evidence, never a TP3 verdict.
-export async function budgetDiscovery(archive=read(budgetFile)){
+// Each trial binds to the previous evidence. No prior answers or reference
+// data are included in either independent request.
+function readTrial(report,archive,revision){
   const {checksum,...body}=archive;
   assert.equal(checksum,fingerprint(body),'Changed budget capture');
-  const report=await calculationDiscovery();
   const source=report.cases.find(c=>c.id===body.id);
-  assert.ok(source && fingerprint(source.calls)===body.source,'Changed source assessments');
-  const {pair,executable}=inspectBudgetPair(source,body.calls);
-  source.budgetTrial={executable,reconciled:false,traces:Object.fromEntries(
+  assert.ok(source,'Unknown trial');
+  assert.equal(trialSource(source,revision),body.source,'Changed source assessments');
+  const {pair,executable}=inspectBudgetPair(source,body.calls,revision);
+  const trial={executable,reconciled:false,traces:Object.fromEntries(
     pair.map(({side,first,call,calculation,request})=>[side,{reused:first.key,call,calculation,
       disputed:request?.requirements.map(r=>r.field)??[]}]))};
-  report.budgetAdditional=usage(body.calls);
-  report.usage=usage([...historyCalls(report),...body.calls]);
+  return {source,trial};
+}
+
+export async function budgetDiscovery(archive=read(budgetFile)){
+  const report=await calculationDiscovery();
+  const {source,trial}=readTrial(report,archive,calculationRevision);
+  source.budgetTrial=trial;
+  report.budgetAdditional=usage(archive.calls);
+  report.usage=usage([...historyCalls(report),...archive.calls]);
+  return report;
+}
+
+export async function formulaDiscovery(archive=read(formulaFile)){
+  const budget=read(budgetFile);
+  const report=await budgetDiscovery(budget);
+  const {source,trial}=readTrial(report,archive,formulaRevision);
+  source.formulaTrial=trial;
+  report.formulaAdditional=usage(archive.calls);
+  report.usage=usage([...historyCalls(report),...budget.calls,...archive.calls]);
   return report;
 }

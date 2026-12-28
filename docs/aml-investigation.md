@@ -60,6 +60,8 @@ In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a
 
 The new cases use the original inquiry, citation and stopping checks. Six add a supplier declaration to the activity response with explicit terms in the case policy. A false declaration requires a dispatch note. The audit independently enumerates the time windows or possible assignments and exposes the proof after scoring. The local investigator is unchanged. A [versioned TP3 transfer](aml-tp1.md#tp3-calculator-revision) gives the blind tester access to the TP4 calculator within the same three roles. New AML live pair runs with TP3 use this revision. The original TP3 remains available for historical replay. To run the revision in another domain, pass `{tp3Revision: calculationRevision}` to the shared `compareProfiles` engine. Its blind request differs from the original shared TP4 and TP5 request. Replay reuses only identical inputs.
 
+The [formula instruction trial](aml-tp1.md#formula-instruction-trial) used the same independent reasoning allowance as the preceding trial. Both stopped before reconciliation. Keep the last completed comparison separate from these execution failures.
+
 Each new TP1 screen starts with a single prepared trace once TP0 misses B. The other side remains **Not run** until needed. A partial screen does not establish a paired TC. Saved discovery is separate from the optional all-purpose manual run below.
 
 ## Testing and review

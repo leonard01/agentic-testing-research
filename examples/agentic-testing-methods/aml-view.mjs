@@ -74,12 +74,30 @@ function baselinePanel(batch,side,code,result){
     detail('RP1 evidence, history and usage',{review,calls:calls(review.callIds)})+'</section>';
 }
 
+function formulaTrials(study,side){
+  if(!study.formulaTrial)return '';
+  const trials=[['Original instructions',study.budgetTrial],['Formula first',study.formulaTrial]];
+  const result=t=>{
+    if(t.call.stop==='length')return 'Answer limit reached';
+    if(!t.call.usable)return 'No usable answer';
+    if(!Array.isArray(t.call.answer?.findings))return 'Invalid finding structure';
+    const r=t.calculation?.result;
+    return r?.status==='evaluated'?text(JSON.stringify(r.value)):'Formula unavailable';
+  };
+  return '<h3>TP3 · Independent tester trials</h3><p>Each trial reused TP1. The independent tester had a reasoning limit of '+
+    number(study.formulaTrial.traces[side].call.settings.reasoningLimit)+' tokens. '+
+    'Both formulas must work before either reply goes to reconciliation. The comparison above uses the last completed run.</p>'+
+    table(['Instructions','A · Calculation','B · Calculation','Independent tokens (pair)','Reconciliation'],
+      trials.map(([name,{traces:{a,b},reconciled}])=>[name,result(a),result(b),
+        number(a.call.usage && b.call.usage?a.call.usage.total+b.call.usage.total:null),reconciled?'Run':'Skipped']))+
+    trials.map(([name,trial])=>detail(name+' · Trace '+side.toUpperCase()+' findings and calculation',trial.traces[side])).join('');
+}
+
 function discoveryPanel(study,side){
   const profiles=Object.entries(study.profiles);
   const readings=profiles.filter(([,pair])=>pair[side].callIds.length);
   const notices=Object.values(study.calls).filter(c=>c.reasoningLimitReached && c.key.startsWith('aml-'+study.id+'-'+side+'-'));
   const tp3=study.profiles.TP3?.[side];
-  const probe=study.budgetTrial?.traces[side];
   const extra=tp3?.callIds.slice(1).map(id=>study.calls[id])??[];
   const resolution=extra.find(c=>c.role==='reconciler');
   const findings=readings.map(([name,pair])=>{
@@ -112,10 +130,7 @@ function discoveryPanel(study,side){
           'Calculation unavailable · '+c.result.reason+'. The reconciler received no numerical result.')+'</p>'+
         detail('Submitted expression and local evaluation',c)).join(''):'<p>No calculation sent to reconciliation.</p>')+
       detail('Previous TP3 assessment and costs',study.previousTP3):'')+
-    (probe?'<h3>TP3 · Independent reasoning trial</h3><p>Reasoning limit · '+
-      number(probe.call.settings.reasoningLimit)+' tokens. Both formulas had to work before reconciliation. '+
-      'The trial stopped with no new verdict. The comparison above uses the last completed run.</p>'+
-      detail('Trace '+side.toUpperCase()+' · Trial findings, formula and additional usage',probe):'')+
+    formulaTrials(study,side)+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+
       table(['Requirement','Reference',...readings.map(([name])=>text(name))],
         study.profiles.TP0[side].rows.filter(r=>r.field!=='decision').map(r=>[

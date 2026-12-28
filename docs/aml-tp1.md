@@ -108,8 +108,21 @@ The [trial runner](../examples/agentic-testing-methods/aml-tp3-budget.mjs) check
 
 The two independent calls used **37,970 tokens**, up **76.5%** from 21,515. They occupied both Pendra slots concurrently for 184.121 seconds of the 184.779-second batch. The earlier independent calls took 96.255 seconds together. The comparison excludes the reused TP1 calls and the earlier reconciliation rounds. This one pair shows that doubling the reasoning allowance was insufficient here. It does not establish why the model left placeholders.
 
+## Formula instruction trial
+
+**Neither reply produced a usable formula.** [TP3 revision 4](../examples/agentic-testing-methods/pf3.mjs) asks the independent tester to write the formula first, delegate arithmetic to the calculator, build expressions from one item outward and check that every operation has all its arguments. Its example counts scores below targets. It contains no investigation rule, case formula or expected value.
+
+The [saved pair](../examples/agentic-testing-methods/aml-tp3-formula.json) used the exact same TP1 assessments and provider settings as the preceding trial. Only the independent instructions changed. The limits remained 16,384 reasoning tokens, 4,096 answer tokens and 32,768 total tokens per call. The calculator, scoring and reconciliation instructions stayed fixed.
+
+| Reply | New tokens | Observed stop | Formula check |
+|---|---:|---|---|
+| A · Valid | 19,121 | Final JSON with a reasoning-limit notice | The tester defined all 34 start positions but left the expression body empty. It nested the reply IDs and findings inside the calculation. The transport accepted JSON, but TP3 could not score the malformed assessment. An offline check of the submitted expression also failed. |
+| B · Defective | 22,656 | Answer length limit | No complete answer was captured. The formula cannot be assessed. |
+
+The two Pendra calls overlapped for 195.437 seconds. They took 226.649 seconds together and used **41,777 tokens**, up 22.7% in elapsed time and 10.0% in tokens versus the previous independent pair. There were no retries, reconciliation calls, higher profiles or RP1 calls. These are execution failures. They give no new verdict, no evidence for TC5 and no reason to replace the last completed TC4 comparison. Revision 4 remains available for controlled comparisons via `{tp3Revision: formulaRevision}`. Regular AML testing retains revision 3.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including the stopped reasoning trial counts 44 physical calls and 353,981 tokens. The calculator and reasoning-trial subtotals each exclude reused calls. The separate all-profile baseline is excluded.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including both stopped trials counts 46 physical calls and 395,758 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.

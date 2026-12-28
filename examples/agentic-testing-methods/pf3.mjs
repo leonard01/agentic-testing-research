@@ -10,11 +10,28 @@ export const pf3Profile = {
 
 // Opt-in transfer of the TP4 calculator. Historical requests stay on revision 2.
 export const calculationRevision = 3;
+export const formulaRevision = 4;
 // Matched budget experiment. This setting is only for the TP3 independent
 // role, never an instruction in the prompt or a budget for reconciliation.
 export const tp3IndependentReasoningLimit = 16_384;
 export const calculatedTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r3-calculation' });
+export const formulaTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r4-formula' });
+export function calculatorProfile(revision) {
+  if (revision === formulaRevision) return formulaTP3;
+  if (revision === calculationRevision) return calculatedTP3;
+}
 const calculationOptions = { scan: true, allowBare: true, nestedColumns: true };
+
+// Keep the language, evaluator and reconciliation unchanged. The example
+// illustrates composition over unrelated inputs and never supplies a case rule.
+const formulaInstructions = [
+  'Write "calculation" FIRST in the response object, then caseId, replyId and findings. Use null when no arithmetic is needed.',
+  'For a material numerical claim your job is to write one executable formula. Delegate ALL arithmetic to the calculator. Do not enumerate values by hand, simulate iterations, or try to find the numerical answer yourself.',
+  'Use {"field":"one affected requirement field","expression":EXPR} with EXPR replaced by the complete expression. Start with the expression for one item. Wrap it in map over the source items and apply the required aggregation. For independent alternatives, map again over their entire legal domain. Use scan only when a step depends on the preceding result.',
+  'Example counting scores below each target: ["map","t",["data","R","targets"],["sum",["map","x",["data","R","scores"],["if",["<","x","t"],1,0]]]].',
+  'Use actual source columns, including exact dotted names from nestedColumns. Derive bounds from the records. Check endpoints, units and every variable binding. Every map needs a variable, array and body. Every let needs a name, value and body. No empty arrays or placeholders anywhere.',
+  'Mark every finding that depends on this calculation UNCERTAIN. State what the result measures and the condition that decides the finding. Assess unrelated findings normally. Never assume a claimed result is true.',
+].join(' ');
 
 const independent = ' Assess each requirement independently. Look for a counterexample to your conclusion. '
   + 'Check whether a missing or ambiguous record permits a different interpretation that changes the verdict.';
@@ -37,19 +54,19 @@ export function pf3Instructions(fixture) {
 export function makeIndependentRequest(fixture, revision = 2) {
   const request = makeTestingRequest(fixture);
   const blind = { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
-  if (revision !== calculationRevision) return blind;
+  if (!calculatorProfile(revision)) return blind;
   const columns = request.task.records.flatMap(row => {
     const names = Object.keys(numericAliases(row));
     return names.length ? [{ recordId: row.id, columns: names }] : [];
   });
   return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
-    instructions: blind.instructions
-      + ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '
+    instructions: blind.instructions + (revision === formulaRevision ? ' ' + formulaInstructions + ' '
+      : ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '
       + 'For a material numerical claim supply {"field":"one affected requirement field","expression":[...]}. '
       + 'Compute independently from the original records. Test the full scope of the claim, including all permissible alternatives. '
       + 'Mark EVERY finding that depends on the pending calculation UNCERTAIN, even when several depend on the same expression. '
       + 'Give the meaning of the result and the decision condition in the rationale. Do not use an asserted result as evidence. '
-      + 'For nested properties use the exact dotted column names listed in nestedColumns with data. '
+      + 'For nested properties use the exact dotted column names listed in nestedColumns with data. ')
       + calculationFormat.replaceAll('UNRESOLVED', 'UNCERTAIN') + scanFormat };
 }
 
@@ -61,7 +78,7 @@ const decided = status => status === 'PASS' || status === 'FAIL';
 
 function comparison(fixture, stages, evaluator, revision) {
   let second = stages[1];
-  if (revision === calculationRevision && second?.usable) {
+  if (calculatorProfile(revision) && second?.usable) {
     const { calculation, ...answer } = second.answer ?? {};
     // Validate the extra property separately. Keep the raw answer in the audit.
     second = validCalculation(fixture, calculation, calculationOptions) ? { ...second, answer } : null;
@@ -80,7 +97,7 @@ export function makeReconciliationRequest(fixture, stages, revision = 2) {
   const fields = new Set(disputes.map(r => r.field));
   const input = { ...request, instructions: request.instructions + reconcile + clarify(disputes, revision),
     assessments: [a, b].map(rows => rows.filter(row => fields.has(row.field)).map(row => row.finding)) };
-  return revision === calculationRevision ? auditJudge(input, [stages[1]], calculationOptions) : input;
+  return calculatorProfile(revision) ? auditJudge(input, [stages[1]], calculationOptions) : input;
 }
 
 export function compatiblePF3(fixture, stages, revision = 2) {

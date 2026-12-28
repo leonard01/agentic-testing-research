@@ -1,7 +1,7 @@
 import { together } from './profile-parallel.mjs';
 import { profileId, makeTestingRequest, evaluateSavedReply, evaluatorV3, evaluatorV4 } from './testing-profile.mjs';
 import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tester-reviewer.mjs';
-import { pf3Profile, calculatedTP3, calculationRevision, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
+import { pf3Profile, calculatorProfile, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming, matchedTP4Changes } from './profile-timing.mjs';
 import { compactAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
@@ -37,10 +37,11 @@ export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProf
 
 // One reply and one initial assessment. Neither downstream path receives the other's work.
 export async function compareProfiles(fixture, invoke, profileIds, { tp3Revision = 2 } = {}) {
-  if (![2, calculationRevision].includes(tp3Revision)) throw Error('Unknown TP3 revision');
+  const calculator = calculatorProfile(tp3Revision);
+  if (tp3Revision !== 2 && !calculator) throw Error('Unknown TP3 revision');
   const profiles = selectedProfiles(profileIds);
   const includes = i => profiles.includes(testingProfiles[i]);
-  const calculated = includes(3) && tp3Revision === calculationRevision;
+  const calculated = includes(3) && calculator;
   const evaluator = fixture.assessment?.evaluator ?? evaluatorV3;
   const blindEvaluator = fixture.assessment?.evaluator ?? evaluatorV4;
   const test = () => invoke('tester', makeTestingRequest(fixture));
@@ -63,7 +64,7 @@ export async function compareProfiles(fixture, invoke, profileIds, { tp3Revision
   const referenceDecision = fixture.reference?.decision ?? null;
   const results = [];
   function add(index, stages, rows) {
-    const profile = { ...(index === 3 && calculated ? calculatedTP3 : pairedProfiles[index]), evaluator: index === 0 ? 'fixed-label-v1' : index === 3 ? blindEvaluator : evaluator };
+    const profile = { ...(index === 3 && calculated ? calculator : pairedProfiles[index]), evaluator: index === 0 ? 'fixed-label-v1' : index === 3 ? blindEvaluator : evaluator };
     const checks = rows.map(row => ({ ...row, verdict: index === 0 ? row.check : row.methods.withChecks }));
     const headline = assessTestVerdict(baseline, checks, referenceDecision, index === 0, true);
     const differences = checks.filter(({ verdict, reference }) => reference

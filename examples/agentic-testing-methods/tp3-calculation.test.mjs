@@ -6,10 +6,10 @@ import {fieldText,makeTestingRequest} from './testing-profile.mjs';
 import {workshopCases,workshopFixture} from './workshop-cases.mjs';
 import {challenges} from './inventory-discovery.mjs';
 import {fixture} from './aml-cases.mjs';
-import {budgetDiscovery,calculationDiscovery,currentDiscovery,tp3TransferFile} from './aml-discovery.mjs';
-import {budgetFile,freezeBudgetPair,captureBudgetPair,inspectBudgetPair,reconcileBudgetPair} from './aml-tp3-budget.mjs';
+import {budgetDiscovery,calculationDiscovery,currentDiscovery,formulaDiscovery,tp3TransferFile} from './aml-discovery.mjs';
+import {budgetFile,formulaFile,freezeBudgetPair,captureBudgetPair,inspectBudgetPair,reconcileBudgetPair} from './aml-tp3-budget.mjs';
 import {compareProfiles} from './paired-profiles.mjs';
-import {calculationRevision,calculatedTP3,compatiblePF3,makeIndependentRequest,makeReconciliationRequest,pf3Id} from './pf3.mjs';
+import {calculationRevision,calculatedTP3,compatiblePF3,formulaRevision,formulaTP3,makeIndependentRequest,makeReconciliationRequest,pf3Id} from './pf3.mjs';
 import {calculate,numericAliases} from './profile-calculation.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {fingerprint} from './review-evidence.mjs';
@@ -46,6 +46,28 @@ test('calculator TP3 remains blind and skips reconciliation on agreement across 
   }
 });
 
+test('formula-first instructions change only the TP3 blind prompt in each domain',async()=>{
+  const depot=workshopCases.find(c=>c.caseId==='ws-depot');
+  const inventory=challenges.find(c=>c.id==='surge').fixtures[0];
+  for(const f of [savedReplies[0],workshopFixture(depot,depot.replies[0]),inventory,fixture('shift','a')]){
+    const invoke=(role,input)=>scripted(role,input);
+    invoke.concurrent=true;
+    const [result]=await compareProfiles(f,invoke,[pf3Id],{tp3Revision:formulaRevision});
+    assert.equal(result.profile.setup,formulaTP3.setup);
+    assert.equal(result.profile.calls,3);
+    assert.equal(result.stages.length,2);
+    const [first,second]=result.stages;
+    assert.deepEqual(first.input,makeTestingRequest(f));
+    const base=makeIndependentRequest(f,calculationRevision);
+    assert.deepEqual({...second.input,instructions:base.instructions},base);
+    assert.match(second.input.instructions,/Write "calculation" FIRST/);
+    const generic=second.input.instructions.slice(second.input.instructions.indexOf('Write "calculation" FIRST'));
+    assert.doesNotMatch(generic,/handover|crate|declaration|dispatch|occupancy|238|239/i);
+    assert.ok(compatiblePF3(f,result.stages,formulaRevision));
+    assert.equal(compatiblePF3(f,result.stages,calculationRevision),false);
+  }
+});
+
 test('only the existing dispute round sees a computed result, with all original records unchanged',async()=>{
   const f=fixture('shift','b');
   const original=structuredClone(f.input),data=key=>['data','ACT','declaration.'+key];
@@ -59,6 +81,10 @@ test('only the existing dispute round sees a computed result, with all original 
   assert.equal(r.cost.standalone.calls,3);
   assert.deepEqual(r.stages.map(t=>t.role),['tester','independent','reconciler']);
   const [,blind,judge]=r.stages;
+  const [revised]=await compareProfiles(f,(role,input)=>scripted(role,input,proposal,disputed),[pf3Id],{tp3Revision:formulaRevision});
+  assert.equal(revised.cost.standalone.calls,3);
+  assert.deepEqual(revised.stages[2].input,judge.input);
+  assert.deepEqual(revised.checks,r.checks);
   assert.equal(JSON.stringify(blind.input).includes(JSON.stringify(proposal.expression)),false);
   assert.deepEqual(judge.input.requirements.map(r=>r.field),disputed);
   for(const read of judge.input.assessments)assert.deepEqual(read.map(v=>v.field),disputed);
@@ -164,4 +190,43 @@ test('the 16K trial preserves TP1, changes only the independent budget and stops
   const normal={preview:()=>({model:archive.calls[0].settings.model,response_format:{type:'json_object'}})};
   const wrong={preview:()=>({model:normal.preview().model,reasoning:{max_tokens:16384}})};
   assert.throws(()=>captureBudgetPair(previous,normal,wrong),/response_format/);
+});
+
+test('formula-first replay keeps the stopped pair separate and never sends a partial calculation to reconciliation',async()=>{
+  const archive=JSON.parse(readFileSync(formulaFile));
+  const previous=(await budgetDiscovery()).cases.find(c=>c.id==='shift');
+  const {cases,formulaAdditional,usage}=await formulaDiscovery(archive);
+  const {formulaTrial,...active}=cases.find(c=>c.id==='shift');
+  assert.deepEqual(active,previous);
+  assert.deepEqual(freezeBudgetPair(previous,archive.calls,formulaRevision),archive);
+  assert.equal(formulaTrial.reconciled,false);
+  assert.equal(formulaTrial.executable,false);
+  assert.equal(formulaAdditional.calls,2);
+  assert.equal(formulaAdditional.tokens,41777);
+  assert.equal(usage.calls,46);
+  assert.equal(usage.tokens,395758);
+  for(const side of ['a','b']){
+    const {call,reused,calculation}=formulaTrial.traces[side];
+    const prior=previous.budgetTrial.traces[side];
+    assert.equal(reused,previous.profiles.TP1[side].callIds[0]);
+    assert.deepEqual(call.settings,prior.call.settings);
+    assert.notEqual(call.inputKey,prior.call.inputKey);
+    assert.equal(call.inputKey,fingerprint(formatAssessment(makeIndependentRequest(fixture('shift',side),formulaRevision))));
+    assert.equal(calculation,undefined);
+  }
+  const {a:{call:a},b:{call:b}}=formulaTrial.traces;
+  assert.equal(a.interval.batch,b.interval.batch);
+  assert.ok(Math.max(a.interval.started,b.interval.started)<Math.min(a.interval.ended,b.interval.ended));
+  assert.ok(a.reasoningLimitReached);
+  assert.equal(a.answer.findings,undefined);
+  assert.ok(Array.isArray(a.answer.calculation.findings));
+  const records=fixture('shift','a').input.records.map(r=>({...r,...numericAliases(r)}));
+  assert.equal(calculate(a.answer.calculation.expression,records,{scan:true}).status,'unavailable');
+  assert.equal(b.stop,'length');
+  assert.equal(b.answer,null);
+  assert.throws(()=>reconcileBudgetPair(previous,archive.calls,null,null,null,null,formulaRevision),
+    /Both calculations must evaluate/);
+  const changed=structuredClone(archive.calls);
+  changed[0].inputKey=previous.budgetTrial.traces.a.call.inputKey;
+  assert.throws(()=>inspectBudgetPair(previous,changed,formulaRevision),/Changed assessment input/);
 });
