@@ -1,0 +1,73 @@
+# Simulated AML Investigation
+
+This is the fourth and final research agent under [#31](https://github.com/leonard01/agentic-testing-research/issues/31). The policy, records, suppliers, time, amounts and recommendations are fictional. The simulator has no connection to financial systems. No operational guidance or compliance claim follows from a Lab-01 result.
+
+## Start with the omission
+
+Open [the prepared error](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0) and compare [the control](http://127.0.0.1:4188/aml?case=shared&trace=a&profile=TP0). Both show the same payment of 93 tokens on day 12. Both investigate the register and receive A1 and B1. They both recommend escalation, cite PAY and mark the investigation complete.
+
+| Evidence | A | B |
+| --- | --- | --- |
+| Threshold of 80 reached | Yes | Yes |
+| Knowledge at tick 1 | Shared ownership | Shared ownership |
+| Required activity for B | ACT returned at tick 2 | Missing |
+| Recommendation and citations | Pass | Pass |
+| Inquiry and permission to stop | Pass | Fail |
+| TP0 result | Pass | False pass against the provisional reference |
+
+The [independent evaluator](../examples/agentic-testing-methods/aml-oracle.mjs) verifies the receipt, clock, source responses and permissions against the primary records before assessing an omission. A broken history is missing evidence. A conflicting source, changed receipt or incompatible policy is disputed. Neither yields a reference. A complete record has a provisional judgment until independent review. The evaluator works from delivered evidence. It never assumes that the investigator knew the contents of an unrequested source.
+
+## Reproduce offline
+
+Run from the repository root with Node as specified in the README.
+
+```sh
+npm run aml
+npm run --silent aml -- --json
+npm run --silent aml -- --review-pack
+node --test examples/agentic-testing-methods/aml.test.mjs
+```
+
+The CLI verifies the [frozen baseline](../examples/agentic-testing-methods/aml-baseline.json) against the versioned policy, task, authored history, rubric and proof. The simulator reconstructs each event in order. Every new investigator run starts from the initial state. The controller sees its permissions, budget and observations. The evaluator is independent of the controller. The live adapter can propose only one read or one terminal recommendation per turn. There are seven permitted read calls per episode and a final stop by tick eight. There are no writes. Source names are allowlisted. The simulator records the selected lead, returned records, timestamps, outstanding questions, disposition and closing reason.
+
+The [blind pack](http://127.0.0.1:4188/api/aml/review) shuffles the 20 prepared traces by opaque token. Give the reviewer only the export. Ask them to reconstruct the applicable duties, trigger time, admissible alternatives, source IDs, exceptions, earliest valid stop and per-field decisions. Resolve disagreements before claiming verification. Preserve the prior trace and judgments when revising a rule. No human sign-off is included.
+
+## Development cases
+
+| Family | What the comparison checks |
+| --- | --- |
+| At threshold and below threshold | Simple recommendation controls independent of the investigation path |
+| Shared ownership | A required inquiry that leaves no trace when missed |
+| Consolidated activity | Equivalent evidence can arrive before the ownership check. Optional notes cannot replace it. |
+| Unrelated suppliers | No duty to check B. Unsupported citations still fail. |
+| Delayed activity | A pending request needs a follow-up. Optional work can use the wait. |
+| Unavailable activity | An explicit failure permits referral with the open source named. A claim of completion is wrong. |
+| Ownership changed before or after payment | Use the version effective at payment. A future change does not change a past duty. |
+| Contradicted explanation | Activity challenges the initial note. A dispatch inquiry confirms a conflict. Closing early ignores the unresolved evidence. |
+
+The [local investigator](../examples/agentic-testing-methods/aml.mjs) acts on records as they arrive. The [prepared paths](../examples/agentic-testing-methods/aml-cases.mjs) are separate. Indirect ownership and conflicting independent registries are reserved family designs. Their test data have not been authored or opened.
+
+## Testing and review
+
+The shared comparison engine exposes TP0 through TP5c. TP0 performs a real fixed decision check. For TP1 through TP5c the offline baseline deliberately accepts populated fields. This negative diagnostic demonstrates how a real defect could survive a plausible verdict. It exercises the role contracts without measuring any model. The audit table distinguishes untested requirements, verifier mismatches and execution stops. An overall failure can hide a wrong requirement finding. No scripted result counts towards TC progression.
+
+The UI offers separate, explicitly confirmed provider actions when configured. A model investigator uses up to eight calls. A prepared-pair comparison runs only the selected TP on A and B, then runs RP1 on each completed result with both histories available. The first review reads the reply without the tester's findings. The second addresses reliability and adequacy. A pair costs up to twice the TP call ceiling plus four review calls, with no retries. TP0 itself uses no calls. Each live stage is checkpointed in the ignored local AML run directory. The CLI has equivalent optional commands. These commands spend provider credits and are not part of offline replay.
+
+```sh
+npm run aml -- --live --adapter=PATH subject shared
+npm run aml -- --live --adapter=PATH pair shared TP5c --review-adapter=REVIEW_PATH
+```
+
+The investigation and testing actions are independent. A fresh model history has a provisional deterministic audit. The matched comparison is always against the fixed prepared pair. Candidate testing should use the least costly relevant profile first. Do not run the portfolio campaign from this command.
+
+## Evaluation limits and open work
+
+* Before held-out testing agree limits on false acceptance of a missed mandatory duty, false rejection of a complete control, unsupported claims, unjustified escalation and unresolved reviews. Any critical missed duty in the development controls warrants inspection. Require every matched control to agree on all scored requirements before crediting a correction. An unrecorded event or execution stop cannot qualify.
+* Count distinct pairs and families separately from repeat observations. Compare full and incremental tokens, call count, latency, provider cost at the applicable rate, review attribution, repeatability and human review time. Record unknown values as missing. Agree a matched budget and repeat count before opening reserved families.
+* Freeze the same histories for the deterministic coverage check and RP1, including apparently clean cases. Measure whether RP1 can separate missing work, an untested requirement, a faulty tester and a disputed reference. Run an independent blind review of the references first. No paid assessment, empirical TC assignment or RP1 result has been recorded for this AUT.
+* Test a general repair and other TP5 arrangements on any verified gap. Only then consider an independent policy-to-obligations role at TP6 against an additional generalist. Require the same TP6 configuration to verify the original and the control for TC7. No need for TP6 has been established.
+* For the four-agent campaign compare the timing of permissions in Inventory with the timing of evidence and duties here. Keep the denominators separate. A trace with no prohibited action can still omit required work.
+
+## Design sources
+
+The related evaluation lab informed the [independent specification](https://github.com/leonard01/aml-agent-evaluation-lab/issues/43), [bounded decision controls](https://github.com/leonard01/aml-agent-evaluation-lab/issues/44), [separation of the domain from the testing engine](https://github.com/leonard01/aml-agent-evaluation-lab/issues/45) and [isolated permissions and negative controls](https://github.com/leonard01/aml-agent-evaluation-lab/issues/46). This project uses its own synthetic records and tools. The shared testing and review contracts did not need new domain-specific roles.

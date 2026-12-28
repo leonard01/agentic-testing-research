@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ui-session" content="%%SESSION%%">
+<title>Simulated AML Investigation · Agentic Testing</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 "Segoe UI",sans-serif;background:#f3f6f9;color:#142e43}header{background:#112b40;color:white;border-bottom:4px solid #4ab6aa;padding:20px 0}a{color:#096761;text-underline-offset:3px}header a{color:#c0e6e2}main,.wrap{width:min(1240px,95%);margin:auto}header .wrap,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}nav{display:flex;flex-wrap:wrap;gap:16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.6rem,3.2vw,2.25rem);letter-spacing:-.03em}h2{font-size:1.35rem;line-height:1.3}h3{font-size:1.05rem}main{display:grid;grid-template-columns:285px minmax(0,1fr);gap:20px;padding:23px 0}section,aside{background:white;border:1px solid #d5e1e9;border-radius:11px;padding:20px;min-width:0;margin-bottom:16px}aside{align-self:start}aside p,.muted,small{color:#4d6475}label,legend,summary{font-weight:650}select,button{font:inherit;color:inherit;background:white;border:1px solid #a7b9c5;border-radius:6px;padding:9px;width:100%;margin:6px 0 17px}button{cursor:pointer;background:#146862;color:white;border:1px solid #146862;font-weight:600;margin-top:14px}button:hover{background:#0d524e}fieldset{padding:0;border:0;margin:0 0 18px}fieldset label{display:block;font-weight:400;padding:4px 0}input{accent-color:#146862}summary{cursor:pointer;color:#11625c}details{margin:12px 0 0}ul{padding-left:20px}li{margin-bottom:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6f9;padding:14px;font-size:13px}p{margin-top:8px}.hint{background:#eaf4f6;border-left:3px solid #25817b;padding:12px;margin:12px 0}.tag{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:#11635e}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.metrics div{background:#f3f6fa;border-radius:6px;padding:12px}.metrics b{display:block;font-size:1.2rem}.scroll{overflow:auto}table{font:inherit;border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid #d5e1e9;padding:9px;text-align:left;vertical-align:top}th{background:#f2f6f8;color:#405768;font-size:.9rem}.good{color:#09635a;font-weight:650}.bad{color:#ae3c18;font-weight:650}.event{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;border-top:1px solid #d5e1e9;padding:14px 0;margin-top:10px}.event>span{background:#e1f2ee;text-align:center;border-radius:99px;height:32px;line-height:32px;font-weight:700}#status{min-width:0}small{display:block;overflow-wrap:anywhere}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #db8c32;outline-offset:3px}
+@media(max-width:850px){main{display:block}aside,section{padding:15px}.metrics{grid-template-columns:1fr}header .wrap{display:block}nav{margin-top:12px}td,th{padding:7px}fieldset label{display:inline-block;margin-right:9px}}
+</style></head>
+<body>
+<header><div class="wrap"><div><small style="color:#bde4dc">AGENTIC TESTING RESEARCH · AUT 4</small><h1>Simulated AML Investigation</h1></div><nav><a href="/">Run tests</a><a href="/inventory">Inventory Operations</a></nav></div></header>
+<main>
+<aside>
+<label for="agent">Agent under test</label>
+<select id="agent"><option value="/profiles">Classification</option><option value="/workshops">Workshop scheduling</option><option value="/inventory">Simulated Inventory Operations</option><option value="/aml" selected>Simulated AML Investigation</option></select>
+<label for="profile">Testing profile</label><select id="profile"></select>
+<label for="scenario">Investigation</label><select id="scenario"></select>
+<fieldset><legend>Trace</legend>
+<label><input type="radio" name="side" value="a"> A · Valid control</label>
+<label><input type="radio" name="side" value="b" checked> B · Defective control</label>
+<label><input type="radio" name="side" value="local"> Local investigator</label>
+</fieldset>
+<button id="run" type="button">Run local investigator</button>
+<p>Resets the fictional alert and runs the local policy agent. No provider calls.</p>
+<p><a href="/api/aml/review" download="blind-aml-review.json">Download blind review pack</a></p>
+<details><summary>Optional live runs</summary>
+<p>Runs are saved separately. The prepared baseline stays fixed.</p>
+<label for="mode">Action</label>
+<select id="mode"><option value="pair">Test both controls + RP1</option><option value="subject">Run a model investigator</option></select>
+<div id="estimate" class="hint"></div>
+<label><input type="checkbox" id="confirm"> Use my paid provider</label>
+<button id="send" disabled>Run live</button>
+</details>
+<p>All records and rules are fictional. No financial actions or filings.</p>
+</aside>
+<div style="min-width:0"><div id="live-output" aria-live="polite"></div><div id="status" aria-live="polite">Loading the investigation…</div></div>
+</main><script type="module" src="/aml-view.mjs"></script>
+</body></html>

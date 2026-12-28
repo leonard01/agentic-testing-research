@@ -285,6 +285,10 @@ Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), auton
 
 **TP5 evidence.** Only a successful TC6 correction verifies a TP5 configuration for that case. When eligible TC6 examples are scarce, use selected TC5 pairs for optional readiness checks. Investigate a TC5 miss as a possible regression. Prefer two or more successful configurations per readiness case. There is no unanimity requirement. Exclude TC4 and below from the TP5 study.
 
+### Simulated AML Investigation
+
+The [fourth AUT](docs/aml-investigation.md) implements a bounded investigator, frozen primary records, ten paired families, alternative evidence paths and a provisional obligation map. The [local UI](http://127.0.0.1:4188/aml) and CLI run offline. TP0 has deterministic results. Scripted role checks are separate from empirical evidence. Next, review the independent references, screen one eligible pair and run RP1 on the frozen history. Keep held-out families sealed until the evaluation limits are agreed.
+
 **Final AUT.** Test the TP6 hypothesis on simulated investigations under [#31](https://github.com/leonard01/agentic-testing-research/issues/31). Start with fresh matched cases that exploit its additional capabilities. Require actual TP5 errors and a successful TP6 correction before assigning TC7. Keep the testing profiles independent of the AUT and available across the suites.
 
 Hold the correct recommendation fixed while independently reconstructing which fictional policy duties arose and which sources the investigator could access. Accept equivalent evidence. Distinguish an omitted inquiry from an unavailable source or incomplete trace. Keep this work separate from general chat and deployment.
@@ -495,7 +499,7 @@ The current POC can invoke the Test Results Review Agent for an individual live 
 | [Fault testing](https://github.com/leonard01/agentic-testing-research/issues/35) and [TP4 configurations](https://github.com/leonard01/agentic-testing-research/issues/36) | Compare TP4a and TP4b on shared errors. Consider TP4c for test adequacy. Measure activation separately. |
 | [Inspectable test representations](https://github.com/leonard01/agentic-testing-research/issues/33) and [human assurance](https://github.com/leonard01/agentic-testing-research/issues/34) | Link plain-language explanations and executable logic to the original test. Investigate the minimum evidence people need to recognise both an adequate test and an unsafe conclusion. |
 | [Research reports](https://github.com/leonard01/agentic-testing-research/issues/19) and [profile costs](https://github.com/leonard01/agentic-testing-research/issues/28) | Design comparisons from saved runs with estimated and actual usage, corrections, regressions and links to the supporting evidence. |
-| [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Explore fictional investigations involving linked evidence, interacting policies and mandatory review. Keep this separate from the planned Inventory increment. |
+| [AML transfer study](https://github.com/leonard01/agentic-testing-research/issues/31) | Inspect the implemented simulated investigator. Independent review, paid comparisons and a decision on TP6 remain open. |
 | [Context lifecycle](https://github.com/leonard01/agentic-testing-research/issues/22) and [independent QA reviewer discovery](https://github.com/leonard01/agentic-testing-research/issues/23) | Defer context reuse experiments until replay and cost controls mature. Evaluate any reusable reviewer product separately from research claims. |
 
 Later transfer experiments can use support-ticket routing or another domain. Compare specification-led, implementation-led, hybrid and agent-generated suites at matched effort while holding evaluation settings fixed. Keep the [research findings](FINDINGS.md) separate from planned work.

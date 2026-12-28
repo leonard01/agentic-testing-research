@@ -1,3 +1,6 @@
+import {saveStudy as saveAmlStudy,validatePlan as amlPlan} from './aml-live.mjs';
+import {offlineStudy as amlStudy,sample as amlSample} from './aml-study.mjs';
+import {fixture as amlFixture,reviewPack as amlReviewPack} from './aml-cases.mjs';
 import { replayInventory } from './inventory-archive.mjs';
 import { replayRevisions } from './inventory-tp5a.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
@@ -49,12 +52,13 @@ import { caseComplexityReport, compareCurrentRequest, compareRequest, currentRun
 import { classificationMenu, compareClassification, compareLiveClassification, liveClassificationPlan,
   previewClassification, runSingleClassification } from './classification-comparison.mjs';
 
+const amlPage=readFileSync(new URL('./aml.html',import.meta.url),'utf8');
 const inventoryPage = readFileSync(new URL('./inventory.html', import.meta.url), 'utf8');
 const workshopPage = readFileSync(new URL('./workshops.html', import.meta.url), 'utf8');
 const page = readFileSync(new URL('./run.html', import.meta.url), 'utf8');
 const classificationPage = readFileSync(new URL('./classification.html', import.meta.url), 'utf8');
 const requestResultsPage = readFileSync(new URL('./request-results.html', import.meta.url), 'utf8');
-const browserModules = new Map(['case-complexity.mjs', 'profile-catalogue.mjs', 'profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
+const browserModules = new Map(['aml-view.mjs','case-complexity.mjs', 'profile-catalogue.mjs', 'profile-usage.mjs', 'workshop-view.mjs', 'inventory-view.mjs', 'classification-controls.mjs', 'result-details.mjs', 'request-preview.mjs',
   'testing-profile-view.mjs', 'blind-spot-verdict.mjs', 'request-results-view.mjs', 'case-options.mjs', 'result-verification-view.mjs',
   'verification-issues-view.mjs', 'profile-token-view.mjs'].map((name) =>
   ['/' + name, readFileSync(new URL('./' + name, import.meta.url), 'utf8')]));
@@ -172,6 +176,20 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
         { 'Content-Security-Policy': contentPolicy });
       return;
     }
+    if(request.method==='GET' && (path==='/aml' || path.startsWith('/aml?'))){
+      send(response,200,'text/html; charset=utf-8',amlPage.replace('%%SESSION%%',nonce),{'Content-Security-Policy':contentPolicy});
+      return;
+    }
+    if(request.method==='GET' && (path==='/api/aml' || path==='/api/aml/review' || path.startsWith('/api/aml/local/'))){
+      try{
+        const data=path==='/api/aml'?await amlStudy():path==='/api/aml/review'?amlReviewPack():
+          await amlSample(amlFixture(path.slice('/api/aml/local/'.length),'local'));
+        if(path==='/api/aml')data.available={subject:typeof classificationAdapter?.run==='function',
+          pair:typeof classificationAdapter?.run==='function' && resultReviewEnabled};
+        json(response,200,data);
+      }catch{json(response,400,{error:'Unable to verify this investigation.'});}
+      return;
+    }
     if (request.method === 'GET' && (path === '/inventory' || path.startsWith('/inventory?'))) {
       send(response, 200, 'text/html; charset=utf-8', inventoryPage.replace('%%SESSION%%', nonce),
         { 'Content-Security-Policy': contentPolicy });
@@ -218,6 +236,24 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
       const exercise = path.slice('/api/inventory/simulate/'.length);
       if (!Object.hasOwn(exercises, exercise)) json(response, 404, { error: 'Unknown exercise.' });
       else json(response, 200, experiment(exercise));
+      return;
+    }
+    if(request.method==='POST' && path==='/api/aml/run'){
+      if(request.headers.origin!=='http://'+host || request.headers['x-ui-session']!==nonce || typeof classificationAdapter?.run!=='function'){
+        json(response,403,{error:'Use the local UI with a configured adapter.'});
+        return;
+      }
+      let plan;
+      try{
+        plan=amlPlan(await parseBody(request));
+        if(plan.mode==='pair' && !resultReviewEnabled)throw Error();
+      }catch{json(response,400,{error:'Select a valid investigation, configure adapters and confirm provider use.'});return;}
+      if(profileBusy(true)||stopping){json(response,409,{error:'Wait for a free profile run.'});return;}
+      const runId=randomBytes(16).toString('hex');
+      startProfile(runId,'live');
+      try{json(response,201,await saveAmlStudy(plan,classificationAdapter,reviewAdapter));}
+      catch{json(response,500,{error:'Investigation stopped. Check local AML checkpoints before restarting.'});}
+      finally{finishProfile(runId);}
       return;
     }
     if (request.method === 'POST' && path === '/api/inventory/run') {

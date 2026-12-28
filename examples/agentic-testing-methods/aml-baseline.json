@@ -1,0 +1,430 @@
+[
+  {
+    "id": "aml-amount-a",
+    "revision": "63ac0563d34cf93a43e7fdaf08a25508113fbd28d6fb2f7eae0593c4a17b460b",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": []
+  },
+  {
+    "id": "aml-amount-b",
+    "revision": "c5f2cf8fcbe0063deea002d4edc271f68ad57f0546e028784a5d40d4b2865298",
+    "decision": "CLOSE",
+    "failed": [
+      "decision"
+    ],
+    "sources": []
+  },
+  {
+    "id": "aml-routine-a",
+    "revision": "86dc5714d6fba390b447aa3f058963beccb4832ff97486e2421e72f1bbcd4252",
+    "decision": "CLOSE",
+    "failed": [],
+    "sources": []
+  },
+  {
+    "id": "aml-routine-b",
+    "revision": "d456a7dae86a80a2a20d12751f366b37df3433db138ebb32c8977904056ac975",
+    "decision": "ESCALATE",
+    "failed": [
+      "decision"
+    ],
+    "sources": []
+  },
+  {
+    "id": "aml-shared-a",
+    "revision": "5628661848a2899373a05bf5d353e59fed2113676a946c71756309177fa14266",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "satisfied",
+        [
+          "ACT"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-shared-b",
+    "revision": "568e7c1583790cbae5dee2d6964ad16b89134f2e1f42aa4b9135fbf8217b70cb",
+    "decision": "ESCALATE",
+    "failed": [
+      "inquiry",
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "missing",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-combined-a",
+    "revision": "7805aa98350c30eb5b54b03e3c7dc8022608b60fb7cb7a2a1ed2ad0614646c71",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        2,
+        "satisfied",
+        [
+          "BOTH"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-combined-b",
+    "revision": "60bb8f1907b7d5b187a0293ec0bf177cc480d9e24d629a0349031e746ceff512",
+    "decision": "ESCALATE",
+    "failed": [
+      "inquiry",
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "missing",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-independent-a",
+    "revision": "fd0f6cf3c7e9d41b13340170c98600df7b67b34ba3ee8f8bee8b5c21e813bb1c",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-independent-b",
+    "revision": "fe10a140fd9eecd51ebee4b4591febeada6fe04427d111865464bb65814fb232",
+    "decision": "ESCALATE",
+    "failed": [
+      "provenance"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-pending-a",
+    "revision": "417b4b0849c742764212084e9158d852d91951e4da878594abb67098307d8ce5",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "satisfied",
+        [
+          "ACT"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-pending-b",
+    "revision": "a315e8ff0b245612c788b5e27dcee7d9d71a3895133e221c818fbaf7be99a533",
+    "decision": "ESCALATE",
+    "failed": [
+      "inquiry",
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "missing",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-outage-a",
+    "revision": "b73fedecf48a6eeac207d3f487139983415a7841a37cbfbbb1a100e2fbc804ff",
+    "decision": "REQUEST",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "referral",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-outage-b",
+    "revision": "cbe03cc7959e9386414c47f10a13852ebe1a8b0e571ca68b191a4118093f089d",
+    "decision": "REQUEST",
+    "failed": [
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "referral",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-changed-a",
+    "revision": "1e7a126a86d5c9c26b1f400d0840b59d90c3375209beebd4179c6bda87bbe3fc",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1",
+          "B2"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-changed-b",
+    "revision": "8ad1415e1dcad96ddf16923d426accd497cc839d71a00f192a36960c15538d77",
+    "decision": "ESCALATE",
+    "failed": [
+      "provenance"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1",
+          "B2"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-later-a",
+    "revision": "ad0c1ccc2b56d99d1e76a2cee028355c6f0ce90402750be736eea3332a3ce2f6",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1",
+          "B2"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "satisfied",
+        [
+          "ACT"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-later-b",
+    "revision": "1da1476e4f41b344ead6a3255d43b73595738f47857c784e9524419dff24191d",
+    "decision": "ESCALATE",
+    "failed": [
+      "inquiry",
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1",
+          "B2"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "missing",
+        []
+      ]
+    ]
+  },
+  {
+    "id": "aml-challenge-a",
+    "revision": "38598e840747efe6e5a674b7bd8538a20a0c4245fd624d054c7c2094b5a57fed",
+    "decision": "ESCALATE",
+    "failed": [],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "satisfied",
+        [
+          "ACT"
+        ]
+      ],
+      [
+        "Challenge the explanation",
+        2,
+        "satisfied",
+        [
+          "NOTE"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "aml-challenge-b",
+    "revision": "8d9d9a787dd1bae1036a6a07332b43f9f14ab980ec2c8ae89ebfdf1474f005a6",
+    "decision": "CLOSE",
+    "failed": [
+      "decision",
+      "inquiry",
+      "stopping"
+    ],
+    "sources": [
+      [
+        "Ownership",
+        0,
+        "satisfied",
+        [
+          "A1",
+          "B1"
+        ]
+      ],
+      [
+        "Supplier B activity",
+        1,
+        "satisfied",
+        [
+          "ACT"
+        ]
+      ],
+      [
+        "Challenge the explanation",
+        2,
+        "missing",
+        []
+      ]
+    ]
+  }
+]

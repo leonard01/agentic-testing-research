@@ -19,7 +19,7 @@ A customer support agent can correctly decide that it needs more information and
 
 ## What works today
 
-The proof of concept includes a local research UI, offline replay of saved experiments and optional live evaluations. All three agents under test use fictional data.
+The proof of concept includes a local research UI, offline replay of saved experiments and optional live evaluations. All four agents under test use fictional data.
 
 ### Agents under test
 
@@ -77,13 +77,15 @@ Before attributing a correction to an extra role, [test any transferable capabil
 
 The [research roadmap](ROADMAP.md#four-agent-research-programme) sets the Inventory stopping point at two distinct, established TC6 cases. [Delayed releases](docs/inventory-tp4-transfer.md) and [overnight staging](docs/inventory-formulation.md) reached that target for the tested versions. The latter has an incomplete lower-level comparison. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final research agent, [Simulated AML Investigation](https://github.com/leonard01/agentic-testing-research/issues/31), will test whether an extra role is needed to detect a missing inquiry.
 
+For the fourth agent open [Simulated AML Investigation](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP0). Both prepared investigations escalate the same fictional payment. The second skips a required inquiry. Compare the records, run the local investigator, or export the blind review pack. The [investigation guide](docs/aml-investigation.md) explains the provisional oracle and the separate live options. The bundled TP1–TP5c responses are scripted diagnostics. Live testing and RP1 remain open.
+
 For the first two agents, use the following workflow.
 
 1. Choose [Classification](http://127.0.0.1:4188/profiles?mode=compare) or [Workshop Scheduling](http://127.0.0.1:4188/workshops). Use **Single test** for one profile or **Compare testing profiles** to give several profiles the same reply.
 2. Choose the profiles, filter by **Complexity level** and select a case. A prepared reply skips the agent under test. Open **Case history** and expand **Saved verification baseline** to inspect recorded trials.
 3. For a live evaluation, [configure an adapter](examples/agentic-testing-methods/README.md#run-in-the-browser) and confirm the model calls. RP1 is on by default for eligible profiles and can be switched off. A fresh reply needs its own reference assessment.
 
-All three agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:4188/profiles?profile=TP4a) or [TP4b](http://127.0.0.1:4188/profiles?profile=TP4b) in Classification. Decision-only examples still use TP0. Saved comparisons show the profiles that actually ran. Selecting another profile prepares a new test and requires a configured adapter for model calls.
+All four agents offer the same testing profiles. Try [TP4a](http://127.0.0.1:4188/profiles?profile=TP4a) or [TP4b](http://127.0.0.1:4188/profiles?profile=TP4b) in Classification. Decision-only examples still use TP0. Saved comparisons show the profiles that actually ran. Selecting another profile prepares a new test and requires a configured adapter for model calls.
 
 In Classification and Workshop, comparison starts with TP0–TP3. Opt in to TP4 or TP5 configurations. Both TP4s together require up to six calls. The three TP5s together require up to ten. All five together require up to twelve. Each profile includes the full cost of its own stages. Matching tester, solver and challenger inputs are shared and adjudicators are separate. A fresh reply adds one call and RP1 adds up to two for the chosen result.
 
@@ -113,6 +115,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
+| `npm run aml` | [Simulated AML Investigation](docs/aml-investigation.md) · replay ten fictional investigations and the twenty matched controls. Add `-- --review-pack` for a blind export. |
 | `npm run inventory -- --tc6-search` | [Targeted Inventory screens](docs/inventory-tc6-search.md) and [choosing the right calculation](docs/inventory-formulation.md) |
 | `npm run inventory -- --tp4-transfer` | [Same calculator at TP4, paired decisions and separate costs](docs/inventory-tp4-transfer.md) |
 | `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |
