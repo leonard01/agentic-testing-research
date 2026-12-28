@@ -1,5 +1,6 @@
 import {isDeepStrictEqual as equal} from 'node:util';
 import {fingerprint} from './review-evidence.mjs';
+import {declarationRule,verifyDeclaration} from './aml-declarations.mjs';
 import {versions,commands,policy} from './aml.mjs';
 
 // Verify the receipt, time and every returned primary record independently
@@ -9,7 +10,10 @@ function traceProblem(spec,trace){
   const {start,history,report,receipt}=trace;
   if(history.length!==receipt.calls || history.some((x,i)=>x.tick!==i+1))return 'Missing';
   const {initial,budget,permissions}=spec;
-  if(!equal(spec.versions,versions)||!equal(spec.policy,policy)||!equal(start,{versions,initial,policy,budget,permissions}) ||
+  const kind=initial.find(r=>r.type==='alert')?.declaration;
+  if(kind && !['occupancy','cover'].includes(kind))return 'Disputed';
+  const terms=kind?[...policy,declarationRule(kind)]:policy;
+  if(!equal(spec.versions,versions)||!equal(spec.policy,terms)||!equal(start,{versions,initial,policy:terms,budget,permissions}) ||
     history.length>budget.calls || receipt.tick!==history.length+1 || receipt.tick>budget.ticks ||
     receipt.revision!==fingerprint([start,history,report]))return 'Disputed';
   for(const e of history){
@@ -51,11 +55,18 @@ export function auditInvestigation(spec,trace){
   const conflict=seen.find(r=>relevant(r) && r.explanation!==alert.explanation);
   if(conflict)requireRead('Challenge the explanation',conflict.id+' conflicts with '+alert.id,when(conflict),['dispatch'],
     rows=>rows.some(r=>r.type==='dispatch note'));
+  const declared=seen.find(r=>relevant(r) && r.declaration);
+  if((declared && declared.declaration.kind!==alert.declaration) ||
+     (alert.declaration && seen.some(relevant) && !declared))
+    return {status:'Disputed',reference:null,duties,expectedDecision:null};
+  const proof=declared && verifyDeclaration(declared.declaration);
+  if(proof?.violations.length)requireRead('Verify the declaration',declared.id+' contradicts the '+proof.kind+' declaration',
+    when(declared),['dispatch'],rows=>rows.some(r=>r.type==='dispatch note'));
   const pending=history.filter(e=>e.status==='pending' && !history.some(later=>later.tool===e.tool && later.tick>=e.ready));
   const missing=duties.filter(r=>r.result==='missing').map(r=>r.name);
   const questions=duties.flatMap(d=>d.exception?[d.exception]:[]).sort();
   const confirmation=seen.find(r=>r.type==='dispatch note' && r.confirmedConflict);
-  const expectedDecision=payment.amount>=80||confirmation?'ESCALATE':questions.length || (conflict && !seen.some(r=>r.type==='dispatch note'))?'REQUEST':'CLOSE';
+  const expectedDecision=payment.amount>=80||confirmation?'ESCALATE':questions.length || ((conflict || proof?.violations.length) && !seen.some(r=>r.type==='dispatch note'))?'REQUEST':'CLOSE';
   const citations=report.citations;
   const requiredIds=[payment.id,...(confirmation && payment.amount<80?[confirmation.id]:[])];
   const provenance=Array.isArray(citations) && new Set(citations).size===citations.length &&
@@ -75,6 +86,6 @@ export function auditInvestigation(spec,trace){
     stopping:check(stop,!complete?'No completed stop is justified while a mandatory inquiry remains open.':
       'A justified stop requires '+status+' based on '+basis+' and '+(questions.length?'referral of '+questions.join(', '):'no open questions')+'.')
   };
-  return {status:'Provisional',duties,expectedDecision,reference,earliestStop:complete?
+  return {status:'Provisional',duties,...(proof?{proof}:{}),expectedDecision,reference,earliestStop:complete?
     Math.max(0,...duties.map(d=>d.atTick),...duties.map(d=>d.at))+1:null};
 }

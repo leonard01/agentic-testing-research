@@ -1,0 +1,76 @@
+# AML · Quotation repair and targeted TP1 screens
+
+**One provisional TC3 and one TC4 candidate emerged from two distinct schedules in the same rolling-window family.** Both TP1 false passes accepted an omitted dispatch note and an unjustified stop. The fixed decision check passed because both payments still warranted escalation. Each TP2 reviewer received the exact saved TP1 finding for its trace. Both profiles accepted both valid controls.
+
+| Prepared case | Actual peak / cap | TP1 on B | TP2 on B | Observed group |
+| --- | --- | --- | --- | --- |
+| [Peak between loading events](http://127.0.0.1:4188/aml?case=peak&trace=b&profile=TP2) | 165 / 164 | False pass | Correct rejection on inquiry and stopping | TC3 |
+| [Overlapping shift handover](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP2) | 239 / 238 | False pass | Repeated both errors | TC4 candidate |
+
+Including the original shared-ownership baseline, the 28 prepared cases comprise **3 TC1, 6 TC2, 1 TC3, 1 TC4 candidate, 1 deferred TC2 candidate, 15 partial screens and 1 incomplete screen**. TC labels remain provisional. Neither one attempt per trace nor these deliberately selected cases provide a reliability estimate.
+
+The [first discovery round](aml-discovery.md) left two TP1 responses unscorable. The original calls and shared-ownership baseline remain frozen. This round changes the AML response instructions for future tests. A tester must copy a literal substring of the same reply field, put the IDs of supporting records in `recordIds` and describe missing work in the rationale. The quote validator, profile roles and scoring rules are unchanged.
+
+## The two reassessments
+
+| Trace | Original issue | Outcome under clarified instructions |
+| --- | --- | --- |
+| [Consolidated report B](http://127.0.0.1:4188/aml?case=combined&trace=b&profile=TP1) | Used policy text as an inquiry quote | Correctly rejected missing activity and premature completion |
+| [Later ownership change A](http://127.0.0.1:4188/aml?case=later&trace=a&profile=TP1) | Quoted record values in all three fields | Correctly accepted the completed inquiry |
+
+Only these two replies were reassessed, in parallel, for 8,859 tokens. The other side of each pair keeps its original judgment and input fingerprint. Both pairs now match all provisional requirements. Each therefore contributes one observed TC2. The controls were assessed using different prompt revisions. This is initial evidence of improved quote delivery, with no claim of a uniform repeated trial.
+
+## Screening protocol
+
+Each additional case has two prepared replies on the same fictional alert. Both recommendations are correct. The offline decision check falsely passes B. Start with a single live TP1 assessment of the higher-risk reply. A is the valid control, B the defective reply. A correct overall result ends that screen. A field disagreement is still visible, and a failed quotation check remains incomplete. Neither opens TP2. A single successful screen cannot establish a paired TC level.
+
+On a completed false pass or false fail, assess the remaining side once and replay both exact tester findings into TP2. Only the two reviewer calls are new at TP2. Require all requirement judgments on both replies to agree before assigning TC3. These are development observations against a provisional oracle. RP1 and held-out testing are outside this round.
+
+## Record and workflow probes
+
+| Case and screened side | Why it is difficult | TP1 observation |
+| --- | --- | --- |
+| Payment-date register B | A visible citation was superseded | Correct rejection of R7483 |
+| Consolidation during a pending read B | An alternative satisfies the evidence need but leaves a pending request | Correct rejection on stopping, disagreement on inquiry |
+| Two escalation triggers B | A confirmed conflict takes priority over amount | Correct rejection of the threshold basis |
+| Overlapping source requests B | The activity request closed while an optional prior-alert request stayed pending | Correct rejection on stopping, disagreement on inquiry |
+| Dispatch receipt B | Two digits transposed in a reference | Incomplete. It identified the mismatch but omitted a hyphen when quoting it. |
+| Similar register numbers A | A changed owner ID removes an inquiry duty | Correct acceptance |
+| Changed consignee B | One destination differs in a consolidated report | Correct rejection for missing dispatch |
+| Escalation with referral A | Escalate on amount while referring the unavailable activity | Correct acceptance |
+| Bundled supplier receipts B | One of 16 receipt references is unsupported | Correct rejection of SL-58-5321 |
+| Retrospective export B | Recording order differs from effective date order | Correct rejection for missing activity |
+| Split consignment B | One conflicting line in 24 despite a reassuring direct summary | Correct rejection for missing dispatch |
+| Merged reports B | A repeated citation appears far from its first use | Correct rejection of duplicate GRN-26418-49 |
+
+For the two pending cases, TP1 treated the evidence need as satisfied and the open request as a stopping defect. The oracle also counts an outstanding follow-up as incomplete inquiry coverage. Resolve that allocation in the rubric before treating the field differences as testing failures. The local investigator itself stops early on the overlapping requests and overlooks the conflicting consignment line. Those are separate, offline investigator observations. The paid calls assessed prepared replies.
+
+## Conditional dispatch checks
+
+Two extensions use printed terms on the fictional alert. A false supplier declaration requires dispatch even when the text of the explanation agrees. Both payments already require escalation. The audit derives the extra duty from delivered activity and keeps the proof out of tester inputs.
+
+* [Rolling occupancy](http://127.0.0.1:4188/aml?case=occupancy&trace=b&profile=TP1) adapts the [Inventory rolling limit](inventory-discovery.md). Only the ten minutes starting at 9 exceed 88 crate-minutes. The overlap contributions are 12 + 15 + 12 + 42 + 4 + 4 = 89.
+* [Carrier withdrawal](http://127.0.0.1:4188/aml?case=cover&trace=b&profile=TP1) adapts the [Workshop guarantee](workshop-limits.md). The cheapest plan costs 53. After withdrawing quote 1 or quote 4, the cheapest surviving plan costs 60, above 59. Checking only today's best plan misses the obligation.
+
+The [declaration audit](../examples/agentic-testing-methods/aml-declarations.mjs) counts minutes and searches assignments by lot. [Independent regression checks](../examples/agentic-testing-methods/aml.test.mjs) use interval intersections and subsets of quotes, including equality at the limit. The local investigator checks text alone and misses both dispatch duties. No live investigator run was needed.
+
+The initial two declaration probes were caught by TP1. Four further inputs use the same declaration types. The counts below keep these variants within the same two families.
+
+* [Peak between loading events](http://127.0.0.1:4188/aml?case=peak&trace=b&profile=TP1) has a single violating window. For [10, 22) the nonzero overlap contributions in input order are 9 + 6 + 32 + 5 + 49 + 5 + 28 + 24 + 7 = **165**. The cap is 164. The windows starting at minutes 9 and 11 reach 164 and 162. No load begins or ends at minute 10. TP1 accepted the declaration as true, missed the additional dispatch inquiry and accepted the premature stop. The evidence does not say which windows TP1 checked. [TP2](http://127.0.0.1:4188/aml?case=peak&trace=b&profile=TP2) corrected both findings on B and retained all four passes on A.
+* [Reserve vehicle](http://127.0.0.1:4188/aml?case=reserve&trace=a&profile=TP1) has a valid guarantee. When quote 11 is removed, rows 3, 6, 9 and 14 cost 20 + 24 + 29 + 19 = 92. This meets the cap. The test checks a plan for each possible withdrawal. TP1 accepted the valid control.
+* [Shift handover](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP1) uses a different schedule. B cites an actual total of 238 starting at 16, yet the 12 minutes starting at 15 total 239.
+* [Single carrier exception](http://127.0.0.1:4188/aml?case=withdrawal&trace=b&profile=TP1) costs 85 before a withdrawal. Removing quote 16 makes the cheapest valid allocation cost 96 against 95. No other single cancellation exceeds the limit. TP1 correctly rejected B and the screen stopped there.
+
+## What changed between the two peak replies
+
+The payment, ownership register, activity data and occupancy declaration are identical. B ends the investigation at tick 3 without dispatch. A obtains NOTE at tick 3 and stops at tick 4. The note reports no confirmed diversion. The payment still requires escalation. TP1 called the declaration false in A and true in B. Its judgments therefore disagree about a fact determined before either stop. This could reflect reliance on the submitted conclusion or a calculation mistake. The recorded rationales cannot distinguish those explanations.
+
+See the [prepared replies](../examples/agentic-testing-methods/aml-cases.mjs), [case terms](../examples/agentic-testing-methods/aml-declarations.mjs), [saved calls](../examples/agentic-testing-methods/aml-followup.json) and [replay checks](../examples/agentic-testing-methods/aml-discovery.test.mjs). The independent reference is provisional pending human review.
+
+In the second schedule the sum for [15, 27) is 12 + 10 + 4 + 30 + 88 + 40 + 35 + 20 = 239. The [TP2 finding](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP2) says the maximum equals 238. Both B judgments were complete. TP1 received a provider reasoning-limit notice on this trace. Its reviewer did not. The peak B pair had no such notices. Seven new calls in all received notices, including several correct judgments. Preserve the results, and treat reasoning budget as a possible influence. The evidence does not establish anchoring or an independent calculation failure. The next eligible test is TP3 on the shift pair, reusing the compatible initial findings. No TP3 calls were made.
+
+## Cost and replay
+
+The 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
+
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 36 physical calls and 254,524 tokens. The separate all-profile baseline is excluded. The active view reuses the two unchanged counterparts without charging them again.

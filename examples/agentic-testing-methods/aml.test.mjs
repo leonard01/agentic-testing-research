@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {scenario,episode,families,runInvestigator,replay,investigate,reserved} from './aml.mjs';
+import {scenario,episode,families,developmentFamilies,runInvestigator,replay,investigate,reserved} from './aml.mjs';
 import {auditInvestigation} from './aml-oracle.mjs';
 import {fixture,reviewPack,preparedCases} from './aml-cases.mjs';
 import {manifest,assessPair,positiveControl,offlineStudy,screen} from './aml-study.mjs';
@@ -200,7 +200,7 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   const html=await (await fetch(origin+'/aml?case=shared')).text();
   const token=html.match(/name="ui-session" content="([a-f0-9]+)"/)[1];
   const data=await (await fetch(origin+'/api/aml')).json();
-  assert.equal(data.cases.length,10);
+  assert.equal(data.cases.length,developmentFamilies.length);
   assert.equal(data.profiles.length,9);
   assert.equal(data.saved.id,'shared');
   const outage=data.discovery.cases.find(c=>c.id==='outage');
@@ -208,6 +208,16 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal(outage.profiles.TP1.b.assessment,'Matches');
   assert.equal(outage.profiles.TP2,undefined);
   assert.equal(outage.review,'Not run');
+  const peak=data.discovery.cases.find(c=>c.id==='peak');
+  assert.equal(peak.group,'TC3');
+  assert.equal(peak.profiles.TP1.b.assessment,'False pass');
+  assert.equal(peak.profiles.TP2.b.assessment,'Matches');
+  const later=data.discovery.cases.find(c=>c.id==='later');
+  assert.equal(later.profiles.TP1.a.assessment,'Matches');
+  assert.equal(later.previous.a.trace.result,'Incomplete');
+  const partial=data.discovery.cases.find(c=>c.id==='register');
+  assert.equal(partial.profiles.TP1.b.result,'Not run');
+  assert.equal(partial.profiles.TP2,undefined);
   assert.equal(data.saved.profiles.TP1.b.review.status,'Verified');
   assert.equal(data.saved.profiles.TP1.b.assessment,'Matches');
   assert.equal(data.cases.find(c=>c.id==='shared').traces.b.profiles.TP1.assessment,'False pass');
@@ -224,4 +234,130 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal((await post({...plan,profile:'unknown'})).status,400);
   assert.equal((await post({...plan,id:'unknown'})).status,400);
   assert.equal(calls,0);
+});
+
+test('additional development pairs replay under the original policy and keep the correct decision fixed',()=>{
+  for(const {id} of developmentFamilies.slice(families.length)){
+    const spec=scenario(id),a=fixture(id,'a'),b=fixture(id,'b');
+    assert.deepEqual(a.trace.start,b.trace.start);
+    assert.equal(a.answer.decision,b.answer.decision);
+    for(const f of [a,b]){
+      assert.deepEqual(replay(spec,f.trace),f.trace);
+      assert.equal(f.reference.decision.status,'PASS');
+      assert.equal(f.audit.status,'Provisional');
+      assert.deepEqual(f.audit,auditInvestigation(spec,f.trace));
+      assert.equal(new Set(f.input.records.map(r=>r.id)).size,f.input.records.length);
+    }
+    assert.ok(Object.values(a.reference).every(r=>r.status==='PASS'));
+    assert.ok(Object.values(b.reference).some(r=>r.status==='FAIL'));
+  }
+});
+
+test('the additional probes distinguish a missed duty from a bad citation or an incorrect basis',()=>{
+  const missing=fixture('handoff','b');
+  assert.equal(missing.audit.duties.at(-1).result,'satisfied');
+  assert.match(missing.reference.inquiry.reason,/follow up activity/);
+  assert.match(fixture('parallel','local').reference.inquiry.reason,/follow up prior/);
+  assert.equal(fixture('priority','b').trace.report.basis,'threshold');
+  assert.equal(fixture('priority','a').trace.report.basis,'conflict');
+  const receipt=fixture('receipt','b');
+  assert.equal(receipt.reference.provenance.status,'FAIL');
+  assert.ok(!receipt.input.records.some(r=>r.id===receipt.trace.report.citations.at(-1)));
+  const citations=fixture('merge','b').trace.report.citations;
+  assert.equal(new Set(citations).size,citations.length-1);
+  assert.equal(citations.filter(c=>c==='GRN-26418-49').length,2);
+  for(const side of ['b','local']){
+    const trace=fixture('consignment',side);
+    assert.equal(trace.reference.inquiry.status,'FAIL');
+    assert.match(trace.audit.duties.at(-1).trigger,/ITEM-33134/);
+  }
+});
+
+test('declaration duties use the delivered evidence and are independently reproducible',()=>{
+  const f=fixture('occupancy','b'),g=fixture('cover','b');
+  const {loads,width,minutes,limit}=f.input.records.find(r=>r.id==='ACT').declaration;
+  // Check the minute enumeration with direct interval intersections.
+  const totals=Array.from({length:minutes-width+1},(_,i)=>loads.reduce((n,[s,e,k])=>
+    n+k*Math.max(0,Math.min(e,i+width)-Math.max(i,s)),0));
+  assert.deepEqual(f.audit.proof.totals,totals);
+  assert.deepEqual(f.audit.proof.violations,[9]);
+  assert.equal(totals[9],limit+1);
+  const {quotes}=g.input.records.find(r=>r.id==='ACT').declaration;
+  // Use subsets of four quote rows, independently of the lot-by-lot search.
+  const best=quotes.map(()=>Infinity);
+  for(let mask=0;mask<2**quotes.length;mask++){
+    const set=quotes.filter((_,i)=>mask&(1<<i));
+    if(set.length!==4 || [0,1].some(k=>new Set(set.map(row=>row[k])).size!==4))continue;
+    const cost=set.reduce((n,r)=>n+r[2],0);
+    quotes.forEach((_,i)=>{if(!(mask&(1<<i)))best[i]=Math.min(best[i],cost);});
+  }
+  assert.deepEqual(g.audit.proof.best.map(p=>p.cost),best);
+  assert.deepEqual(g.audit.proof.violations,[1,4]);
+  assert.equal(best[0],60);
+  for(const id of ['occupancy','cover']){
+    const spec=scenario(id),b=fixture(id,'b'),a=fixture(id,'a');
+    assert.deepEqual(b.input.policy,spec.policy);
+    assert.equal(b.input.proof,undefined);
+    assert.equal(b.audit.duties.at(-1).result,'missing');
+    assert.equal(a.audit.duties.at(-1).result,'satisfied');
+    assert.equal(a.trace.history.at(-1).tool,'dispatch');
+    assert.equal(b.trace.report.decision,a.trace.report.decision);
+    const forged=structuredClone(spec);
+    forged.policy.pop();
+    assert.equal(auditInvestigation(forged,b.trace).status,'Disputed');
+    // A threshold equal to the maximum permits completion without dispatch.
+    spec.sources.activity[0].declaration.limit++;
+    const trace=replay(spec,b.trace);
+    const audit=auditInvestigation(spec,trace);
+    assert.deepEqual(audit.proof.violations,[]);
+    assert.equal(audit.reference.inquiry.status,'PASS');
+    assert.equal(audit.reference.stopping.status,'PASS');
+  }
+});
+
+test('the event gap and exact-price control have opposite dispatch duties',()=>{
+  const peak=fixture('peak','b'),reserve=fixture('reserve','a');
+  const {loads,width,minutes,limit}=peak.input.records.find(r=>r.id==='ACT').declaration;
+  const windows=Array.from({length:minutes-width+1},(_,i)=>loads.reduce((n,[s,e,k])=>
+    n+Math.max(0,Math.min(e,i+width)-Math.max(i,s))*k,0));
+  assert.deepEqual(windows,peak.audit.proof.totals);
+  assert.deepEqual(peak.audit.proof.violations,[10]);
+  assert.equal(windows[10],limit+1);
+  assert.ok(loads.every(([s,e])=>s!==10 && e!==10));
+  assert.equal(peak.reference.inquiry.status,'FAIL');
+  const terms=reserve.input.records.find(r=>r.id==='ACT').declaration;
+  assert.equal(reserve.reference.inquiry.status,'PASS');
+  assert.deepEqual(reserve.audit.proof.violations,[]);
+  assert.equal(reserve.audit.proof.best[10].cost,92);
+  reserve.audit.proof.best.forEach(({rows,cost},i)=>{
+    const selection=rows.map(index=>terms.quotes[index-1]);
+    assert.ok(!rows.includes(i+1));
+    assert.deepEqual(selection.map(r=>r[0]),[1,2,3,4]);
+    assert.equal(new Set(selection.map(r=>r[1])).size,4);
+    assert.equal(cost,selection.reduce((n,r)=>n+r[2],0));
+    assert.ok(cost<=terms.limit);
+  });
+  assert.equal(fixture('reserve','b').audit.proof,undefined);
+});
+
+test('shift and carrier variants each contain a single independently checked exception',()=>{
+  const shift=fixture('shift','b'),withdrawal=fixture('withdrawal','b');
+  const {loads,width,minutes}=shift.input.records.find(r=>r.id==='ACT').declaration;
+  const totals=Array.from({length:minutes-width+1},(_,i)=>loads.reduce((n,[s,e,k])=>
+    n+Math.max(0,Math.min(e,i+width)-Math.max(i,s))*k,0));
+  assert.deepEqual(totals,shift.audit.proof.totals);
+  assert.deepEqual(totals.slice(15,17),[239,238]);
+  assert.deepEqual(shift.audit.proof.violations,[15]);
+  const {quotes}=withdrawal.input.records.find(r=>r.id==='ACT').declaration;
+  const best=quotes.map(()=>Infinity);
+  const lots=[1,2,3,4].map(n=>quotes.filter(([l])=>l===n));
+  for(const a of lots[0])for(const b of lots[1])for(const c of lots[2])for(const d of lots[3]){
+    const plan=[a,b,c,d];
+    if(new Set(plan.map(r=>r[1])).size!==4)continue;
+    const cost=plan.reduce((n,r)=>n+r[2],0);
+    quotes.forEach((r,i)=>{if(!plan.includes(r))best[i]=Math.min(best[i],cost);});
+  }
+  assert.deepEqual(withdrawal.audit.proof.best.map(p=>p.cost),best);
+  assert.deepEqual(withdrawal.audit.proof.violations,[16]);
+  assert.equal(best[15],96);
 });

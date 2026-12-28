@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {executionTiming} from './profile-usage.mjs';
 import {completion} from './blind-spot-workflow.mjs';
-import {fixture,assessment} from './aml-cases.mjs';
+import {fixture,originalAssessment} from './aml-cases.mjs';
 import {manifest,screen,describe} from './aml-study.mjs';
 import {versions,agent,families} from './aml.mjs';
 import {profileNames} from './profile-catalogue.mjs';
@@ -14,7 +14,8 @@ import {resultReviewTarget,reviewResult} from './result-verification.mjs';
 import {together,twoSlots} from './profile-parallel.mjs';
 
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
-const version='aml-paired-baseline@1';
+const originalVersion='aml-paired-baseline@1';
+const version='aml-paired-baseline@2';
 const limit=4096;
 const path=new URL('./aml-baseline.json',import.meta.url);
 const names=['TP0','TP1','TP2','TP3','TP4a','TP4b','TP5a','TP5b','TP5c'];
@@ -25,7 +26,7 @@ const pair=id=>['a','b'].map(side=>fixture(id,side));
 function target(f,r){
   return resultReviewTarget({id:f.id,caseId:f.caseId,replyId:f.id,
     request:{agent,fixtureVersion:versions,input:f.input,requirements:f.requirements},
-    mode:'Prepared AML baseline',capturedLive:true,answer:f.answer,reference:f.reference,...r},f.id,assessment);
+    mode:'Prepared AML baseline',capturedLive:true,answer:f.answer,reference:f.reference,...r},f.id,f.assessment);
 }
 
 export function validateAmlCall(call,key,role,input,revision){
@@ -40,10 +41,11 @@ export function validateAmlCall(call,key,role,input,revision){
 
 // The two traces occupy one lane each. No speculative higher roles or retries.
 // A task-only solver can cross traces only on byte-equivalent requests.
-export async function batchPair(id,fetchCall,{parallel=false,reviews=true}={}){
+export async function batchPair(id,fetchCall,{parallel=false,reviews=true,archiveVersion=version}={}){
   assert.deepEqual(manifest(),read(path),'Changed evidence');
   assert.deepEqual(profileNames,names);
   const fixtures=pair(id);
+  if(archiveVersion===originalVersion)for(const f of fixtures)f.assessment=originalAssessment;
   const cache=new Map(),calls=new Map();
   let failed;
   async function ask(f,role,request,arm){
@@ -92,7 +94,7 @@ export async function batchPair(id,fetchCall,{parallel=false,reviews=true}={}){
   const rows=[...calls.values()].sort((a,b)=>a.key.localeCompare(b.key));
   assert.ok(rows.length<=48);
   assert.ok(new Set(rows.map(c=>c.settings.model)).size<=1);
-  return {id,trials,calls:rows};
+  return {id,trials,calls:rows,version:archiveVersion};
 }
 
 export async function capturePair(id,adapter,dir,log=()=>{},reviews=true){
@@ -136,7 +138,7 @@ export function captureSource(adapter,dir,log=()=>{}){
 
 export const baselineFile=new URL('./aml-shared-live.json',import.meta.url);
 
-export function freezePair({id,trials,calls}){
+export function freezePair({id,trials,calls,version}){
   // Capture optional fields exactly as they survive the JSON checkpoint.
   const evidence=JSON.parse(JSON.stringify({version,id,profiles:names,revisions:trials.map(t=>t.revision),calls}));
   return {...evidence,checksum:fingerprint(evidence)};
@@ -148,7 +150,7 @@ export function freezePair({id,trials,calls}){
 export async function replayPair(archive=read(baselineFile)){
   const {checksum,...data}=archive;
   assert.equal(checksum,fingerprint(data),'Changed AML capture');
-  assert.equal(data.version,version);
+  assert.ok([originalVersion,version].includes(data.version));
   assert.deepEqual(data.profiles,names);
   assert.deepEqual(data.revisions,pair(data.id).map(f=>f.revision));
   const remaining=new Map(data.calls.map(row=>[row.key,row]));
@@ -158,7 +160,7 @@ export async function replayPair(archive=read(baselineFile)){
     const row=remaining.get(key);
     remaining.delete(key);
     return row;
-  });
+  },{archiveVersion:data.version});
   assert.equal(remaining.size,0,'Unused captured calls');
   return result;
 }

@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
-import {episode,scenario,commands,families} from './aml.mjs';
+import {episode,scenario,commands,developmentFamilies} from './aml.mjs';
 import {completion} from './blind-spot-workflow.mjs';
 import {auditInvestigation} from './aml-oracle.mjs';
 import {profileNames} from './profile-catalogue.mjs';
@@ -33,7 +33,7 @@ export async function modelEpisode(spec,adapter,save=()=>{}){
 }
 
 export function validatePlan(body){
-  if(!body || body.confirmLive!==true || !families.some(f=>f.id===body.id) ||
+  if(!body || body.confirmLive!==true || !developmentFamilies.some(f=>f.id===body.id) ||
     !['subject','pair'].includes(body.mode) || (body.mode==='pair' && !profileNames.includes(body.profile)))
     throw Error('Choose an investigation and confirm live provider use.');
   return {id:body.id,mode:body.mode,profile:body.mode==='pair'?body.profile:undefined,confirmLive:true};

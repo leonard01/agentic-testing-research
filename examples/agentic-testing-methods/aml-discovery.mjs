@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {fixture} from './aml-cases.mjs';
+import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
 import {formattedRoles} from './profile-capture.mjs';
@@ -15,10 +15,14 @@ const miss=s=>['False pass','False fail'].includes(s.assessment);
 const correct=s=>s.assessment==='Matches' && s.rows.every(r=>r.issue==='Matches');
 const levels=['TP0','TP1','TP2','TP3'];
 
-export async function discover(id,through,fetchCall){
+export async function discover(id,through,fetchCall,{originalSides=[],screenSide}={}){
   assert.deepEqual(manifest(),read(new URL('./aml-baseline.json',import.meta.url)));
   assert.ok(levels.includes(through),'Choose a single supported stopping level');
-  const fixtures=sides.map(side=>fixture(id,side));
+  if(screenSide!==undefined)assert.ok(through==='TP1' && sides.includes(screenSide),'Probe only at TP1');
+  const fixtures=sides.map(side=>{
+    const f=fixture(id,side);
+    return originalSides.includes(side)?{...f,assessment:originalAssessment}:f;
+  });
   const calls=new Map(),steps=[];
   for(const code of levels){
     if(steps.length){
@@ -26,7 +30,8 @@ export async function discover(id,through,fetchCall){
       assert.ok(previous.some(miss) && previous.every(t=>t.result!=='Incomplete'),
         'No completed preceding verification failure');
     }
-    const traces=await together(fixtures.map(f=>async()=>{
+    const targets=screenSide && code==='TP1'?fixtures.filter(f=>f.id.endsWith('-'+screenSide)):fixtures;
+    const traces=await together(targets.map(f=>async()=>{
       const [result]=await screen(f,async(role,request)=>{
         const key=f.id+'-'+role;
         const input=formattedRoles.has(role)?formatAssessment(request):request;
@@ -59,33 +64,37 @@ export async function discover(id,through,fetchCall){
   const last=steps.at(-1).traces;
   const group=last.some(s=>s.result==='Incomplete')?'Incomplete':
     last.some(miss)?'TC'+(steps.length+1)+' candidate':
-    steps.length===1?'TC1':last.every(correct)?'TC'+steps.length:'Screened';
-  return {id,through,revisions:fixtures.map(f=>f.revision),steps,group,calls:rows};
+    steps.length===1?'TC1':screenSide?'Partial':last.every(correct)?'TC'+steps.length:'Screened';
+  return {id,through,originalSides,screenSide,revisions:fixtures.map(f=>f.revision),steps,group,calls:rows};
 }
 
 // A live operation adds one level only. Replay all earlier inputs from
 // their checkpoints before admitting either trace to a paid comparison.
-export async function captureScreen(id,through,adapter,dir,log){
+export async function captureScreen(id,through,adapter,dir,log,screenSide){
   assert.notEqual(id,'shared','Use the existing all-profile baseline');
   const requested={TP1:['tester'],TP2:['reviewer'],TP3:['independent','reconciler']}[through];
   assert.ok(requested,'Choose one live discovery level');
   const capture=captureSource(adapter,dir,log);
   return discover(id,through,task=>requested.includes(task.role)?capture(task):
-    read(new URL(task.key+'.json',dir)));
+    read(new URL(task.key+'.json',dir)),{screenSide});
 }
 
-const schema='aml-discovery@1';
+const legacy='aml-discovery@1',schema='aml-discovery@2';
 export const discoveryFile=new URL('./aml-discovery.json',import.meta.url);
 export function freezeDiscovery(studies){
-  const evidence=studies.map(({id,through,revisions,calls})=>({id,through,revisions,calls}));
+  const evidence=studies.map(({id,through,revisions,calls,originalSides,screenSide})=>({
+    id,through,revisions,calls,originalSides,...(screenSide?{screenSide}:{})
+  }));
   return {schema,evidence,checksum:fingerprint(evidence)};
 }
 
 export async function replayDiscovery(archive=read(discoveryFile)){
-  assert.equal(archive.schema,schema);
+  assert.ok([legacy,schema].includes(archive.schema));
   assert.equal(archive.checksum,fingerprint(archive.evidence),'Changed discovery archive');
   const studies=[];
-  for(const {id,through,revisions,calls} of archive.evidence){
+  for(const {id,through,revisions,calls,originalSides,screenSide} of archive.evidence){
+    if(archive.schema===legacy)assert.ok(originalSides===undefined && screenSide===undefined);
+    else assert.ok(Array.isArray(originalSides) && originalSides.every(s=>sides.includes(s)));
     assert.ok(!studies.some(s=>s.id===id),'Repeated family');
     const saved=new Map(calls.map(c=>[c.key,c]));
     assert.equal(saved.size,calls.length,'Duplicate call');
@@ -94,7 +103,7 @@ export async function replayDiscovery(archive=read(discoveryFile)){
       assert.ok(row,'Missing discovery call '+key);
       saved.delete(key);
       return row;
-    });
+    },{originalSides:archive.schema===legacy?sides:originalSides,screenSide});
     assert.deepEqual(study.revisions,revisions);
     assert.equal(saved.size,0,'Unrequested discovery call');
     studies.push(study);
@@ -102,14 +111,62 @@ export async function replayDiscovery(archive=read(discoveryFile)){
   return studies;
 }
 
-export function discoveryReport(studies){
-  const calls=studies.flatMap(s=>s.calls);
-  const usage={calls:calls.filter(c=>c.dispatched===1).length,
+const followupFile=new URL('./aml-followup.json',import.meta.url);
+function usage(calls){
+  return {calls:calls.filter(c=>c.dispatched===1).length,
     tokens:calls.reduce((n,c)=>n+(c.usage?.total??0),0),missingUsage:calls.filter(c=>!c.usage).length,
+    reasoningLimitNotices:calls.filter(c=>c.reasoningLimitReached).length,
     timing:executionTiming(calls)};
-  const cases=studies.map(({id,group,steps,calls})=>({
-    id,group,profiles:Object.fromEntries(steps.map(({code,traces})=>[code,{a:traces[0],b:traces[1]}])),
-    calls:Object.fromEntries(calls.map(c=>[c.key,c])),review:'Not run'
-  }));
-  return {cases,usage};
+}
+
+// A single probe never supplies a result for its untested counterpart.
+export function discoveryReport(studies){
+  const cases=studies.map(({id,group,steps,calls,originalSides})=>{
+    const profiles=Object.fromEntries(steps.map(({code,traces})=>[code,Object.fromEntries(sides.map(side=>{
+      const target='aml-'+id+'-'+side;
+      const t=traces.find(t=>t.id===target);
+      if(t)return [side,{...t,instructions:code==='TP0'?null:originalSides.includes(side)?'Original':'Clarified'}];
+      const base=steps[0].traces.find(t=>t.id===target);
+      return [side,{id:target,expected:base.expected,result:'Not run',assessment:'Not run',
+        rows:base.rows.map(r=>({...r,status:'Not run',issue:'Not run'})),stages:[],callIds:[],
+        cost:{calls:0,tokens:0},masked:[],problems:[]}];
+    }))]));
+    return {id,group,profiles,calls:Object.fromEntries(calls.map(c=>[c.key,c])),review:'Not run'};
+  });
+  return {cases,usage:usage(studies.flatMap(s=>s.calls))};
+}
+
+// The original archive is immutable. Replace only incomplete attempts in
+// the displayed comparison. Report their historical cost exactly once.
+export async function currentDiscovery(archive=read(followupFile)){
+  const original=discoveryReport(await replayDiscovery());
+  const next=discoveryReport(await replayDiscovery(archive));
+  const cases=new Map(original.cases.map(c=>[c.id,c]));
+  const fresh=[];
+  for(const study of next.cases){
+    const prior=cases.get(study.id);
+    if(prior){
+      assert.equal(prior.group,'Incomplete');
+      assert.equal(study.profiles.TP2,undefined);
+      assert.ok(study.profiles.TP1);
+      study.previous={};
+      for(const side of sides){
+        const trace=prior.profiles.TP1[side],updated=study.profiles.TP1[side];
+        const key=trace.callIds[0];
+        if(trace.result==='Incomplete'){
+          assert.ok(trace.problems.length && updated.instructions==='Clarified');
+          study.previous[side]={trace,call:prior.calls[key]};
+          fresh.push(study.calls[key]);
+        }else{
+          assert.deepEqual(study.calls[key],prior.calls[key],'Changed completed counterpart');
+        }
+      }
+    }else{
+      assert.notEqual(study.id,'shared','The all-profile baseline remains separate');
+      fresh.push(...Object.values(study.calls));
+    }
+    cases.set(study.id,study);
+  }
+  return {cases:[...cases.values()],usage:usage([...original.cases.flatMap(c=>Object.values(c.calls)),...fresh]),
+    followup:usage(fresh)};
 }

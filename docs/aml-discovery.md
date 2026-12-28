@@ -1,5 +1,7 @@
 # AML · Targeted test complexity discovery
 
+This page records the first round. See the [quotation follow-up and additional screens](aml-tp1.md) for the current results. The initial captures remain unchanged.
+
 **TP1 corrected three TP0 false passes on matched pairs.** It returned two incomplete assessments on separate pairs. No completed TP1 result was a false pass or false fail. No case advanced to TP2. The references remain provisional.
 
 ## What was tested
@@ -30,6 +32,6 @@ Check the [policy and record schedule](../examples/agentic-testing-methods/aml.m
 
 ## Replay and cost
 
-Run `npm run aml -- --discovery` from the repository root. Add `--json` for all results, call IDs, answers and usage. The [runner](../examples/agentic-testing-methods/aml-discovery.mjs) verifies the frozen manifest and each request against its captured fingerprint. Promotion requires a completed miss at the preceding level. A correct verdict with a field issue or a stopped assessment cannot trigger another level. Scripted regression tests are excluded.
+For the combined report run `npm run aml -- --discovery` from the repository root. Add `--json` for all results, call IDs, answers and usage. The [runner](../examples/agentic-testing-methods/aml-discovery.mjs) verifies the frozen manifest and each request against its captured fingerprint. Promotion requires a completed miss at the preceding level. A correct verdict with a field issue or a stopped assessment cannot trigger another level. Scripted regression tests are excluded.
 
 The five paid pairs used **10 calls and 51,253 tokens** in total. All ten returned HTTP 200 with recorded usage. Eight produced scorable results and two failed quote validation. Both Pendra slots overlapped in all five batches. Combined elapsed time was 256.113 seconds excluding gaps between batches, with 211.043 seconds of overlap. No retries, held-out examples or repeat trials were used.

@@ -5,7 +5,7 @@ import {resultReviewTarget,reviewResult} from './result-verification.mjs';
 import {completion} from './blind-spot-workflow.mjs';
 import {fingerprint} from './review-evidence.mjs';
 import {assessment,fixture,preparedCases} from './aml-cases.mjs';
-import {agent,families,versions,reserved} from './aml.mjs';
+import {agent,developmentFamilies,versions,reserved} from './aml.mjs';
 
 // A deliberate positive-only control. This tests that the shared evaluator
 // exposes a false pass despite a correct recommendation. No oracle access.
@@ -90,7 +90,7 @@ export async function sample(f){
 
 export async function offlineStudy(){
   const cases=[];
-  for(const {id,title} of families){
+  for(const {id,title} of developmentFamilies){
     const traces={};
     for(const side of ['a','b','local'])traces[side]=await sample(fixture(id,side));
     cases.push({id,title,traces});

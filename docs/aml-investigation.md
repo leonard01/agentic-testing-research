@@ -24,6 +24,7 @@ Run from the repository root with Node as specified in the README.
 ```sh
 npm run aml
 npm run aml -- --baseline
+npm run aml -- --discovery
 npm run --silent aml -- --baseline --json
 npm run --silent aml -- --json
 npm run --silent aml -- --review-pack
@@ -53,7 +54,13 @@ The [local investigator](../examples/agentic-testing-methods/aml.mjs) acts on re
 
 The [shared-ownership comparison](aml-shared-live.md) uses two prepared traces from one development family. The investigator did not make provider calls. Only the testing and review stages used Pendra. Replay the saved results with `npm run aml -- --baseline`. Add `--json` for per-call IDs, measured usage, answers and links between the stages. The [frozen calls](../examples/agentic-testing-methods/aml-shared-live.json) are separate from the [fixture manifest](../examples/agentic-testing-methods/aml-baseline.json).
 
-In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a testing profile and trace. **Saved live baseline** shows the recorded judgment and separate RP1 evidence. **Scripted diagnostic** shows the deliberately positive controls. [Targeted discovery](aml-discovery.md) covers the remaining nine at TP0 and five at TP1. Open **Saved discovery** to inspect the tested profiles and any incomplete replies. The command `npm run aml -- --discovery` replays them offline. Changing the evidence selection or replaying a result spends no credits.
+In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a testing profile and trace. **Saved live baseline** shows the recorded judgment and separate RP1 evidence. **Scripted diagnostic** shows the deliberately positive controls. [Initial discovery](aml-discovery.md) covers the remaining nine at TP0 and five at TP1. The [quotation follow-up](aml-tp1.md) reuses completed findings, reassesses the two incomplete traces and adds targeted development probes. These probes stay outside the original ten-family baseline and blind pack. Open **Saved discovery** to inspect the tested profiles and any incomplete replies. The command `npm run aml -- --discovery` replays them offline. Changing the evidence selection or replaying a result spends no credits.
+
+## Additional development probes
+
+The new cases use the original inquiry, citation and stopping checks. Six add a supplier declaration to the activity response with explicit terms in the case policy. A false declaration requires a dispatch note. The audit independently enumerates the time windows or possible assignments and exposes the proof after scoring. The local investigator has no new calculation capability. No additional tools or agents were added to the TPs.
+
+Each new TP1 screen starts with a single prepared trace once TP0 misses B. The other side remains **Not run** until needed. A partial screen does not establish a paired TC. Saved discovery is separate from the optional all-purpose manual run below.
 
 ## Testing and review
 

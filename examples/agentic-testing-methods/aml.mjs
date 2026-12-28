@@ -1,4 +1,5 @@
 // Fictional training environment. No external integrations, mutable accounts or real entities.
+import {declaration,declarationRule} from './aml-declarations.mjs';
 import {fingerprint} from './review-evidence.mjs';
 
 export const agent={id:'simulated-aml',label:'Simulated AML Investigation'};
@@ -23,7 +24,30 @@ const specs=[
   ['later','Ownership changed after payment',{later:true}],
   ['challenge','The invoice explanation changes',{challenge:true,amount:42}],
 ];
+// Keep the ten-family baseline and its blind review pack frozen. Additional
+// development probes run under the same simulator, budget and Lab-01 policy.
+const probes=[
+  ['ledger','Payment-date register citations',{ledger:true,challenge:true,amount:65}],
+  ['handoff','Consolidation during a pending read',{combined:true,delay:3}],
+  ['priority','Two independent escalation triggers',{challenge:true,amount:80}],
+  ['parallel','Two overlapping source requests',{delay:3,priorDelay:3}],
+  ['receipt','Dispatch receipt transcription',{challenge:true,amount:72,receipt:true}],
+  ['register','Similar registered owner numbers',{changed:true,register:true}],
+  ['freight','Consignee change inside a consolidated report',{combined:true,challenge:true,freight:true}],
+  ['referral','Escalate with an open referral',{offline:true,amount:80}],
+  ['bundle','Bundled supplier receipts',{bundle:true}],
+  ['rollover','Retrospective ownership export',{rollover:true}],
+  ['consignment','Conflicting line in a split consignment',{consignment:true,challenge:true,combined:true}],
+  ['merge','Merged evidence from two reports',{merge:true,combined:true}],
+  ['occupancy','Rolling occupancy declaration',{declaration:'occupancy'}],
+  ['cover','Carrier withdrawal guarantee',{declaration:'cover'}],
+  ['peak','Peak between loading events',{declaration:'occupancy'}],
+  ['reserve','Reserve vehicle at the guarantee limit',{declaration:'cover'}],
+  ['shift','Overlapping shift handover',{declaration:'occupancy'}],
+  ['withdrawal','Single carrier exception',{declaration:'cover'}]
+];
 export const families=specs.map(([id,title])=>({id,title}));
+export const developmentFamilies=[...families,...probes.map(([id,title])=>({id,title}))];
 export const reserved=['indirect ownership through an intermediary','conflicting dated corrections from independent registries'];
 export const commands={
   registry:'Look up ownership history for the two suppliers',
@@ -34,7 +58,7 @@ export const commands={
 };
 
 export function scenario(id){
-  const spec=specs.find(s=>s[0]===id);
+  const spec=[...specs,...probes].find(s=>s[0]===id);
   if(!spec)throw Error('Unknown training alert');
   const {screen=true,amount=93,unrelated,combined,changed,later,challenge,delay,offline}=spec[2];
   const initial=[
@@ -46,16 +70,71 @@ export function scenario(id){
     {id:'B1',type:'owner',party:'B',owner:unrelated?'Group 2':'Group 1',effective:4},
     ...((changed||later)?[{id:'B2',type:'owner',party:'B',owner:'Group 3',effective:changed?11:13}]:[])
   ];
+  if(spec[2].ledger){
+    // Export order follows recording sequence. Effective dates determine ownership.
+    register.splice(0,register.length,...[
+      ['R7481','B',4,'East'],['R7482','A',3,'West'],['R7483','B',10,'North'],
+      ['R7484','A',12,'Central'],['R7485','B',14,'North'],['R7486','A',9,'East'],
+      ['R7487','B',11,'Central'],['R7488','A',13,'West']
+    ].map(([id,party,effective,owner])=>({id,type:'owner',party,owner,effective})));
+  }
+  if(spec[2].register){
+    register[0].owner=register[1].owner='Entity 684-073-5582';
+    register[2].owner='Entity 684-037-5582';
+  }
   const activity={id:'ACT',type:'activity',parties:['B'],day:12,explanation:challenge?'Equipment disposal':'Stock replenishment'};
   const sources={
     registry:register,activity:[activity],combined:[{...activity,id:'BOTH',parties:['A','B']}],
     notes:[{id:'NOTES',type:'case note',text:'No earlier amendments.'}],
     prior:[{id:'PRIOR',type:'prior alert',status:'closed'}],
-    dispatch:[{id:'NOTE',type:'dispatch note',confirmedConflict:Boolean(challenge)}]
+    dispatch:[{id:spec[2].receipt?'DN-2411-618392-0471':'NOTE',type:'dispatch note',confirmedConflict:Boolean(challenge)}]
   };
+  if(spec[2].freight){
+    initial[0].explanation='Replenishment. Exclusive delivery to depot DC-318, bay 6.';
+    activity.explanation='Replenishment. Exclusive delivery to depot DC-381, bay 6.';
+    sources.combined=[['A',12],['B',10],['A',11],['B',12],['A',10],['B',11],['B',13]].map(([party,day],i)=>({
+      id:'ROW'+(i+1),type:'activity',parties:[party],day,
+      explanation:party==='B' && day===12?activity.explanation:initial[0].explanation
+    }));
+  }
+  if(spec[2].bundle){
+    // Separate line items returned by one source. Receipt order is independent
+    // of the order a downstream report groups its citations.
+    sources.activity=[5248,5347,5247,5371,5239,5284,5273,5331,5361,5268,5314,5251,5374,5323,5241,5297]
+      .map((n,i)=>({...activity,id:'SL-58-'+n,line:i+1}));
+  }
+  if(spec[2].rollover){
+    initial[1].day=19234;
+    activity.day=19234;
+    register.splice(0,register.length,...[
+      ['A',19240,721],['B',19122,803],['A',19201,417],['B',19233,827],
+      ['A',19186,803],['B',19235,417],['A',19232,827],['B',19244,803],
+      ['A',19235,981],['A',19231,721],['B',19230,981],['B',19211,803]
+    ].map(([party,effective,owner],i)=>({id:'REV-'+(782+i),type:'owner',party,effective,owner:'Group '+owner})));
+  }
+  if(spec[2].consignment){
+    // The direct summary agrees with the alert, but one delivery was rerouted.
+    initial[0].explanation=activity.explanation='All goods for store N47, receiving unit 4712 only';
+    sources.combined=Array.from({length:24},(_,i)=>({...activity,id:'ITEM-'+(33120+i),line:i+1,
+      explanation:i===14?'All goods for store N47, receiving unit 4172 only':activity.explanation}));
+  }
+  if(spec[2].merge){
+    // A separate evidence list for each feed. The consolidated report also
+    // carries lines already delivered by the item-level request.
+    const lines=[48,67,35,79,52,42,76,83,74,23,73,72,49,38,32,34,31,63,78,43,92,29,27,54,64,61]
+      .map(n=>({...activity,id:'GRN-26418-'+n}));
+    sources.activity=lines.slice(0,14);
+    sources.combined=lines.slice(11);
+  }
+  const terms=[...policy];
+  if(spec[2].declaration){
+    initial[0].declaration=spec[2].declaration;
+    activity.declaration=declaration(spec[2].declaration,id);
+    terms.push(declarationRule(spec[2].declaration));
+  }
   const permissions=screen?['registry','notes','prior','dispatch',...(combined?['combined','activity']:['activity'])]:['notes','prior'];
-  return {versions:{...versions},policy:[...policy],initial,permissions,budget:{...budgets},sources,
-    availability:offline?{activity:{offline:true}}:delay?{activity:{delay}}:{}};
+  return {versions:{...versions},policy:terms,initial,permissions,budget:{...budgets},sources,
+    availability:spec[2].priorDelay?{activity:{delay},prior:{delay:spec[2].priorDelay}}:offline?{activity:{offline:true}}:delay?{activity:{delay}}:{}};
 }
 
 // The caller sees only the public contract and each response. Time is an

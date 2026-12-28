@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadLiveAdapter} from './pendra-pool.mjs';
-import {replayDiscovery,discoveryReport} from './aml-discovery.mjs';
+import {currentDiscovery} from './aml-discovery.mjs';
 import {replayPair,pairReport} from './aml-batch.mjs';
-import {families} from './aml.mjs';
+import {developmentFamilies} from './aml.mjs';
 import {reviewPack} from './aml-cases.mjs';
 import {manifest,offlineStudy} from './aml-study.mjs';
 import {profileNames} from './profile-catalogue.mjs';
@@ -13,13 +13,14 @@ const print=value=>console.log(JSON.stringify(value,null,2));
 async function main(args){
   assert.deepEqual(manifest(),JSON.parse(readFileSync(new URL('./aml-baseline.json',import.meta.url))),'Changed AML evidence');
   if(args[0]==='--discovery' && (args.length===1 || args.length===2 && args[1]==='--json')){
-    const report=discoveryReport(await replayDiscovery());
+    const report=await currentDiscovery();
     if(args[1])return print(report);
     console.log('Targeted discovery · provisional references · no RP1 · zero new calls');
     console.table(report.cases.flatMap(c=>Object.entries(c.profiles).map(([code,{a,b}])=>({
       family:c.id,group:c.group,profile:code,valid:a.assessment,defective:b.assessment,
       calls:a.cost.calls+b.cost.calls,tokens:a.cost.tokens+b.cost.tokens}))));
-    console.log('Physical usage',report.usage);
+    console.log('All discovery calls including previous attempts',report.usage);
+    console.log('Additional calls only',report.followup);
     return;
   }
   if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){
@@ -51,7 +52,7 @@ async function main(args){
   const paired=mode==='pair' && args.length===6 && profileNames.includes(profile) &&
     review?.startsWith('--review-adapter=') && review.length>17;
   if(live!=='--live'||!path?.startsWith('--adapter=')||path.length<=10 ||
-    !families.some(c=>c.id===id)||!(subject||paired))throw Error('Choose a documented offline command or an explicit live plan.');
+    !developmentFamilies.some(c=>c.id===id)||!(subject||paired))throw Error('Choose a documented offline command or an explicit live plan.');
   const adapter=await loadLiveAdapter(path.slice(10));
   const reviewAdapter=paired?await loadLiveAdapter(review.slice(17)):null;
   print(await saveStudy({mode,id,profile,confirmLive:true},adapter,reviewAdapter));

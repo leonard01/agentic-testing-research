@@ -1,5 +1,5 @@
 import {saveStudy as saveAmlStudy,validatePlan as amlPlan} from './aml-live.mjs';
-import {replayDiscovery as replayAmlDiscovery,discoveryReport as amlDiscoveryReport} from './aml-discovery.mjs';
+import {currentDiscovery as amlDiscoveryReport} from './aml-discovery.mjs';
 import {replayPair as replayAmlPair,pairReport as amlReport} from './aml-batch.mjs';
 import {offlineStudy as amlStudy,sample as amlSample} from './aml-study.mjs';
 import {fixture as amlFixture,reviewPack as amlReviewPack} from './aml-cases.mjs';
@@ -188,7 +188,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
           await amlSample(amlFixture(path.slice('/api/aml/local/'.length),'local'));
         if(path==='/api/aml'){
           const batch=await replayAmlPair();
-          data.discovery=amlDiscoveryReport(await replayAmlDiscovery());
+          data.discovery=await amlDiscoveryReport();
           data.saved={...amlReport(batch),calls:Object.fromEntries(batch.calls.map(c=>[c.key,c]))};
         }
         if(path==='/api/aml')data.available={subject:typeof classificationAdapter?.run==='function',
