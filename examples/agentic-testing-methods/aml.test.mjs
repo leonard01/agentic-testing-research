@@ -223,6 +223,9 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal(data.discovery.formulaAdditional.calls,2);
   assert.equal(shift.formulaTrial.reconciled,false);
   assert.equal(shift.formulaTrial.traces.b.call.stop,'length');
+  assert.equal(shift.profiles.TP4a.b.result,'Incomplete');
+  assert.equal(shift.profiles.TP4a.a.result,'Not run');
+  assert.equal(data.discovery.solverAdditional.calls,2);
   const later=data.discovery.cases.find(c=>c.id==='later');
   assert.equal(later.profiles.TP1.a.assessment,'Matches');
   assert.equal(later.previous.a.trace.result,'Incomplete');

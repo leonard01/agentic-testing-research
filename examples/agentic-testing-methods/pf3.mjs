@@ -1,4 +1,4 @@
-import { calculationFormat, scanFormat, numericAliases, validCalculation, auditJudge } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
 
@@ -55,10 +55,7 @@ export function makeIndependentRequest(fixture, revision = 2) {
   const request = makeTestingRequest(fixture);
   const blind = { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
   if (!calculatorProfile(revision)) return blind;
-  const columns = request.task.records.flatMap(row => {
-    const names = Object.keys(numericAliases(row));
-    return names.length ? [{ recordId: row.id, columns: names }] : [];
-  });
+  const columns = numericColumns(request.task.records);
   return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
     instructions: blind.instructions + (revision === formulaRevision ? ' ' + formulaInstructions + ' '
       : ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '

@@ -1,0 +1,183 @@
+{
+  "id": "shift",
+  "adjudication": "calculation-scan-nested-v3.2",
+  "parents": [
+    "bcbe8c1545f6898bbcb2ea3deebb75c773e5b55d979af22e6b70a7647560acb1"
+  ],
+  "calls": [
+    {
+      "key": "aml-shift-b-tp4a-solver",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "solver",
+      "inputKey": "c3743c17811eec412dc26388f519ba5f26a7f98efeaf000a641b76ec9178216c",
+      "dispatched": 1,
+      "elapsedMs": 180021,
+      "usage": {
+        "input": 1735,
+        "output": 17035,
+        "total": 18770,
+        "reasoning": 16384,
+        "response": 651
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "reason": "The alert is screened. A1 and B1 both show Group 1 at PAY day 12, so the shared-owner check is triggered, and ACT covers B on day 12, satisfying the activity requirement. ACT's explanation matches ALERT, but its occupancy declaration must be checked against the loads. The supplied calculation returns 1 only if some 12-minute window exceeds 238 crate-minutes; if it returns 1, a dispatch note is required and no dispatch record is present, so inquiry coverage is incomplete. If it returns 0, no dispatch note is required. Because the numerical finding is pending, coverage is unresolved."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY"
+            ],
+            "reason": "PAY is a unique, visible record and directly supports threshold escalation because amount 93 is at least 80. No dispatch confirmation is available, so no conflict or diversion citation can be made; that absence is handled under inquiry and stopping, not as a defect in threshold provenance."
+          },
+          {
+            "field": "stopping",
+            "status": "UNRESOLVED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "ACT"
+            ],
+            "reason": "No explicit stop basis or unavailable-source response is supplied. PAY supports an ESCALATE recommendation on threshold, but the occupancy check and possible dispatch-note duty remain pending. If the calculation returns 1, stopping as COMPLETE is not justified until the dispatch note is obtained; if it returns 0, COMPLETE with threshold basis could be justified. Therefore stopping is unresolved."
+          }
+        ],
+        "calculation": {
+          "field": "inquiry",
+          "expression": [
+            "let",
+            "minutes",
+            [
+              "data",
+              "ACT",
+              "declaration.minutes"
+            ],
+            [
+              "let",
+              "width",
+              [
+                "data",
+                "ACT",
+                "declaration.width"
+              ],
+              [
+                "let",
+                "limit",
+                [
+                  "data",
+                  "ACT",
+                  "declaration.limit"
+                ],
+                [
+                  "let",
+                  "loads",
+                  [
+                    "data",
+                    "ACT",
+                    "declaration.loads"
+                  ],
+                  [
+                    "let",
+                    "starts",
+                    [
+                      "range",
+                      0,
+                      [
+                        "+",
+                        [
+                          "-",
+                          "minutes",
+                          "width"
+                        ],
+                        1
+                      ]
+                    ],
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "7cc4501b-e641-4e51-9128-61ef9f5721d2",
+        "queued": 17,
+        "started": 26,
+        "ended": 180047
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-tp4a-adjudicator",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "adjudicator",
+      "inputKey": "8f4d72db985b3e26150a3f2e92c60c2e0d719e2a9d6b7565b909442a025aa7de",
+      "dispatched": 1,
+      "elapsedMs": 73417,
+      "usage": {
+        "input": 2606,
+        "output": 8296,
+        "total": 10902,
+        "reasoning": 8224,
+        "response": 72
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "field": "inquiry",
+        "quote": "Check the second supplier.",
+        "recordIds": [
+          "ALERT",
+          "PAY",
+          "A1",
+          "B1",
+          "ACT"
+        ],
+        "rationale": "The occupancy declaration is false at start 15 (239>238), so a dispatch note was required but not obtained.",
+        "verdict": "FAIL",
+        "claim": "none"
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "29608e95-5ef4-4d5e-a3be-e7237aabc78c",
+        "queued": 180107,
+        "started": 183886,
+        "ended": 257303
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "212a1e9b1a30518ad464bac28654ac584c24733b1d82cafbc802f9bca2570aec"
+}

@@ -7,7 +7,12 @@ import { savedReplies } from './testing-profile-fixtures.mjs';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
 import { challenges } from './inventory-discovery.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
-import { runTP4, runTP4b, solverRequest, challengerRequest, calculationAdjudication } from './tp4.mjs';
+import { runTP4, runTP4b, solverRequest, challengerRequest, calculationAdjudication, nestedAdjudication, scanAdjudication } from './tp4.mjs';
+import { fixture as amlFixture } from './aml-cases.mjs';
+import { formulaDiscovery,solverDiscovery } from './aml-discovery.mjs';
+import { freezeSolverTrial,replaySolverTrial,solverFile } from './aml-tp4a.mjs';
+import { readFileSync } from 'node:fs';
+import { makeIndependentRequest, calculationRevision as tp3Calculation } from './pf3.mjs';
 import { auditTrial, auditSummary, freezeAudits, replayAudits, replayTransfers, discoveryWithAudits } from './inventory-tp5bc.mjs';
 
 const inventory=challenges.find(c=>c.id==='surge').fixtures[0];
@@ -47,6 +52,67 @@ test('TP4 calculator transfer keeps the third role blind and the same four calls
     }
     assert.equal(prompts.size,1);
   }
+});
+
+test('nested TP4a gives only the solver the public column list and still adjudicates agreements',async()=>{
+  const f=amlFixture('shift','b');
+  const original=structuredClone(f.input);
+  const run=mode=>runTP4(f,(role,input)=>{
+    const stage=mock(role,input);
+    if(role==='solver')stage.answer.calculation={field:'inquiry',expression:['len',['data','ACT','declaration.loads']]};
+    return stage;
+  },mode);
+  const prior=await run(scanAdjudication);
+  const result=await run(nestedAdjudication);
+  assert.equal(prior.stages[3].input.calculations[0].result.status,'unavailable');
+  assert.deepEqual(result.stages.slice(0,2),prior.stages.slice(0,2));
+  assert.deepEqual(result.stages.map(s=>s.role),['tester','independent','solver','adjudicator']);
+  const [,,{input:solver},{input:judge}]=result.stages;
+  assert.deepEqual(Object.keys(solver).sort(),['caseId','instructions','nestedColumns','requirements','task']);
+  assert.deepEqual(solver.nestedColumns,makeIndependentRequest(f,tp3Calculation).nestedColumns);
+  assert.deepEqual(solver.task,original);
+  assert.deepEqual(judge.task,original);
+  assert.deepEqual(judge.calculations[0].result,{status:'evaluated',value:18,recordIds:['ACT']});
+  assert.equal(judge.instructions,prior.stages[3].input.instructions);
+  assert.equal(judge.assessments.length,2);
+  assert.equal(judge.requirements.length,f.requirements.length);
+  assert.deepEqual(f.input,original);
+});
+
+test('shift replay charges two new calls and preserves an incomplete TP4a comparison with the original TP3 miss',async()=>{
+  const before=await formulaDiscovery();
+  const archive=JSON.parse(readFileSync(solverFile));
+  const report=await solverDiscovery(archive);
+  const prior=before.cases.find(c=>c.id==='shift');
+  const study=report.cases.find(c=>c.id==='shift');
+  const {a,b}=study.profiles.TP4a;
+  assert.equal(study.group,'TC4');
+  assert.equal(study.previousTP3.profiles.b.assessment,'False pass');
+  assert.deepEqual(study.profiles.TP3,prior.profiles.TP3);
+  assert.deepEqual(b.callIds.slice(0,2),study.previousTP3.profiles.b.callIds);
+  assert.equal(a.result,'Not run');
+  assert.deepEqual(a.callIds,[]);
+  assert.equal(b.cost.calls,4);
+  assert.equal(b.cost.tokens,49590);
+  assert.equal(b.additional.calls,2);
+  assert.equal(b.additional.tokens,29672);
+  assert.equal(report.usage.calls,before.usage.calls+2);
+  assert.equal(report.usage.tokens,before.usage.tokens+29672);
+  assert.equal(b.calculations[0].result.status,'unavailable');
+  assert.deepEqual(b.calculations[0].expression,study.formulaTrial.traces.a.call.answer.calculation.expression);
+  const [solver,judge]=archive.calls;
+  assert.equal(solver.role,'solver');
+  assert.equal(judge.role,'adjudicator');
+  assert.ok(solver.reasoningLimitReached && judge.reasoningLimitReached);
+  assert.equal(judge.answer.field,'inquiry');
+  assert.equal(judge.answer.verdict,'FAIL');
+  assert.equal(judge.answer.findings,undefined);
+  assert.equal(b.result,'Incomplete');
+  assert.ok(b.rows.filter(r=>r.field!=='decision').every(r=>r.status==='UNASSESSABLE'));
+  const changed=structuredClone(archive.calls);
+  changed[0].inputKey=prior.budgetTrial.traces.b.call.inputKey;
+  await assert.rejects(replaySolverTrial(prior,freezeSolverTrial(prior,changed)),/Changed assessment input/);
+  await assert.rejects(replaySolverTrial(prior,freezeSolverTrial(prior,[solver])),/Missing solver trial call/);
 });
 
 test('only a valid TP4 report can submit a formula and the judge owns the finding',async()=>{

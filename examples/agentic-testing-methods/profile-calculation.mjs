@@ -176,6 +176,15 @@ export function numericAliases(record) {
   return aliases;
 }
 
+// The solver and the independent tester get the same names, never
+// additional records, computed values or access to arbitrary paths.
+export function numericColumns(records) {
+  return records.flatMap(row => {
+    const names = Object.keys(numericAliases(row));
+    return names.length ? [{ recordId: row.id, columns: names }] : [];
+  });
+}
+
 export function auditJudge(input,stages,options) {
   const records=options?.nestedColumns
     ? input.task.records.map(row=>({...row,...numericAliases(row)})) : input.task.records;

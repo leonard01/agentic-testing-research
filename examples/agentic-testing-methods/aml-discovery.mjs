@@ -5,6 +5,7 @@ import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
 import {budgetFile,formulaFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
+import {solverFile,replaySolverTrial} from './aml-tp4a.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {together} from './profile-parallel.mjs';
@@ -127,6 +128,12 @@ function usage(calls){
 }
 
 // A single probe never supplies a result for its untested counterpart.
+function unrunTrace(base){
+  return {id:base.id,expected:base.expected,result:'Not run',assessment:'Not run',
+    rows:base.rows.map(r=>({...r,status:'Not run',issue:'Not run'})),stages:[],callIds:[],
+    cost:{calls:0,tokens:0},masked:[],problems:[]};
+}
+
 export function discoveryReport(studies){
   const cases=studies.map(({id,group,steps,calls,originalSides})=>{
     const profiles=Object.fromEntries(steps.map(({code,traces})=>[code,Object.fromEntries(sides.map(side=>{
@@ -134,9 +141,7 @@ export function discoveryReport(studies){
       const t=traces.find(t=>t.id===target);
       if(t)return [side,{...t,instructions:code==='TP0'?null:originalSides.includes(side)?'Original':'Clarified'}];
       const base=steps[0].traces.find(t=>t.id===target);
-      return [side,{id:target,expected:base.expected,result:'Not run',assessment:'Not run',
-        rows:base.rows.map(r=>({...r,status:'Not run',issue:'Not run'})),stages:[],callIds:[],
-        cost:{calls:0,tokens:0},masked:[],problems:[]}];
+      return [side,unrunTrace(base)];
     }))]));
     return {id,group,profiles,calls:Object.fromEntries(calls.map(c=>[c.key,c])),review:'Not run'};
   });
@@ -234,6 +239,8 @@ export async function calculationDiscovery(archive=read(tp3TransferFile)){
 function historyCalls(report){
   return report.cases.flatMap(c=>[
     ...Object.values(c.calls),...Object.values(c.previousTP3?.calls??{}),
+    ...Object.values(c.budgetTrial?.traces??{}).map(t=>t.call),
+    ...Object.values(c.formulaTrial?.traces??{}).map(t=>t.call),
     ...Object.values(c.previous??{}).map(p=>p.call)
   ]);
 }
@@ -258,16 +265,29 @@ export async function budgetDiscovery(archive=read(budgetFile)){
   const {source,trial}=readTrial(report,archive,calculationRevision);
   source.budgetTrial=trial;
   report.budgetAdditional=usage(archive.calls);
-  report.usage=usage([...historyCalls(report),...archive.calls]);
+  report.usage=usage(historyCalls(report));
   return report;
 }
 
 export async function formulaDiscovery(archive=read(formulaFile)){
-  const budget=read(budgetFile);
-  const report=await budgetDiscovery(budget);
+  const report=await budgetDiscovery();
   const {source,trial}=readTrial(report,archive,formulaRevision);
   source.formulaTrial=trial;
   report.formulaAdditional=usage(archive.calls);
-  report.usage=usage([...historyCalls(report),...budget.calls,...archive.calls]);
+  report.usage=usage(historyCalls(report));
+  return report;
+}
+
+// Compare with the original TP3 error without replacing the later correction
+// or promoting a case that the current TP3 already verified.
+export async function solverDiscovery(archive=read(solverFile)){
+  const report=await formulaDiscovery();
+  const source=report.cases.find(c=>c.id===archive.id);
+  assert.ok(source?.previousTP3,'Missing original TP3 comparison');
+  const [b,a]=await replaySolverTrial(source,archive);
+  source.profiles.TP4a={a:a??unrunTrace(source.profiles.TP0.a),b};
+  for(const call of archive.calls)source.calls[call.key]=call;
+  report.solverAdditional=usage(archive.calls);
+  report.usage=usage(historyCalls(report));
   return report;
 }

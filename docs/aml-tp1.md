@@ -121,8 +121,26 @@ The [saved pair](../examples/agentic-testing-methods/aml-tp3-formula.json) used 
 
 The two Pendra calls overlapped for 195.437 seconds. They took 226.649 seconds together and used **41,777 tokens**, up 22.7% in elapsed time and 10.0% in tokens versus the previous independent pair. There were no retries, reconciliation calls, higher profiles or RP1 calls. These are execution failures. They give no new verdict, no evidence for TC5 and no reason to replace the last completed TC4 comparison. Revision 4 remains available for controlled comparisons via `{tp3Revision: formulaRevision}`. Regular AML testing retains revision 3.
 
+## TP4a separate solver trial
+
+**TP4a identified the missing inquiry but returned no complete verdict.** This [saved comparison](../examples/agentic-testing-methods/aml-tp4a.json) uses the defective shift handover reply B. The [original TP3 false pass](#tp3-on-the-shift-pair) qualified it for a historical comparison. The later TP3 correction remains the basis for provisional TC4.
+
+The [TP4a calculator workflow](../examples/agentic-testing-methods/tp4.mjs) has two independent testers, a solver and an adjudicator. The solver receives the task, public records and requirements. It sees neither the reply nor the testers’ answers. Its work includes every requirement, so a mathematical claim competes with other duties. The adjudicator sees the reply and checks all requirements even when the testers agree.
+
+For this run the calculator had the same access to nested numeric columns as TP3. The original flat-column version cannot read the load rows inside the declaration. This is an opt-in change to data access. The ordinary TP4a menu workflow is unchanged. No model received a case-specific formula, reference or prior verdict.
+
+| Role | Evidence | New tokens |
+|---|---|---:|
+| Tester and independent tester | Reused both exact findings from the original TP3 run. Both accepted B. | 0 |
+| Solver | Correctly linked a breach to a mandatory dispatch note. It defined the 34 starts, then left the calculation body empty. The local interpreter rejected it. | 18,770 |
+| Adjudicator | Received the solver’s report and calculation error. It identified 239 at minute 15 and the omitted dispatch note. It returned only the inquiry finding, omitting the IDs, findings array, source support and stopping checks. | 10,902 |
+
+Both new calls reached their reasoning limits. The solver had the same 16,384 allowance as the TP3 instruction trial. The adjudicator used the provider default. Both retained the 4,096 answer allowance. The adjudicator's isolated finding matches the independent check, but cannot be scored as a full assessment. The two new sequential calls used **29,672 tokens**. Including the saved reads gives four calls and 49,590 standalone tokens. No retries, control A, other configurations or RP1 calls were commissioned. A reporting error after capture was fixed by attaching the existing deterministic decision on offline replay.
+
+The solver produced the same unfinished expression as the independent tester on the prior valid control. In this example, separating the solver from reply assessment did not produce a working formula. That observation cannot establish a general profile failure or the need for another role.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including both stopped trials counts 46 physical calls and 395,758 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including TP4a counts 48 physical calls and 425,430 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.

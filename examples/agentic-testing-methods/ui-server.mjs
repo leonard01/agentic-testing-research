@@ -1,5 +1,5 @@
 import {saveStudy as saveAmlStudy,validatePlan as amlPlan} from './aml-live.mjs';
-import {formulaDiscovery as amlDiscoveryReport} from './aml-discovery.mjs';
+import {solverDiscovery as amlDiscoveryReport} from './aml-discovery.mjs';
 import {replayPair as replayAmlPair,pairReport as amlReport} from './aml-batch.mjs';
 import {offlineStudy as amlStudy,sample as amlSample} from './aml-study.mjs';
 import {fixture as amlFixture,reviewPack as amlReviewPack} from './aml-cases.mjs';

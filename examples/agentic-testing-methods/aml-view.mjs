@@ -98,6 +98,8 @@ function discoveryPanel(study,side){
   const readings=profiles.filter(([,pair])=>pair[side].callIds.length);
   const notices=Object.values(study.calls).filter(c=>c.reasoningLimitReached && c.key.startsWith('aml-'+study.id+'-'+side+'-'));
   const tp3=study.profiles.TP3?.[side];
+  const tp4=study.profiles.TP4a?.[side];
+  const judge=tp4?.callIds.map(id=>study.calls[id]).find(c=>c?.role==='adjudicator');
   const extra=tp3?.callIds.slice(1).map(id=>study.calls[id])??[];
   const resolution=extra.find(c=>c.role==='reconciler');
   const findings=readings.map(([name,pair])=>{
@@ -131,6 +133,17 @@ function discoveryPanel(study,side){
         detail('Submitted expression and local evaluation',c)).join(''):'<p>No calculation sent to reconciliation.</p>')+
       detail('Previous TP3 assessment and costs',study.previousTP3):'')+
     formulaTrials(study,side)+
+    (tp4?.callIds.length?'<h3>TP4a · Separate solver</h3>'+
+      '<p>TP4a reused both testers from the original TP3 run. The solver received the task and public records without the reply. '+
+      (judge?'The adjudicator was asked to check every requirement.':'The run stopped before adjudication.')+
+      ' This comparison leaves the corrected TP3 result in place.</p>'+
+      (tp4.calculations.some(c=>c.result.status==='unavailable')?'<p>Solver calculation unavailable. The adjudicator received the error.</p>':'')+
+      (tp4.result==='Incomplete' && judge?.answer?.field && !judge.answer.findings?
+        '<p class="hint">The adjudicator returned one finding outside the required report. No overall verdict was recorded.</p>'+
+        '<p>Unscored '+text(judge.answer.field)+' finding · '+text(judge.answer.rationale)+'</p>':'')+
+      '<p>Trace '+side.toUpperCase()+' · '+number(tp4.additional.calls)+' new calls · '+number(tp4.additional.tokens)+' additional tokens</p>'+
+      detail('Solver evidence, calculation and adjudication',{calculations:tp4.calculations,
+        calls:tp4.callIds.map(id=>study.calls[id]??study.previousTP3.calls[id])}):'')+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+
       table(['Requirement','Reference',...readings.map(([name])=>text(name))],
         study.profiles.TP0[side].rows.filter(r=>r.field!=='decision').map(r=>[
