@@ -21,7 +21,7 @@ The purpose of this project is to establish an evidence-based architecture for a
 
 | Depth | Work in this project | When to stop |
 | --- | --- | --- |
-| **Core** | Use the [fewest agents that expose distinct verification challenges](#progression-towards-general-chat). For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
+| **Core** | Use the [fewest agents that expose distinct verification challenges](#four-agent-research-programme). For every agent under test, build the required Testing Profiles (TP), representative case pairs at relevant complexity levels (C) and new Review Profiles (RP). | We can explain which configurations address the observed risks, where they fail, what extra roles cost and when people must intervene. Record any important gap that prevents a recommendation. |
 | **Limited** | Compare two or three oracle versions on frozen evidence. Try one or two agentic creation methods against existing controls, reconstruct requirements and generate a small suite. | Show how a reference change affects a conclusion and whether reconstruction exposes missing checks, misinterpretation or scope creep. Identify which cases require human approval. Independent oracle verification remains mandatory across all studies. |
 | **Limited** | Prototype fixed execution and one adaptive strategy on saved cases. Produce a small report and walk through human inspection, approval, dispute and correction. | Trace a routing choice and a corrected judgment through to the report. Identify which measures and evidence a person needs to make a decision. |
 | **Exploratory** | Try one custom profile, a champion–challenger comparison on saved evidence and one alternative agent backend. Define the information an optional Overseer would need. | Document interface requirements, a worked comparison, its limitations and the evidence to retain. Leave ongoing optimisation, service integration at scale, hosting and training to the implementation project. |
@@ -57,7 +57,7 @@ The research handover is ready when the core agents have the applicable profiles
 
 **Classification is closed for this round.** Keep its 22 cases as regression controls. The [#30 experiment](examples/agentic-testing-methods/PF3-Evidence-Experiment.md) supports retaining the current PF3 and deferring PF4. The [Workshop TP4 study](#testing-challenge-and-results-review) explores a different domain. See the [closeout](FINDINGS.md#classification-closeout) for the limits of the evidence.
 
-This repository is for developing and validating agentic testing methods. The long-term research target is a **general-purpose conversational agentic service**. Each step towards it asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
+This repository is for developing and validating agentic testing methods. The final research target is **Simulated AML Investigation**. General chat belongs to the future implementation project. Each step asks how to detect mistakes by the testers themselves, which checks are sufficient for a given risk and when extra review stops earning its cost.
 
 Use the [research UI](README.md#run-the-research-ui) to inspect an experiment or read the [findings](FINDINGS.md). This proof of concept will inform a broader [research project](#research-evidence-and-follow-on-work) that tests the methods on a wider range of agents and use cases.
 
@@ -193,7 +193,7 @@ Rescore the same recorded TP and RP findings. Never rerun the subject, testers o
 
 **Choose the agent, configure cases within that agent, then choose the testing profiles.** Record the first two before executing the third. A test can be designed and saved before any verifier has seen it.
 
-| Configurable dimension | Classification | Workshop scheduling | Later general chat examples |
+| Configurable dimension | Classification | Workshop scheduling | Future implementation examples |
 | --- | --- | --- | --- |
 | Instructions | One window → interacting exceptions | Feasibility → ranked alternatives | Multiple goals and changing priorities |
 | Data | One order → ambiguous matches | One room type → competing venues | Several domains and user-specific context |
@@ -264,30 +264,30 @@ For the [PF3 decision](https://github.com/leonard01/agentic-testing-research/iss
 
 Prefer the simplest method that meets the agreed criteria for this configuration range. If review makes no useful difference, keep that finding. If it helps only when records conflict, test that narrower use on unseen cases before recommending it. Reassess the conclusion when the agent, data, policy or testing method changes.
 
-## Progression towards general chat
+## Four-agent research programme
 
 **Cover the widest useful range of verification problems with the fewest agents.** Select a new agent when it can expose a failure the existing agents cannot adequately represent and the outcome could change a design decision. Combine capabilities in one agent where possible. Make substantial jumps between agents while retaining controlled comparisons within each suite.
 
-The research plan covers four agents under test. Each introduces a different verification problem. The general-purpose conversational agent is the fourth and final AUT.
+The research plan covers four agents under test. Each introduces a different verification problem. [Simulated AML Investigation](https://github.com/leonard01/agentic-testing-research/issues/31) is the fourth and final AUT.
 
 | Agent under test | Distinct verification question | What to vary within it |
 | --- | --- | --- |
 | **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
 | **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
 | [**Simulated Inventory Operations · third agent**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
-| **General-purpose conversational agent · fourth and final agent** | What obligations and evidence apply when the user’s goal is open-ended? | Changing objectives, factual research, creative tasks, conflicting evidence, tool selection, delegation and multiple valid outcomes |
+| **Simulated AML Investigation · fourth and final agent** | Can a tester spot a required inquiry missing from an otherwise valid escalation? | Evolving evidence, policy triggers, equivalent evidence paths, incomplete records and justified stopping |
 
 Treat [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md), autonomous workflows and assistants spanning multiple domains as sources of cases within these four agents. For example, changing a delivery deadline can already be tested within Inventory Operations.
 
 **Workshop can justify its inclusion by showing when TP4 adds value.** Compare the exact TP3 failure with TP4 on the same evidence and inspect the matched control, regressions and cost. A TP3 miss alone establishes a candidate. A lack of further misses on Workshop cannot establish that TP3 is sufficient for other agents. Record the decision in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) and move on when additional cases would no longer change it.
 
-**Inventory stopping point.** Two distinct established TC6 cases are sufficient to move on from Inventory. The [targeted search](docs/inventory-tc6-search.md) records which replies progressed and why. The earlier target was three. Each qualifying TC6 case needs a correction by at least one [TP5 configuration](docs/inventory-discovery.md#when-would-a-fifth-testing-role-help). Keep the exact TP3 and both TP4 misses, verify the reference, check simpler fixes, and require the successful TP5 configuration to get all requirements right on the original reply and its matched control. Preserve interruptions and outstanding evidence separately. Different TP5 configurations may cover different cases. Review any shortfall with the project owner before changing the target. There is no TC7 search for Inventory.
+**Inventory stopping point.** Two distinct established TC6 cases are sufficient to move on from Inventory. The [targeted search](docs/inventory-tc6-search.md) and [calculation study](docs/inventory-formulation.md) reached this point. TP5b v2 verified delayed releases and TP5c v3.1 verified overnight staging. The revised TP4 comparison for staging remains incomplete. The earlier target was three. Each qualifying TC6 case needs a correction by at least one [TP5 configuration](docs/inventory-discovery.md#when-would-a-fifth-testing-role-help). Keep the exact TP3 and both TP4 misses, verify the reference, check simpler fixes, and require the successful TP5 configuration to get all requirements right on the original reply and its matched control. Preserve interruptions and outstanding evidence separately. Different TP5 configurations may cover different cases. Review any shortfall with the project owner before changing the target. There is no TC7 search for Inventory.
 
 **TP5 evidence.** Only a successful TC6 correction verifies a TP5 configuration for that case. When eligible TC6 examples are scarce, use selected TC5 pairs for optional readiness checks. Investigate a TC5 miss as a possible regression. Prefer two or more successful configurations per readiness case. There is no unanimity requirement. Exclude TC4 and below from the TP5 study.
 
-**Final AUT.** Introduce the TP6 series and search for TC7 on general chat. Start with fresh matched cases that exploit its additional capabilities. Require actual TP5 errors and a successful TP6 correction before assigning TC7. Keep the testing profiles independent of the AUT and available across the suites.
+**Final AUT.** Test the TP6 hypothesis on simulated investigations under [#31](https://github.com/leonard01/agentic-testing-research/issues/31). Start with fresh matched cases that exploit its additional capabilities. Require actual TP5 errors and a successful TP6 correction before assigning TC7. Keep the testing profiles independent of the AUT and available across the suites.
 
-For general chat, part of the experiment is deciding what a satisfactory answer means. Test how well a framework can infer the relevant obligations, select specialist or deterministic checks, verify evidence independently, simulate follow-ups and reconcile disagreements. Later profiles may combine these capabilities dynamically. Require evidence that the added complexity helps.
+Hold the correct recommendation fixed while independently reconstructing which fictional policy duties arose and which sources the investigator could access. Accept equivalent evidence. Distinguish an omitted inquiry from an unavailable source or incomplete trace. Keep this work separate from general chat and deployment.
 
 ### Simulated Inventory Operations
 

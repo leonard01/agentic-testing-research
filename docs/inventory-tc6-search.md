@@ -1,6 +1,8 @@
 # Inventory · Searching for a second TC6 case
 
-**Inventory remains at two established TC5 cases and one established TC6.** No reply in this round produced a shared verification error from both TP4 configurations. We stopped after testing the three planned ideas and made no TP5 calls.
+**The initial search ended with two established TC5 cases and one established TC6.** No reply in this round produced a shared verification error from both TP4 configurations. We stopped after testing the three planned ideas and made no TP5 calls.
+
+See the [calculation formulation study](inventory-formulation.md) for the subsequent live screens and current outcome.
 
 ## Live findings
 
@@ -49,4 +51,4 @@ Exactly three of ten hubs close. A route works if all four of its hubs remain op
 
 ## Reproduce the results
 
-Run `npm run inventory -- --tc6-search` to replay the [saved calls](../examples/agentic-testing-methods/inventory-tc6.json) offline. Add `--json` for the reconstructed inputs, outputs, stage identifiers, findings, stops and usage. `npm run inventory -- --discovery` shows the [current groups](inventory-discovery.md). Use `npm run inventory -- --tc6-search --review-pack` to export the six prepared replies for blind review without the findings or references. The [study runner](../examples/agentic-testing-methods/inventory-tc6.mjs) checks fingerprints, profile order, eligibility, model settings and both fixture revisions. The [prepared pairs](../examples/agentic-testing-methods/inventory-tc6-cases.mjs) keep the reference and opposite reply outside the model request.
+Run `npm run inventory -- --tc6-search` to replay the [saved calls](../examples/agentic-testing-methods/inventory-tc6.json) offline. Add `--json` for the reconstructed inputs, outputs, stage identifiers, findings, stops and usage. `npm run inventory -- --discovery` shows the [current groups](inventory-discovery.md). Use `npm run inventory -- --tc6-search --review-pack` to export all prepared replies from both searches for blind review without the findings or references. The [study runner](../examples/agentic-testing-methods/inventory-tc6.mjs) checks fingerprints, profile order, eligibility, model settings and both fixture revisions. The [prepared pairs](../examples/agentic-testing-methods/inventory-tc6-cases.mjs) keep the reference and opposite reply outside the model request.

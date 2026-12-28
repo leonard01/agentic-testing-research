@@ -4,7 +4,7 @@ The [baseline](inventory.md) compares six profiles on the same six development t
 
 ## Current findings
 
-The [subsequent TC6 search](inventory-tc6-search.md) revisits Two totes and adds two reporting tasks. These selective screens have a separate cost total. Each only advances on an actual verification error.
+The [initial TC6 search](inventory-tc6-search.md) revisits Two totes and adds two reporting tasks. The [follow-up](inventory-formulation.md) tests whether a profile can choose the correct calculation from the supplied records. These selective screens have a separate cost total. Each only advances on an actual verification error.
 
 The [two-slot TC4 study](inventory-tc4.md) added seven discovery pairs. TP3 corrected two TP2 false fails, one on the customer report and one on the action history. Across the baseline and the first 32 discovery pairs the observed counts are **TC1 3, TC2 3, TC3 2, TC4 2, TC5 2 and TC6 1**. The TC6 result used a local calculator. TC1–TC3 are closed for this search.
 
@@ -80,7 +80,7 @@ RP1 assessed the completed TP3 and TP4 results separately, including the valid c
 
 ## When would a fifth testing role help?
 
-The [three implemented TP5 configurations](inventory-tp5.md) are available across the agent selectors. Two distinct established TC6 cases are sufficient to move on. One more is needed. Each TC6 case needs a correct assessment of both traces by at least one TP5 configuration. Which configuration succeeds can vary by case. Review any shortfall before revising the target. The [final AUT](../ROADMAP.md#progression-towards-general-chat) will introduce TP6 and TC7. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
+The [three implemented TP5 configurations](inventory-tp5.md) are available across the agent selectors. Two distinct established TC6 cases are sufficient to move on. [Overnight staging](inventory-formulation.md) reached the second observed TC6 with TP5c v3.1. The later TP4 comparison is incomplete. The search has stopped. Each TC6 case needs a correct assessment of both traces by at least one TP5 configuration. Which configuration succeeds can vary by case. Review any shortfall before revising the target. The [final AUT](../ROADMAP.md#four-agent-research-programme) will introduce TP6 and TC7. Require a verified TP3 miss, errors on both current TP4 arrangements on the same trace and a clean reference before moving to a TP5 experiment.
 
 **Try the simpler options first.** Repair missing records or faulty scoring. Compare the cost of a deterministic rule against the model solution. For a reasoning error keep the four roles and have the existing adjudicator verify each proposed witness independently. For a universal claim require a complete argument or a concrete counterexample satisfying every condition. Distinguish the effective time of a rule from the time the actor learned about it. Allow an unresolved finding if the evidence cannot settle the question. Test the same instruction on other domains and valid controls before changing a default.
 

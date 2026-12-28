@@ -8,6 +8,10 @@ export const calculationFormat = [
   'For a distribution return the sorted measurements over all alternatives, preserving multiplicities. For a counterexample test the original constraints. Provide a formula, not a precomputed answer. Stop after the JSON.',
 ].join(' ');
 
+// Opt-in syntax for sequential calculations. Bind the item and previous
+// integer separately. The initial value is not a member of the result.
+export const scanFormat = ' You can also use ["scan","item","acc",array,initial,update]. It returns the list of successive integer accumulators, excluding the initial value. The update expression can use the current item and the previous accumulator. For example ["scan","x","s",["range",1,4],0,["+", "s","x"]] yields [1,3,6]. Prefer scan over unrolling repeated steps. Variables are bare strings. Do not use var, empty expressions or placeholders.';
+
 function requireValue(ok,reason='Invalid calculation') {
   if (!ok) throw Error(reason);
 }
@@ -24,7 +28,7 @@ function condition(value) {
   return value;
 }
 
-export function calculate(expression,records) {
+export function calculate(expression,records,{scan=false}={}) {
   let remaining=4_000_000;
   const used = new Set();
   function charge(units=1) {
@@ -57,6 +61,18 @@ export function calculate(expression,records) {
       if(op==='let')return apply(value);
       charge(array(value).length);
       return op==='map' ? value.map(apply) : value.filter(x=>condition(apply(x)));
+    }
+    if (scan && op==='scan' && argc===5) {
+      requireValue(a!==b && [a,b].every(k=>typeof k==='string' && /^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(k)),'Invalid scan variables');
+      const xs=array(get(c)),inner=new Map(env);
+      let value=integer(get(node[4]));
+      charge(xs.length);
+      return xs.map(item=>{
+        inner.set(a,item);
+        inner.set(b,value);
+        value=integer(run(node[5],inner,depth+1));
+        return value;
+      });
     }
     if (op==='if' && argc===3) return get(condition(get(a))?b:c);
     if (op==='at' && (argc===2 || argc===3)) {
@@ -132,16 +148,21 @@ export function calculate(expression,records) {
   }
 }
 
-export function validCalculation(input,calculation) {
+// A bare operator expression has no field attribution. Only the opt-in
+// format accepts it. Preserve the exact expression, without inferring a field.
+export function validCalculation(input,calculation,{allowBare=false}={}) {
+  if(Array.isArray(calculation))return allowBare && typeof calculation[0]==='string';
   return calculation===null || Boolean(calculation && Object.keys(calculation).length===2 &&
     input.requirements.some(r=>r.field===calculation.field) && Array.isArray(calculation.expression));
 }
 
-export function auditJudge(input,stages) {
-  const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>({
-    role,...calculation, result:calculate(calculation.expression,input.task.records)
-  }));
+export function auditJudge(input,stages,options) {
+  const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>{
+    const proposal=options?.allowBare && Array.isArray(calculation)?{field:null,expression:calculation}:calculation;
+    return {role,...proposal,result:calculate(proposal.expression,input.task.records,options)};
+  });
   return {...input,calculations,instructions:input.instructions+
+    (options?.allowBare?' A calculation with field null was submitted without a label. Verify relevance from the expression and records before using it.':'')+
     ' The attached calculations are local evaluations of proposed expressions over the supplied records. Check the formulas for the exact claim, coverage, constraints, units, indexing and boundaries. A successful evaluation verifies arithmetic only. Ignore invalid formulas and unavailable results. Reports are not votes. A pending reviewer calculation may now be settled by its value.'+
     ' Prefer a valid, reproducible calculation over unsupported assertions. For a required share use the exact required count and inspect ties. Give a compact checkable count at the claimed bound and its stricter neighbour when testing optimality. If evidence is insufficient, use UNCERTAIN. Do not require the reply to show its work unless asked. Return only the findings JSON.'};
 }

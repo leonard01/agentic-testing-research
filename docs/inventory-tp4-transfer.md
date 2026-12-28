@@ -1,6 +1,6 @@
 # Inventory · Giving TP4 the TP5 calculator
 
-**Delayed releases is established as TC6 for the tested versions.** Both TP4 revisions falsely failed the same valid reply as the original TP4s. [TP5b v2](inventory-tp5bc.md) already judged the valid and defective replies correctly on every requirement. This is one distinct case. Inventory has two TC5 cases and one TC6. A second established TC6 is sufficient to move on.
+**Delayed releases is established as TC6 for the tested versions.** Both TP4 revisions falsely failed the same valid reply as the original TP4s. [TP5b v2](inventory-tp5bc.md) already judged the valid and defective replies correctly on every requirement. This is one distinct case. This first study ended with two TC5 cases and one TC6. [Overnight staging](inventory-formulation.md) later supplied the second observed TC6.
 
 ## Decision rule
 

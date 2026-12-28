@@ -157,6 +157,10 @@ function studyResults(coverage, profile) {
     timingNote(study.timing,'New TP5 calls · ')+'</section>';
 }
 
+function searchVersion(row){
+  return row?.revision?.match(/-v(\d+(?:\.\d+)?)$/)?.[1]??'';
+}
+
 function searchPanel(coverage) {
   if (!coverage.search) return '';
   return '<section id="tc6-search">'+tag('TC6 search · Saved live assessments')+
@@ -165,14 +169,25 @@ function searchPanel(coverage) {
       coverage.search.map(row=>{
         const trace=row.replyId.slice(-1);
         const link='/inventory?case='+coverage.caseId+'&trace='+trace+'&profile='+row.arm;
-        return {cells:['<a href="'+link+'">'+esc(row.arm)+(row.revision?.endsWith('-v2')?' v2':'')+'</a>',
+        return {cells:['<a href="'+link+'">'+esc(row.arm)+(searchVersion(row)?' v'+searchVersion(row):'')+'</a>',
           trace==='a'?'A · Valid':'B · Defective',badge(row.outcome,row.outcome==='Correct'?'good':row.outcome==='Incomplete'?'pending':'bad'),
           num(row.reused.length),num(row.incremental.calls),num(row.incremental.tokens),num(row.standalone.tokens)]};
       }))+
-    coverage.search.flatMap(row=>row.priorStops.map(s=>note(row.arm+' · Earlier '+s.role+
-      ' stopped · '+s.stop+' · '+num(s.tokens)+' tokens. The separate format and budget trial is shown above.'))).join('')+
+    coverage.search.flatMap(row=>row.history.map(prev=>note(row.arm+' · '+row.replyId.slice(-1).toUpperCase()+' · Earlier '+prev.revision+' · '+prev.assessment+
+      (prev.problem?' · '+prev.problem:'')+
+      ' · '+num(prev.incremental.calls)+' new calls · '+num(prev.incremental.tokens)+' new tokens.'))).join('')+
+    coverage.search.filter(row=>row.reasoningLimit).map(row=>note(row.arm+' · '+row.replyId.slice(-1).toUpperCase()+' · Judge reasoning limit · '+
+      num(row.reasoningLimit)+' tokens. Earlier verdicts are preserved in the recorded evidence.')).join('')+
+    coverage.search.flatMap(row=>row.priorStops.map(s=>s.stop==='retained'?
+      note(row.arm+' · Reused the earlier '+s.role+' report · '+num(s.tokens)+' tokens in the initial attempt.'):
+      note(row.arm+' · Earlier '+s.role+
+      ' stopped · '+s.stop+' · '+num(s.tokens)+' tokens. The separate delivery trial is shown above.'))).join('')+
+    (coverage.search.some(row=>row.incremental.tokens==null)?
+      note('One or more calls have no usage record. A dash means unknown cost. No tokens have been estimated.'):'')+
     coverage.search.filter(row=>row.problem).map(row=>note(row.arm+' · '+row.problem)).join('')+
     note('A TP3 error opens TP4. Both TP4 configurations must give a wrong verdict on the same reply before TP5 runs. A successful TP5 must also verify the matched control. Missing trials count as untested.')+
+    (coverage.search.some(row=>row.revision?.includes('scan') && row.arm.startsWith('TP4') && row.outcome==='Incomplete')?
+      note('The later calculator trial did not finish on every TP4. Earlier completed judgments still count. The minimum sufficient profile remains unconfirmed.'):'')+
     timingNote(coverage.timing,'New calls · ')+'</section>';
 }
 
@@ -183,7 +198,7 @@ function renderCase() {
   const comparison=trial.audits?.findLast(c=>c.arm===profile);
   const revision=comparison && params.get('revision')!=='original';
   const search=coverage.search?.find(r=>r.replyId===trial.replyId && r.arm===profile);
-  const newVersion=search?.revision?.endsWith('-v2');
+  const version=searchVersion(search);
   const issue=revision ? coverage.audits[profile].issue : coverage.issues.includes(profile);
   const checked=!coverage.disputed && (revision ? coverage.audits[profile].complete :
     coverage.screened ? coverage.qualifying.includes(profile) : coverage.paired);
@@ -212,7 +227,7 @@ function renderCase() {
       row.differences.length ? 'Field issue' : 'Matches', row.cannotComplete ? 'pending' :
       row.assessment.startsWith('False') || row.differences.length ? 'bad' : 'good'),
     esc(row.review.status), num(row.cost.calls), num(row.cost.tokens), delta(row,'tokens'), delta(row,'time')] }));
-  $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile + (newVersion?' v2 · Calculation checks':comparison?(revision?' v2 · Experimental':' · Original'):coverage.audits?.[profile]?' · Original · v2 not run':'')) +
+  $('output').innerHTML = '<section><div class="spread">' + tag((trial.discovery ? 'Targeted screen · ' : 'Saved live judgments · ') + profile + (version?' v'+version+(version.startsWith('3')?' · Sequential calculation trial':version==='2'?' · Calculation checks':''):comparison?(revision?' v2 · Experimental':' · Original'):coverage.audits?.[profile]?' · Original · v2 not run':'')) +
     '<span class="chip">' + esc(coverage.group) + ' · Trace ' + selected('trace').toUpperCase() + '</span></div>' +
     '<h2>' + esc(trial.title) + '</h2><p>' + esc(trial.request.request) + '</p>' +
     '<blockquote><b>' + esc(trial.trace.decision) + '</b><br>' + esc(trial.trace.message) + '</blockquote>' +

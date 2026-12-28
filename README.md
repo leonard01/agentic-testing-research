@@ -75,7 +75,7 @@ For the third agent, open [Inventory Operations](http://127.0.0.1:4188/inventory
 
 Before attributing a correction to an extra role, [test any transferable capability at the preceding level](docs/case-complexity.md#before-adding-complexity). Use the same replies and references, keep the call ceiling fixed and check the matched control after a correction. One simpler revision that verifies both replies changes the observed group. Keep the older results available.
 
-The [research roadmap](ROADMAP.md#progression-towards-general-chat) sets the Inventory stopping point at two distinct, established TC6 cases. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final agent, general chat, will introduce the TP6 series and TC7.
+The [research roadmap](ROADMAP.md#four-agent-research-programme) sets the Inventory stopping point at two distinct, established TC6 cases. [Delayed releases](docs/inventory-tp4-transfer.md) and [overnight staging](docs/inventory-formulation.md) reached that target for the tested versions. The latter has an incomplete lower-level comparison. At least one TP5 configuration must verify each TC6 pair correctly. TC5 is an optional readiness check when TC6 evidence is scarce. The fourth and final research agent, [Simulated AML Investigation](https://github.com/leonard01/agentic-testing-research/issues/31), will test whether an extra role is needed to detect a missing inquiry.
 
 For the first two agents, use the following workflow.
 
@@ -113,7 +113,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 | `npm run workshops:limits` | [Earlier TP3 experiments and attendance](docs/workshop-limits.md) |
 | `npm run workshops:study` | [Original insurance results](docs/workshop-investigation.md) |
 | `npm run inventory -- --tp5` | [TP5 pair outcomes, reuse and cost](docs/inventory-tp5.md) |
-| `npm run inventory -- --tc6-search` | [Targeted Inventory screens, verification gates and incremental usage](docs/inventory-tc6-search.md) |
+| `npm run inventory -- --tc6-search` | [Targeted Inventory screens](docs/inventory-tc6-search.md) and [choosing the right calculation](docs/inventory-formulation.md) |
 | `npm run inventory -- --tp4-transfer` | [Same calculator at TP4, paired decisions and separate costs](docs/inventory-tp4-transfer.md) |
 | `npm run inventory -- --tp5bc-revision` | [Calculation-assisted TP5b and TP5c revisions, including format stops and incremental cost](docs/inventory-tp5bc.md) |
 | `npm run inventory -- --tp5a-revision` | [TP5a calculation checks with four reused reports](docs/inventory-tp5.md#tp5a-revision-experiment) |
@@ -123,7 +123,7 @@ The Workshop baseline covers the original 19 cases. The Workshop menu also inclu
 
 The aim is to give the implementation team an evidence-based architecture for agentic testing. We stop investigating a question when we can explain which design to use, where it fails and what still needs validation. If the evidence falls short, we record the gap and the next test that could change the decision.
 
-**We aim to cover the widest range of verification challenges with the fewest agents.** Our [working sequence](ROADMAP.md#progression-towards-general-chat) moves from Classification (decisions) and Workshop Scheduling (plans) to a simulated operational agent (actions and recovery), then potentially a general-purpose conversational agent (open-ended tasks). Add another agent only when the existing ones cannot adequately represent a verification problem that matters to the design.
+**We aim to cover the widest range of verification challenges with the fewest agents.** Our [working sequence](ROADMAP.md#four-agent-research-programme) moves from Classification (decisions) and Workshop Scheduling (plans) to a simulated operational agent (actions and recovery), then simulated investigation (required inquiries missing from an otherwise valid history). Add another agent only when the existing ones cannot adequately represent a verification problem that matters to the design.
 
 | Depth | What we plan to do here |
 | --- | --- |
@@ -164,4 +164,4 @@ The [follow-on implementation project](ROADMAP.md#evaluating-testing-networks-in
 - **[User-defined profiles and continuous optimisation](https://github.com/leonard01/agentic-testing-research/issues/40)** will let teams run a challenger alongside the current profile on the same evidence and decide whether to adopt it.
 - **[Optional Overseer](https://github.com/leonard01/agentic-testing-research/issues/39)** advice could come from a fresh agent the user starts or a hosted service available by API. Teams will be able to create tests, run comparisons and interpret results without either adviser.
 
-See the [research findings](FINDINGS.md) for observed results and limitations, and the [full roadmap](ROADMAP.md) for experiment dependencies and the progression towards general-purpose conversational agents.
+See the [research findings](FINDINGS.md) for observed results and limitations, and the [full roadmap](ROADMAP.md) for experiment dependencies and the four-agent research programme.

@@ -25,8 +25,13 @@ async function main() {
     const summary=targetSummary(studies);
     if(json)return print({summary,studies});
     console.table(summary.rows.map(r=>({reply:r.replyId,profile:r.arm,revision:r.revision,
-      outcome:r.outcome,problem:r.problem,fields:r.fields.join(', '),reused:r.reused.length,priorStops:r.priorStops.length,
+      outcome:r.outcome,problem:r.problem,fields:r.fields.join(', '),reused:r.reused.length,reasoningLimit:r.reasoningLimit,
       newCalls:r.incremental.calls,newTokens:r.incremental.tokens,standalone:r.standalone.tokens})));
+    const attempts=summary.rows.flatMap(r=>[
+      ...r.history.map(h=>({reply:r.replyId,profile:r.arm,role:h.revision,status:h.problem??h.assessment,...h.incremental})),
+      ...r.priorStops.map(({role,stop,calls,tokens})=>({reply:r.replyId,profile:r.arm,role,status:stop,calls,tokens}))
+    ]);
+    if(attempts.length)console.table(attempts);
     console.table(summary.cases);
     return console.table(summary.usage);
   }
