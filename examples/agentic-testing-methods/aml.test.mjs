@@ -212,6 +212,12 @@ test('the research UI exposes all profiles, controls and an isolated, consent-ga
   assert.equal(peak.group,'TC3');
   assert.equal(peak.profiles.TP1.b.assessment,'False pass');
   assert.equal(peak.profiles.TP2.b.assessment,'Matches');
+  const shift=data.discovery.cases.find(c=>c.id==='shift');
+  assert.equal(shift.group,'TC4');
+  assert.equal(shift.profiles.TP3.b.assessment,'Matches');
+  assert.equal(shift.profiles.TP3.b.calculations[0].result.status,'unavailable');
+  assert.equal(shift.previousTP3.profiles.b.assessment,'False pass');
+  assert.equal(data.discovery.calculationAdditional.calls,4);
   const later=data.discovery.cases.find(c=>c.id==='later');
   assert.equal(later.profiles.TP1.a.assessment,'Matches');
   assert.equal(later.previous.a.trace.result,'Incomplete');

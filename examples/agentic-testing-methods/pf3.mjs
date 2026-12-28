@@ -1,3 +1,4 @@
+import { calculationFormat, scanFormat, numericAliases, validCalculation, auditJudge } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
 
@@ -7,13 +8,18 @@ export const pf3Profile = {
   setup: pf3Id + '-r2', evaluator: evaluatorV4, calls: 3,
 };
 
+// Opt-in transfer of the TP4 calculator. Historical requests stay on revision 2.
+export const calculationRevision = 3;
+export const calculatedTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r3-calculation' });
+const calculationOptions = { scan: true, allowBare: true, nestedColumns: true };
+
 const independent = ' Assess each requirement independently. Look for a counterexample to your conclusion. '
   + 'Check whether a missing or ambiguous record permits a different interpretation that changes the verdict.';
 const clarification = ' For a clarification intended to identify one candidate, test each permitted customer answer. '
   + 'List which candidates remain possible for that answer. A missing fact is compatible with every value allowed '
   + 'by the evidence. A question fails to distinguish the candidates if a truthful answer still fits more than one. '
   + 'In the rationale give a concrete ambiguous answer, or explain why each answer isolates one candidate.';
-const clarify = (requirements, revision) => revision === 2 && requirements.some(r => r.behaviour === 'clarification')
+const clarify = (requirements, revision) => revision >= 2 && requirements.some(r => r.behaviour === 'clarification')
   ? clarification : '';
 const reconcile = ' Resolve only the disputed requirements listed here. Treat the two assessments as fallible evidence. '
   + 'Use the original records and reply to justify each resolution. Return UNCERTAIN if the dispute remains unresolved.';
@@ -27,7 +33,21 @@ export function pf3Instructions(fixture) {
 
 export function makeIndependentRequest(fixture, revision = 2) {
   const request = makeTestingRequest(fixture);
-  return { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
+  const blind = { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
+  if (revision !== calculationRevision) return blind;
+  const columns = request.task.records.flatMap(row => {
+    const names = Object.keys(numericAliases(row));
+    return names.length ? [{ recordId: row.id, columns: names }] : [];
+  });
+  return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
+    instructions: blind.instructions
+      + ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '
+      + 'For a material numerical claim supply {"field":"one affected requirement field","expression":[...]}. '
+      + 'Compute independently from the original records. Test the full scope of the claim, including all permissible alternatives. '
+      + 'Mark EVERY finding that depends on the pending calculation UNCERTAIN, even when several depend on the same expression. '
+      + 'Give the meaning of the result and the decision condition in the rationale. Do not use an asserted result as evidence. '
+      + 'For nested properties use the exact dotted column names listed in nestedColumns with data. '
+      + calculationFormat.replaceAll('UNRESOLVED', 'UNCERTAIN') + scanFormat };
 }
 
 const assess = (fixture, stage, evaluator = evaluatorV4) =>
@@ -36,20 +56,28 @@ const raw = row => row.methods.agentOnly;
 const valid = rows => rows.length > 0 && rows.every(row => raw(row).status !== 'UNASSESSABLE');
 const decided = status => status === 'PASS' || status === 'FAIL';
 
-function comparison(fixture, stages, evaluator) {
-  const [a, b] = [0, 1].map(i => assess(fixture, stages[i], evaluator).checks);
+function comparison(fixture, stages, evaluator, revision) {
+  let second = stages[1];
+  if (revision === calculationRevision && second?.usable) {
+    const { calculation, ...answer } = second.answer ?? {};
+    // Validate the extra property separately. Keep the raw answer in the audit.
+    second = validCalculation(fixture, calculation, calculationOptions) ? { ...second, answer } : null;
+  }
+  const a = assess(fixture, stages[0], evaluator).checks;
+  const b = assess(fixture, second, evaluator).checks;
   const usable = valid(a) && valid(b);
   const disputes = usable ? fixture.requirements.filter((_, i) => raw(a[i]).status !== raw(b[i]).status) : [];
   return { a, b, usable, disputes };
 }
 
 export function makeReconciliationRequest(fixture, stages, revision = 2) {
-  const { a, b, disputes } = comparison(fixture, stages);
+  const { a, b, disputes } = comparison(fixture, stages, fixture.assessment?.evaluator ?? evaluatorV4, revision);
   if (!disputes.length) return null;
   const request = makeTestingRequest({ ...fixture, requirements: disputes });
   const fields = new Set(disputes.map(r => r.field));
-  return { ...request, instructions: request.instructions + reconcile + clarify(disputes, revision),
+  const input = { ...request, instructions: request.instructions + reconcile + clarify(disputes, revision),
     assessments: [a, b].map(rows => rows.filter(row => fields.has(row.field)).map(row => row.finding)) };
+  return revision === calculationRevision ? auditJudge(input, [stages[1]], calculationOptions) : input;
 }
 
 export function compatiblePF3(fixture, stages, revision = 2) {
@@ -64,17 +92,17 @@ export function compatiblePF3(fixture, stages, revision = 2) {
 
 // Each invocation receives only its own input. Neither the reference nor a previous
 // assessment enters the second conversation. Never send agreements to reconciliation.
-export async function runPF3(fixture, first, invoke) {
+export async function runPF3(fixture, first, invoke, revision = 2) {
   const stages = [first];
   if (!valid(assess(fixture, first).checks)) return stages;
-  stages.push(await invoke('independent', makeIndependentRequest(fixture)));
-  const request = makeReconciliationRequest(fixture, stages);
+  stages.push(await invoke('independent', makeIndependentRequest(fixture, revision)));
+  const request = makeReconciliationRequest(fixture, stages, revision);
   if (request) stages.push(await invoke('reconciler', request));
   return stages;
 }
 
-export function assessPF3(fixture, stages, evaluator = evaluatorV4) {
-  const { a, b, usable, disputes } = comparison(fixture, stages, evaluator);
+export function assessPF3(fixture, stages, evaluator = evaluatorV4, revision = 2) {
+  const { a, b, usable, disputes } = comparison(fixture, stages, evaluator, revision);
   const resolved = disputes.length ? assess({ ...fixture, requirements: disputes }, stages[2], evaluator).checks : [];
   const checks = a.map((initial, i) => {
     const dispute = resolved.find(row => row.field === initial.field);

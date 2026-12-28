@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadLiveAdapter} from './pendra-pool.mjs';
-import {currentDiscovery} from './aml-discovery.mjs';
+import {calculationDiscovery} from './aml-discovery.mjs';
 import {replayPair,pairReport} from './aml-batch.mjs';
 import {developmentFamilies} from './aml.mjs';
 import {reviewPack} from './aml-cases.mjs';
@@ -13,15 +13,16 @@ const print=value=>console.log(JSON.stringify(value,null,2));
 async function main(args){
   assert.deepEqual(manifest(),JSON.parse(readFileSync(new URL('./aml-baseline.json',import.meta.url))),'Changed AML evidence');
   if(args[0]==='--discovery' && (args.length===1 || args.length===2 && args[1]==='--json')){
-    const report=await currentDiscovery();
+    const report=await calculationDiscovery();
     if(args[1])return print(report);
     console.log('Targeted discovery · provisional references · no RP1 · zero new calls');
     console.table(report.cases.flatMap(c=>Object.entries(c.profiles).map(([code,{a,b}])=>({
       family:c.id,group:c.group,profile:code,valid:a.assessment,defective:b.assessment,
       calls:a.cost.calls+b.cost.calls,tokens:a.cost.tokens+b.cost.tokens}))));
     console.log('All discovery calls including previous attempts',report.usage);
-    console.log('Follow-up calls including TP3',report.followup);
+    console.log('Original follow-up including standard TP3',report.followup);
     console.log('Of these, new TP3 calls beyond the saved tester',report.tp3Additional);
+    console.log('Calculator revision only, excluding reused calls',report.calculationAdditional);
     return;
   }
   if(args[0]==='--baseline' && (args.length===1 || args.length===2 && args[1]==='--json')){

@@ -1,7 +1,7 @@
 import { together } from './profile-parallel.mjs';
 import { profileId, makeTestingRequest, evaluateSavedReply, evaluatorV3, evaluatorV4 } from './testing-profile.mjs';
 import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tester-reviewer.mjs';
-import { pf3Profile, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
+import { pf3Profile, calculatedTP3, calculationRevision, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { percentChange, profileTiming, matchedTP4Changes } from './profile-timing.mjs';
 import { compactAdjudication, runTP4, runTP4b, tp4Profile, tp4bProfile } from './tp4.mjs';
@@ -36,9 +36,11 @@ export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProf
 }
 
 // One reply and one initial assessment. Neither downstream path receives the other's work.
-export async function compareProfiles(fixture, invoke, profileIds) {
+export async function compareProfiles(fixture, invoke, profileIds, { tp3Revision = 2 } = {}) {
+  if (![2, calculationRevision].includes(tp3Revision)) throw Error('Unknown TP3 revision');
   const profiles = selectedProfiles(profileIds);
   const includes = i => profiles.includes(testingProfiles[i]);
+  const calculated = includes(3) && tp3Revision === calculationRevision;
   const evaluator = fixture.assessment?.evaluator ?? evaluatorV3;
   const blindEvaluator = fixture.assessment?.evaluator ?? evaluatorV4;
   const test = () => invoke('tester', makeTestingRequest(fixture));
@@ -47,7 +49,7 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   const needsBlind = profiles.some(p => testingProfiles.indexOf(p) >= 3);
   const dualRead = invoke.concurrent && needsBlind && !(includes(2) && includes(3));
   const [first, earlyBlind] = dualRead
-    ? await together([test, () => invoke('independent', makeIndependentRequest(fixture))])
+    ? await together([test, () => invoke('independent', makeIndependentRequest(fixture, calculated ? tp3Revision : 2))])
     : [profiles.some(p => p.calls) ? await test() : null];
   const initial = evaluateSavedReply(fixture, first?.usable ? first.answer : null, {}, evaluator);
   // The first selected AI profile owns the actual dispatch even when PF1 isn't displayed.
@@ -61,7 +63,7 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   const referenceDecision = fixture.reference?.decision ?? null;
   const results = [];
   function add(index, stages, rows) {
-    const profile = { ...pairedProfiles[index], evaluator: index === 0 ? 'fixed-label-v1' : index === 3 ? blindEvaluator : evaluator };
+    const profile = { ...(index === 3 && calculated ? calculatedTP3 : pairedProfiles[index]), evaluator: index === 0 ? 'fixed-label-v1' : index === 3 ? blindEvaluator : evaluator };
     const checks = rows.map(row => ({ ...row, verdict: index === 0 ? row.check : row.methods.withChecks }));
     const headline = assessTestVerdict(baseline, checks, referenceDecision, index === 0, true);
     const differences = checks.filter(({ verdict, reference }) => reference
@@ -93,23 +95,24 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   }
   let parallelBlind;
   if (includes(2)) {
-    if (parallel) [, parallelBlind] = await together([review, () => runPF3(fixture, parent(), invoke)]);
+    if (parallel) [, parallelBlind] = await together([review, () => runPF3(fixture, parent(), invoke, tp3Revision)]);
     else await review();
     add(2, reviewStages, assessTesterReview(fixture, first, reviewStages[1], evaluator).checks);
   }
   let independent;
   if (includes(3)) {
     const blind = parallelBlind ?? await runPF3(fixture, parent(), (role, input) =>
-      role === 'independent' && earlyBlind ? earlyBlind : invoke(role, input));
+      role === 'independent' && earlyBlind ? earlyBlind : invoke(role, input), tp3Revision);
     // An unusable first read still incurs the concurrent blind read's cost.
     if (earlyBlind && blind.length === 1) blind.push(earlyBlind);
     independent = blind[1];
-    add(3, blind, assessPF3(fixture, blind, blindEvaluator).checks);
+    add(3, blind, assessPF3(fixture, blind, blindEvaluator, tp3Revision).checks);
   }
   const arms = [[tp4Profile, runTP4], [tp4bProfile, runTP4b],
     ...tp5Profiles.map(p=>[p,(f,ask)=>runTP5(f,ask,p)])].filter(([p]) => profiles.includes(p));
   const shared = new Map();
-  let sharedBlind = independent && Promise.resolve(independent);
+  // The calculator request differs from the TP4/TP5 blind request.
+  let sharedBlind = !calculated && independent && Promise.resolve(independent);
   async function runArm([profile, execute]) {
     const ask = async (role, input) => {
       if (role === 'tester') {
@@ -118,7 +121,7 @@ export async function compareProfiles(fixture, invoke, profileIds) {
       }
       if (role === 'independent') {
         if (!sharedBlind) {
-          sharedBlind = Promise.resolve(earlyBlind ?? invoke(role, input));
+          sharedBlind = Promise.resolve((calculated ? null : earlyBlind) ?? invoke(role, input));
           return sharedBlind;
         }
         const independent = await sharedBlind;

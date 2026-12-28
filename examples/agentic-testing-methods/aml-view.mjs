@@ -17,7 +17,7 @@ function liveOptions(){
   const mode=$('mode').value,code=$('profile').value,enabled=study.available[mode];
   const n=study.profiles.find(p=>p.code===code).stages.length;
   $('estimate').textContent=(mode==='subject'?'Up to 8 investigator calls. No testing or RP1.':
-    code+' on A and B, up to '+n*2+' testing calls plus 4 RP1 calls.')+
+    code+(code==='TP3'?' with local calculator':'')+' on A and B, up to '+n*2+' testing calls plus 4 RP1 calls.')+
     (enabled?' No retries.':' Start the server with the required adapters to enable.');
   $('confirm').disabled=busy||!enabled;
   $('send').disabled=busy||!enabled||!$('confirm').checked;
@@ -103,6 +103,14 @@ function discoveryPanel(study,side){
       'Additional cost · '+number(extra.length)+' new '+(extra.length===1?'call':'calls')+' · '+
       number(extra.every(c=>c.usage)?extra.reduce((sum,c)=>sum+c.usage.total,0):null)+' tokens.</p>'+
       detail('TP3 blind findings and any reconciliation',extra.map(c=>({role:c.role,findings:c.answer?.findings}))):'')+
+    (study.previousTP3?'<h3>TP3 · Calculator revision</h3>'+
+      '<p>Previous TP3 · '+badge(issueLabel(study.previousTP3.profiles[side]))+
+      ' · Current TP3 · '+badge(issueLabel(tp3))+'</p>'+
+      (tp3.calculations.length?tp3.calculations.map(c=>
+        '<p class="hint">'+text(c.result.status==='evaluated'?'Local result · '+JSON.stringify(c.result.value):
+          'Calculation unavailable · '+c.result.reason+'. The reconciler received no numerical result.')+'</p>'+
+        detail('Submitted expression and local evaluation',c)).join(''):'<p>No calculation sent to reconciliation.</p>')+
+      detail('Previous TP3 assessment and costs',study.previousTP3):'')+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+
       table(['Requirement','Reference',...readings.map(([name])=>text(name))],
         study.profiles.TP0[side].rows.filter(r=>r.field!=='decision').map(r=>[

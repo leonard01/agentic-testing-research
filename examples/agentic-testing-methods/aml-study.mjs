@@ -1,3 +1,4 @@
+import {calculationRevision} from './pf3.mjs';
 import {together,twoSlots} from './profile-parallel.mjs';
 import {compareProfiles,testingProfiles} from './paired-profiles.mjs';
 import {profileCatalogue,profileNames} from './profile-catalogue.mjs';
@@ -45,10 +46,10 @@ export function describe(f,r){
 }
 function refReason(ref){return {reference:ref.status,reason:ref.reason};}
 
-export async function screen(f,invoke=positiveControl,profiles=profileNames){
+export async function screen(f,invoke=positiveControl,profiles=profileNames,options){
   if(!profiles.length||profiles.some(p=>!profileNames.includes(p))||new Set(profiles).size!==profiles.length)
     throw Error('Select known, distinct profiles');
-  return compareProfiles(f,invoke,profiles.map(code=>testingProfiles[profileNames.indexOf(code)].id));
+  return compareProfiles(f,invoke,profiles.map(code=>testingProfiles[profileNames.indexOf(code)].id),options);
 }
 
 // Route fresh assessments and a separate RP1 review only on explicit invocation.
@@ -67,7 +68,7 @@ export async function assessPair(id,profile,adapter,reviewAdapter,save=()=>{}){
   // Use one lane per commissioned reply. A single investigator's tool
   // choices and each reviewer's two dependent phases stay sequential.
   const test=async f=>{
-    const [r]=await screen(f,invoke,[profile]);
+    const [r]=await screen(f,invoke,[profile],profile==='TP3'?{tp3Revision:calculationRevision}:undefined);
     return {fixture:f,result:r,target:reviewTarget(f,r),summary:describe(f,r)};
   };
   const trials=twoSlots(adapter)?await together(pair.map(f=>()=>test(f))):

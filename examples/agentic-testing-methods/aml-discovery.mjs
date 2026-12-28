@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {calculationRevision,calculatedTP3} from './pf3.mjs';
 import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
@@ -15,7 +16,7 @@ const miss=s=>['False pass','False fail'].includes(s.assessment);
 const correct=s=>s.assessment==='Matches' && s.rows.every(r=>r.issue==='Matches');
 const levels=['TP0','TP1','TP2','TP3'];
 
-export async function discover(id,through,fetchCall,{originalSides=[],screenSide}={}){
+export async function discover(id,through,fetchCall,{originalSides=[],screenSide,tp3Revision=2}={}){
   assert.deepEqual(manifest(),read(new URL('./aml-baseline.json',import.meta.url)));
   assert.ok(levels.includes(through),'Choose a single supported stopping level');
   if(screenSide!==undefined)assert.ok(through==='TP1' && sides.includes(screenSide),'Probe only at TP1');
@@ -33,7 +34,8 @@ export async function discover(id,through,fetchCall,{originalSides=[],screenSide
     const targets=screenSide && code==='TP1'?fixtures.filter(f=>f.id.endsWith('-'+screenSide)):fixtures;
     const traces=await together(targets.map(f=>async()=>{
       const [result]=await screen(f,async(role,request)=>{
-        const key=f.id+'-'+role;
+        const revised=tp3Revision===calculationRevision && ['independent','reconciler'].includes(role);
+        const key=f.id+'-'+role+(revised?'-calc':'');
         const input=formattedRoles.has(role)?formatAssessment(request):request;
         const prior=calls.get(key);
         const call=prior??await fetchCall({key,role,input,request,revision:f.revision});
@@ -42,7 +44,7 @@ export async function discover(id,through,fetchCall,{originalSides=[],screenSide
         assert.ok(!call.outcomeUnknown);
         calls.set(key,call);
         return {...call,id:key,input,...(prior?{reused:true,dispatched:0}:{})};
-      },[code]);
+      },[code],{tp3Revision});
       const summary=describe(f,result);
       const masked=summary.assessment==='Matches'?summary.rows.filter(r=>r.issue==='Verifier mismatch').map(r=>r.field):[];
       const problems=[];
@@ -53,7 +55,10 @@ export async function discover(id,through,fetchCall,{originalSides=[],screenSide
             problems.push(row.field+' quote “'+quote+'” does not appear in the reply field.');
         }
       }
-      return {...summary,masked,problems,id:f.id,profile:result.profile.id,
+      const audit=result.profile.setup===calculatedTP3.setup?{
+        setup:result.profile.setup,calculations:result.stages.find(s=>s.role==='reconciler')?.input.calculations??[]
+      }:{};
+      return {...summary,...audit,masked,problems,id:f.id,profile:result.profile.id,
         callIds:result.stages.map(s=>s.id),cost:result.cost.standalone};
     }));
     steps.push({code,traces});
@@ -65,7 +70,7 @@ export async function discover(id,through,fetchCall,{originalSides=[],screenSide
   const group=last.some(s=>s.result==='Incomplete')?'Incomplete':
     last.some(miss)?'TC'+(steps.length+1)+' candidate':
     steps.length===1?'TC1':screenSide?'Partial':last.every(correct)?'TC'+steps.length:'Screened';
-  return {id,through,originalSides,screenSide,revisions:fixtures.map(f=>f.revision),steps,group,calls:rows};
+  return {id,through,originalSides,screenSide,tp3Revision,revisions:fixtures.map(f=>f.revision),steps,group,calls:rows};
 }
 
 // A live operation adds one level only. Replay all earlier inputs from
@@ -82,8 +87,8 @@ export async function captureScreen(id,through,adapter,dir,log,screenSide){
 const legacy='aml-discovery@1',schema='aml-discovery@2';
 export const discoveryFile=new URL('./aml-discovery.json',import.meta.url);
 export function freezeDiscovery(studies){
-  const evidence=studies.map(({id,through,revisions,calls,originalSides,screenSide})=>({
-    id,through,revisions,calls,originalSides,...(screenSide?{screenSide}:{})
+  const evidence=studies.map(({id,through,revisions,calls,originalSides,screenSide,tp3Revision})=>({
+    id,through,revisions,calls,originalSides,...(tp3Revision===calculationRevision?{tp3Revision}:{}),...(screenSide?{screenSide}:{})
   }));
   return {schema,evidence,checksum:fingerprint(evidence)};
 }
@@ -92,7 +97,8 @@ export async function replayDiscovery(archive=read(discoveryFile)){
   assert.ok([legacy,schema].includes(archive.schema));
   assert.equal(archive.checksum,fingerprint(archive.evidence),'Changed discovery archive');
   const studies=[];
-  for(const {id,through,revisions,calls,originalSides,screenSide} of archive.evidence){
+  for(const {id,through,revisions,calls,originalSides,screenSide,tp3Revision} of archive.evidence){
+    if(tp3Revision!==undefined)assert.ok(archive.schema===schema && through==='TP3' && tp3Revision===calculationRevision);
     if(archive.schema===legacy)assert.ok(originalSides===undefined && screenSide===undefined);
     else assert.ok(Array.isArray(originalSides) && originalSides.every(s=>sides.includes(s)));
     assert.ok(!studies.some(s=>s.id===id),'Repeated family');
@@ -103,7 +109,7 @@ export async function replayDiscovery(archive=read(discoveryFile)){
       assert.ok(row,'Missing discovery call '+key);
       saved.delete(key);
       return row;
-    },{originalSides:archive.schema===legacy?sides:originalSides,screenSide});
+    },{originalSides:archive.schema===legacy?sides:originalSides,screenSide,tp3Revision});
     assert.deepEqual(study.revisions,revisions);
     assert.equal(saved.size,0,'Unrequested discovery call');
     studies.push(study);
@@ -170,4 +176,60 @@ export async function currentDiscovery(archive=read(followupFile)){
   return {cases:[...cases.values()],usage:usage([...original.cases.flatMap(c=>Object.values(c.calls)),...fresh]),
     followup:usage(fresh),
     tp3Additional:usage(fresh.filter(c=>c.role==='independent' || c.role==='reconciler'))};
+}
+
+// A transfer keeps the original tester and preceding gate, replacing only
+// the blind assessment and any reconciliation. The first TP3 is historical.
+export async function rerunCalculatedTP3(previous,fetchCall){
+  const {id,profiles,calls}=previous;
+  assert.ok(profiles.TP3 && sides.some(side=>miss(profiles.TP3[side])),'Expected a prior TP3 verification error');
+  return discover(id,'TP3',task=>{
+    if(['tester','reviewer'].includes(task.role))return calls[task.key];
+    assert.ok(['independent','reconciler'].includes(task.role));
+    return fetchCall(task);
+  },{tp3Revision:calculationRevision});
+}
+
+export const tp3TransferFile=new URL('./aml-tp3-calculation.json',import.meta.url);
+
+// Keep the original comparison intact and link the extra calls to the exact
+// source stages. A promotion never republishes or charges the saved reads.
+export function freezeTransfer(previous,study){
+  assert.equal(study.id,previous.id);
+  assert.equal(study.tp3Revision,calculationRevision);
+  const calls=study.calls.filter(c=>!previous.calls[c.key]);
+  const body={setup:calculatedTP3.setup,id:study.id,source:fingerprint(previous.calls),calls};
+  return {...body,checksum:fingerprint(body)};
+}
+
+export async function calculationDiscovery(archive=read(tp3TransferFile)){
+  const {checksum,...body}=archive;
+  assert.equal(checksum,fingerprint(body),'Changed calculation capture');
+  assert.equal(body.setup,calculatedTP3.setup);
+  const report=await currentDiscovery();
+  const prior=report.cases.find(s=>s.id===body.id);
+  assert.ok(prior && fingerprint(prior.calls)===body.source,'Changed source assessments');
+  const remaining=new Map(body.calls.map(c=>[c.key,c]));
+  assert.equal(remaining.size,body.calls.length,'Duplicate calculation call');
+  const study=await rerunCalculatedTP3(prior,({key})=>{
+    assert.ok(remaining.has(key),'Missing calculation call '+key);
+    const row=remaining.get(key);
+    remaining.delete(key);
+    return row;
+  });
+  assert.equal(remaining.size,0,'Unused calculation calls');
+  const [updated]=discoveryReport([study]).cases;
+  // Only replace the current TP3 display. Previous findings remain inspectable.
+  prior.previousTP3={group:prior.group,profiles:prior.profiles.TP3,
+    calls:Object.fromEntries(Object.entries(prior.calls).filter(([,c])=>['independent','reconciler'].includes(c.role)))};
+  prior.profiles.TP3=updated.profiles.TP3;
+  prior.group=updated.group;
+  prior.calls=updated.calls;
+  report.calculationAdditional=usage(body.calls);
+  const all=report.cases.flatMap(c=>[
+    ...Object.values(c.calls),...Object.values(c.previousTP3?.calls??{}),
+    ...Object.values(c.previous??{}).map(p=>p.call)
+  ]);
+  report.usage=usage(all);
+  return report;
 }

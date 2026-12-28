@@ -156,10 +156,32 @@ export function validCalculation(input,calculation,{allowBare=false}={}) {
     input.requirements.some(r=>r.field===calculation.field) && Array.isArray(calculation.expression));
 }
 
+// Expose nested numeric columns only from the public record. Dotted names
+// are materialized aliases, never instructions to traverse a model-supplied path.
+export function numericAliases(record) {
+  const aliases=Object.create(null);
+  function visit(obj,prefix,depth) {
+    if (depth>4) return;
+    for (const [key,value] of Object.entries(obj)) {
+      if (!key || key.includes('.')) continue;
+      const name=prefix+key;
+      if (prefix && !Object.hasOwn(record,name) && (Number.isSafeInteger(value) || Array.isArray(value))) {
+        aliases[name]=value;
+      } else if (value && typeof value==='object' && !Array.isArray(value)) {
+        visit(value,name+'.',depth+1);
+      }
+    }
+  }
+  visit(record,'',0);
+  return aliases;
+}
+
 export function auditJudge(input,stages,options) {
+  const records=options?.nestedColumns
+    ? input.task.records.map(row=>({...row,...numericAliases(row)})) : input.task.records;
   const calculations=stages.filter(s=>s.answer.calculation).map(({role,answer:{calculation}})=>{
     const proposal=options?.allowBare && Array.isArray(calculation)?{field:null,expression:calculation}:calculation;
-    return {role,...proposal,result:calculate(proposal.expression,input.task.records,options)};
+    return {role,...proposal,result:calculate(proposal.expression,records,options)};
   });
   return {...input,calculations,instructions:input.instructions+
     (options?.allowBare?' A calculation with field null was submitted without a label. Verify relevance from the expression and records before using it.':'')+

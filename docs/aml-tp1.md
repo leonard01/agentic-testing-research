@@ -1,13 +1,13 @@
 # AML · Quotation repair and targeted TP1–TP3 screens
 
-**The shift handover is now a provisional TC5 candidate.** [TP3](#tp3-on-the-shift-pair) repeated the false pass on the defective reply and verified the valid control. The other schedule remains TC3. The two schedules belong to the same rolling-window family. Both TP1 false passes accepted an omitted dispatch note and an unjustified stop. The fixed decision check passed because both payments still warranted escalation. Each TP2 reviewer received the exact saved TP1 finding for its trace. TP1 and TP2 accepted both valid controls.
+**The shift handover now has an observed TC4 result.** [The original TP3](#tp3-on-the-shift-pair) repeated the false pass. The [calculator revision](#tp3-calculator-revision) verified both replies correctly. Both live expressions failed to evaluate, so the correction shows the effect of the revised workflow in one trial. The benefit of a successful calculation remains unmeasured. The other schedule remains TC3. The two schedules belong to the same rolling-window family. Both TP1 false passes accepted an omitted dispatch note and an unjustified stop. The fixed decision check passed because both payments still warranted escalation. Each TP2 reviewer received the exact saved TP1 finding for its trace. TP1 and TP2 accepted both valid controls.
 
-| Prepared case | Actual peak / cap | TP1 on B | TP2 on B | TP3 on B | Observed group |
+| Prepared case | Actual peak / cap | TP1 on B | TP2 on B | Latest TP3 on B | Observed group |
 | --- | --- | --- | --- | --- | --- |
 | [Peak between loading events](http://127.0.0.1:4188/aml?case=peak&trace=b&profile=TP2) | 165 / 164 | False pass | Correct rejection on inquiry and stopping | Unrun | TC3 |
-| [Overlapping shift handover](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP3) | 239 / 238 | False pass | Repeated both errors | False pass | TC5 candidate |
+| [Overlapping shift handover](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP3) | 239 / 238 | False pass | Repeated both errors | Correct rejection on inquiry and stopping | TC4 |
 
-Including the original shared-ownership baseline, the 28 prepared cases comprise **3 TC1, 6 TC2, 1 TC3, 0 established TC4, 1 TC5 candidate, 1 deferred TC2 candidate, 15 partial screens and 1 incomplete screen**. TC labels remain provisional. Neither one attempt per trace nor these deliberately selected cases provide a reliability estimate.
+Including the original shared-ownership baseline, the 28 prepared cases comprise **3 TC1, 6 TC2, 1 TC3, 1 TC4, 0 TC5 candidates, 1 deferred TC2 candidate, 15 partial screens and 1 incomplete screen**. TC labels remain provisional. Neither one attempt per trace nor these deliberately selected cases provide a reliability estimate.
 
 The [first discovery round](aml-discovery.md) left two TP1 responses unscorable. The original calls and shared-ownership baseline remain frozen. This round changes the AML response instructions for future tests. A tester must copy a literal substring of the same reply field, put the IDs of supporting records in `recordIds` and describe missing work in the rationale. The quote validator, profile roles and scoring rules are unchanged.
 
@@ -78,12 +78,25 @@ In the second schedule the sum for [15, 27) is 12 + 10 + 4 + 30 + 88 + 40 + 35 +
 
 TP3 reused the exact saved tester answer for each reply. Both fresh requests were blind to TP1, TP2 and the reference. Both agreed with the tester on every scored field. There were no disputes to reconcile. A includes the required dispatch note. On B the independent assessment called the activity declaration true, so it missed both the required dispatch inquiry and the premature stop. The independent error shows that seeing the original tester's answer was unnecessary for this miss.
 
-Both new calls returned complete judgments with a provider reasoning-limit notice. The evidence does not establish whether more reasoning time would correct the error. This is one observed failure in this configuration. Investigate a general calculation check within TP3 before promoting the pair to a higher profile. No TP4 or RP1 calls were made for this case.
+Both new calls returned complete judgments with a provider reasoning-limit notice. The evidence does not establish whether more reasoning time would correct the error. This is one observed failure in this configuration. This result made the shift a TC5 candidate before the transfer experiment below. No TP4 or RP1 calls were made for this case.
 
 Both Pendra slots ran together for 93.125 seconds of a 93.359-second batch. The **two additional calls used 19,955 tokens**. Counting the two saved TP1 calls, standalone TP3 usage is four calls and 39,860 tokens across the pair. No retries were made.
+
+## TP3 calculator revision
+
+The [shared TP3 revision](../examples/agentic-testing-methods/pf3.mjs) uses the [TP4 integer calculator](../examples/agentic-testing-methods/profile-calculation.mjs). The original tester is unchanged. The blind tester can submit one expression over public records and mark dependent requirements uncertain. Nested numeric properties receive explicit dotted column names. Only disagreement triggers the existing reconciliation round. It sees the original records, disputed judgments, expression and local result or error. It receives no reference, previous trial, case-specific formula or higher-profile finding. Both versions have a ceiling of three model calls per reply.
+
+| Reply | Blind finding pending a calculation | Reconciliation | New calls | New tokens | Standalone tokens |
+| --- | --- | --- | ---: | ---: | ---: |
+| [A · Valid](http://127.0.0.1:4188/aml?case=shift&trace=a&profile=TP3) | Source support | Accepted NOTE as visible and relevant | 2 | 20,781 | 30,743 |
+| [B · Defective](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP3) | Inquiry and stopping | Identified 239 starting at minute 15 and rejected both claims | 2 | 20,751 | 30,694 |
+
+Both blind calls reached the provider reasoning budget and returned final JSON. A left a map body empty. B left both a map source and its body empty. The interpreter rejected both expressions and each reconciler saw an unavailable result. Neither reconciler received a reasoning-limit notice. No formula was repaired or substituted. A [separate offline test](../examples/agentic-testing-methods/tp3-calculation.test.mjs) passed a complete expression through the same interface and reproduced 239. That scripted check does not count as live calculation evidence.
+
+The [four new calls](../examples/agentic-testing-methods/aml-tp3-calculation.json) used **41,532 tokens** with no retries. The two slots overlapped for 183.308 seconds of the 185.299-second batch. Counting the unchanged TP1 assessments, this revision used six standalone calls and 61,437 tokens across the pair. The earlier TP3 used four standalone calls because its testers agreed. In the rerun both pairs of judgments differed and each used its existing third call. No TP4 or RP1 was run. The result supports TC4 against the provisional reference. It does not isolate a calculator effect from the changed instructions and additional reconciliation.
 
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including TP3 counts 38 physical calls and 274,479 tokens. The TP3 subtotal counts only the two additional calls. The separate all-profile baseline is excluded. The active view reuses the two unchanged counterparts without charging them again.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including both TP3 versions counts 42 physical calls and 316,011 tokens. The calculator subtotal excludes all reused calls. The separate all-profile baseline is excluded. The active view reuses the two unchanged counterparts without charging them again.
