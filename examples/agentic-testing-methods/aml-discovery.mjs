@@ -4,6 +4,7 @@ import {calculationRevision,calculatedTP3} from './pf3.mjs';
 import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
+import {budgetFile,inspectBudgetPair} from './aml-tp3-budget.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {together} from './profile-parallel.mjs';
@@ -226,10 +227,29 @@ export async function calculationDiscovery(archive=read(tp3TransferFile)){
   prior.group=updated.group;
   prior.calls=updated.calls;
   report.calculationAdditional=usage(body.calls);
-  const all=report.cases.flatMap(c=>[
+  report.usage=usage(historyCalls(report));
+  return report;
+}
+
+function historyCalls(report){
+  return report.cases.flatMap(c=>[
     ...Object.values(c.calls),...Object.values(c.previousTP3?.calls??{}),
     ...Object.values(c.previous??{}).map(p=>p.call)
   ]);
-  report.usage=usage(all);
+}
+
+// A stopped budget probe adds cost and evidence, never a TP3 verdict.
+export async function budgetDiscovery(archive=read(budgetFile)){
+  const {checksum,...body}=archive;
+  assert.equal(checksum,fingerprint(body),'Changed budget capture');
+  const report=await calculationDiscovery();
+  const source=report.cases.find(c=>c.id===body.id);
+  assert.ok(source && fingerprint(source.calls)===body.source,'Changed source assessments');
+  const {pair,executable}=inspectBudgetPair(source,body.calls);
+  source.budgetTrial={executable,reconciled:false,traces:Object.fromEntries(
+    pair.map(({side,first,call,calculation,request})=>[side,{reused:first.key,call,calculation,
+      disputed:request?.requirements.map(r=>r.field)??[]}]))};
+  report.budgetAdditional=usage(body.calls);
+  report.usage=usage([...historyCalls(report),...body.calls]);
   return report;
 }

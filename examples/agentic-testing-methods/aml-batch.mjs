@@ -114,17 +114,20 @@ export function captureSource(adapter,dir,log=()=>{}){
     assert.equal(preview.response_format?.type,'json_object');
     assert.equal(preview.max_tokens,limit);
     assert.equal(preview.temperature,0);
+    const reasoningLimit=preview.reasoning?.max_tokens;
     if(existsSync(file)){
       const row=read(file);
       assert.ok(!row.outcomeUnknown && row.httpStatus===200 && row.dispatched===1,'Check previous stop '+key);
       assert.equal(row.settings.model,preview.model);
+      assert.equal(row.settings.reasoningLimit,reasoningLimit,'Checkpoint reasoning budget mismatch');
       return row;
     }
     assert.ok(!blocked);
     const uuid=randomUUID();
     writeFileSync(new URL(key+'.started',dir),uuid,{flag:'wx'});
     const stage=await completion(adapter,{id:uuid,role,input:request,outputLimit:limit,timeoutMs:300000});
-    const row={key,revision,...captureCall(stage),settings:stage.settings,...stamp(stage),
+    const settings=reasoningLimit===undefined?stage.settings:{...stage.settings,reasoningLimit};
+    const row={key,revision,...captureCall(stage),settings,...stamp(stage),
       httpStatus:stage.httpStatus,...(stage.outcomeUnknown&&{outcomeUnknown:true})};
     writeFileSync(file,JSON.stringify(row)+'\n',{flag:'wx'});
     log(row);

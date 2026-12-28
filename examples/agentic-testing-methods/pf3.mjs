@@ -10,6 +10,9 @@ export const pf3Profile = {
 
 // Opt-in transfer of the TP4 calculator. Historical requests stay on revision 2.
 export const calculationRevision = 3;
+// Matched budget experiment. This setting is only for the TP3 independent
+// role, never an instruction in the prompt or a budget for reconciliation.
+export const tp3IndependentReasoningLimit = 16_384;
 export const calculatedTP3 = Object.freeze({ ...pf3Profile, setup: pf3Id + '-r3-calculation' });
 const calculationOptions = { scan: true, allowBare: true, nestedColumns: true };
 

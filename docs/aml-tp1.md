@@ -95,8 +95,21 @@ Both blind calls reached the provider reasoning budget and returned final JSON. 
 
 The [four new calls](../examples/agentic-testing-methods/aml-tp3-calculation.json) used **41,532 tokens** with no retries. The two slots overlapped for 183.308 seconds of the 185.299-second batch. Counting the unchanged TP1 assessments, this revision used six standalone calls and 61,437 tokens across the pair. The earlier TP3 used four standalone calls because its testers agreed. In the rerun both pairs of judgments differed and each used its existing third call. No TP4 or RP1 was run. The result supports TC4 against the provisional reference. It does not isolate a calculator effect from the changed instructions and additional reconciliation.
 
+## Independent reasoning budget trial
+
+**Increasing the TP3 independent tester's reasoning limit to 16,384 yielded zero executable formulas in two calls.** Both earlier independent assessments also produced zero executable formulas. This [matched trial](../examples/agentic-testing-methods/aml-tp3-budget.json) reused each saved TP1 assessment. The model, prompt fingerprints, records, temperature, JSON mode, 4,096 answer allowance and 32,768 total allowance stayed fixed. The earlier calls used the provider default for reasoning. Both new calls returned complete JSON with a reasoning-limit notice.
+
+| Reply | Earlier total tokens | New total tokens | Reasoning tokens reported | Expression failure |
+|---|---:|---:|---:|---|
+| A · Valid | 10,736 | 18,972 | 16,395 | Incomplete map over window starts, with no per-window calculation |
+| B · Defective | 10,779 | 18,998 | 16,401 | Empty value and body for the maximum load |
+
+The [trial runner](../examples/agentic-testing-methods/aml-tp3-budget.mjs) checks both proposed expressions using the unchanged reconciliation input builder. Both must evaluate and measure the intended claim before either reconciliation is commissioned. Neither qualified. There were no retries, reconcilers, higher profiles or RP1 calls. The trial produced no new verdict or TC observation. The last completed comparison remains TC4.
+
+The two independent calls used **37,970 tokens**, up **76.5%** from 21,515. They occupied both Pendra slots concurrently for 184.121 seconds of the 184.779-second batch. The earlier independent calls took 96.255 seconds together. The comparison excludes the reused TP1 calls and the earlier reconciliation rounds. This one pair shows that doubling the reasoning allowance was insufficient here. It does not establish why the model left placeholders.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including both TP3 versions counts 42 physical calls and 316,011 tokens. The calculator subtotal excludes all reused calls. The separate all-profile baseline is excluded. The active view reuses the two unchanged counterparts without charging them again.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history including the stopped reasoning trial counts 44 physical calls and 353,981 tokens. The calculator and reasoning-trial subtotals each exclude reused calls. The separate all-profile baseline is excluded.

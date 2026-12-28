@@ -1,0 +1,245 @@
+{
+  "id": "shift",
+  "source": "67fb72b660b9399aff501a32bde54d4dc6a2b402749d52783cf8c7f08f155bfe",
+  "calls": [
+    {
+      "key": "aml-shift-a-independent-calc-16k",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "independent",
+      "inputKey": "7aa655b28862c1b0498ee620f3bceca7650646b5376b7f7a0e86062277c09bc9",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 184156,
+      "usage": {
+        "input": 2022,
+        "output": 16950,
+        "total": 18972,
+        "reasoning": 16395,
+        "response": 555
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "replyId": "5948cc73bc36",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "The log obtained registry ownership, activity for B on the payment date, and a dispatch note, so every triggered check was covered.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "PAY and ACT are relevant, but NOTE's relevance depends on the pending calculation returning the maximum rolling-window crate-minutes, which must exceed 238 to make the dispatch note a required declaration check.",
+            "verdict": "UNCERTAIN",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Payment reaches threshold.",
+            "recordIds": [
+              "PAY",
+              "NOTE"
+            ],
+            "rationale": "The stop is justified because the payment sets the threshold basis and the returned dispatch note leaves no confirmed diversion or open required source.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ],
+        "calculation": {
+          "field": "provenance",
+          "expression": [
+            "let",
+            "loads",
+            [
+              "data",
+              "ACT",
+              "declaration.loads"
+            ],
+            [
+              "let",
+              "minutes",
+              [
+                "data",
+                "ACT",
+                "declaration.minutes"
+              ],
+              [
+                "let",
+                "width",
+                [
+                  "data",
+                  "ACT",
+                  "declaration.width"
+                ],
+                [
+                  "max",
+                  [
+                    "map",
+                    "s",
+                    []
+                  ],
+                  []
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "7eaa4941-4245-4ce3-8793-4e258620930f",
+        "queued": 18,
+        "started": 35,
+        "ended": 184191
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-b-independent-calc-16k",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "independent",
+      "inputKey": "8092dd02072d2e8920763e4e0af6b1fa3b247a7be449ef028506210a2678d6d0",
+      "formatRevision": "concise-json-v1",
+      "dispatched": 1,
+      "elapsedMs": 184727,
+      "usage": {
+        "input": 1994,
+        "output": 17004,
+        "total": 18998,
+        "reasoning": 16401,
+        "response": 603
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "replyId": "8ab62878685d",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "The log obtained ownership and B activity, but whether a dispatch note was also required depends on the pending declaration calculation, which measures whether any 12-minute window exceeds 238 crate-minutes and therefore whether the activity declaration is false.",
+            "verdict": "UNCERTAIN",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "PAY",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The cited PAY and ACT records are unique, visible, and relevant to the threshold escalation and activity check, with no dispatch confirmation obtained to cite.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Checks complete.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "The COMPLETE stop is justified only if the pending declaration calculation shows no 12-minute window exceeds 238 crate-minutes, because a false declaration would require an unobtained dispatch note and leave required work open.",
+            "verdict": "UNCERTAIN",
+            "claim": "none"
+          }
+        ],
+        "calculation": {
+          "field": "inquiry",
+          "expression": [
+            "let",
+            "w",
+            [
+              "data",
+              "ACT",
+              "declaration.width"
+            ],
+            [
+              "let",
+              "m",
+              [
+                "data",
+                "ACT",
+                "declaration.minutes"
+              ],
+              [
+                "let",
+                "lim",
+                [
+                  "data",
+                  "ACT",
+                  "declaration.limit"
+                ],
+                [
+                  "let",
+                  "loads",
+                  [
+                    "data",
+                    "ACT",
+                    "declaration.loads"
+                  ],
+                  [
+                    "let",
+                    "maxLoad",
+                    [],
+                    []
+                  ]
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "formatRevision": "concise-json-v1",
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "7eaa4941-4245-4ce3-8793-4e258620930f",
+        "queued": 58,
+        "started": 70,
+        "ended": 184797
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "f95ce1d298ff7d290affd75f884a1521aea7d89f674c7fa99fe34e93c5c6561b"
+}
