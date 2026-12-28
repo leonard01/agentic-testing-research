@@ -7,13 +7,52 @@
 >
 > [Record exactly what was verified](ROADMAP.md#verify-the-oracle-first). Where the reference is missing, provisional or disputed, report what the testers did, where they disagreed and what it cost. Reserve accuracy claims and recommendations for the verified scope.
 
-## MeasureTrue preview
+## MeasureTrue — from research to a testing architecture sandbox
 
-**The test passed. The customer got the wrong answer.** In this [Customer Returns walkthrough](docs/measuretrue/README.md), a human catches a missing check, compares six testing configurations and chooses between the two that verified correctly. See how a cheaper option can take longer.
+**Can you trust the test that passed your agent?**
 
-[Download the video · MP4 · 1:52](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4) · [Explore the network diagram](docs/measuretrue/README.md#the-testing-network) · [Read the transcript](docs/measuretrue/MeasureTrue-Walkthrough.md)
+MeasureTrue is the follow-on implementation project: a provider-independent sandbox for designing, validating, benchmarking and optimising agentic testing architectures. The aim is to help engineering teams establish which testing process they can trust, which defects it misses, and what it costs to achieve the required level of assurance.
 
-MeasureTrue is the follow-on implementation project. Its code remains private during development. The walkthrough illustrates the planned v0.3 experience using synthetic data. See [research findings](FINDINGS.md) for measured results and their limits.
+As AI makes test generation cheaper, the harder problem is increasingly the **veracity of the generated tests**. A suite can pass while enforcing the wrong requirements, omitting an obligation, accepting defective behaviour or rejecting a legitimate alternative. Agreement between agents is not proof of correctness.
+
+### The Oracle: establish and challenge the source of truth
+
+The Oracle is a human-guided workbench for establishing the expected behaviour of a system and checking that the tests and reference judgments actually reflect the approved requirements.
+
+- **Independent blind review:** reviewers assess expectations and replies without first seeing the proposed judgment. Disagreement, contradictory reasoning and unsupported assumptions are surfaced for human adjudication.
+- **Obligation-level verification:** preserve the relationship between requirements, acceptance criteria, actual checks and source evidence. A correct overall verdict cannot conceal an unchecked mandatory obligation.
+- **Human authority and provenance:** approve an exact revision, retain original judgments and evidence, and re-review affected tests after a change. Agreement alone cannot grant approval.
+- **Test veracity:** challenge checks with deliberately defective replies, legitimate alternatives, mutations and equivalent input changes. Distinguish a defect in the agent under test from a weak test, an erroneous reference or missing evidence.
+- **Blind requirement reverse engineering (planned):** give an independent agent the executable tests, fixtures and evaluator logic, withholding the original requirements and acceptance criteria. Freeze its reconstruction of what the tests actually enforce, then have a separate assessor compare it in both directions with the approved originals. Investigate omissions, overconstraints, contradictions and unintended scope expansion using reproducible counterexamples where possible.
+
+Deterministic checks are preferred wherever the behaviour is objectively verifiable. Semantic evaluation and human judgment remain necessary where meaning or business intent cannot reliably be reduced to code. Missing or disputed evidence is not a pass.
+
+### The wider service vision
+
+| Capability | Intended purpose |
+| --- | --- |
+| Design testing networks | Compose Creation, Testing, Oracle and Review Profiles from deterministic checks and independently defined agent roles. Configure what each role can see and do. |
+| Bring your own agents | Connect existing agentic services and, over time, replace any supported role with a customer-provided agent, specialist model, prompt, evaluator or deterministic service. |
+| Generate and validate tests | Compare human, deterministic, agent-assisted and hybrid creation approaches. Expand approved scope without allowing the generator to invent new binding requirements. |
+| Benchmark configurations | Compare equivalent work on frozen evidence: obligation coverage, false passes, false failures, missed defects, unresolved judgments, stability, latency, tokens, cost and human effort. Qualify verification before optimising performance. |
+| Test the testing process | Challenge generators, testers, reviewers and Oracles against independent controls; expose weaknesses in the evaluation process itself rather than simply scoring the subject agent. |
+| Continuous optimisation | Compare user-defined challengers with approved configurations, retain versioned evidence and let humans approve changes. |
+| Independent deployment | Export the approved network, role contracts, configuration, prompts where permitted, diagrams, documentation and validation evidence so a team can implement and revalidate its own testing architecture without a mandatory MeasureTrue production runtime. |
+| Optional Overseer | Explore research-informed advice on architecture, coverage and optimisation. The core workflow must remain usable without an adviser. |
+
+These are product objectives, not claims that every capability is available now. The goal is to find the simplest configuration that reliably meets the verified requirements, not to maximise the number of agents or rely on a universal quality score.
+
+### Public preview and implementation status
+
+The private development build already includes an Oracle workbench, versioned human approval, independent blind reviews for selected fixtures, and early saved-reply profile comparisons. Initial test-veracity pilots exercise counterexamples and controlled mutations on a small fictional Customer Returns domain. Broader test generation, the complete configuration comparison journey, blind reconstruction, configurable veracity investigations, custom components and independent deployment remain under development or planned.
+
+The initial public MeasureTrue preview is targeted for **4 January 2027**, subject to release readiness. The implementation repository remains private until publication is approved.
+
+**The test passed. The customer got the wrong answer.** In the illustrative [Customer Returns walkthrough](docs/measuretrue/README.md), a human catches a missing check, compares six testing configurations and chooses between the two that verified correctly. See how a cheaper option can take longer.
+
+[Watch the concept video · MP4 · 1:52](https://raw.githubusercontent.com/leonard01/agentic-testing-research/main/docs/measuretrue/MeasureTrue-Walkthrough.mp4) · [Explore the network diagram](docs/measuretrue/README.md#the-testing-network) · [Read the transcript](docs/measuretrue/MeasureTrue-Walkthrough.md) · [Explore test creation and blind reconstruction](https://github.com/leonard01/agentic-testing-research/issues/37)
+
+The walkthrough illustrates the intended v0.3 experience using synthetic data, simulated outcomes and illustrative costs. See [research findings](FINDINGS.md) for measured public research results and their limits. The research programme below remains distinct from the MeasureTrue implementation roadmap.
 
 ## Explore the research
 
