@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {twoSlots} from './profile-parallel.mjs';
+import {readdirSync,readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {batchIntervals,formattedRoles,validateInventoryCall} from './inventory-archive.mjs';
 import {compareProfiles,testingProfiles} from './paired-profiles.mjs';
 import {runTP4,runTP4b,scanAdjudication,calculationAdjudication,usableTester,validSolution} from './tp4.mjs';
@@ -49,9 +50,10 @@ function checkScan({arm,scan,bare,original,deep,delivery,extended},all,prior,ear
   if(bare){
     assert.equal(arm,'TP5c');
     if(earlier){
-      const stop=earlier.result.stages.at(-1);
+      const stop=earlier.result.stages.find(s=>['support','opposition'].includes(s.role) &&
+        s.usable && Array.isArray(s.answer.calculation));
       assert.ok(earlier.scan && !earlier.bare && earlier.result.headline.cannotComplete &&
-        stop.usable && Array.isArray(stop.answer.calculation),'No unlabelled report');
+        stop,'No unlabelled report');
     } else assert.ok(transferChecked(all),'Test the transferable calculator at both TP4s first');
     return;
   }
@@ -66,6 +68,14 @@ function checkScan({arm,scan,bare,original,deep,delivery,extended},all,prior,ear
   if(earlier)assert.ok(miss(earlier.result) && ['TP5a','TP5b','TP5c'].every(p=>
     prior.some(r=>r.arm===p && miss(r.scan?r.result.previousRevision:r.result))),'Scan requires a persistent gap');
   else assert.ok(transferChecked(all),'Test the transferable calculator at both TP4s first');
+}
+
+// A completed sibling may follow a stopped report in a parallel trace.
+function reportProblem(stage){
+  if(!stage.usable)return stage.stop;
+  if(!validCalculation(stage.input,stage.answer?.calculation))return 'invalid calculation format';
+  if(!Array.isArray(stage.role==='challenger'?stage.answer.findings:stage.answer.evidence))return 'missing findings';
+  return null;
 }
 
 // A single named path on one trace at a time. Use matching, valid blind reads
@@ -83,6 +93,7 @@ export async function targetedStudy(c,steps,screens,fetchCall) {
     const earlier=prior.find(r=>r.arm===arm);
     assert.ok(!earlier?.deep,'Extended comparison already recorded');
     if(extended)assert.ok(!delivery && [true,'json'].includes(extended) && arm.startsWith('TP4'),'Extended calculation report expected');
+    let deliveryStop;
     const transfer=scan && arm.startsWith('TP4');
     if(bare || (scan && !delivery)){
       checkScan(step,all,prior,earlier);
@@ -101,16 +112,16 @@ export async function targetedStudy(c,steps,screens,fetchCall) {
       // A separate format / answer-budget experiment is eligible only when
       // a calculation role did not produce an assessable report. Never replace
       // a verdict, an uncertainty, a timeout or an unconfirmed dispatch.
-      const last=earlier?.result.stages.at(-1);
       assert.ok(!!scan===!!earlier?.scan && !earlier?.delivery,'Incompatible delivery trial');
       const reporting=arm.startsWith('TP4')?['solver','challenger']:arm==='TP5c'?['support','opposition']:[];
-      assert.ok(reporting.includes(last?.role) && earlier.result.headline.cannotComplete &&
-        last.dispatched===1 && !earlier.result.priorAttempts &&
-        (['length','invalid-json'].includes(last.stop) ||
-          (last.usable && (!validCalculation(last.input,last.answer?.calculation) ||
-            !Array.isArray(last.role==='solver'?last.answer.evidence:last.answer.findings)))) &&
+      const failed=earlier?.result.stages.filter(s=>reporting.includes(s.role) && reportProblem(s));
+      assert.ok(failed?.length===1 && earlier.result.headline.cannotComplete &&
+        !earlier.result.stages.some(s=>s.role==='adjudicator') &&
+        failed[0].dispatched===1 && !earlier.result.priorAttempts &&
+        (['length','invalid-json'].includes(failed[0].stop) || failed[0].usable) &&
         !prior.some(r=>r.arm.startsWith('TP4') && !r.result.headline.cannotComplete && !miss(r.result)),
         'No eligible third-role delivery stop');
+      [deliveryStop]=failed;
     } else assert.ok(!earlier,'Repeated profile on one reply');
     assert.ok(!successful(all).length && !simplerPair(all).length,'A verified pair ends the search');
     // A disputed but ultimately correct number justifies testing the opposite
@@ -132,15 +143,16 @@ export async function targetedStudy(c,steps,screens,fetchCall) {
         !all.some(b=>b.replyId!==replyId && b.arm===r.arm)),'Run the qualified control first');
       if(arm.startsWith('TP5'))assert.ok(['TP4a','TP4b'].every(p=>prior.some(r=>r.arm===p&&miss(r.result))),'Both TP4s must miss first');
     }
-    const result=await assess(f,arm,async(role,request)=>{
+    const invoke=async(role,request)=>{
       const input=formattedRoles.has(role)?formatAssessment(request):request;
       if(bare && earlier && role!=='adjudicator'){
         const stage=earlier.result.stages.find(s=>s.role===role);
         assert.ok(stage?.usable && matchesAssessment(stage,request),'Changed assessment before format change');
         return {...stage,reused:true,dispatched:0};
       }
-      if((delivery || ((deep || (original && arm==='TP5a')) && earlier)) && earlier.result.stages.slice(0,-1).some(s=>s.role===role)){
-        const priorStage=earlier.result.stages.find(s=>s.role===role);
+      const priorStage=earlier?.result.stages.find(s=>s.role===role);
+      const keep=delivery ? priorStage!==deliveryStop : (deep || (original && arm==='TP5a')) && role!=='adjudicator';
+      if(keep && priorStage){
         assert.ok(priorStage.usable && matchesAssessment(priorStage,request),'Changed earlier role');
         return {...priorStage,reused:true,dispatched:0};
       }
@@ -158,21 +170,26 @@ export async function targetedStudy(c,steps,screens,fetchCall) {
       }
       // Select the earlier delivery experiment's larger answer budget up
       // front. A format change is only available for a stopped third role.
-      const changed=Boolean(delivery && role===earlier.result.stages.at(-1).role);
+      const changed=role===deliveryStop?.role;
       const longReport=Boolean(extended && ['solver','challenger'].includes(role));
-      const alternate=(longReport && extended!=='json') || (changed && earlier.result.stages.at(-1).settings.responseFormat==='json_object');
+      const alternate=(longReport && extended!=='json') || (changed && deliveryStop.settings.responseFormat==='json_object');
       const deepJudge=Boolean(deep && role==='adjudicator');
       const cap=deepJudge?2048:changed||longReport?8192:outputLimit;
       const key=[replyId,arm,role].join('-')+(bare?'-scan-v3.1':scan?'-scan-v3':original?'-v1':deepJudge?'-judge-16384':'')+(alternate?'-default-8192':(changed||longReport)?'-json-8192':'');
-      if(changed)assert.ok(matchesAssessment(earlier.result.stages.at(-1),request),'Changed stopped request');
-      const row=await fetchCall({key,revision:f.revision,role,request,input,settings,cap,alternate,deepJudge});
+      if(changed)assert.ok(matchesAssessment(deliveryStop,request),'Changed stopped request');
+      // Allocate the evidence index before awaiting either sibling.
+      const index=calls.length;
+      calls.push(null);
+      const row=await fetchCall({key,revision:f.revision,role,request,input,settings,cap,alternate,deepJudge,step});
       assert.equal(row.key,key);
       validateInventoryCall(row,role,input,f.revision,cap);
       assert.deepEqual(row.settings,{model:settings.model,temperature:settings.temperature,
         ...(formattedRoles.has(role)&&{formatRevision}),outputLimit:cap,perCallLimit,retries:0,...(deepJudge && {reasoningLimit:16384}),responseFormat:alternate||deepJudge?'default':'json_object'});
-      calls.push(row);
+      calls[index]=row;
       return {...row,id:key,input};
-    },original,scan,bare);
+    };
+    invoke.concurrent=step.parallel===true;
+    const result=await assess(f,arm,invoke,original,scan,bare);
     if(earlier && (original||deep||scan)){
       earlier.delivery=!!delivery;
       earlier.bare=!!bare;
@@ -204,7 +221,22 @@ function successful(rows) {
 export async function captureTarget(c,steps,screens,adapter,dir,log=()=>{},alternateAdapter,judgeAdapter) {
   mkdirSync(dir,{recursive:true});
   const stamp=batchIntervals();
-  return targetedStudy(c,steps,screens,async({key,revision,role,request,input,settings,cap,alternate,deepJudge})=>{
+  // Retain the original schedule on resume. A historical serial failure
+  // must never trigger an extra paid sibling just because capacity changed.
+  const files=new Set(readdirSync(dir));
+  const scheduled=steps.map(step=>{
+    const prefix=step.replyId+'-'+step.arm+'-';
+    const saved=[...files].filter(name=>name.startsWith(prefix));
+    for(const name of saved)if(name.endsWith('.started'))
+      assert.ok(files.has(name.slice(0,-8)+'.json'),'Unconfirmed dispatch '+name);
+    const {parallel,...plan}=step;
+    const existing=saved.filter(name=>name.endsWith('.json')).map(name=>read(new URL(name,dir)));
+    const previous=existing.find(row=>row.stepId===fingerprint(plan));
+    const legacy=existing.some(row=>!row.stepId);
+    const concurrent=previous?previous.parallel:!legacy && twoSlots(adapter);
+    return concurrent?{...plan,parallel:true}:plan;
+  });
+  return targetedStudy(c,scheduled,screens,async({key,revision,role,request,input,settings,cap,alternate,deepJudge,step})=>{
     const file=new URL(key+'.json',dir);
     if(existsSync(file))return read(file);
     const provider=deepJudge?judgeAdapter:alternate?alternateAdapter:adapter;
@@ -218,7 +250,8 @@ export async function captureTarget(c,steps,screens,adapter,dir,log=()=>{},alter
     if(deepJudge)assert.equal(preview.reasoning.max_tokens,16384);
     writeFileSync(new URL(key+'.started',dir),new Date().toISOString(),{flag:'wx'});
     const stage=await completion(provider,{id:randomUUID(),role,input:request,outputLimit:cap,timeoutMs:300000});
-    const row={key,revision,...captureCall(stage),...stamp(stage),settings:{...stage.settings,responseFormat,...(deepJudge && {reasoningLimit:16384})}};
+    const {parallel=false,...plan}=step;
+    const row={key,revision,stepId:fingerprint(plan),parallel,...captureCall(stage),...stamp(stage),settings:{...stage.settings,responseFormat,...(deepJudge && {reasoningLimit:16384})}};
     writeFileSync(file,JSON.stringify(row,null,2)+'\n',{flag:'wx'});
     log(row);
     return row;
@@ -259,8 +292,7 @@ export async function replayTargets(archive=read(targetArchive),sources) {
 function priorReports(result) {
   const attempts=[];
   for(let r=result;r;r=r.previousRevision) if(r.priorAttempts)attempts.unshift(r.priorAttempts);
-  return attempts.flatMap(list=>list.map((s,i)=>({role:s.role,stop:i<list.length-1?'retained':s.usable?
-    (!validCalculation(s.input,s.answer?.calculation)?'invalid calculation format':'missing findings'):s.stop,
+  return attempts.flatMap(list=>list.map(s=>({role:s.role,stop:reportProblem(s)??'retained',
     tokens:s.usage?.total,calls:s.dispatched})));
 }
 

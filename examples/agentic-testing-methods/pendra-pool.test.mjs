@@ -9,7 +9,7 @@ import { once } from 'node:events';
 import { setTimeout as wait } from 'node:timers/promises';
 import { loadLiveAdapter, openLedger } from './pendra-pool.mjs';
 import { executionTiming } from './profile-usage.mjs';
-import { metrics, reconcile } from './pendra-metrics.mjs';
+import { metrics, reconcile, slotStatus } from './pendra-metrics.mjs';
 import { completion } from './blind-spot-workflow.mjs';
 import { retryableTransport } from './pf3-evidence-transport.mjs';
 
@@ -69,6 +69,8 @@ test('serial control is exclusive, queued abort never dispatches and comparison 
   const {db,adapter}=setup(t);
   const serial=await adapter(1), other=await adapter(2);
   const held=serial.run({input:{ms:200}},{});
+  assert.equal(slotStatus(db).exclusive,true);
+  assert.equal(slotStatus(db).free,0);
   const controller=new AbortController();
   const cancelled=other.run({input:{}},{signal:controller.signal});
   controller.abort();
@@ -89,6 +91,7 @@ test('unknown outcomes survive restart, prevent retry and need explicit reconcil
   const a=await adapter(2);
   const trial=await completion(a,{id:randomUUID(),role:'tester',input:{timeout:true}});
   assert.equal(trial.outcomeUnknown,true);
+  assert.deepEqual(metrics(db,randomUUID()).slots,{capacity:2,free:1,exclusive:false,running:[],unknown:[trial.attemptId]});
   assert.equal(retryableTransport(trial),false);
   await assert.rejects(a.run({input:{fail:true}},{}), /Isolated/);
   const b=await adapter(2);
@@ -96,11 +99,13 @@ test('unknown outcomes survive restart, prevent retry and need explicit reconcil
   await wait(70);
   const {rows,totals}=metrics(db);
   assert.equal(totals.unconfirmed,2);
+  assert.equal(slotStatus(db).free,0);
   assert.equal(rows.at(-1).state,'queued');
   reconcile(db,trial.attemptId);
   assert.throws(()=>reconcile(db,trial.attemptId));
   await next;
   assert.equal(metrics(db).totals.unconfirmed,1);
+  assert.equal(slotStatus(db).free,1);
 });
 
 test('interactive work takes the next slot, then waiting research stays FIFO', async t => {

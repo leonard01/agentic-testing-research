@@ -1,3 +1,4 @@
+import { together } from './profile-parallel.mjs';
 import { profileId, makeTestingRequest, evaluateSavedReply, evaluatorV3, evaluatorV4 } from './testing-profile.mjs';
 import { testerReviewerId, makeReviewerRequest, assessTesterReview } from './tester-reviewer.mjs';
 import { pf3Profile, makeIndependentRequest, runPF3, assessPF3, pf3Cost } from './pf3.mjs';
@@ -34,14 +35,6 @@ export function selectedProfiles(ids = pairedProfiles.map(p => p.id), reviewProf
   return profiles;
 }
 
-// Finish recording all in-flight calls even when a sibling fails.
-async function together(tasks) {
-  const results = await Promise.allSettled(tasks.map(task => task()));
-  const failure = results.find(r => r.status === 'rejected');
-  if (failure) throw failure.reason;
-  return results.map(r => r.value);
-}
-
 // One reply and one initial assessment. Neither downstream path receives the other's work.
 export async function compareProfiles(fixture, invoke, profileIds) {
   const profiles = selectedProfiles(profileIds);
@@ -49,9 +42,10 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   const evaluator = fixture.assessment?.evaluator ?? evaluatorV3;
   const blindEvaluator = fixture.assessment?.evaluator ?? evaluatorV4;
   const test = () => invoke('tester', makeTestingRequest(fixture));
-  // A live TP3 run can start both blind reads together. Discovery instead
-  // overlaps matched traces and commissions only the calls needed at its gate.
-  const dualRead = invoke.concurrent && includes(3) && !includes(2);
+  // Share one blind pair across TP3 and higher profiles. Where TP2 and
+  // TP3 are both selected the review and second read overlap below.
+  const needsBlind = profiles.some(p => testingProfiles.indexOf(p) >= 3);
+  const dualRead = invoke.concurrent && needsBlind && !(includes(2) && includes(3));
   const [first, earlyBlind] = dualRead
     ? await together([test, () => invoke('independent', makeIndependentRequest(fixture))])
     : [profiles.some(p => p.calls) ? await test() : null];
@@ -117,14 +111,14 @@ export async function compareProfiles(fixture, invoke, profileIds) {
   const shared = new Map();
   let sharedBlind = independent && Promise.resolve(independent);
   async function runArm([profile, execute]) {
-    const result = await execute(fixture, async (role, input) => {
+    const ask = async (role, input) => {
       if (role === 'tester') {
         if (!matchesAssessment(first, input)) throw new Error('Mismatched shared tester.');
         return parent();
       }
       if (role === 'independent') {
         if (!sharedBlind) {
-          sharedBlind = Promise.resolve(invoke(role, input));
+          sharedBlind = Promise.resolve(earlyBlind ?? invoke(role, input));
           return sharedBlind;
         }
         const independent = await sharedBlind;
@@ -142,7 +136,9 @@ export async function compareProfiles(fixture, invoke, profileIds) {
         return {...stage,reused:true,dispatched:0};
       }
       return invoke(role, input, profile.configuration);
-    }, compactAdjudication);
+    };
+    ask.concurrent = invoke.concurrent;
+    const result = await execute(fixture, ask, compactAdjudication);
     return { ...result, baseline, referenceDecision, differences: result.errors };
   }
   if (invoke.concurrent && arms.length >= 2) {

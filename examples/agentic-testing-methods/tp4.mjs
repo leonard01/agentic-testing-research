@@ -1,3 +1,4 @@
+import { collectRoles } from './profile-parallel.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { assessPF3, makeIndependentRequest, pf3Cost, pf3Profile, runPF3 } from './pf3.mjs';
@@ -120,7 +121,7 @@ function invalidFinding(stage, fixture) {
   return stage.role + ' · invalid finding or evidence';
 }
 
-function result(fixture, profile, stages, checks) {
+function result(fixture, profile, stages, checks, invalid) {
   const { baseline } = evaluated(fixture, stages[0]);
   const headline = assessTestVerdict(baseline, checks, fixture.reference?.decision, false, true);
   if (headline.cannotComplete) headline.verdict = null;
@@ -129,7 +130,7 @@ function result(fixture, profile, stages, checks) {
   const stopped = stages.find(s => !s.usable);
   const problem = !headline.cannotComplete ? null : stopped ? stopped.role + ' · ' + stopped.stop
     : checks.some(c => c.verdict.status === 'UNASSESSABLE')
-      ? invalidFinding(stages.at(-1), fixture) : 'Unresolved requirement';
+      ? invalidFinding(invalid ?? stages.at(-1), fixture) : 'Unresolved requirement';
   return { profile: { ...profile, evaluator: fixture.assessment?.evaluator ?? evaluatorV4 },
     stages, checks, headline, problem, errors, cost: pf3Cost(stages) };
 }
@@ -185,31 +186,30 @@ async function runFour(fixture, invoke, adjudication, profile) {
     stages.push(stage);
     return stage;
   };
-  const first = await ask('tester', makeTestingRequest(fixture));
-  if (usableTester(fixture, first)) {
-    const blind = await ask('independent', makeIndependentRequest(fixture));
-    if (usableTester(fixture, blind)) {
-      const solve = profile === tp4Profile;
-      const request = audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
-      if(scan)request.instructions+=scanFormat;
-      const third = await ask(solve ? 'solver' : 'challenger', request);
-      if (validThird(fixture,request,third,solve,audit,scan)) {
-        const input=adjudicationRequest(fixture,stages,audit?compactAdjudication:adjudication);
-        await ask('adjudicator',audit?auditJudge(input,stages,{scan,allowBare:scan}):input);
-      }
+  const invalid = await collectRoles(invoke, stages, [
+    ['tester',makeTestingRequest(fixture)], ['independent',makeIndependentRequest(fixture)]
+  ], stage=>usableTester(fixture,stage));
+  if (!invalid) {
+    const solve = profile === tp4Profile;
+    const request = audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
+    if(scan)request.instructions+=scanFormat;
+    const third = await ask(solve ? 'solver' : 'challenger', request);
+    if (validThird(fixture,request,third,solve,audit,scan)) {
+      const input=adjudicationRequest(fixture,stages,audit?compactAdjudication:adjudication);
+      await ask('adjudicator',audit?auditJudge(input,stages,{scan,allowBare:scan}):input);
     }
   }
-  return finishAssessment(fixture, { ...profile, adjudication }, stages);
+  return finishAssessment(fixture, { ...profile, adjudication }, stages, invalid);
 }
 
-export function finishAssessment(fixture, profile, stages) {
+export function finishAssessment(fixture, profile, stages, invalid) {
   const judge = stages.length === profile.calls && stages.at(-1).role === 'adjudicator' ? stages.at(-1) : null;
   const checks = evaluated(fixture, judge).checks.map(row => {
     const raw = row.methods.agentOnly;
     const verdict = ['PASS', 'FAIL'].includes(raw.status) ? row.methods.withChecks : raw;
     return { ...row, methods: { ...row.methods, withChecks: verdict }, verdict };
   });
-  return result(fixture, profile, stages, checks);
+  return result(fixture, profile, stages, checks, invalid);
 }
 
 // An isolated revision experiment. Rebuild all requests, but dispatch only

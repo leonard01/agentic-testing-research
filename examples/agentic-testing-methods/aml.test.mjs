@@ -168,6 +168,21 @@ test('separate RP1 receives both prepared trials only after the pair is frozen',
   assert.deepEqual(order,['tester','tester','blind','analysis','blind','analysis']);
   assert.ok(result.trials.every(t=>t.review.analysis.status==='Complete'));
   assert.equal(result.trials[1].summary.assessment,'False pass');
+
+  order.length=0;
+  let active=0,peak=0;
+  const managed=adapter=>({managedPendra:true,capacity:2,async run(...args){
+    peak=Math.max(peak,++active);
+    await new Promise(resolve=>setImmediate(resolve));
+    active--;
+    return adapter.run(...args);
+  }});
+  const parallel=await assessPair('shared','TP1',managed(tester),managed(review));
+  assert.deepEqual(order,['tester','tester','blind','blind','analysis','analysis']);
+  assert.equal(peak,2);
+  assert.deepEqual(parallel.trials.map(t=>t.fixture.id),result.trials.map(t=>t.fixture.id));
+  assert.ok(parallel.trials.every(t=>t.review.analysis.status==='Complete'));
+  assert.equal(parallel.stages.length,6);
 });
 
 test('the research UI exposes all profiles, controls and an isolated, consent-gated live path',async t=>{

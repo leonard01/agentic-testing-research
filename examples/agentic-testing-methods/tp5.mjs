@@ -1,3 +1,4 @@
+import { collectRoles } from './profile-parallel.mjs';
 import { calculationFormat, scanFormat, validCalculation, auditJudge } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { makeTestingRequest } from './testing-profile.mjs';
@@ -86,27 +87,32 @@ export async function runTP5(fixture,invoke,profile) {
   const audit = scan || profile===auditedTP5b || profile===auditedTP5c;
   if (!audit && profile!==calculationTP5a && !tp5Profiles.includes(profile)) throw Error('Unknown TP5 configuration.');
   const stages = [];
-  const ask = async (role,input) => {
-    const stage = await invoke(role,input,profile.configuration);
-    stages.push(stage);
+  const valid = (stage,input,role) => {
     if (!stage.usable) return false;
     if (role==='solver') return validSolution(input,stage.answer);
     if (Object.hasOwn(directions,role)) return audit ? auditEvidence(input,stage.answer,allowBare) : validReview(input,stage.answer);
     return usableTester(fixture,stage);
   };
-  const finish = () => finishAssessment(fixture,profile,stages);
-  if (!await ask('tester',makeTestingRequest(fixture)) ||
-      !await ask('independent',makeIndependentRequest(fixture))) return finish();
   const arm = profile.configuration;
-  if (arm!=='TP5c' && !await ask('solver',solverRequest(fixture))) return finish();
-  if (arm==='TP5a' && !await ask('challenger',challengerRequest(fixture))) return finish();
+  const ask = requests=>collectRoles(invoke,stages,requests,valid,arm);
+  const finish = invalid => finishAssessment(fixture,profile,stages,invalid);
+  const blindFailure=await ask([['tester',makeTestingRequest(fixture)],
+      ['independent',makeIndependentRequest(fixture)]]);
+  if (blindFailure) return finish(blindFailure);
+  if (arm!=='TP5c') {
+    const evidence=[['solver',solverRequest(fixture)]];
+    if (arm==='TP5a') evidence.push(['challenger',challengerRequest(fixture)]);
+    const failure=await ask(evidence);
+    if (failure) return finish(failure);
+  }
   const roles = arm==='TP5b' ? ['witness'] : arm==='TP5c' ? ['support','opposition'] : [];
   // Construct both directional inputs before either reviewer can contribute.
   const requests = roles.map(role=>[role,audit?auditRequest(fixture,role,stages,scan):reviewRequest(fixture,role,stages)]);
-  for (const args of requests) if (!await ask(...args)) return finish();
+  const reviewFailure=await ask(requests);
+  if (reviewFailure) return finish(reviewFailure);
   const input = judgeRequest(fixture,stages);
   if (profile===calculationTP5a) input.instructions += calculationCheck;
-  await ask('adjudicator',audit ? auditJudge(input,stages,{scan,allowBare}) : input);
+  await ask([['adjudicator',audit ? auditJudge(input,stages,{scan,allowBare}) : input]]);
   return finish();
 }
 

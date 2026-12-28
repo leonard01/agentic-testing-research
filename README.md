@@ -59,7 +59,7 @@ Earlier reports use **PF0–PF3** for these profiles. **RP1** is a separate Test
 
 <a id="try-the-demo"></a>
 
-**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Interactive tests take the next available slot. Research can use both while the UI is idle. Independent requests can overlap. Dependent steps wait for their inputs. Results with timing records show combined call time and elapsed time including queueing. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
+**Pendra concurrency.** The local UI and CLI share two reserved calls across processes on the same machine and OS account. Interactive tests take the next available slot. Research can use both while the UI is idle. Standalone TP3–TP5 runs overlap independent reads. Inventory candidate searches wait for evidence before advancing to another profile. In AML, the two prepared traces run together and RP1 waits for both results. Check current reservations with `npm run --silent pendra:metrics -- --slots`. Results with timing records show combined call time and elapsed time including queueing. Use `PENDRA_CONCURRENCY=1` for a serial control and `npm run pendra:metrics` for queue, latency, overlap, errors and token usage. [Read the validation and reporting guide](docs/pendra-concurrency.md).
 
 ## Run the research UI
 

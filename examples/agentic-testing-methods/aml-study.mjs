@@ -1,3 +1,4 @@
+import {together,twoSlots} from './profile-parallel.mjs';
 import {compareProfiles,testingProfiles} from './paired-profiles.mjs';
 import {profileCatalogue,profileNames} from './profile-catalogue.mjs';
 import {resultReviewTarget,reviewResult} from './result-verification.mjs';
@@ -55,23 +56,29 @@ export async function screen(f,invoke=positiveControl,profiles=profileNames){
 export async function assessPair(id,profile,adapter,reviewAdapter,save=()=>{}){
   if(!profileNames.includes(profile)||!adapter?.run||!reviewAdapter?.run)throw Error('Check the profile and adapters');
   const pair=['a','b'].map(side=>fixture(id,side));
-  const trials=[],stages=[];
+  const stages=[];
   async function invoke(role,input){
     const review=role.startsWith('result-');
     const stage=await completion(review?reviewAdapter:adapter,{id:crypto.randomUUID(),role,input,timeoutMs:300000});
     stages.push(stage);
-    save(stage);
+    await save(stage);
     return stage;
   }
-  for(const f of pair){
+  // Use one lane per commissioned reply. A single investigator's tool
+  // choices and each reviewer's two dependent phases stay sequential.
+  const test=async f=>{
     const [r]=await screen(f,invoke,[profile]);
-    trials.push({fixture:f,result:r,target:reviewTarget(f,r),summary:describe(f,r)});
-  }
+    return {fixture:f,result:r,target:reviewTarget(f,r),summary:describe(f,r)};
+  };
+  const trials=twoSlots(adapter)?await together(pair.map(f=>()=>test(f))):
+    [await test(pair[0]),await test(pair[1])];
   const history=trials.map(t=>t.target);
-  for(const t of trials){
+  const review=async t=>{
     if(!t.result.headline.cannotComplete)
       t.review=await reviewResult(t.target,({role,input})=>invoke(role,input),{history});
-  }
+  };
+  if(twoSlots(reviewAdapter))await together(trials.map(t=>()=>review(t)));
+  else for(const t of trials)await review(t);
   return {profile,versions,trials,stages};
 }
 

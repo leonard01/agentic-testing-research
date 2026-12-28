@@ -47,12 +47,21 @@ export function summarise(rows) {
       Math.max(...finished.map(r=>r.ended))-Math.min(...finished.map(r=>r.queued)) : null };
 }
 
+// Pool-wide even when a cohort is selected. Queued work does not own a slot.
+export function slotStatus(db) {
+  const active = db.prepare("SELECT id, state, capacity FROM attempts WHERE state IN ('running','unknown') ORDER BY queued").all();
+  const exclusive = active.some(r => r.capacity === 1);
+  return { capacity: 2, free: exclusive ? 0 : Math.max(0, 2-active.length), exclusive,
+    running: active.filter(r => r.state === 'running').map(r => r.id),
+    unknown: active.filter(r => r.state === 'unknown').map(r => r.id) };
+}
+
 export function metrics(db, cohort) {
   const rows = (cohort ? db.prepare('SELECT * FROM attempts WHERE cohort=? ORDER BY queued').all(cohort)
     : db.prepare('SELECT * FROM attempts ORDER BY queued').all())
     .map(({ pid, ...row }) => ({ ...row, details: JSON.parse(row.details) }));
   const arms = Object.groupBy(rows, r=>r.cohort + '/' + r.capacity);
-  return { totals: summarise(rows), arms: Object.fromEntries(Object.entries(arms).map(([k,v])=>[k,summarise(v)])), rows };
+  return { slots: slotStatus(db), totals: summarise(rows), arms: Object.fromEntries(Object.entries(arms).map(([k,v])=>[k,summarise(v)])), rows };
 }
 
 export function reconcile(db, id) {
@@ -69,9 +78,9 @@ if (import.meta.main) {
   try {
     const args = process.argv.slice(2);
     if (args.length === 3 && args[0] === '--reconcile' && args[2] === '--confirmed-idle') reconcile(db, args[1]);
-    else if (args.length && !(args.length === 2 && args[0] === '--cohort')) {
-      throw Error('Use --cohort <uuid> or --reconcile <attempt-id> --confirmed-idle.');
+    else if (args.length && !(args.length === 1 && args[0] === '--slots') && !(args.length === 2 && args[0] === '--cohort')) {
+      throw Error('Use --slots, --cohort <uuid> or --reconcile <attempt-id> --confirmed-idle.');
     }
-    console.log(JSON.stringify(metrics(db, args[0] === '--cohort' ? args[1] : undefined), null, 2));
+    console.log(JSON.stringify(args[0] === '--slots' ? slotStatus(db) : metrics(db, args[0] === '--cohort' ? args[1] : undefined), null, 2));
   } finally { db.close(); }
 }

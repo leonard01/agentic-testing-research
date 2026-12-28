@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {fieldText,makeTestingRequest} from './testing-profile.mjs';
 import {fingerprint} from './review-evidence.mjs';
 import {calculate,validCalculation,auditJudge} from './profile-calculation.mjs';
 import {formatRevision,perCallLimit} from './profile-policy.mjs';
 import {formattedRoles} from './inventory-archive.mjs';
-import {targetedStudy,targetSummary,withTargets,freezeTargets,replayTargets} from './inventory-tc6.mjs';
+import {captureTarget,targetedStudy,targetSummary,withTargets,freezeTargets,replayTargets} from './inventory-tc6.mjs';
 import {probes} from './inventory-tc6-cases.mjs';
 
 // Independent exhaustive checks over public records, without using the
@@ -493,4 +496,55 @@ test('the second observed TC6 closes on the same configuration, with an incomple
   assert.deepEqual(pair[1].stages.at(-1).input.calculations.map(c=>c.result.status),['unavailable','unavailable']);
   assert.equal(q.steps.at(-1).replyId,'inv-clearingqueue-b');
   assert.equal(q.calls.at(-1).key,'inv-clearingqueue-b-TP5c-adjudicator-scan-v3.1');
+});
+
+test('target capture overlaps independent calls, keeps ordered evidence and never recommissions a saved sibling',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'at-tc6-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const dir=pathToFileURL(root+'/');
+  const started=[],finished=[];
+  const adapter={managedPendra:true,capacity:2,
+    preview:(_,max_tokens)=>({model:'scripted',temperature:0,max_tokens,response_format:{type:'json_object'}}),
+    async run({input},{role}){
+      started.push(role);
+      if(role==='tester')await new Promise(resolve=>setImmediate(resolve));
+      const {answer,usage}=scripted({key:'mock',role,input});
+      finished.push(role);
+      return {dispatched:1,entries:[{answer,usage,stop:'final-response'}]};
+    }};
+  const plan=[{replyId:totes.fixtures[0].id,arm:'TP3'}];
+  const run=provider=>captureTarget(totes,plan,mockScreens,provider,dir);
+  const study=await run(adapter);
+  assert.deepEqual(started,['tester','independent']);
+  assert.deepEqual(finished,['independent','tester']);
+  assert.deepEqual(study.calls.map(c=>c.role),started);
+  const frozen=freezeTargets([study]);
+  assert.deepEqual(freezeTargets(await replayTargets(frozen,mockScreens)),frozen);
+  assert.deepEqual(freezeTargets([await run(null)]),frozen);
+  assert.deepEqual(freezeTargets([await run({...adapter,capacity:1})]),frozen);
+  const prefix=plan[0].replyId+'-TP3-';
+  writeFileSync(new URL(prefix+'reconciler.started',dir),'unconfirmed');
+  await assert.rejects(run(adapter),/Unconfirmed dispatch/);
+  assert.equal(started.length,2);
+});
+
+test('a parallel delivery experiment retains the valid second report when the first was truncated',async()=>{
+  const plan=steps('aTP3 aTP4a aTP4b aTP5c aTP5c').map(s=>({...s,parallel:true}));
+  plan.at(-1).delivery=true;
+  const reports=[];
+  const study=await targetedStudy(opening,plan,mockScreens,request=>{
+    const row=scripted(request);
+    if(!['support','opposition'].includes(request.role))return row;
+    reports.push(request.role);
+    if(request.role==='support' && !request.alternate)return {...row,stop:'length',usable:false,answer:null};
+    if(request.alternate)Object.assign(row.settings,{responseFormat:'default',outputLimit:8192});
+    const {caseId,replyId,requirements}=request.input;
+    row.answer={caseId,replyId,calculation:null,
+      evidence:requirements.map(({field})=>({field,status:'UNRESOLVED',reason:'Control',recordIds:[]}))};
+    return row;
+  });
+  assert.deepEqual(reports,['support','opposition','support']);
+  const row=targetSummary([study]).rows.at(-1);
+  assert.equal(row.incremental.calls,2);
+  assert.deepEqual(row.priorStops.map(s=>s.stop),['length','retained']);
 });

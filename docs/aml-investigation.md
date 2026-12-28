@@ -58,6 +58,8 @@ npm run aml -- --live --adapter=PATH subject shared
 npm run aml -- --live --adapter=PATH pair shared TP5c --review-adapter=REVIEW_PATH
 ```
 
+With two Pendra slots, the prepared pair runs one trace per slot. After both testing results are saved, each eligible trace can receive its own RP1 review concurrently. Each review completes its blind assessment before its analysis. Steps within a fresh investigation wait for the preceding tool result. See [Pendra scheduling and measurements](pendra-concurrency.md).
+
 The investigation and testing actions are independent. A fresh model history has a provisional deterministic audit. The matched comparison is always against the fixed prepared pair. Candidate testing should use the least costly relevant profile first. Do not run the portfolio campaign from this command.
 
 ## Evaluation limits and open work
