@@ -102,6 +102,8 @@ function discoveryPanel(study,side,code){
     .map(id=>study.calls[id]??study.previousTP3?.calls[id]).filter(c=>c?.reasoningLimitReached);
   const tp3=study.profiles.TP3?.[side];
   const tp4=study.profiles.TP4a?.[side];
+  const firstCompact=study.firstCompactTP4a?.[side];
+  const earlierSolver=study.previousTP4a?.[side];
   const judge=tp4?.callIds.map(id=>study.calls[id]).find(c=>c?.role==='adjudicator');
   const extra=tp3?.callIds.slice(1).map(id=>study.calls[id])??[];
   const resolution=extra.find(c=>c.role==='reconciler');
@@ -141,11 +143,16 @@ function discoveryPanel(study,side,code){
       '<p>TP4a reused both testers from the original TP3 run. The solver received the task and public records without the reply. '+
       (judge?'The adjudicator was asked to check every requirement.':'The run stopped before adjudication.')+
       ' This comparison leaves the corrected TP3 result in place.</p>'+
-      (tp4.calculations.some(c=>c.result.status==='unavailable')?'<p>Solver calculation unavailable. The adjudicator received the error.</p>':'')+
+      tp4.calculations.map(c=>'<p class="hint">'+text(c.result.status==='evaluated'?
+        'Solver calculation · '+JSON.stringify(c.result.value)+' · sent to the adjudicator.':
+        'Solver calculation unavailable · '+c.result.reason+'. The adjudicator received the error.')+'</p>').join('')+
       (tp4.result==='Incomplete' && judge?.answer?.field && !judge.answer.findings?
         '<p class="hint">The adjudicator returned one finding outside the required report. No overall verdict was recorded.</p>'+
         '<p>Unscored '+text(judge.answer.field)+' finding · '+text(judge.answer.rationale)+'</p>':'')+
-      '<p>Trace '+side.toUpperCase()+' · '+number(tp4.additional.calls)+' new calls · '+number(tp4.additional.tokens)+' additional tokens</p>'+
+      '<p>Trace '+side.toUpperCase()+' · '+number(tp4.additional.calls)+(tp4.additional.calls===1?' new call':' new calls')+' · '+number(tp4.additional.tokens)+' additional tokens</p>'+
+      (firstCompact?.callIds.length?'<p>The first calculator rejected a chained comparison. The updated calculator ran the same solver formula. Only the adjudicator ran again.</p>'+
+        detail('First compact formula trial and costs',{...firstCompact,judge:study.calls[firstCompact.callIds.at(-1)]}):'')+
+      (earlierSolver?.callIds.length?detail('Original solver trial and costs',{...earlierSolver,calls:earlierSolver.callIds.slice(2).map(id=>study.calls[id])}):'')+
       detail('Solver evidence, calculation and adjudication',{calculations:tp4.calculations,
         calls:tp4.callIds.map(id=>study.calls[id]??study.previousTP3.calls[id])}):'')+
     (readings.length?'<h3>Saved findings · Trace '+side.toUpperCase()+'</h3>'+

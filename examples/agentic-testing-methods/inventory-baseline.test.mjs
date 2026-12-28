@@ -11,6 +11,7 @@ import { reviewPack } from './inventory-reference.mjs';
 import { captureInventory, replayInventory, archiveOf } from './inventory-archive.mjs';
 import { inventorySummary } from './inventory-report.mjs';
 import { fingerprint } from './review-evidence.mjs';
+import { simpleAdjudication } from './tp4.mjs';
 
 function scripted() {
   const calls = [];
@@ -27,7 +28,8 @@ function scripted() {
           recommendation: 'Check independently.' };
       } else {
         assert.ok(!('reference' in input || 'expectedDecision' in input || 'faults' in input.task));
-        if (input.assessments && input.instructions.includes('and evidence. Copy both IDs')) {
+        if (input.assessments && (input.instructions.includes('and evidence. Copy both IDs')
+            || input.instructions.includes('caseId, replyId, evidence, calculation'))) {
           answer = { caseId:input.caseId, replyId:input.replyId, evidence:input.requirements.map(({field})=>
             ({field,status:'SUPPORTED',recordIds:[],reason:'Test evidence'})) };
         } else if (input.reply) {
@@ -37,6 +39,7 @@ function scripted() {
           answer = { caseId: input.caseId, evidence: input.requirements.map(({ field }) =>
             ({ field, status: 'SUPPORTED', recordIds: ['ORDER'], reason: 'Scripted solution.' })) };
         }
+        if (input.instructions.includes('ONE short formula string')) answer.calculation = null;
       }
       return { dispatched: 1, entries: [{ stop: 'final-response', answer, usage: { input: 80, output: 20, total: 100 } }] };
     },
@@ -102,6 +105,7 @@ test('a fresh assessment dispatches only its selected workflow plus the optional
     const plan = livePlan({ mode: 'assessment', confirmLive: true, profile, replyId: baselines[0].id, review: true });
     const { record, calls } = await liveInventory(plan, a, a);
     assert.equal(calls.length, expected + 2, profile);
+    if(expected>=4)assert.equal(record.profile.adjudication,simpleAdjudication);
     assert.equal(record.verification.analysis.status, 'Complete');
     assert.equal(record.verification.key.length, 64);
     assert.equal(calls.at(-2).role, 'result-reviewer');

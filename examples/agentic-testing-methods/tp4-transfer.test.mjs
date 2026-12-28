@@ -7,10 +7,13 @@ import { savedReplies } from './testing-profile-fixtures.mjs';
 import { workshopCases, workshopFixture } from './workshop-cases.mjs';
 import { challenges } from './inventory-discovery.mjs';
 import { replayStudies } from './inventory-tp5.mjs';
-import { runTP4, runTP4b, solverRequest, challengerRequest, calculationAdjudication, nestedAdjudication, scanAdjudication } from './tp4.mjs';
+import { runTP4, runTP4b, solverRequest, challengerRequest, calculationAdjudication, nestedAdjudication, scanAdjudication, simpleAdjudication } from './tp4.mjs';
 import { fixture as amlFixture } from './aml-cases.mjs';
-import { formulaDiscovery,solverDiscovery } from './aml-discovery.mjs';
-import { freezeSolverTrial,replaySolverTrial,solverFile } from './aml-tp4a.mjs';
+import { formulaDiscovery,solverDiscovery,firstCompactSolverDiscovery,compactSolverDiscovery } from './aml-discovery.mjs';
+import { freezeSolverTrial,replaySolverTrial,solverFile,compactSolverFile } from './aml-tp4a.mjs';
+import { calculate,numericAliases } from './profile-calculation.mjs';
+import { parseFormula } from './simple-formula.mjs';
+import { verifyDeclaration } from './aml-declarations.mjs';
 import { readFileSync } from 'node:fs';
 import { makeIndependentRequest, calculationRevision as tp3Calculation } from './pf3.mjs';
 import { auditTrial, auditSummary, freezeAudits, replayAudits, replayTransfers, discoveryWithAudits } from './inventory-tp5bc.mjs';
@@ -113,6 +116,63 @@ test('shift replay charges two new calls and preserves an incomplete TP4a compar
   changed[0].inputKey=prior.budgetTrial.traces.b.call.inputKey;
   await assert.rejects(replaySolverTrial(prior,freezeSolverTrial(prior,changed)),/Changed assessment input/);
   await assert.rejects(replaySolverTrial(prior,freezeSolverTrial(prior,[solver])),/Missing solver trial call/);
+});
+
+test('live compact TP4a preserves the parser failure and reuses the exact solver report for the new judge',async()=>{
+  const prior=await firstCompactSolverDiscovery();
+  const source=prior.cases.find(c=>c.id==='shift');
+  const archive=JSON.parse(readFileSync(compactSolverFile));
+  const report=await compactSolverDiscovery(archive);
+  const study=report.cases.find(c=>c.id==='shift');
+  const {a,b}=study.profiles.TP4a;
+  const first=study.firstCompactTP4a.b;
+  assert.deepEqual(study.profiles.TP3,source.profiles.TP3);
+  assert.equal(study.group,'TC4');
+  assert.equal(study.previousTP4a.b.result,'Incomplete');
+  assert.equal(first.calculations[0].result.reason,'Chained comparison');
+  assert.equal(first.assessment,'Matches');
+  assert.deepEqual(b.callIds.slice(0,3),first.callIds.slice(0,3));
+  assert.notEqual(study.calls[b.callIds[3]].inputKey,study.calls[first.callIds[3]].inputKey);
+  assert.equal(first.calculations[0].expression,b.calculations[0].expression);
+  assert.equal(b.result,'Fail');
+  assert.equal(b.additional.calls,1);
+  assert.equal(b.additional.tokens,10931);
+  assert.equal(b.cost.tokens,48977);
+  assert.equal(report.firstCompactSolverAdditional.tokens,29029);
+  assert.equal(report.usage.calls,prior.usage.calls+archive.calls.length);
+  assert.equal(report.usage.tokens,prior.usage.tokens+archive.calls.reduce((n,c)=>n+c.usage.total,0));
+  assert.deepEqual(archive.calls.map(c=>c.role),['adjudicator','solver','adjudicator']);
+  assert.equal(a.additional.calls,2);
+  assert.equal(a.result,'Pass');
+  assert.equal(a.cost.tokens,43444);
+  assert.equal(a.additional.tokens,23502);
+  assert.equal(report.compactSolverAdditional.tokens,34433);
+  assert.equal(a.calculations[0].result.status,'unavailable');
+  assert.match(a.calculations[0].expression,/R\.ACT\./);
+  assert.ok(!amlFixture('shift','a').input.records.some(r=>r.id==='R'));
+  for(const [side,trace] of Object.entries(study.profiles.TP4a)){
+    assert.equal(trace.assessment,'Matches');
+    assert.equal(trace.rows.length,4);
+    assert.ok(trace.rows.every(r=>r.issue==='Matches'));
+    assert.equal(trace.profile.adjudication,simpleAdjudication);
+    assert.deepEqual(trace.callIds.slice(0,2),study.previousTP3.profiles[side].callIds);
+    assert.equal(trace.cost.calls,4);
+    assert.equal(trace.cost.tokens,trace.callIds.reduce((n,id)=>
+      n+(study.calls[id]??study.previousTP3.calls[id]).usage.total,0));
+  }
+  const records=amlFixture('shift','b').input.records.map(r=>({...r,...numericAliases(r)}));
+  const expr=study.calls[b.callIds[2]].answer.calculation;
+  const series='['+expr.slice(4,-1)+']';
+  assert.deepEqual(parseFormula(expr),['max',parseFormula(series)]);
+  assert.deepEqual(calculate(series,records,{simple:true}).value,
+    verifyDeclaration(records.find(r=>r.id==='ACT').declaration).totals);
+  assert.equal(b.calculations[0].result.value,239);
+  const wrong=structuredClone(archive.calls);
+  wrong[0].inputKey=study.calls[first.callIds[3]].inputKey;
+  await assert.rejects(replaySolverTrial(source,freezeSolverTrial(source,wrong,simpleAdjudication),simpleAdjudication),
+    /Changed assessment input/);
+  source.calls[first.callIds[2]].answer.calculation='1';
+  await assert.rejects(replaySolverTrial(source,archive,simpleAdjudication),/Changed TP4a trial or source/);
 });
 
 test('only a valid TP4 report can submit a formula and the judge owns the finding',async()=>{

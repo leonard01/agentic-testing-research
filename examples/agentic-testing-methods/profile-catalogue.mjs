@@ -10,15 +10,15 @@ export const profileCatalogue = [
   { code: 'TP3', name: 'Blind second tester', stages: ['tester', 'independent', 'reconciler'],
     description: 'A blind tester sees the reply without earlier findings. One extra call reconciles only disagreements.' },
   { code: 'TP4a', name: 'Independent solver', stages: ['tester', 'independent', 'solver', 'judgeA'],
-    description: 'Two testers assess the reply independently. A solver works from the task alone. An adjudicator checks every requirement.' },
+    description: 'Two testers assess the reply independently. A solver works from the task alone and can submit a formula. An adjudicator checks every requirement.' },
   { code: 'TP4b', name: 'Three blind testers', stages: ['tester', 'independent', 'challenger', 'judgeB'],
-    description: 'Three testers independently assess the reply. An adjudicator checks every requirement against the records.' },
+    description: 'Three testers independently assess the reply. The challenger can submit a formula. An adjudicator checks every requirement against the records.' },
   { code: 'TP5a', name: 'Solver and challenger', stages: ['tester','independent','solver','challenger','judge5a'],
-    description: 'Two blind testers, a reply-blind solver and an independent challenger send four reports to one adjudicator.' },
+    description: 'Two blind testers, a reply-blind solver and an independent challenger send four reports to one adjudicator. The solver and challenger can each submit a formula.' },
   { code: 'TP5b', name: 'Witness check', stages: ['tester','independent','solver','witness','judge5b'],
-    description: 'Two blind testers and a solver propose findings. A verifier checks the examples and calculations before adjudication.' },
+    description: 'Two blind testers and a solver propose findings. A verifier checks the solver’s examples and calculations and can submit a second formula before adjudication.' },
   { code: 'TP5c', name: 'Evidence for and against', stages: ['tester','independent','support','opposition','judge5c'],
-    description: 'Two blind assessments go to separate reviewers for supporting and contrary evidence. One adjudicator resolves all requirements.' },
+    description: 'Separate reviewers look for supporting and contrary evidence after two blind assessments. Each can submit a formula. One adjudicator resolves all requirements.' },
 ];
 
 export const profileNames = profileCatalogue.map(p=>p.code);

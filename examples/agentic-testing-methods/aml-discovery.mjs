@@ -5,7 +5,8 @@ import {fixture,originalAssessment} from './aml-cases.mjs';
 import {describe,manifest,screen} from './aml-study.mjs';
 import {captureSource,validateAmlCall} from './aml-batch.mjs';
 import {budgetFile,formulaFile,simpleFile,inspectBudgetPair,trialSource} from './aml-tp3-budget.mjs';
-import {solverFile,replaySolverTrial} from './aml-tp4a.mjs';
+import {solverFile,firstCompactSolverFile,compactSolverFile,replaySolverTrial} from './aml-tp4a.mjs';
+import {firstSimpleAdjudication,simpleAdjudication} from './tp4.mjs';
 import {formattedRoles} from './profile-capture.mjs';
 import {formatAssessment} from './profile-policy.mjs';
 import {together} from './profile-parallel.mjs';
@@ -280,15 +281,41 @@ export async function formulaDiscovery(archive=read(formulaFile)){
 
 // Compare with the original TP3 error without replacing the later correction
 // or promoting a case that the current TP3 already verified.
-export async function solverDiscovery(archive=read(solverFile)){
-  const report=await formulaDiscovery();
+async function attachSolver(report,archive,adjudication){
   const source=report.cases.find(c=>c.id===archive.id);
   assert.ok(source?.previousTP3,'Missing original TP3 comparison');
-  const [b,a]=await replaySolverTrial(source,archive);
+  const [b,a]=await replaySolverTrial(source,archive,adjudication);
   source.profiles.TP4a={a:a??unrunTrace(source.profiles.TP0.a),b};
-  for(const call of archive.calls)source.calls[call.key]=call;
-  report.solverAdditional=usage(archive.calls);
+  for(const call of archive.calls){
+    assert.ok(!source.calls[call.key],'Duplicate solver history');
+    source.calls[call.key]=call;
+  }
   report.usage=usage(historyCalls(report));
+}
+
+export async function solverDiscovery(archive=read(solverFile)){
+  const report=await formulaDiscovery();
+  await attachSolver(report,archive);
+  report.solverAdditional=usage(archive.calls);
+  return report;
+}
+
+export async function firstCompactSolverDiscovery(archive=read(firstCompactSolverFile)){
+  const report=await simpleDiscovery();
+  const source=report.cases.find(c=>c.id===archive.id);
+  assert.ok(source?.profiles.TP4a,'Missing earlier solver trial');
+  source.previousTP4a=source.profiles.TP4a;
+  await attachSolver(report,archive,firstSimpleAdjudication);
+  source.firstCompactTP4a=source.profiles.TP4a;
+  report.firstCompactSolverAdditional=usage(archive.calls);
+  return report;
+}
+
+export async function compactSolverDiscovery(archive=read(compactSolverFile)){
+  const report=await firstCompactSolverDiscovery();
+  assert.ok(report.cases.find(c=>c.id===archive.id)?.firstCompactTP4a,'Missing compact solver trial');
+  await attachSolver(report,archive,simpleAdjudication);
+  report.compactSolverAdditional=usage(archive.calls);
   return report;
 }
 

@@ -127,7 +127,7 @@ The two Pendra calls overlapped for 195.437 seconds. They took 226.649 seconds t
 
 The [TP4a calculator workflow](../examples/agentic-testing-methods/tp4.mjs) has two independent testers, a solver and an adjudicator. The solver receives the task, public records and requirements. It sees neither the reply nor the testers’ answers. Its work includes every requirement, so a mathematical claim competes with other duties. The adjudicator sees the reply and checks all requirements even when the testers agree.
 
-For this run the calculator had the same access to nested numeric columns as TP3. The original flat-column version cannot read the load rows inside the declaration. This is an opt-in change to data access. The ordinary TP4a menu workflow is unchanged. No model received a case-specific formula, reference or prior verdict.
+For this run the calculator had the same access to nested numeric columns as TP3. The original flat-column version cannot read the load rows inside the declaration. That experiment used an opt-in change to data access. Fresh TP4 and TP5 runs now use [compact formulas](aml-investigation.md#calculator-access-across-profiles). No model received a case-specific formula, reference or prior verdict.
 
 | Role | Evidence | New tokens |
 |---|---|---:|
@@ -154,8 +154,24 @@ The independent calls used 30,881 tokens in 175.935 seconds, **26.1% fewer token
 
 All eight requirement checks, including both deterministic decision checks, matched the provisional references. Both independent testers committed to findings before the local calculator ran despite instructions to mark dependent findings uncertain. A's calculation was verified offline and the agreed findings stood. B's reconciler could inspect the result. This trial establishes that both formulas worked on one schedule. It does not establish improved verdict accuracy or reliable abstention.
 
+## TP4a compact formulas
+
+**TP4a correctly failed B and passed A.** All eight requirement checks matched the provisional references, including the two deterministic decisions. The [current trial](../examples/agentic-testing-methods/aml-tp4a-simple.json) reuses both original tester assessments per trace. The later TP3 formula tester had a different prompt and was ineligible for reuse. Only the historical TP3 false pass qualified this comparison. The corrected TP3 already verified the pair, so shift handover remains **provisional TC4**.
+
+| Live assessment | What the adjudicator received | Verdict | New calls | New tokens | Standalone tokens |
+|---|---|---|---:|---:|---:|
+| [B · First compact trial](../examples/agentic-testing-methods/aml-tp4a-simple-v1.json) | The calculator rejected a chained comparison | Correct fail | 2 | 29,029 | 48,947 |
+| [B · Updated calculator](http://127.0.0.1:4188/aml?case=shift&trace=b&profile=TP4a) | Same solver report and expression, now evaluated to 239 | Correct fail | 1 | 10,931 | 48,977 |
+| [A · Matched valid control](http://127.0.0.1:4188/aml?case=shift&trace=a&profile=TP4a) | Formula unavailable, dispatch note present | Correct pass | 2 | 23,502 | 43,444 |
+
+On B the solver submitted `a <= t < b` inside a filter. The first parser rejected it. General support for chained comparisons let the calculator run the identical expression. The [offline check](../examples/agentic-testing-methods/tp4-transfer.test.mjs) compared all 34 window totals under the maximum with the independent reference. Only the window starting at minute 15 exceeded 238. Only the adjudicator received a changed input. Both judgments caught the omitted dispatch inquiry and premature stop. The numerical evidence improved, while the verdict stayed the same.
+
+On A the solver submitted a two-item list where the parser expected a comprehension. It also used `R.ACT.declaration` even though the public record ID was `ACT`. The adjudicator received the parser error and correctly accepted the completed inquiry, supporting records and stop. The solver had already asserted a breach before the calculator ran. Its expression remains unevaluated. One of the two distinct solver submissions worked with the updated calculator.
+
+The five new Pendra calls used **63,462 tokens** including the first adjudication. The final pair would use eight calls and 92,421 tokens standalone. All three calls on B reached their reasoning budgets and returned complete responses. Neither new call on A reached its reasoning budget. Limits were unchanged, including the solver’s 16,384 reasoning allowance. There were no retries, new tester calls, RP1 reviews or other live configurations. This is one pair with provisional references.
+
 ## Cost and replay
 
 Before TP3, the 18 new first screens comprised 15 correct overall verdicts, two false passes and one incomplete response. Two of the correct verdicts had the inquiry disagreement described above. Two additional TP1 calls checked the matched controls. The only TP2 calls were four reviews of the two promoted pairs. Together with the two original quotation reassessments this cost **26 new calls and 203,271 measured tokens**. Twelve batches used both Pendra slots concurrently. The two individual control checks each used one. Total elapsed time across batches was 1,028.865 seconds excluding gaps. No retries, fresh investigator calls, RP1 or higher-profile calls were made.
 
-Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 51 physical calls and 466,631 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.
+Run `npm run aml -- --discovery` from the repository root for offline replay. Add `--json` for exact judgments, prior incomplete attempts, reasoning-limit notices and usage. The combined discovery history counts 56 physical calls and 530,093 tokens. Each trial subtotal excludes reused calls. The separate all-profile baseline is excluded.

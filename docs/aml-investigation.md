@@ -60,7 +60,23 @@ In the [UI](http://127.0.0.1:4188/aml?case=shared&trace=b&profile=TP1), select a
 
 The new cases use the original inquiry, citation and stopping checks. Six add a supplier declaration to the activity response with explicit terms in the case policy. A false declaration requires a dispatch note. The audit independently enumerates the time windows or possible assignments and exposes the proof after scoring. The local investigator is unchanged. A [versioned TP3 transfer](aml-tp1.md#tp3-calculator-revision) gives the blind tester access to the TP4 calculator within the same three roles.
 
-New AML live TP3 assessments use [compact formulas](aml-tp1.md#compact-formula-trial). Other domains can select the same language by passing `{tp3Revision: simpleRevision}` to the shared `compareProfiles` engine. This is TP3 revision 5, with the same three roles and call ceiling. Earlier revisions and the other profiles keep their recorded formats. The compact input replaces nested operator arrays with one string, for example `sum(q*p for q,p in R.items)`. A null calculation still means no arithmetic is needed.
+## Calculator access across profiles
+
+New AML live TP3 assessments use [compact formulas](aml-tp1.md#compact-formula-trial). Other domains can select the same language by passing `{tp3Revision: simpleRevision}` to the shared `compareProfiles` engine. This is TP3 revision 5, with the same three roles and call ceiling. The compact input replaces nested operator arrays with one string, for example `sum(q*p for q,p in R.items)`. A null calculation means no arithmetic is needed.
+
+Fresh live runs in all four domains enable `{compactFormulas:true}` for TP4 and TP5. The two original testers keep their prompts. The other roles can propose formulas as follows.
+
+| Profile | Who can propose a formula | What they see |
+|---|---|---|
+| TP4a | Solver | Task, requirements and public records only |
+| TP4b | Challenger | Task and reply, independently of the testers |
+| TP5a | Solver and challenger | Each has the same view as in the corresponding TP4 configuration |
+| TP5b | Solver and witness | The witness can check the solver’s expression and local result against the original evidence |
+| TP5c | Reviewers for and against | Each sees the reply and cited excerpts. Neither sees tester verdicts, rationales or the other review |
+
+Each adjudicator receives the submitted expressions with their source roles and local results or errors. A successful evaluation only establishes the arithmetic. The adjudicator checks the choice of formula and the requirements. Missing or malformed reports stop the run. An unsupported expression is marked unavailable. No role receives an oracle value. Identical requests can be shared and the calculator adds no calls. Replays retain their original formats, including the [first TP4a compact trial](aml-tp1.md#tp4a-compact-formulas) whose parser rejected chained comparisons.
+
+The compact grammar supports chained comparisons such as `lower <= x < upper`. It compares adjacent terms, evaluates each operand at most once and stops on the first false comparison. The same integer, input, depth and work limits apply.
 
 The [parser](../examples/agentic-testing-methods/simple-formula.mjs) translates a limited grammar into the existing [integer calculator](../examples/agentic-testing-methods/profile-calculation.mjs). It accepts arithmetic, indexed public columns, aggregations and bounded comprehensions. It never executes submitted code. Record references use literal public column names. Earlier array syntax remains available through `calculationRevision` for historical comparisons and operations such as sequential scans. The [earlier instruction trial](aml-tp1.md#formula-instruction-trial) and budget trial stopped before reconciliation. In the compact trial both formulas passed independent checks before the one disputed reply reached reconciliation. That paired review step applies to the experiment. Ordinary TP3 routing still depends on requirement disagreements.
 

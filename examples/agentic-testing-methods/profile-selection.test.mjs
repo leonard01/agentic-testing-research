@@ -12,6 +12,7 @@ import { createUiServer } from './ui-server.mjs';
 import { runDirectory } from './ui-runner.mjs';
 import { profileCatalogue } from './profile-catalogue.mjs';
 import { compareProfiles, pairedProfiles, selectedProfiles, testingProfiles } from './paired-profiles.mjs';
+import {simpleAdjudication} from './tp4.mjs';
 import { callPlan, executionCosts } from './profile-usage.mjs';
 import { classificationCases, classificationCaptures, runClassificationProfiles } from './classification-profile-run.mjs';
 import { bundledComparisons, liveVerificationObservations } from './request-comparison.mjs';
@@ -132,9 +133,10 @@ function provider() {
   return { calls, async run({ input }, options) {
     calls.push(input);
     const output = options.experiment === 'at-005-subject' ? fixture.answer
-      : input.testDesign ? {} : input.assessments && !input.findings && input.instructions.includes('and evidence. Copy both IDs')
+      : input.testDesign ? {} : input.assessments && !input.findings && /and evidence\. Copy both IDs|evidence, calculation\. Copy both IDs/.test(input.instructions)
         ? {...solution(input),replyId:input.replyId} : !input.reply && input.requirements
         ? solution(input) : answer(input);
+    if(input.instructions?.includes('ONE short formula string'))output.calculation=null;
     return { dispatched: 1, entries: [{ answer: output, stop: 'final-response', usage: { input: 90, output: 10, total: 100 } }] };
   } };
 }
@@ -243,6 +245,7 @@ test('UI validates profile and review selection, saves separate costs and keeps 
     assert.equal(five.usage.standalone.calls, 15);
     assert.equal(five.usage.savedTokens, 500);
     assert.deepEqual(five.results.map(r=>r.profile.configuration),['TP5a','TP5b','TP5c']);
+    assert.ok([...pair.results,...five.results].every(r=>r.profile.adjudication===simpleAdjudication));
     const reloaded = await (await fetch(origin + '/api/' + path)).json();
     const c = reloaded.cases.find(i => i.caseId === pair.caseId).complexity;
     assert.deepEqual(caseIssueLabels(c, [4, 5]).map(row => row.profile), ['TP4a', 'TP4b']);

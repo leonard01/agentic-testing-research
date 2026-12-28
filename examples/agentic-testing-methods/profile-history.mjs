@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { compareProfiles, pairedProfiles, testingProfiles } from './paired-profiles.mjs';
 import { formatAssessment, formatRevision } from './profile-policy.mjs';
-import { compactAdjudication } from './tp4.mjs';
+import { compactAdjudication, simpleAdjudication } from './tp4.mjs';
 
 // Supplement the original four-column history without changing its TC evidence.
 // Replay the exact recorded inputs through the current scorer, never the provider.
@@ -12,7 +12,8 @@ export async function withProfileHistory(complexity, history, fixtureFor) {
     if (run.caseId !== complexity.caseId || run.mode !== 'live' || run.subject || !run.reference) continue;
     for (const result of run.results ?? []) {
       const index = testingProfiles.findIndex(p => p.id === result.profile.id);
-      if (index < pairedProfiles.length || result.profile.adjudication !== (testingProfiles[index].adjudication ?? compactAdjudication)
+      const compactFormulas=result.profile.adjudication===simpleAdjudication;
+      if (index < pairedProfiles.length || (!compactFormulas && result.profile.adjudication !== (testingProfiles[index].adjudication ?? compactAdjudication))
           || result.headline.cannotComplete || result.verification?.checks?.some(c => c.referenceConflict)) continue;
       const fixture = fixtureFor(run.replyId);
       if (!fixture || !isDeepStrictEqual(fixture.answer, run.answer)
@@ -29,7 +30,7 @@ export async function withProfileHistory(complexity, history, fixtureFor) {
       };
       let checked;
       try {
-        [checked] = await compareProfiles(fixture, replay, [result.profile.id]);
+        [checked] = await compareProfiles(fixture, replay, [result.profile.id],{compactFormulas});
       } catch {
         continue; // A stale or incomplete recording is not a verification error.
       }

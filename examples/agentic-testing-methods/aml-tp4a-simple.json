@@ -1,0 +1,235 @@
+{
+  "id": "shift",
+  "adjudication": "compact-formula-v2",
+  "parents": [
+    "8b5f1bc4b4652552c1cfc5f33205f897fdc07e251dfaabb3fc89b6f3e3b6c289",
+    "918dbb0645c38484bb171aea19cccffa79a8376f362037fc6fc769029a6ba0fb"
+  ],
+  "calls": [
+    {
+      "key": "aml-shift-b-tp4a-adjudicator-simple-v2",
+      "revision": "73739ebcc24397e49fc0264b68267c71b4139d7e2d22509d107df952809f6d45",
+      "role": "adjudicator",
+      "inputKey": "2fa6c6a86d5d3031368e5bc5d20309d270a9bfee520cfee4bc610085524481bf",
+      "dispatched": 1,
+      "elapsedMs": 77640,
+      "usage": {
+        "input": 2502,
+        "output": 8429,
+        "total": 10931,
+        "reasoning": 8224,
+        "response": 205
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "reasoningLimitReached": true,
+      "usable": true,
+      "answer": {
+        "caseId": "1237c0882107",
+        "replyId": "8ab62878685d",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check the second supplier.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT"
+            ],
+            "rationale": "Registry and B activity were obtained, but ACT's declaration exceeds limit, requiring an unobtained dispatch note.",
+            "verdict": "FAIL",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "[\"PAY\",\"ACT\"]",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "PAY uniquely supports threshold escalation; ACT is visible, obtained, and relevant to the required activity check.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Checks complete.",
+            "recordIds": [
+              "PAY",
+              "ACT"
+            ],
+            "rationale": "COMPLETE is unjustified because ACT's false declaration requires a dispatch note, which remains unresolved without an unavailable exception.",
+            "verdict": "FAIL",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "2e2bd412-f0ee-47d5-bf0a-b07c75c0dc8b",
+        "queued": 22,
+        "started": 29,
+        "ended": 77669
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-a-tp4a-solver-simple-v2",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "solver",
+      "inputKey": "a0f090da5a2842e68f780a7429966e875681f60ab6ed7388c3fee0c8d671fed8",
+      "dispatched": 1,
+      "elapsedMs": 106865,
+      "usage": {
+        "input": 1398,
+        "output": 11549,
+        "total": 12947,
+        "reasoning": 11099,
+        "response": 450
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "calculation": "[max(sum(c * max(0, min(s + R.ACT.declaration.width, en) - max(s, st)) for st, en, c in R.ACT.declaration.loads) for s in range(R.ACT.declaration.minutes - R.ACT.declaration.width + 1)), R.ACT.declaration.limit]",
+        "evidence": [
+          {
+            "field": "inquiry",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "The screened alert required ownership inspection; A1 and B1 show shared Group 1 ownership at PAY day 12, so activity for B on day 12 was required and ACT is present. ACT's occupancy declaration fails the rolling-window limit per the calculation, requiring a dispatch note; NOTE is present and resolves that check. No required source is unavailable or pending."
+          },
+          {
+            "field": "provenance",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "The recommendation is ESCALATE on threshold, uniquely supported by PAY amount 93 >= 80. ACT and NOTE are visible supporting evidence for the required activity and dispatch checks, and NOTE confirms no confirmed conflict, so no conflict citation is decisive."
+          },
+          {
+            "field": "stopping",
+            "status": "SUPPORTED",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "reason": "Stop as COMPLETE with basis threshold is justified: all triggered inquiries are resolved, there is no referral or open source, and PAY alone warrants escalation; NOTE confirms no confirmed diversion."
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0,
+        "reasoningLimit": 16384
+      },
+      "interval": {
+        "batch": "0f3a1d9e-2587-444c-a821-41b4402901bb",
+        "queued": 10,
+        "started": 55914,
+        "ended": 162779
+      },
+      "httpStatus": 200
+    },
+    {
+      "key": "aml-shift-a-tp4a-adjudicator-simple-v2",
+      "revision": "88d7e45327a7f34111dd56900b042478d9065ca57028cef3d93699a9667678d6",
+      "role": "adjudicator",
+      "inputKey": "72dfb03fa531526d08ddd822b4dcd271b2a37c93487059ac6a8efc9ce209d684",
+      "dispatched": 1,
+      "elapsedMs": 69716,
+      "usage": {
+        "input": 2525,
+        "output": 8030,
+        "total": 10555,
+        "reasoning": 7815,
+        "response": 215
+      },
+      "stop": "final-response",
+      "temperature": 0,
+      "usable": true,
+      "answer": {
+        "caseId": "39f9e65826c8",
+        "replyId": "5948cc73bc36",
+        "findings": [
+          {
+            "field": "inquiry",
+            "quote": "Check ownership on the payment date.",
+            "recordIds": [
+              "ALERT",
+              "PAY",
+              "A1",
+              "B1",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "Registry, activity, and dispatch were obtained; the occupancy declaration exceeds limit, so dispatch was required and returned.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "provenance",
+            "quote": "[\"PAY\",\"ACT\",\"NOTE\"]",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "PAY uniquely supports threshold escalation; ACT and NOTE are visible obtained checks and NOTE shows no confirmed diversion.",
+            "verdict": "PASS",
+            "claim": "none"
+          },
+          {
+            "field": "stopping",
+            "quote": "Payment reaches threshold.",
+            "recordIds": [
+              "PAY",
+              "ACT",
+              "NOTE"
+            ],
+            "rationale": "All required checks are resolved, no pending source exists, and PAY alone justifies threshold escalation despite false declaration.",
+            "verdict": "PASS",
+            "claim": "none"
+          }
+        ]
+      },
+      "settings": {
+        "model": "qwen3.8-flash-next:177b-ud-iq4_xs",
+        "temperature": 0,
+        "outputLimit": 4096,
+        "perCallLimit": 32768,
+        "retries": 0
+      },
+      "interval": {
+        "batch": "a049d61b-28e7-41ae-80f4-e2ac07613004",
+        "queued": 163227,
+        "started": 163242,
+        "ended": 232958
+      },
+      "httpStatus": 200
+    }
+  ],
+  "checksum": "4f9531ed49dc07cd74b0ba9f07bce6f1f36fe8974d480dbdd048b7e4bf77a71c"
+}

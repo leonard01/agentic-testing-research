@@ -78,7 +78,8 @@ export async function compareWorkshop(id, item, reply, mode, subject, invoke, pr
       requirements: item.requirements, expectedDecision: item.expectedDecision },
     reference: reply.reference ?? null, results: [] };
   run.profileIds = selectedProfiles(profileIds).map(p => p.id);
-  if (!subject || subject.usable) run.results = await compareProfiles(fixture, invoke, run.profileIds);
+  if (!subject || subject.usable) run.results = await compareProfiles(fixture, invoke, run.profileIds,
+    {compactFormulas:mode==='live'});
   run.usage = executionCosts(run);
   run.status = !run.results.length || run.results.some(r => r.headline.cannotComplete) ? 'incomplete' : 'complete';
   return run;

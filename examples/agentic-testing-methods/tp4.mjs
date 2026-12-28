@@ -2,7 +2,7 @@ import { collectRoles } from './profile-parallel.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { assessTestVerdict } from './blind-spot-verdict.mjs';
 import { assessPF3, makeIndependentRequest, pf3Cost, pf3Profile, runPF3 } from './pf3.mjs';
-import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge, simpleOptions, withSimpleFormula } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
 import { elapsedTotal, percentChange } from './profile-timing.mjs';
 import { evaluatorV4, evaluateSavedReply, fieldText, makeTestingRequest } from './testing-profile.mjs';
@@ -148,6 +148,8 @@ export async function runTP4b(fixture, invoke, adjudication = scopedAdjudication
 // Opt in explicitly. Keep the saved TP4 requests and evaluator unchanged.
 export const scanAdjudication='calculation-scan-v3.1';
 export const nestedAdjudication='calculation-scan-nested-v3.2';
+export const firstSimpleAdjudication='compact-formula-v1';
+export const simpleAdjudication='compact-formula-v2';
 export const calculationAdjudication='calculation-audit-v2';
 export const auditedTP4a=Object.freeze({...tp4Profile,adjudication:calculationAdjudication});
 export const auditedTP4b=Object.freeze({...tp4bProfile,adjudication:calculationAdjudication});
@@ -164,11 +166,19 @@ function calculationRequest(fixture,solve) {
   return {...original,instructions};
 }
 
-function validThird(fixture,request,stage,solve,audit,allowBare) {
+// Identical role requests are reusable across TP4 and TP5. The solver
+// always starts from the reply-blind task, the challenger sees the reply.
+export function simpleRoleRequest(fixture,role){
+  if(role==='solver')return withSimpleFormula(solverRequest(fixture),{solver:true});
+  if(role==='challenger')return withSimpleFormula(challengerRequest(fixture));
+  throw Error('Expected solver or challenger');
+}
+
+export function validRoleReport(fixture,request,stage,solve,options) {
   if (!stage.usable) return false;
   let answer=stage.answer;
-  if (audit) {
-    if (!answer || !validCalculation(request,answer.calculation,{allowBare})) return false;
+  if (options) {
+    if (!answer || !validCalculation(request,answer.calculation,options)) return false;
     const {calculation,...report}=answer;
     answer=report;
   }
@@ -176,9 +186,12 @@ function validThird(fixture,request,stage,solve,audit,allowBare) {
 }
 
 async function runFour(fixture, invoke, adjudication, profile) {
+  const simple=adjudication===simpleAdjudication || adjudication===firstSimpleAdjudication;
   const nestedColumns=adjudication===nestedAdjudication;
   const scan=nestedColumns || adjudication===scanAdjudication;
-  const audit=scan || adjudication===calculationAdjudication;
+  const audit=simple || scan || adjudication===calculationAdjudication;
+  const options=adjudication===firstSimpleAdjudication?{...simpleOptions,chains:false}
+    :simple?simpleOptions:audit?{scan,allowBare:scan,nestedColumns}:null;
   if (!audit && ![originalAdjudication, scopedAdjudication, compactAdjudication].includes(adjudication)) {
     throw new Error('Unknown TP4 adjudication revision.');
   }
@@ -193,16 +206,18 @@ async function runFour(fixture, invoke, adjudication, profile) {
   ], stage=>usableTester(fixture,stage));
   if (!invalid) {
     const solve = profile === tp4Profile;
-    const request = audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
+    const role=solve?'solver':'challenger';
+    const request = simple ? simpleRoleRequest(fixture,role)
+      : audit ? calculationRequest(fixture,solve) : solve ? solverRequest(fixture) : challengerRequest(fixture);
     if(scan)request.instructions+=scanFormat;
     if(nestedColumns){
       request.nestedColumns=numericColumns(request.task.records);
       request.instructions+=' For nested properties use the exact dotted column names listed in nestedColumns with data.';
     }
-    const third = await ask(solve ? 'solver' : 'challenger', request);
-    if (validThird(fixture,request,third,solve,audit,scan)) {
+    const third = await ask(role, request);
+    if (validRoleReport(fixture,request,third,solve,options)) {
       const input=adjudicationRequest(fixture,stages,audit?compactAdjudication:adjudication);
-      await ask('adjudicator',audit?auditJudge(input,stages,{scan,allowBare:scan,nestedColumns}):input);
+      await ask('adjudicator',audit?auditJudge(input,[third],options):input);
     }
   }
   return finishAssessment(fixture, { ...profile, adjudication }, stages, invalid);

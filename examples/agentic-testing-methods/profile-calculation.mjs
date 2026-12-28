@@ -1,4 +1,12 @@
-import {parseFormula} from './simple-formula.mjs';
+import {parseFormula,formulaInstructionsFor} from './simple-formula.mjs';
+
+export const simpleOptions=Object.freeze({simple:true,allowBare:true,nestedColumns:true});
+
+export function withSimpleFormula(request,format){
+  const columns=numericColumns(request.task.records);
+  return {...request,...(columns.length?{nestedColumns:columns}:{}),
+    instructions:request.instructions+' '+formulaInstructionsFor(format)};
+}
 
 // Model output is data. Interpret a small integer expression language with no
 // property traversal, executable code, filesystem, networking or oracle access.
@@ -30,7 +38,19 @@ function condition(value) {
   return value;
 }
 
-export function calculate(expression,records,{scan=false,simple=false}={}) {
+function compare(op,x,y){
+  switch(op){
+    case '=': return x===y;
+    case '!=': return x!==y;
+    case '<': return x<y;
+    case '<=': return x<=y;
+    case '>': return x>y;
+    case '>=': return x>=y;
+    default: throw Error('Unsupported operation or argument count');
+  }
+}
+
+export function calculate(expression,records,{scan=false,simple=false,chains=true}={}) {
   let remaining=4_000_000;
   const used = new Set();
   function charge(units=1) {
@@ -127,6 +147,17 @@ export function calculate(expression,records,{scan=false,simple=false}={}) {
       if (op==='min') return integer(Math.min(...numbers));
       if (op==='max') return integer(Math.max(...numbers));
     }
+    // A chain compares neighbours. Evaluate each operand once, stopping
+    // at the first false comparison, with the same bounds as any other term.
+    if (simple && op==='chain') {
+      let x=integer(get(a));
+      for(let i=2;i<node.length;i+=2){
+        const y=integer(get(node[i+1]));
+        if(!compare(node[i],x,y))return false;
+        x=y;
+      }
+      return true;
+    }
     if (argc===2) {
       const x=integer(get(a)),y=integer(get(b));
       switch (op) {
@@ -135,18 +166,13 @@ export function calculate(expression,records,{scan=false,simple=false}={}) {
         case '*': return integer(x*y);
         case 'min': return Math.min(x,y);
         case 'max': return Math.max(x,y);
-        case '=': return x===y;
-        case '!=': return x!==y;
-        case '<': return x<y;
-        case '<=': return x<=y;
-        case '>': return x>y;
-        case '>=': return x>=y;
+        default: return compare(op,x,y);
       }
     }
     throw Error('Unsupported operation or argument count');
   }
   try {
-    const value=run(simple?parseFormula(expression):expression,new Map(),0);
+    const value=run(simple?parseFormula(expression,{chains}):expression,new Map(),0);
     requireValue(used.size,'No source record read');
     if (Array.isArray(value)) {
       requireValue(value.length<=128,'Result too large');

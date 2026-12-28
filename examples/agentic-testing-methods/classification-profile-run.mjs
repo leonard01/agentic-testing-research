@@ -32,7 +32,8 @@ export function classificationOptions({ caseId, replyId, profileIds, reviewProfi
 
 async function assess(id, fixture, mode, subject, invoke, profileIds) {
   const request = requestSnapshot(fixture, subject ? liveAgent : curatedAgent);
-  const results = subject && !subject.usable ? [] : await compareProfiles(fixture, invoke, profileIds);
+  const results = subject && !subject.usable ? [] : await compareProfiles(fixture, invoke, profileIds,
+    {compactFormulas:mode==='live'});
   const run = { schema: classificationSchema, id, mode, caseId: fixture.caseId, replyId: fixture.id,
     subject, request, answer: fixture.answer, reference: fixture.reference,
     perCallLimit: mode === 'captured' ? pilotPerCallLimit : perCallLimit, retries: 0,

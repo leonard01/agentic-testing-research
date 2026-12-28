@@ -68,7 +68,7 @@ export async function assessPair(id,profile,adapter,reviewAdapter,save=()=>{}){
   // Use one lane per commissioned reply. A single investigator's tool
   // choices and each reviewer's two dependent phases stay sequential.
   const test=async f=>{
-    const [r]=await screen(f,invoke,[profile],profile==='TP3'?{tp3Revision:simpleRevision}:undefined);
+    const [r]=await screen(f,invoke,[profile],{tp3Revision:simpleRevision,compactFormulas:true});
     return {fixture:f,result:r,target:reviewTarget(f,r),summary:describe(f,r)};
   };
   const trials=twoSlots(adapter)?await together(pair.map(f=>()=>test(f))):

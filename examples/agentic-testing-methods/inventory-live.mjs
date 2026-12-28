@@ -43,7 +43,7 @@ export async function liveInventory(plan, adapter, reviewAdapter, checkpoint = (
     return stage;
   };
   invoke.concurrent = adapter?.managedPendra && adapter.capacity === 2;
-  const [result] = await compareProfiles(fixture, invoke, [testingProfiles[index].id]);
+  const [result] = await compareProfiles(fixture, invoke, [testingProfiles[index].id],{compactFormulas:true});
   const record = { id: randomUUID(), mode: 'live', replyId: fixture.id, caseId: fixture.caseId,
     request: { input: fixture.input, agent: inventoryAgent, fixtureVersion: inventoryVersion, requirements: fixture.requirements },
     answer: fixture.answer, reference: fixture.reference, revision: fixture.revision, ...result };

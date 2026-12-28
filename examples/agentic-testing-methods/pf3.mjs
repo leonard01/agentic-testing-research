@@ -1,6 +1,5 @@
-import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge, proposedCalculations } from './profile-calculation.mjs';
+import { calculationFormat, scanFormat, numericColumns, validCalculation, auditJudge, proposedCalculations, simpleOptions, withSimpleFormula } from './profile-calculation.mjs';
 import { matchesAssessment } from './profile-policy.mjs';
-import { simpleFormulaFormat } from './simple-formula.mjs';
 import { evaluatorV4, evaluateSavedReply, makeTestingRequest } from './testing-profile.mjs';
 
 export const pf3Id = 'independent-reconciliation-v1';
@@ -25,8 +24,7 @@ export function calculatorProfile(revision) {
   if (revision === calculationRevision) return calculatedTP3;
 }
 const calculationOptions = { scan: true, allowBare: true, nestedColumns: true };
-const optionsFor = revision => revision === simpleRevision
-  ? {simple:true,allowBare:true,nestedColumns:true} : calculationOptions;
+const optionsFor = revision => revision === simpleRevision ? simpleOptions : calculationOptions;
 
 // Keep the language, evaluator and reconciliation unchanged. The example
 // illustrates composition over unrelated inputs and never supplies a case rule.
@@ -61,9 +59,8 @@ export function makeIndependentRequest(fixture, revision = 2) {
   const request = makeTestingRequest(fixture);
   const blind = { ...request, instructions: request.instructions + independent + clarify(fixture.requirements, revision) };
   if (!calculatorProfile(revision)) return blind;
+  if (revision === simpleRevision) return withSimpleFormula(blind);
   const columns = numericColumns(request.task.records);
-  if (revision === simpleRevision) return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
-    instructions: blind.instructions + ' ' + simpleFormulaFormat };
   return { ...blind, ...(columns.length ? { nestedColumns: columns } : {}),
     instructions: blind.instructions + (revision === formulaRevision ? ' ' + formulaInstructions + ' '
       : ' Include an additional top-level "calculation" beside findings. Use null if no arithmetic is needed. '

@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join,sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import { challengerRequest } from './tp4.mjs';
+import { challengerRequest, simpleAdjudication } from './tp4.mjs';
+import { fixture as amlFixture } from './aml-cases.mjs';
 import { fieldText,makeTestingRequest } from './testing-profile.mjs';
 import { compareProfiles,testingProfiles } from './paired-profiles.mjs';
 import { tp5Profiles, reviseTP5a, calculationRevision, calculationReasoningLimit, highReasoningLimit } from './tp5.mjs';
@@ -33,6 +34,73 @@ function stage(role,input) {
   return {id:randomUUID(),role,input,answer:mockAnswer(role,input),usable:true,dispatched:1,stop:'final-response',
     elapsedMs:20,usage:{input:80,output:20,total:100}};
 }
+
+test('compact TP4 and TP5 share only compatible roles, with bounded calculations and distinct judges across AUTs',async()=>{
+  const high=testingProfiles.slice(4).map(p=>p.id);
+  const depot=workshopCases.find(c=>c.caseId==='ws-depot');
+  const aml=amlFixture('shift','b');
+  const roles=[['solver'],['challenger'],['solver','challenger'],['solver','witness'],['support','opposition']];
+  for(const f of [aml,fixture,workshopFixture(depot,depot.replies[0]),savedReplies[0]]){
+    for(const concurrent of [false,true]){
+      const calls=[];
+      const invoke=Object.assign((role,input)=>{
+        const row=stage(role,input);
+        if(roles.flat().includes(role)){
+          assert.match(input.instructions,/ONE short formula string/);
+          assert.doesNotMatch(input.instructions,/JSON array expression/);
+          row.answer.calculation=f===aml?'len(ACT.declaration.loads)':null;
+        }
+        calls.push(row);
+        return row;
+      },{concurrent});
+      const results=await compareProfiles(f,invoke,high,{compactFormulas:true});
+      assert.equal(calls.length,12);
+      assert.equal(calls.filter(c=>c.role==='solver').length,1);
+      assert.equal(calls.filter(c=>c.role==='challenger').length,1);
+      assert.equal(calls.filter(c=>c.role==='adjudicator').length,5);
+      assert.equal(results.reduce((n,r)=>n+r.cost.incremental.calls,0),12);
+      for(const [i,r] of results.entries()){
+        assert.equal(r.profile.adjudication,simpleAdjudication);
+        assert.equal(r.cost.standalone.calls,i<2?4:5);
+        assert.deepEqual(r.stages.map(s=>s.role),['tester','independent',...roles[i],'adjudicator']);
+        const judge=r.stages.at(-1).input;
+        assert.deepEqual(judge.calculations.map(c=>c.role),f===aml?roles[i]:[]);
+        assert.ok(judge.calculations.every(c=>c.result.value===18));
+        for(const s of r.stages)assert.ok(!s.input.reference && !s.input.audit);
+      }
+      const solver=calls.find(c=>c.role==='solver').input;
+      for(const field of ['reply','replyId','assessments','calculations'])assert.ok(!(field in solver));
+      assert.ok(calls.find(c=>c.role==='challenger').input.reply);
+      const witness=calls.find(c=>c.role==='witness').input;
+      assert.deepEqual(witness.calculations.map(c=>c.role),f===aml?['solver']:[]);
+      for(const {input} of calls.filter(c=>['support','opposition'].includes(c.role))){
+        assert.ok(!input.solution && !input.calculations);
+        assert.ok(input.assessments.flat().every(row=>!row.verdict && !row.rationale));
+      }
+    }
+  }
+});
+
+test('compact roles distinguish malformed reports from unavailable numerical evidence',async()=>{
+  const high=testingProfiles.slice(4).map(p=>p.id);
+  const compare=calculation=>compareProfiles(fixture,(role,input)=>{
+    const row=stage(role,input);
+    if(!['tester','independent','adjudicator'].includes(role))row.answer.calculation=calculation;
+    return row;
+  },high,{compactFormulas:true});
+  for(const malformed of [undefined,' ',['data','R','bad']]){
+    for(const r of await compare(malformed)){
+      assert.ok(r.headline.cannotComplete);
+      assert.ok(!r.stages.some(s=>s.role==='adjudicator'));
+    }
+  }
+  for(const r of await compare('sum(UNKNOWN.column)')){
+    const judge=r.stages.at(-1);
+    assert.equal(judge.role,'adjudicator');
+    assert.equal(judge.input.calculations.length,r.profile.calls-3);
+    assert.ok(judge.input.calculations.every(c=>c.result.status==='unavailable' && !('value' in c.result)));
+  }
+});
 
 test('three five-call configurations share only compatible reports and keep role visibility distinct', async () => {
   for(const concurrent of [false,true]) {

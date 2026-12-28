@@ -22,6 +22,10 @@ const run=expression=>calculate(expression,sample,simple);
 test('compact expressions preserve safe integer arithmetic, scope, filters and aggregates',()=>{
   for(const [expression,value] of [
     ['sum(q*p for q,p in R.items)',11],
+    ['[x for x in R.values if 1 <= x < R.n+1]',[3,1]],
+    ['sum(1 for x in R.values if 4 >= x > 1 != x)',2],
+    ['R.n if R.n == 3 < 4 else 0',3],
+    ['1 if R.n > 5 > R.values[99] else 0',0],
     ['max(sum(x*y for y in R.values) for x in range(R.n))',16],
     ['[q*p for (q,p) in R.items if q > 2]',[3]],
     ['min(row[0]+row[1] for row in R.items)',4],
@@ -46,6 +50,7 @@ test('the simple parser rejects code, unbounded operations and malformed formula
     'R.n; process.exit(1)','R.n = 0','max(R.n,[])','R.values[-1]','R.values[10]',
     'sum(q for q,q in R.items)','sum(q for q,p,n in R.items)','sum(v for q in R.values)',
     'R.n/2','R.n ** 2','sum(R.values) trailing','R.n + 9007199254740992',
+    'R.n if 0 <= R.n < else 1','R.n if (0 <= R.n) < 4 else 1',
     'R.n * 9007199254740991','R.n+sum(range(10001))','range(R.n+129)',
     'sum(sum(x+y for y in range(2000)) for x in range(2000))+R.n',
     '('.repeat(48)+'R.n'+')'.repeat(48),'R.n'+'+1'.repeat(300),'R.n'+' '.repeat(2049)
