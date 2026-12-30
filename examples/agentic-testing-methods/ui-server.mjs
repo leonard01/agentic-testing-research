@@ -79,7 +79,7 @@ async function parseBody(request) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function createUiServer({ adapter, classificationAdapter, reviewAdapter, execute = executeUiRun, instanceToken,
+export function createUiServer({ adapter, classificationAdapter, subjectAdapter, reviewAdapter, execute = executeUiRun, instanceToken,
   issueStore = createVerificationIssueStore(new URL('../verification-issues/', runDirectory)) } = {}) {
   const { tokenEstimates } = pf3Report();
   const allowLive = typeof adapter?.complete === 'function';
@@ -494,7 +494,7 @@ export function createUiServer({ adapter, classificationAdapter, reviewAdapter, 
             const savedComparison = body.mode === 'saved' && body.profileId !== 'decision-only' && body.replyId
               ? compareRequest(body.caseId, body.replyId, classificationAdapter).results.find(
                 ({ profile }) => profile.id === body.profileId) : undefined;
-            result = await runBlindSpotWorkflow(body.id, body, classificationAdapter, savedComparison);
+            result = await runBlindSpotWorkflow(body.id, body, classificationAdapter, savedComparison, subjectAdapter);
             result.timing = savedComparison?.timing ?? profileTiming(result);
           }
           else if (fresh) result = await runBlindSpotCase(body.id, body.caseId, { live, adapter: classificationAdapter });
@@ -611,14 +611,15 @@ if (import.meta.main) {
   try {
     const flags = process.argv.slice(2);
     const paths = flags.filter((flag) => flag.startsWith('--adapter='));
+    const subjectPaths = flags.filter((flag) => flag.startsWith('--subject-adapter='));
     const classificationPaths = flags.filter((flag) => flag.startsWith('--classification-adapter='));
     const ports = flags.filter((flag) => /^--port=\d+$/.test(flag));
     const port = ports.length ? Number(ports[0].slice('--port='.length)) : 4188;
-    if (paths.length > 1 || classificationPaths.length > 1 || ports.length > 1
+    if (paths.length > 1 || subjectPaths.length > 1 || classificationPaths.length > 1 || ports.length > 1
       || !Number.isSafeInteger(port) || port < 1024 || port > 65535
       || flags.some((flag) => !['--no-open', '--restart'].includes(flag) && !paths.includes(flag)
-        && !classificationPaths.includes(flag) && !ports.includes(flag))) {
-      throw new UiLaunchError('Use --no-open, --restart, --port=<1024–65535>, --adapter=<trusted local module>, or --classification-adapter=<trusted local module>');
+        && !subjectPaths.includes(flag) && !classificationPaths.includes(flag) && !ports.includes(flag))) {
+      throw new UiLaunchError('Use --no-open, --restart, --port=<1024–65535>, --adapter=<trusted local module>, --classification-adapter=<trusted local module>, or --subject-adapter=<trusted local module>');
     }
     const { url, reused } = await launchUi({
       port, restart: flags.includes('--restart'), instanceDirectory: new URL('../', runDirectory),
@@ -636,7 +637,14 @@ if (import.meta.main) {
           && typeof classificationAdapter?.run !== 'function') {
           throw new UiLaunchError('The classification adapter must export a default object with a run or compare method');
         }
-        return createUiServer({ adapter, classificationAdapter, reviewAdapter: classificationAdapter, instanceToken });
+        const subjectAdapter = subjectPaths.length
+          ? await loadLiveAdapter(subjectPaths[0].slice('--subject-adapter='.length)) : undefined;
+        if (subjectAdapter && (typeof subjectAdapter.run !== 'function' || typeof classificationAdapter?.run !== 'function'
+          || !['id', 'label', 'version'].every(key => typeof subjectAdapter.subjectIdentity?.[key] === 'string'
+            && subjectAdapter.subjectIdentity[key].trim()))) {
+          throw new UiLaunchError('Provide a classification adapter and a subject with run() and subjectIdentity (id, label, version).');
+        }
+        return createUiServer({ adapter, classificationAdapter, subjectAdapter, reviewAdapter: classificationAdapter, instanceToken });
       },
     });
     console.log(reused ? `Agentic Testing Research is already running at ${url}/`
