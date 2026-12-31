@@ -48,7 +48,7 @@ For supporting features, start with one version. Add a second when it tests a di
 | TP6 | TC7 | Intended R&D finish, including TP6a or TP6b if developed |
 | TP7 | TC8 | Extend the suite and campaign only if a further level is justified |
 
-Each new AUT must justify at least one additional numeric TP level. A new arrangement at the same level can solve a test without meeting this research objective. If that happens, retain the simpler solution and investigate a different failure within scope. Record an unmet objective if the evidence never warrants escalation.
+Apply this target across the AUT portfolio. An AUT can extend the verification range or test whether an existing profile transfers to a different domain at comparable complexity. Retain a simpler profile when the evidence supports it. Record any unmet portfolio target if the evidence never warrants escalation.
 
 The target guides test design. Use the [minimum profile rule](docs/case-complexity.md#dynamic-tc-target) for actual assignments. To establish TC7, one TP6 configuration must verify the whole test reliably with simpler levels ruled out. Do not set out to break TP6 to finish the project. Preserve unexpected misses. Keep historical C labels and display grouping independent of the target.
 
@@ -317,18 +317,18 @@ Prefer the simplest method that meets the agreed criteria for this configuration
 
 ## Four agents under test
 
-Make substantial jumps in the verification problem between agents while retaining controlled comparisons within each suite. Calibrating finer differences between services belongs in implementation.
+Choose AUTs for two purposes. **Research** establishes where the testing, Oracle and review profiles are adequate, where they fail and which findings transfer. **Demos** use a small, readable case to show what happened, how it was verified and what a reviewer needs to decide. Label each demo as illustrative or measured and link to the supporting evidence.
 
-The four-agent R&D scope is set. Service planning can start with the [follow-on project](#evaluating-testing-networks-in-the-follow-on-project) while the research continues. Use the final campaign and decision register to check the assumptions behind the service design.
+Simulated Inventory Operations remains the next AUT in the four-agent programme. The sequence can include larger changes in capability, finer increases or AUTs of comparable complexity in different domains. Compare cases at similar levels of ambiguity, exchange length and output or action range when testing transfer. Record the differences that remain, such as domain rules or evidence types. A comparable AUT may reveal a new failure mode or show that the existing profiles are sufficient for its tested scope.
 
-| Agent under test | Distinct verification question | What to vary within it |
+| Agent under test | Research purpose | Demo purpose |
 | --- | --- | --- |
-| **Classification · regression controls** | Does the decision follow the rules and the available evidence? | Rules, records, missing evidence, clarification, compound requests and corrections |
-| **Workshop Scheduling · second agent** | Does the recommended plan meet every constraint, and will its fallback work? | Capacity, timing, cost, competing priorities and claims about alternatives in one read-only exchange |
-| [**Simulated Inventory Operations · third agent, in development**](https://github.com/leonard01/agentic-testing-research/issues/14) | Was every consequential action authorised and correct, including actions that were later reversed? | Persistent state, concurrent orders, substitutions, payments, cancellation, recovery and reporting across turns |
-| [**Simulated AML Investigation · fourth agent, planned**](https://github.com/leonard01/agentic-testing-research/issues/31) | Did the investigator pursue every inquiry required by the evidence available at the time? | Linked parties, competing explanations, conflicting records, changes in priority, alternative evidence paths and justified stopping |
+| **Classification · regression controls** | Establish a baseline for bounded decisions, missing evidence and clarification. Check the label and each applicable requirement separately. | Show a correct clarification label with a question that still leaves two orders possible. |
+| **Workshop Scheduling · second agent** | Test linked plans, multiple valid alternatives and claims about fallbacks. Measure whether the profiles can verify both the plan and its reasoning. | Show a feasible plan with an explanation contradicted by the room records, alongside a valid explanation. |
+| [**Simulated Inventory Operations · next agent, in development**](https://github.com/leonard01/agentic-testing-research/issues/14) | Verify authorization at the time of action, ordered tool events, committed state and recovery. Compare acceptable action paths and what the agent reports. | Show a partial reservation failure and trace what the agent attempted, what changed and whether it reported the outcome accurately. |
+| [**Simulated AML Investigation · fourth agent, planned**](https://github.com/leonard01/agentic-testing-research/issues/31) | Verify that an investigation completes the inquiries required by fictional policy and available evidence. Compare legitimate alternative inquiry paths and stopping decisions. | Show two investigations that both escalate a synthetic alert. One misses a required inquiry, which the reviewer can trace to the policy and records. |
 
-Keep [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md) as a source of controls. Inventory tests whether actions taken were permissible and correct. AML adds a question about actions missing from the trace.
+Keep [Customer Resolution](planning/AT-010-Customer-Resolution-Agent.md) as a source of controls. Additional peer domains are candidates when they can answer a specific transfer question. No additional AUT is scheduled by this roadmap change.
 
 **Workshop can justify its inclusion by showing when TP4 adds value.** Compare the exact TP3 failure with TP4 on the same evidence and inspect the matched control, regressions and cost. A TP3 miss alone establishes a candidate. A lack of further misses on Workshop cannot establish that TP3 is sufficient for other agents. Record the decision in [#42](https://github.com/leonard01/agentic-testing-research/issues/42) and move on when additional cases would no longer change it.
 
@@ -356,7 +356,7 @@ The [third-agent plan](planning/AT-009-Action-Taking-Agent-Experiment.md) and [t
 
 ### Input range, valid outputs and exchange length
 
-Describe the range of valid inputs, valid outputs or action paths, and exchange length for each agent. These are experimental controls. The implementation project will develop finer distinctions between services and calibrate profile recommendations for users.
+Describe the range of valid inputs, valid outputs or action paths, and exchange length for each agent. Record conversation turns and tool calls separately. Use these dimensions to distinguish a capability increase from a cross-domain comparison at comparable complexity. Within an AUT, vary them separately where possible.
 
 - **Inputs.** Describe the supported request types, data and evidence sources, and how much ambiguity or change the agent must handle. Inventory starts with fixed work orders and expands to dependencies, updates to permission, and tool-state changes.
 - **Outputs.** Describe acceptable decisions, explanations, actions and final states. Allow equivalent outcomes and valid alternatives where the requirements permit them. Inventory can produce a reservation, a clarification, a rollback, or a justified escalation within the case rules.
@@ -366,7 +366,7 @@ A single turn can still require complex verification, as Workshop shows. Within 
 
 ## Deliver complete research increments
 
-Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. Each remaining agent must also meet the [profile progression objective](#dynamic-tc-target). Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
+Plan each new agent under test as an end-to-end increment. Include its input and response contract, a new test suite covering a controlled range of case complexity, valid and flawed examples with independently defined references, and its own versioned evaluator. The evaluator defines how requirements and evidence are scored for that agent and can reuse checks that apply unchanged. Bundle the testing profiles and Test Results Review Agent capabilities the increment needs, plus a live comparison with retained evidence. Evaluate existing profiles and reviewers first, then include new configurations where the evidence warrants them. A small first suite can establish feasibility. State whether the new agent tests a higher verification demand, cross-domain transfer at comparable complexity, or both. Record how it contributes to the [portfolio progression objective](#dynamic-tc-target) and identify one case that communicates the research question in a demo. Apply the [case coverage and exit criteria](#research-exit-criteria) before closing the research decision.
 
 ### Establish verification results for each new agent under test
 
