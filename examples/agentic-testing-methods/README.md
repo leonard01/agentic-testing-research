@@ -87,6 +87,41 @@ The ten saved decision labels pass and the scorer leaves twelve requirements unc
 
 Run `node examples/agentic-testing-methods/decision-blind-spots.mjs` to reproduce the full JSON report, or download it from the comparison UI.
 
+## Run the same case against a different subject
+
+Use `--subject-adapter` for a fresh case in the blind spot workflow. The selected subject supplies both the model preview and the answer. The classification adapter still runs every tester and reviewer. Saved replies, workshops, batches and other screens keep their existing paths.
+
+Save this as `subject.local.mjs` at the repository root. Use your own trusted module with the same `run({ input }, options)` and optional `preview(input, outputLimit)` interface as your classification adapter. Respect the signal, token cap and single dispatch limit. Return the provider's actual usage or leave it unavailable. Keep credentials in the service environment.
+
+```js
+import candidate from './candidate.local.mjs';
+export default {
+  subjectIdentity: { id: 'returns', label: 'Returns assistant', version: 'v2' },
+  preview: candidate.preview?.bind(candidate),
+  run: candidate.run.bind(candidate),
+};
+```
+
+```sh
+npm run ui -- --restart --classification-adapter=./classification-adapter.local.mjs --subject-adapter=./subject.local.mjs
+```
+
+Try the headphones return case with the tester and reviewer profile. Open the saved run and compare `requestSnapshot.agent` and the three stages' settings. Change the subject version and restart before the second run. For an offline check run `node --test examples/agentic-testing-methods/subject-backend.test.mjs`.
+
+### Optional local history
+
+To see whether the subject was already dispatched after losing the UI connection, start a [local Hexagon workspace](https://docs.hexagon.autos/en/start/local). Install the [0.2.0 Node archive](https://github.com/NexusFox88/Hexagon/releases/download/sdk-v0.2.0/hexagon-agent-sdk-0.2.0.tgz) with `npm install --no-save --package-lock=false ./hexagon-agent-sdk-0.2.0.tgz`. Replace the contents of `subject.local.mjs` with
+
+```js
+import candidate from './candidate.local.mjs';
+import { hexagonSubject } from './examples/agentic-testing-methods/hexagon-subject.mjs';
+export default hexagonSubject(candidate, { id: 'returns', label: 'Returns assistant', version: 'v2' });
+```
+
+The wrapper claims the UI run ID before the provider call. An unavailable store or a duplicate claim stops dispatch. The local case file keeps the answer and the original evidence. Use `stages[0].historyId` with the SDK's `externalEvents` to inspect the receipt. It records the backend ID, version, timing and token count, without the prompt or reply. A completed subject receipt only means the harness got a usable answer. Review can still fail.
+
+If the outcome is uncertain, inspect the existing attempt before sending a new request. A failed final history write leaves the answer available and sets a warning. To go back to the shared adapter, restart without `--subject-adapter`.
+
 ## AT-005 testing profile
 
 In **Run tests**, choose a **Case**, then a **Testing profile**. Select **Saved reply · offline** to compare a saved reply with its fixture reference. The replay sends zero live requests.

@@ -215,7 +215,7 @@ export async function completion(adapter, { id, role, input, outputLimit = profi
       && answer !== null && typeof answer === 'object' && !Array.isArray(answer) };
 }
 
-export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: selectedProfile, mode }, adapter, savedComparison) {
+export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: selectedProfile, mode }, adapter, savedComparison, subjectAdapter) {
   const source = casesWithReplies.find((item) => item.caseId === caseId);
   const profile = profiles.find((item) => item.id === selectedProfile);
   if (!source || !profile) throw new Error('Choose a case and a testing profile');
@@ -252,7 +252,25 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
   if (mode !== 'live' || replyId !== undefined) throw new Error('Invalid live case selection');
   if (typeof adapter?.run !== 'function') throw new Error('The live adapter is not configured');
   const input = blindSpotInput(source);
-  const subject = await completion(adapter, { id, role: 'subject', input, outputLimit: 512 });
+  // Pick the backend before preview() records the model. Tester and review calls stay on adapter.
+  let receipt;
+  try {
+    receipt = await subjectAdapter?.beginSubject?.(id);
+  } catch {
+    throw new Error('Could not claim the subject run. Check its history before starting another.');
+  }
+  const subject = await completion(subjectAdapter ?? adapter, { id, role: 'subject', input, outputLimit: 512 });
+  if (receipt) {
+    subject.historyId = receipt.id;
+    try {
+      const uncertain = Boolean(subject.outcomeUnknown)
+        || ['adapter-error', 'invalid-adapter-result', 'timeout'].includes(subject.stop);
+      await receipt.settle({ usable: subject.usable, uncertain, usage: subject.usage, elapsedMs: subject.elapsedMs });
+    } catch {
+      // The provider may already have answered. Keep the original evidence for review.
+      result.saveWarning = 'Subject history could not be confirmed. Check the existing run before retrying.';
+    }
+  }
   result.stages.push(subject);
   const fixture = { ...source, id, input, answer: subject.usable ? subject.answer : null,
     reference: null, split: 'fresh' };
@@ -275,8 +293,9 @@ export async function runBlindSpotWorkflow(id, { caseId, replyId, profileId: sel
       assessment = evaluateSavedReply(fixture, tester.usable ? tester.answer : null, {}, evaluatorV3);
     }
   }
+  const { id: backend, label, version } = subjectAdapter?.subjectIdentity ?? liveAgent;
   const stopped = result.stages.some(({ usable }) => !usable);
   return { ...result, status: stopped ? 'stopped' : 'complete', title: source.title, input, answer: subject.answer,
-    requestSnapshot: requestSnapshot(source, liveAgent, input), finishedUtc: new Date().toISOString(),
+    requestSnapshot: requestSnapshot(source, { id: backend, label, version }, input), finishedUtc: new Date().toISOString(),
     baseline: subject.usable ? scoreBlindSpotReply(fixture, fixture.answer) : null, checks: assessment?.checks ?? null };
 }
